@@ -53,6 +53,7 @@ Every item below is a separate tool you can install, switch off or remove at any
 ### System monitor
 
 - **CPU, GPU, memory, network, disk and power** in the menu bar and in a compact panel, with history graphs.
+- **Menu bar modules you arrange.** Add, remove and reorder 15 modules as a list or as cards, and hide the app's own icon if you only want the modules.
 - **CPU temperature done right.** The average of the CPU sensors by default, the hottest sensor for alerts, and a selector if you prefer the peak. Every temperature sensor is listed one click away.
 - **Memory** used, app memory and pressure, with a colored pressure dot in the menu bar.
 - **Alerts** when CPU load stays high, the CPU or battery runs hot, memory pressure climbs or the battery runs low.
