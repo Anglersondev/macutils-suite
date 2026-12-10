@@ -3,6 +3,7 @@
 // Modifications Copyright (C) 2026 Anglerson
 
 import AppKit
+import Combine
 import SwiftUI
 
 /// The "Monitor" settings page: pick what shows next to the menu bar icon, how
@@ -26,6 +27,9 @@ struct MonitorSettings: View {
     @AppStorage(DefaultsKey.networkSpeedUnit) private var networkSpeedUnit = NetworkSpeedUnit.bytes
     @AppStorage(DefaultsKey.monitorMemoryMetric) private var memoryMetric = "used"
     @AppStorage(DefaultsKey.panelShowFanControl) private var showFanControl = true
+    /// List is the default; the tiles stay one click away.
+    @AppStorage(DefaultsKey.monitorMenuBarLayout) private var menuBarLayout = FeatureHubLayout.list.rawValue
+    @State private var confirmingHideIcon = false
 
     var body: some View {
         // A plain stack, not a lazy one: a lazy stack estimates the rows it
@@ -110,16 +114,40 @@ struct MonitorSettings: View {
     /// The readings that can sit in the menu bar, as tiles in the order they
     /// appear there.
     private var menuBarCard: some View {
-        SettingsCard {
-            Text(l10n.s.monitorMenuBarCaption)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            MenuBarMetricTiles()
+        let layoutText = FeatureHubLayoutStrings.localized(l10n.language)
+        return SettingsCard {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(l10n.s.monitorMenuBarCaption)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Picker(layoutText.viewAs, selection: $menuBarLayout) {
+                    Label(layoutText.list, systemImage: "list.bullet").tag(FeatureHubLayout.list.rawValue)
+                    Label(layoutText.cards, systemImage: "square.grid.2x2").tag(FeatureHubLayout.cards.rawValue)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            }
+            if menuBarLayout == FeatureHubLayout.cards.rawValue {
+                MenuBarMetricTiles()
+            } else {
+                MenuBarModuleList()
+            }
             Text(FeatureStrings.notchEditor(l10n.language).reorderHint)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    /// Turning the icon off asks first and says how to get back in, since
+    /// the menu bar may then hold only readings.
+    private var hideIconBinding: Binding<Bool> {
+        Binding(get: { hideIconWithMetrics },
+                set: { hide in
+                    if hide { confirmingHideIcon = true } else { hideIconWithMetrics = false }
+                })
     }
 
     private var menuBarStyleCard: some View {
@@ -154,7 +182,16 @@ struct MonitorSettings: View {
             }
             SettingsRow(symbol: "eye.slash", title: l10n.s.menuBarHideIconToggle,
                         caption: l10n.s.menuBarHideIconCaption) {
-                Toggle(l10n.s.menuBarHideIconToggle, isOn: $hideIconWithMetrics).labelsHidden()
+                Toggle(l10n.s.menuBarHideIconToggle, isOn: hideIconBinding).labelsHidden()
+            }
+            .alert(MenuBarModuleStrings.localized(l10n.language).hideIconTitle,
+                   isPresented: $confirmingHideIcon) {
+                Button(MenuBarModuleStrings.localized(l10n.language).hideIconConfirm) {
+                    hideIconWithMetrics = true
+                }
+                Button(MenuBarModuleStrings.localized(l10n.language).cancel, role: .cancel) {}
+            } message: {
+                Text(MenuBarModuleStrings.localized(l10n.language).hideIconMessage)
             }
             SettingsRow(symbol: "rectangle.split.3x1", title: l10n.s.monitorSeparateMenuBarMetrics,
                         caption: appearance.allowsCombinedTemperatures
@@ -405,9 +442,7 @@ private struct MenuBarMetricTile: View {
     @Environment(\.colorScheme) private var colorScheme
     let metric: MenuBarMetric
     @AppStorage private var shown: Bool
-    @AppStorage(DefaultsKey.menuBarMemoryStyle) private var memoryStyle = "percent"
-    @AppStorage(DefaultsKey.menuBarNetworkUploadFirst) private var uploadFirst = false
-    @AppStorage(DiskMenuBarStyle.defaultsKey) private var diskStyle = DiskMenuBarStyle.percent
+    private var choices = MenuBarMetricChoices()
 
     init(metric: MenuBarMetric) {
         self.metric = metric
@@ -416,11 +451,32 @@ private struct MenuBarMetricTile: View {
 
     var body: some View {
         MonitorToken(symbol: metric.symbolName, title: metric.title(l10n.s), included: $shown,
-                     options: options, optionsSummary: optionsSummary)
+                     options: choices.options(for: metric, strings: l10n.s, colorScheme: colorScheme),
+                     optionsSummary: choices.summary(for: metric, strings: l10n.s, language: l10n.language))
+    }
+}
+
+/// The per-reading options the menu bar offers, shared by the tiles and the
+/// list so both edit the same keys the same way.
+struct MenuBarMetricChoices: DynamicProperty {
+    @AppStorage(DefaultsKey.menuBarMemoryStyle) private var memoryStyle = "percent"
+    @AppStorage(DefaultsKey.menuBarNetworkUploadFirst) private var uploadFirst = false
+    @AppStorage(DiskMenuBarStyle.defaultsKey) private var diskStyle = DiskMenuBarStyle.percent
+
+    func hasOptions(_ metric: MenuBarMetric) -> Bool {
+        metric == .memory || metric == .network || metric == .diskUsage
+    }
+
+    /// The list shows the summary as a subtitle only when it names a choice;
+    /// memory without its dot has nothing to name.
+    func namesChoice(_ metric: MenuBarMetric) -> Bool {
+        guard hasOptions(metric) else { return false }
+        return metric != .memory || Defaults.sanitizedMenuBarMemoryStyle(memoryStyle) != "percent"
     }
 
     /// What the reading's option makes the menu bar show, in its own terms.
-    private var optionsSummary: String {
+    func summary(for metric: MenuBarMetric, strings: Strings, language: AppLanguage) -> String {
+        let l10n = (s: strings, language: language)
         switch metric {
         case .memory:
             return Defaults.sanitizedMenuBarMemoryStyle(memoryStyle) != "percent"
@@ -436,7 +492,8 @@ private struct MenuBarMetricTile: View {
         }
     }
 
-    private var options: AnyView? {
+    func options(for metric: MenuBarMetric, strings: Strings, colorScheme: ColorScheme) -> AnyView? {
+        let l10n = (s: strings, colorScheme: colorScheme)
         switch metric {
         case .memory:
             return AnyView(MonitorTokenOption(
@@ -459,6 +516,192 @@ private struct MenuBarMetricTile: View {
         default:
             return nil
         }
+    }
+}
+
+/// The menu bar readings as a list, the way the menu bar shows them: what is
+/// on the bar in its order, a minus to take one off, drag to reorder, and a
+/// menu to add one. Same saved order and keys as the tiles, so switching
+/// views changes nothing.
+private struct MenuBarModuleList: View {
+    @ObservedObject private var l10n = L10n.shared
+    @ObservedObject private var features = FeatureRuntime.shared
+    @Environment(\.colorScheme) private var colorScheme
+    @AppStorage(DefaultsKey.menuBarMetricOrder) private var metricOrder = ""
+    @State private var order: [MenuBarMetric] = MenuBarMetric.order(in: .standard)
+    @State private var shown: Set<MenuBarMetric> = MenuBarModuleList.readShown()
+    @State private var dragging: MenuBarMetric?
+    @State private var optionsFor: MenuBarMetric?
+    private var choices = MenuBarMetricChoices()
+
+    private var text: MenuBarModuleStrings { .localized(l10n.language) }
+
+    /// Metrics whose family left the hub keep their saved slot but stay out
+    /// of the editor until they return.
+    private var candidates: [MenuBarMetric] {
+        order.filter { $0.feature.isAvailable && $0.isAvailableOnCurrentHardware }
+    }
+    private var onBar: [MenuBarMetric] { candidates.filter { shown.contains($0) } }
+    private var offBar: [MenuBarMetric] { candidates.filter { !shown.contains($0) } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if onBar.isEmpty {
+                Text(text.emptyBar)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 12)
+            }
+            ForEach(Array(onBar.enumerated()), id: \.element) { index, metric in
+                if index > 0 { Divider().padding(.leading, 52) }
+                PanelReorderableItem(item: metric, order: $order, dragging: $dragging) {
+                    row(metric, index: index)
+                }
+            }
+            Divider()
+            addMenu
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+        }
+        .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .onAppear {
+            order = MenuBarMetric.order(in: .standard)
+            shown = Self.readShown()
+        }
+        .onChange(of: order) { _, order in
+            // Only a drag writes; reloading the saved order must not.
+            if order != MenuBarMetric.order(in: .standard) { MenuBarMetric.setOrder(order) }
+        }
+        .onChange(of: metricOrder) { _, _ in order = MenuBarMetric.order(in: .standard) }
+        // The tiles, the panel and the preview write the same keys. Reading
+        // fifteen booleans is cheap; the state only changes when the set does.
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
+            .receive(on: RunLoop.main)) { _ in
+            let current = Self.readShown()
+            if current != shown { shown = current }
+        }
+    }
+
+    private static func readShown() -> Set<MenuBarMetric> {
+        Set(MenuBarMetric.allCases.filter { UserDefaults.standard.bool(forKey: $0.defaultsKey) })
+    }
+
+    private func row(_ metric: MenuBarMetric, index: Int) -> some View {
+        let summary = choices.summary(for: metric, strings: l10n.s, language: l10n.language)
+        return HStack(spacing: 10) {
+            Image(systemName: "line.3.horizontal")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.tertiary)
+                .frame(width: 14)
+                .accessibilityHidden(true)
+            Image(systemName: metric.symbolName)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 26, height: 26)
+                .background(Color(red: 0.07, green: 0.54, blue: 0.37),
+                            in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(metric.title(l10n.s))
+                    .lineLimit(1)
+                if !summary.isEmpty && choices.namesChoice(metric) {
+                    Text(summary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            Spacer(minLength: 8)
+            if choices.hasOptions(metric) {
+                Button(text.options) { optionsFor = metric }
+                    .buttonStyle(.borderless)
+                    .controlSize(.small)
+                    .popover(isPresented: Binding(get: { optionsFor == metric },
+                                                  set: { if !$0 { optionsFor = nil } }),
+                             arrowEdge: .bottom) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Label(metric.title(l10n.s), systemImage: metric.symbolName).font(.headline)
+                            choices.options(for: metric, strings: l10n.s, colorScheme: colorScheme)
+                        }
+                        .padding(14)
+                        .frame(width: 250, alignment: .leading)
+                        .toggleStyle(.switch)
+                    }
+            }
+            Button {
+                setShown(metric, false)
+            } label: {
+                Image(systemName: "minus.circle.fill")
+                    .font(.system(size: 15))
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(Color.white, Color.red)
+            }
+            .buttonStyle(.plain)
+            .help(text.remove)
+            .accessibilityLabel("\(text.remove) \(metric.title(l10n.s))")
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .contentShape(Rectangle())
+        .contextMenu {
+            Button(text.moveUp) { move(metric, by: -1) }
+                .disabled(index == 0)
+            Button(text.moveDown) { move(metric, by: 1) }
+                .disabled(index == onBar.count - 1)
+            Divider()
+            Button(text.remove) { setShown(metric, false) }
+        }
+    }
+
+    private var addMenu: some View {
+        Menu {
+            ForEach(offBar) { metric in
+                Button {
+                    add(metric)
+                } label: {
+                    Label(metric.title(l10n.s), systemImage: metric.symbolName)
+                }
+            }
+        } label: {
+            Label(offBar.isEmpty ? text.allAdded : text.addModule, systemImage: "plus.circle.fill")
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .disabled(offBar.isEmpty)
+    }
+
+    private func setShown(_ metric: MenuBarMetric, _ on: Bool) {
+        UserDefaults.standard.set(on, forKey: metric.defaultsKey)
+        if on { shown.insert(metric) } else { shown.remove(metric) }
+    }
+
+    /// A new module goes to the end of the bar: right after the last one
+    /// already showing, so it appears where the person is looking.
+    private func add(_ metric: MenuBarMetric) {
+        var next = order
+        if let last = onBar.last, let from = next.firstIndex(of: metric),
+           let anchor = next.firstIndex(of: last) {
+            next.remove(at: from)
+            let target = from < anchor ? anchor : anchor + 1
+            next.insert(metric, at: min(target, next.count))
+            order = next
+        }
+        setShown(metric, true)
+    }
+
+    /// Moves past the neighbouring module on the bar, skipping hidden ones.
+    private func move(_ metric: MenuBarMetric, by step: Int) {
+        let bar = onBar
+        guard let position = bar.firstIndex(of: metric) else { return }
+        let target = position + step
+        guard bar.indices.contains(target),
+              let from = order.firstIndex(of: metric),
+              let to = order.firstIndex(of: bar[target]) else { return }
+        var next = order
+        next.swapAt(from, to)
+        order = next
     }
 }
 

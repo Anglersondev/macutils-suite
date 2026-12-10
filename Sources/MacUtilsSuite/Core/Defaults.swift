@@ -21,6 +21,7 @@ enum DefaultsKey {
     static let updateHighlightsSeenVersion = "updateHighlightsSeenVersion"
     static let featureHubKeptFeatures = "featureHubKeptFeatures" // comma-joined AppFeature raw values
     static let featureHubLayout = "featureHubLayout" // "list" or "cards" on the Features page
+    static let monitorMenuBarLayout = "monitorMenuBarLayout" // "list" or "cards" for the menu bar modules
     static let brightnessUpdatePromptState = "brightnessUpdatePromptState"
     static let updateShowcaseIntroVersion = "updateShowcaseIntroVersion"
     static let updateShowcaseMediaOverride = "updateShowcaseMediaOverride"
@@ -1287,6 +1288,7 @@ enum Defaults {
         DefaultsKey.appearance: AppAppearance.fallback.rawValue,
         DefaultsKey.liquidGlassEnabled: false,
         DefaultsKey.featureHubLayout: "list",
+        DefaultsKey.monitorMenuBarLayout: "list",
         DefaultsKey.notchLiquidGlassEnabled: false,
         DefaultsKey.clamshellPreferred: false,
         DefaultsKey.dimScreenOnLidClose: false,
