@@ -75,7 +75,7 @@ struct MenuBarModuleStrings {
         moveDown: "Aşağı taşı",
         options: "Seçenekler",
         hideIconTitle: "MacUtils simgesi gizlensin mi?",
-        hideIconMessage: "Menü çubuğunda yalnızca modülleriniz kalır. MacUtils'i yeniden açmak için Spotlight'ta (⌘ Boşluk) arayın veya Uygulamalar klasöründen açın.",
+        hideIconMessage: "Menü çubuğunda yalnızca modülleriniz kalır. MacUtils’i yeniden açmak için Spotlight’ta (⌘ Boşluk) arayın veya Uygulamalar klasöründen açın.",
         hideIconConfirm: "Simgeyi gizle",
         cancel: "Vazgeç"
     )
@@ -144,7 +144,7 @@ struct MenuBarModuleStrings {
         moveUp: "Monter",
         moveDown: "Descendre",
         options: "Options",
-        hideIconTitle: "Masquer l’icône de MacUtils ?",
+        hideIconTitle: "Masquer l’icône de MacUtils\u{00A0}?",
         hideIconMessage: "Seuls vos modules restent dans la barre des menus. Pour rouvrir MacUtils, cherchez-le dans Spotlight (⌘ Espace) ou ouvrez-le depuis Applications.",
         hideIconConfirm: "Masquer l’icône",
         cancel: "Annuler"

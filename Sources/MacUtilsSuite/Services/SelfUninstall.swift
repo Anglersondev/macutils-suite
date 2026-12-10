@@ -206,9 +206,13 @@ enum SelfUninstall {
     private static func detachFromSystem() -> Bool {
         guard detachFanControl() else { return false }
         detachLoginItem()
-        // Finder gets back every preference Finder your way changed.
-        FinderTweaksService.shared.restoreOriginals()
+        restoreFinderPreferences()
         return true
+    }
+
+    /// Finder gets back every preference Finder your way changed.
+    private static func restoreFinderPreferences() {
+        FinderTweaksService.shared.restoreOriginals()
     }
 
     private static func detachFanControl() -> Bool {

@@ -51,6 +51,9 @@ struct GeneralToolSettings: View {
                 case .musicBlocking:
                     MusicBlockingSettings()
                         .settingsSectionAnchor(.musicBlocking, cornerRadius: 16)
+                case .menuBarHider:
+                    MenuBarHiderSettings()
+                        .settingsSectionAnchor(.menuBarHider, cornerRadius: 16)
                 default:
                     EmptyView()
                 }

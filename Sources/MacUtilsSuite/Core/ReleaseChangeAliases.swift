@@ -100,6 +100,7 @@ enum ReleaseChangeAliases {
         case .finderNewFile: return ["finder new file", "new file from finder", "new file context menu"]
         case .finderTweaks: return ["finder your way", "finder window size", "finder tweaks"]
         case .nightShift: return ["night shift", "blue light", "warmer screen"]
+        case .menuBarHider: return ["hide menu bar icons", "menu bar hider", "hidden icons"]
         case .shelf: return [.exact("Shelf"), .island("shelf"), "drop zone", "docked shelf", "temporary shelf",
             "on the shelf", "shelf files"]
         case .urlCleaner: return ["clean url", "url cleaner", "url cleaning"]

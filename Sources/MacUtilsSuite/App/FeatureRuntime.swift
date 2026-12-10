@@ -305,6 +305,7 @@ final class FeatureRuntime: ObservableObject {
         .finderRename: { FinderRenameService.shared.syncWithPreferences() },
         .finderNewFile: { FinderNewFileService.syncWithPreferences() },
         .finderTweaks: { FinderTweaksService.syncWithPreferences() },
+        .menuBarHider: { MenuBarHiderService.syncWithPreferences() },
         .shelf: {
             ShelfService.shared.syncWithPreferences()
             NotchFileToolsService.shared.syncWithPreferences()

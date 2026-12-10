@@ -29,6 +29,10 @@ enum DefaultsKey {
     /// What each Finder preference held before Finder your way first changed
     /// it, so uninstalling puts it back. Machine state, never exported.
     static let finderTweaksOriginals = "finderTweaksOriginals"
+    static let menuBarHiderEnabled = "menuBarHiderEnabled"
+    static let menuBarHiderAutoHide = "menuBarHiderAutoHide"
+    static let menuBarHiderDelay = "menuBarHiderDelay" // seconds before hiding again
+    static let menuBarHiderStartHidden = "menuBarHiderStartHidden"
     static let brightnessUpdatePromptState = "brightnessUpdatePromptState"
     static let updateShowcaseIntroVersion = "updateShowcaseIntroVersion"
     static let updateShowcaseMediaOverride = "updateShowcaseMediaOverride"
@@ -1300,6 +1304,10 @@ enum Defaults {
         DefaultsKey.finderWindowWidth: 1100.0,
         DefaultsKey.finderWindowHeight: 700.0,
         DefaultsKey.finderWindowPlacement: "center",
+        DefaultsKey.menuBarHiderEnabled: false,
+        DefaultsKey.menuBarHiderAutoHide: false,
+        DefaultsKey.menuBarHiderDelay: 10,
+        DefaultsKey.menuBarHiderStartHidden: false,
         DefaultsKey.notchLiquidGlassEnabled: false,
         DefaultsKey.clamshellPreferred: false,
         DefaultsKey.dimScreenOnLidClose: false,

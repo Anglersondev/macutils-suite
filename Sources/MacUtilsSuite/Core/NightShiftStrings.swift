@@ -61,14 +61,14 @@ struct NightShiftStrings {
 
     static let tr = NightShiftStrings(
         title: "Night Shift",
-        hubDescription: "Night Shift'i tek tıkla açıp kapatın ve sıcaklığını ayarlayın",
+        hubDescription: "Night Shift’i tek tıkla açıp kapatın ve sıcaklığını ayarlayın",
         toggle: "Şimdi Night Shift",
         toggleCaption: "Yarın sabaha kadar ya da zamanlamanız kapatana kadar açık kalır.",
         strength: "Sıcaklık",
         lessWarm: "Daha az sıcak",
         moreWarm: "Daha sıcak",
-        schedule: "Sistem Ayarları'nda zamanla",
-        unsupported: "Bu Mac Night Shift'i desteklemiyor."
+        schedule: "Sistem Ayarları’nda zamanla",
+        unsupported: "Bu Mac Night Shift’i desteklemiyor."
     )
 
     static let ru = NightShiftStrings(
