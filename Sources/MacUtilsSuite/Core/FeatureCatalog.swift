@@ -575,6 +575,9 @@ extension AppFeature {
                         stringFor(DefaultsKey.radialMenuMouseButton)) != .off
             case (.keepAwake, .accessibility):
                 return boolFor(DefaultsKey.keepAwakeMouseJiggleEnabled)
+            // Only the fixed window size reads Finder's windows.
+            case (.finderTweaks, .accessibility):
+                return boolFor(DefaultsKey.finderWindowSizeEnabled)
             case (.mixer, .accessibility):
                 return boolFor(DefaultsKey.preciseVolumeRollerEnabled)
             case (.brightness, .accessibility):
