@@ -35,6 +35,11 @@ struct FeatureHubSettings: View {
     @State private var neverUsed: [AppFeature] = []
     /// The batch just uninstalled from that card, kept for its Undo.
     @State private var recentlyUninstalled: [AppFeature] = []
+    /// List is the default; cards are one click away and remembered. Only the
+    /// chosen one is built.
+    @AppStorage(DefaultsKey.featureHubLayout) private var layoutRaw = FeatureHubLayout.list.rawValue
+    /// Nil shows every category.
+    @State private var category: FeatureGroup?
 
     /// Below this, the offer would be more to read than it saves.
     private static let neverUsedMinimum = 3
@@ -42,6 +47,15 @@ struct FeatureHubSettings: View {
     private enum Tab { case features, permissions }
 
     private var hub: FeatureHubStrings { FeatureStrings.hub(l10n.language) }
+    private var layoutText: FeatureHubLayoutStrings { .localized(l10n.language) }
+    private var layout: FeatureHubLayout { FeatureHubLayout(rawValue: layoutRaw) ?? .list }
+
+    /// The groups on screen, in page order, after the category menu.
+    private var visibleGroups: [FeatureGroup] {
+        let ordered = [FeatureGroup.dynamicIsland] + FeatureGroup.allCases.filter { $0 != .dynamicIsland }
+        guard let category else { return ordered }
+        return ordered.filter { $0 == category }
+    }
     private var isSearching: Bool {
         !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
@@ -79,7 +93,10 @@ struct FeatureHubSettings: View {
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
-                    if tab == .features { featureSearchField }
+                    if tab == .features {
+                        featureSearchField
+                        viewControls
+                    }
                     // The restart notice comes first on either tab.
                     if features.needsRestartToUnload {
                         restartCard
@@ -96,10 +113,19 @@ struct FeatureHubSettings: View {
                 if tab == .features && isSearching {
                     searchResults
                 } else if tab == .features {
-                    dynamicIslandCard
-                    presetsCard
-                    ForEach(FeatureGroup.allCases.filter { $0 != .dynamicIsland }, id: \.self) { group in
-                        groupCard(group)
+                    if category == nil { presetsCard }
+                    if layout == .cards {
+                        ForEach(visibleGroups, id: \.self) { group in
+                            cardsSection(group)
+                        }
+                    } else {
+                        ForEach(visibleGroups, id: \.self) { group in
+                            if group == .dynamicIsland {
+                                dynamicIslandCard
+                            } else {
+                                groupCard(group)
+                            }
+                        }
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(hub.footerNote)
@@ -150,6 +176,7 @@ struct FeatureHubSettings: View {
         router.consumeFeatureTarget(id: request.id)
         revealID = request.id
         searchQuery = ""
+        if let category, category != request.feature.group { self.category = nil }
         if tab == .permissions { tab = .features }
         if request.feature.group == .dynamicIsland {
             if request.feature != .notch { islandExtensionsExpanded = true }
@@ -252,6 +279,52 @@ struct FeatureHubSettings: View {
                 }
             }
         }
+    }
+
+    /// The category menu and the list or cards switch, one row under search.
+    private var viewControls: some View {
+        HStack(spacing: 10) {
+            Picker(layoutText.show, selection: $category) {
+                Text(layoutText.allCategories).tag(FeatureGroup?.none)
+                Divider()
+                ForEach(visibleGroupsForMenu, id: \.self) { group in
+                    Label(groupTitle(group), systemImage: group.symbolName).tag(FeatureGroup?.some(group))
+                }
+            }
+            .pickerStyle(.menu)
+            .fixedSize()
+            Spacer(minLength: 12)
+            Picker(layoutText.viewAs, selection: $layoutRaw) {
+                Label(layoutText.list, systemImage: "list.bullet").tag(FeatureHubLayout.list.rawValue)
+                Label(layoutText.cards, systemImage: "square.grid.2x2").tag(FeatureHubLayout.cards.rawValue)
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+        }
+    }
+
+    private var visibleGroupsForMenu: [FeatureGroup] {
+        [FeatureGroup.dynamicIsland] + FeatureGroup.allCases.filter { $0 != .dynamicIsland }
+    }
+
+    /// One group as a grid of cards. Every card has the same height, so the
+    /// lazy grid never has to re-estimate rows while scrolling.
+    private func cardsSection(_ group: FeatureGroup) -> some View {
+        let members = AppFeature.features(in: group)
+        let installed = members.filter(\.isAvailable).count
+        return VStack(alignment: .leading, spacing: 10) {
+            groupHeader(group, installed: installed, total: members.count)
+                .padding(.horizontal, 4)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 220, maximum: 380), spacing: 12)],
+                      alignment: .leading, spacing: 12) {
+                ForEach(members, id: \.self) { feature in
+                    FeatureHubRow(feature: feature, hub: hub,
+                                  isHighlighted: highlightedFeature == feature, style: .card)
+                        .id(feature)
+                }
+            }
+        }
+        .id(group)
     }
 
     private var restartCard: some View {
@@ -466,10 +539,10 @@ struct FeatureHubSettings: View {
         HStack(spacing: 10) {
             Image(systemName: group.symbolName)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(.white)
                 .frame(width: 26, height: 26)
-                .background(Color.accentColor.opacity(0.12),
-                            in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .background(group.tint, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .accessibilityHidden(true)
             Text(groupTitle(group)).font(.headline)
             Spacer(minLength: 12)
             Text("\(installed)/\(total)")
@@ -627,7 +700,25 @@ private struct FeatureHubScrollAnchor: NSViewRepresentable {
     }
 }
 
+enum FeatureHubLayout: String {
+    case list, cards
+}
+
 private extension FeatureGroup {
+    /// One color per group, so a feature's tile says where it lives.
+    var tint: Color {
+        switch self {
+        case .windowsDock: return Color(red: 0.18, green: 0.44, blue: 0.87)
+        case .mouseKeyboard: return Color(red: 0.48, green: 0.34, blue: 0.91)
+        case .clipboardFiles: return Color(red: 0.72, green: 0.44, blue: 0.04)
+        case .sound: return Color(red: 0.85, green: 0.27, blue: 0.48)
+        case .energyDisplay: return Color(red: 0.87, green: 0.37, blue: 0.07)
+        case .tools: return Color(red: 0.34, green: 0.40, blue: 0.48)
+        case .dynamicIsland: return Color(red: 0.25, green: 0.27, blue: 0.79)
+        case .monitor: return Color(red: 0.07, green: 0.54, blue: 0.37)
+        }
+    }
+
     var symbolName: String {
         switch self {
         case .windowsDock: return "macwindow.on.rectangle"
@@ -707,6 +798,9 @@ private struct FeatureHubRow: View {
     let feature: AppFeature
     let hub: FeatureHubStrings
     var isHighlighted: Bool = false
+    var style: Style = .row
+
+    enum Style { case row, card }
 
     private var installed: Bool { feature.isAvailable }
 
@@ -754,15 +848,25 @@ private struct FeatureHubRow: View {
 
     var body: some View {
         Group {
-            if feature == .finderNewFile, installed {
+            if style == .card {
+                primaryCard
+            } else if feature == .finderNewFile, installed {
                 primaryRow.modifier(FinderNewFileExtensionNotice())
             } else {
                 primaryRow
             }
         }
-        .padding(.vertical, 7)
-        .padding(.horizontal, 8)
-        .background(rowFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .padding(.vertical, style == .card ? 12 : 7)
+        .padding(.horizontal, style == .card ? 12 : 8)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .frame(height: style == .card ? 168 : nil, alignment: .topLeading)
+        .background(rowFill, in: RoundedRectangle(cornerRadius: style == .card ? 12 : 10, style: .continuous))
+        .overlay {
+            if style == .card {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.08))
+            }
+        }
         .onHover { hovering = $0 }
         .alert(hub.notchUninstallTitle, isPresented: $confirmingExtensions) {
             Button(hub.notchUninstallWithExtensions) { flip(to: false, alongside: installedExtensions) }
@@ -803,11 +907,81 @@ private struct FeatureHubRow: View {
 
     private var rowFill: Color {
         if isHighlighted { return Color.accentColor.opacity(0.10) }
+        if style == .card {
+            return hovering && opensSettings ? Color.primary.opacity(0.07) : Color.primary.opacity(0.035)
+        }
         return hovering && opensSettings ? Color.primary.opacity(0.04) : Color.clear
+    }
+
+    private var tile: some View {
+        Image(systemName: feature.symbolName)
+            .font(.system(size: style == .card ? 15 : 13, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: style == .card ? 34 : 28, height: style == .card ? 34 : 28)
+            .background(feature.group.tint,
+                        in: RoundedRectangle(cornerRadius: style == .card ? 9 : 7, style: .continuous))
+            .opacity(unsupportedReason == nil ? 1 : 0.4)
+            .accessibilityHidden(true)
+    }
+
+    private var primaryCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if opensSettings {
+                Button {
+                    SettingsRouter.shared.request(feature.settingsDestination,
+                                                  sidebarFeature: feature)
+                } label: {
+                    cardContent(showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("\(accessibilityTitle). \(feature.hubDescription(hub))")
+                .accessibilityAddTraits(.isLink)
+                .accessibilityRemoveTraits(.isButton)
+            } else {
+                cardContent(showsChevron: false)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("\(accessibilityTitle). \(feature.hubDescription(hub))")
+                    .opacity(unsupportedReason == nil ? 1 : 0.4)
+                    .saturation(unsupportedReason == nil ? 1 : 0)
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: 8) {
+                metadata
+                Spacer(minLength: 8)
+                installAction
+            }
+        }
+    }
+
+    private func cardContent(showsChevron: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                tile
+                Text(feature.hubTitle(l10n.s, hub: hub))
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(installed ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                    .lineLimit(2)
+                Spacer(minLength: 4)
+                if showsChevron {
+                    Image(systemName: "chevron.forward")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
+            }
+            Text(feature.hubDescription(hub))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(3)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .contentShape(Rectangle())
     }
 
     private func rowContent(showsChevron: Bool) -> some View {
         HStack(spacing: 12) {
+            tile
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(feature.hubTitle(l10n.s, hub: hub))

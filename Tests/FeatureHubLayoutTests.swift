@@ -39,6 +39,14 @@ enum FeatureHubLayoutTests {
             Text("Dynamic Island").frame(height: 900).id(FeatureGroup.dynamicIsland)
         }
         var presetsCard: some View { Text("Presets").frame(height: 180) }
+        enum Layout { case list, cards }
+        let layout = Layout.list
+        @State var category: FeatureGroup?
+        var visibleGroups: [FeatureGroup] {
+            [FeatureGroup.dynamicIsland] + FeatureGroup.allCases.filter { $0 != .dynamicIsland }
+        }
+        var viewControls: some View { Text("List or cards").frame(height: 22) }
+        func cardsSection(_ group: FeatureGroup) -> some View { groupCard(group) }
         func featureRows(_ members: [AppFeature]) -> some View {
             ForEach(members, id: \.self) { feature in
                 FeatureRow(feature: feature).frame(height: 44)
