@@ -113,20 +113,7 @@ struct FeatureHubSettings: View {
                 if tab == .features && isSearching {
                     searchResults
                 } else if tab == .features {
-                    if category == nil { presetsCard }
-                    if layout == .cards {
-                        ForEach(visibleGroups, id: \.self) { group in
-                            cardsSection(group)
-                        }
-                    } else {
-                        ForEach(visibleGroups, id: \.self) { group in
-                            if group == .dynamicIsland {
-                                dynamicIslandCard
-                            } else {
-                                groupCard(group)
-                            }
-                        }
-                    }
+                    catalogGroups
                     VStack(alignment: .leading, spacing: 4) {
                         Text(hub.footerNote)
                         Text(hub.energyHelp)
@@ -276,6 +263,26 @@ struct FeatureHubSettings: View {
                     .id(feature)
                 if feature != members.last {
                     Divider().padding(.leading, 8)
+                }
+            }
+        }
+    }
+
+    /// The catalog under the header: presets, then each visible group as a
+    /// list card or a grid of cards. Its own builder keeps the page's body
+    /// small enough for the type checker.
+    @ViewBuilder private var catalogGroups: some View {
+        if category == nil { presetsCard }
+        if layout == .cards {
+            ForEach(visibleGroups, id: \.self) { group in
+                cardsSection(group)
+            }
+        } else {
+            ForEach(visibleGroups, id: \.self) { group in
+                if group == .dynamicIsland {
+                    dynamicIslandCard
+                } else {
+                    groupCard(group)
                 }
             }
         }

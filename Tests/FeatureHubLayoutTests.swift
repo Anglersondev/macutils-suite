@@ -20,6 +20,7 @@ enum FeatureHubLayoutTests {
         typealias FeatureRuntime = FeatureHubLayoutTests.FeatureRuntime
         typealias SettingsCard<Content: View> = FeatureHubLayoutTests.SettingsCard<Content>
         typealias PermissionsPortalSections = FeatureHubLayoutTests.PermissionsPortalSections
+        typealias Permissions = FeatureHubLayoutTests.Permissions
         enum Tab { case features, permissions }
         @ObservedObject var features = FeatureRuntime.shared
         let l10n = L10n.shared
@@ -65,6 +66,11 @@ enum FeatureHubLayoutTests {
             }
             .id(group)
         }
+    }
+
+    final class Permissions {
+        static let shared = Permissions()
+        func requestMissing(for features: [AppFeature]) {}
     }
 
     struct PermissionsPortalSections: View {

@@ -337,6 +337,7 @@ def main():
                     for prefix in ["    private var content:", "    private var restartCard:",
                                    "    private var isSearching:", "    private var featureSearchField:"])
           + declaration(feature_hub, "    private var searchResults:").replace("private var", "@ViewBuilder var", 1)
+          + declaration(feature_hub, "    @ViewBuilder private var catalogGroups:").replace("private var", "var", 1)
           + declaration(feature_hub, "    private func groupTitle(").replace("private func", "func", 1)
           + "}\nextension FeatureHubLayoutTests {\n"
           + declaration("Sources/MacUtilsSuite/UI/Settings/SettingsCard.swift", "struct SettingsCard<")

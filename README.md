@@ -29,7 +29,7 @@ Most Macs end up with ten small menu bar apps: one for the CPU temperature, one 
 
 MacUtils Suite puts all of those jobs in **one native app** and lets you **install each tool separately**. A tool you did not install runs no code, asks for no permission and uses no memory. Start with a ready-made pack or pick tools one by one, and remove any of them later with one click.
 
-- **Light.** Swift, SwiftUI and AppKit. No Electron, no web views, no background agents you did not ask for. On an M4 Pro the app sits at about 35 to 65 MB of memory with the monitor on.
+- **Light.** Swift, SwiftUI and AppKit. No Electron, no web views, no background agents you did not ask for. Measured on an M4 Pro: 25 to 50 MB of memory and under 2% of one core with the monitor on.
 - **Plain language.** Settings read like instructions, not like a developer console. `mds_stores` reads as "Spotlight indexing".
 - **Private.** No account, no ads, no analytics, no telemetry. The only network call is the update check against this repository's releases.
 - **Free and open source.** GPL-3.0. Build it yourself in one command.
@@ -157,7 +157,7 @@ Nothing leaves your Mac. Details in [docs/PERMISSIONS.md](docs/PERMISSIONS.md) a
 A little, and only for what you install. Each tool loads when you install it and unloads when you remove it. The monitor samples only the readings you show in the menu bar, an open panel or an alert.
 
 **Will it slow down my Mac?**
-No. With the monitor refreshing every 2 seconds the app stays around 1 to 2% of one core and 35 to 65 MB of memory on an M4 Pro.
+No. With the monitor refreshing every 2 seconds the app stays under 2% of one core and around 25 to 50 MB of memory on an M4 Pro.
 
 **Why does macOS say the app is from an unidentified developer?**
 Releases are signed but not notarized by Apple yet. Use **Open Anyway** once in Privacy & Security, or build it yourself from source.
@@ -193,7 +193,7 @@ You need the Xcode Command Line Tools. There are no third-party dependencies.
 **MacUtils Suite** é um app de barra de menus para Macs com Apple silicon que junta dezenas de utilitários num só lugar: monitor do sistema (CPU, GPU, memória, temperatura, rede, disco, bateria), encaixe de janelas, alternador de apps, botões do mouse com ações do sistema, histórico da área de transferência, capturas de tela com texto (OCR), extras do Finder, manter acordado, mixer de volume por app, Ilha Dinâmica no notch e muito mais.
 
 - **Instale só o que usar.** Cada recurso é instalado à parte. O que você não instalou não roda, não pede permissão e não gasta memória.
-- **Leve e nativo.** Feito em Swift, sem Electron. Fica entre 35 e 65 MB de memória num M4 Pro.
+- **Leve e nativo.** Feito em Swift, sem Electron. Fica entre 25 e 50 MB de memória num M4 Pro.
 - **Privado.** Sem conta, sem anúncios, sem rastreamento. Nada sai do seu Mac.
 - **Em português**, e em mais 14 idiomas.
 
