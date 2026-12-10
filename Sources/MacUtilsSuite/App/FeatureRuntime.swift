@@ -304,6 +304,7 @@ final class FeatureRuntime: ObservableObject {
         .finderCutPaste: { FinderCutPaste.shared.syncWithPreferences() },
         .finderRename: { FinderRenameService.shared.syncWithPreferences() },
         .finderNewFile: { FinderNewFileService.syncWithPreferences() },
+        .finderTweaks: { FinderTweaksService.syncWithPreferences() },
         .shelf: {
             ShelfService.shared.syncWithPreferences()
             NotchFileToolsService.shared.syncWithPreferences()

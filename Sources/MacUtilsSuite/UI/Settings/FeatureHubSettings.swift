@@ -1407,6 +1407,7 @@ extension AppFeature {
         case .finderCutPaste: return s.cutPasteName
         case .finderRename: return FeatureStrings.finderRename(language).hubTitle
         case .finderNewFile: return FeatureStrings.finderNewFile(language).title
+        case .finderTweaks: return FinderTweaksStrings.localized(language).hubTitle
         case .shelf: return s.shelfName
         case .urlCleaner: return s.urlCleanerName
         case .diskImageInstaller:
@@ -1496,6 +1497,7 @@ extension AppFeature {
         case .finderCutPaste: return hub.descFinderCutPaste
         case .finderRename: return FeatureStrings.finderRename(L10n.shared.language).hubDescription
         case .finderNewFile: return FeatureStrings.finderNewFile(L10n.shared.language).description
+        case .finderTweaks: return FinderTweaksStrings.localized(L10n.shared.language).hubDescription
         case .shelf: return hub.descShelf
         case .urlCleaner: return hub.descURLCleaner
         case .diskImageInstaller:

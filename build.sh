@@ -392,6 +392,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Core/ScratchpadStrings.swift
         Sources/MacUtilsSuite/Core/FinderRenameStrings.swift
         Sources/MacUtilsSuite/Core/FinderNewFileStrings.swift
+        Sources/MacUtilsSuite/Core/FinderTweaksStrings.swift
         Sources/MacUtilsSuite/Core/FinderNewFileSupport.swift
         Sources/FinderNewFileExtension/FinderNewFileExtension.swift
         Sources/MacUtilsSuite/Services/Finder/FinderNewFileCreator.swift

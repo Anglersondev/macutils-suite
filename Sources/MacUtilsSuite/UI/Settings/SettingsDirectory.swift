@@ -235,6 +235,16 @@ enum SettingsDirectory {
         return items
     }
 
+    /// Every switch on the Finder your way sections, so search finds each one.
+    private static func finderTweaksKeywords(_ language: AppLanguage) -> [String] {
+        let text = FinderTweaksStrings.localized(language)
+        return [text.hubTitle, text.windowSize, text.useCurrentWindow, text.sideBySide, text.newWindowsShow,
+                text.tabBar, text.foldersInTabs, text.pathBar, text.statusBar, text.fullPathInTitle,
+                text.viewStyle, text.groupBy, text.foldersFirst, text.foldersFirstDesktop,
+                text.showExtensions, text.showHidden, text.showLibrary, text.noExtensionWarning,
+                text.searchCurrentFolder, text.emptyTrash, text.noDSStore, text.restartButton]
+    }
+
     static func sections(_ s: Strings,
                          language: AppLanguage,
                          superKeySource: SuperKeySource = SuperKeyService.shared.source,
@@ -536,6 +546,7 @@ enum SettingsDirectory {
                                             finderNewFile.menuName, finderNewFile.fileName, finderNewFile.suffixLabel,
                                             finderNewFile.templateLabel]
                                             + FinderNewFileKind.allCases.map { $0.title(finderNewFile) }),
+                                         (.finderTweaks, finderTweaksKeywords(language)),
                                        ]),
                 SettingsDirectoryItem(page: .shelf, title: s.shelfName, icon: "tray.full",
                                       keywords: [s.shelfEnable, s.shelfShiftToggle, s.shelfDropZoneToggle, s.shelfEdgeToggle,
