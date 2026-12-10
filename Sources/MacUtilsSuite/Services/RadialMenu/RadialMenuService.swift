@@ -755,9 +755,9 @@ final class RadialMenuService: ObservableObject {
                 }
             }
         case .tool:
-            if let tool = item.tool { run(tool) }
+            if let tool = item.tool { Self.run(tool) }
         case .quickToggle:
-            if let action = item.quickToggle { run(action) }
+            if let action = item.quickToggle { Self.run(action) }
         case .windowLayout:
             if let action = item.windowLayoutAction { run(action) }
         case .submenu:
@@ -765,7 +765,8 @@ final class RadialMenuService: ObservableObject {
         }
     }
 
-    private func run(_ tool: RadialMenuTool) {
+    /// Shared with the mouse buttons, which can carry the same tools.
+    static func run(_ tool: RadialMenuTool) {
         guard tool.isRunnable() else { return }
         // The same beat the quick panel gives screen-touching tools, so the
         // wheel is really gone before anything captures or presents.
@@ -797,7 +798,8 @@ final class RadialMenuService: ObservableObject {
         appDelegate()?.openSettingsWindow()
     }
 
-    private func run(_ action: RadialMenuQuickToggle) {
+    /// Shared with the mouse buttons, which can carry the same toggles.
+    static func run(_ action: RadialMenuQuickToggle) {
         guard action.feature.isAvailable else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
             let toggles = QuickTogglesService.shared

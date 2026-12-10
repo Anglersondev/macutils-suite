@@ -337,6 +337,7 @@ def main():
                     for prefix in ["    private var content:", "    private var restartCard:",
                                    "    private var isSearching:", "    private var featureSearchField:"])
           + declaration(feature_hub, "    private var searchResults:").replace("private var", "@ViewBuilder var", 1)
+          + declaration(feature_hub, "    @ViewBuilder private var catalogGroups:").replace("private var", "var", 1)
           + declaration(feature_hub, "    private func groupTitle(").replace("private func", "func", 1)
           + "}\nextension FeatureHubLayoutTests {\n"
           + declaration("Sources/MacUtilsSuite/UI/Settings/SettingsCard.swift", "struct SettingsCard<")
@@ -1195,6 +1196,7 @@ def main():
           + declaration(directory, "struct SettingsSearchState:")
           + declaration(directory, "struct SettingsDirectoryItem:")
           + "enum SettingsDirectory {\n"
+          + declaration(directory, "    private static func finderTweaksKeywords(")
           + declaration(directory, "    static func sections(").replace("SuperKeyService.shared.source", ".capsLock")
           + declaration(directory, "    static func searchItems(").replace("SuperKeyService.shared.source", ".capsLock")
               .replace("state: SettingsSearchState = .current", "state: SettingsSearchState")
@@ -3110,6 +3112,7 @@ def main():
           + "static func restoreSleepBeforeRemoval() -> Bool { events.append(\"sleep\"); return sleepRestoreAllowed }\n"
           + "static func detachFanControl() -> Bool { events.append(\"fan\"); return detachAllowed }\n"
           + "static func detachLoginItem() { events.append(\"login\") }\n"
+          + "static func restoreSystemPreferences() {}\n"
           + "static func removePreferences() { events.append(\"preferences\") }\n"
           + "static func trashOwnBundleAndQuit() { events.append(\"trash\") }\n"
           + declaration(self_uninstall, "    private static func detachFromSystem()")

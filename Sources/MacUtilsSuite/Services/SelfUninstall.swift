@@ -206,7 +206,15 @@ enum SelfUninstall {
     private static func detachFromSystem() -> Bool {
         guard detachFanControl() else { return false }
         detachLoginItem()
+        restoreSystemPreferences()
         return true
+    }
+
+    /// Finder gets back every preference Finder your way changed, and the
+    /// screenshot thumbnail comes back as it was.
+    private static func restoreSystemPreferences() {
+        FinderTweaksService.shared.restoreOriginals()
+        SystemCaptureService.restoreOriginalThumbnail()
     }
 
     private static func detachFanControl() -> Bool {

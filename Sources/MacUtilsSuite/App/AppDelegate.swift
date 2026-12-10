@@ -214,6 +214,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
                     .middleClick, .windowMaximizer, .keyboardDebounce, .windowLayout,
                     .textSnippets, .brightness, .radialMenu, .mouseButtonShortcuts,
                     .mouseClickDebounce, .superKey, .keyRemap, .quitWindowProtection, .mixer, .musicBlock, .notch,
+                    .finderTweaks,
                 ])
             }
             .store(in: &cancellables)
@@ -442,7 +443,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         // screen edge and survives relaunches. An item the app took out of the
         // bar itself, for Dynamic Island or for metrics, is not missing either:
         // a rebuild would only hide it again, and Settings opens below.
-        if statusController?.mainItemHiddenByChoice != true, !iconIsOnScreen() {
+        // Hidden icons come back first; the app's own may be among them,
+        // and it is then moved, not missing.
+        let hiderRevealed = MenuBarHiderService.revealForReopen()
+        if !hiderRevealed, statusController?.mainItemHiddenByChoice != true, !iconIsOnScreen() {
             statusController?.recreateStatusItem()
         }
         // Decide on the next run-loop turn: a freshly rebuilt status item has no

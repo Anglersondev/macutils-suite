@@ -102,5 +102,10 @@
 	</array>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<!-- Standard controls keep the solid look of macOS 15 instead of
+	     the translucent one: lighter to draw and easier to read. Honored
+	     for apps built with the macOS 26 SDK, which build.sh pins. -->
+	<key>UIDesignRequiresCompatibility</key>
+	<true/>
 </dict>
 </plist>

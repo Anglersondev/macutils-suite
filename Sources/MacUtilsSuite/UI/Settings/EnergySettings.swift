@@ -68,6 +68,14 @@ struct EnergySettings: View {
                     bluetoothCard
                         .settingsSectionAnchor(.bluetoothSleep, cornerRadius: 16)
                 }
+                if (focus == nil || focus == .nightShift), AppFeature.nightShift.isAvailable {
+                    NightShiftSettingsCard()
+                        .settingsSectionAnchor(.nightShift, cornerRadius: 16)
+                }
+                if (focus == nil || focus == .displayResolution), AppFeature.displayResolution.isAvailable {
+                    DisplayResolutionSettingsCard()
+                        .settingsSectionAnchor(.displayResolution, cornerRadius: 16)
+                }
             }
             .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
@@ -106,6 +114,8 @@ struct EnergySettings: View {
         case .brightness: return FeatureStrings.brightness(l10n.language).pageTitle
         case .extraBrightness: return l10n.s.extraBrightnessName
         case .bluetoothSleep: return FeatureStrings.bluetoothSleep(l10n.language).pageTitle
+        case .nightShift: return NightShiftStrings.localized(l10n.language).title
+        case .displayResolution: return DisplayResolutionStrings.localized(l10n.language).title
         default: return l10n.s.tabEnergy
         }
     }
@@ -116,6 +126,8 @@ struct EnergySettings: View {
         case .brightness: return FeatureStrings.brightness(l10n.language).hubDescription
         case .extraBrightness: return FeatureStrings.hub(l10n.language).descExtraBrightness
         case .bluetoothSleep: return FeatureStrings.bluetoothSleep(l10n.language).hubDescription
+        case .nightShift: return NightShiftStrings.localized(l10n.language).hubDescription
+        case .displayResolution: return DisplayResolutionStrings.localized(l10n.language).hubDescription
         default: return FeatureStrings.settingsPages(l10n.language).energyDescription
         }
     }

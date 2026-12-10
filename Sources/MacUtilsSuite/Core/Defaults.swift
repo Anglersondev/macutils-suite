@@ -20,6 +20,24 @@ enum DefaultsKey {
     static let supportUpdateIntroVersion = "supportUpdateIntroVersion"
     static let updateHighlightsSeenVersion = "updateHighlightsSeenVersion"
     static let featureHubKeptFeatures = "featureHubKeptFeatures" // comma-joined AppFeature raw values
+    static let featureHubLayout = "featureHubLayout" // "list" or "cards" on the Features page
+    static let monitorMenuBarLayout = "monitorMenuBarLayout" // "list" or "cards" for the menu bar modules
+    static let finderWindowSizeEnabled = "finderWindowSizeEnabled"
+    static let finderWindowWidth = "finderWindowWidth"
+    static let finderWindowHeight = "finderWindowHeight"
+    static let finderWindowPlacement = "finderWindowPlacement" // "center" or "finder"
+    /// What each Finder preference held before Finder your way first changed
+    /// it, so uninstalling puts it back. Machine state, never exported.
+    static let finderTweaksOriginals = "finderTweaksOriginals"
+    static let menuBarHiderEnabled = "menuBarHiderEnabled"
+    static let menuBarHiderAutoHide = "menuBarHiderAutoHide"
+    static let menuBarHiderDelay = "menuBarHiderDelay" // seconds before hiding again
+    static let menuBarHiderStartHidden = "menuBarHiderStartHidden"
+    static let displayResolutionShowAll = "displayResolutionShowAll"
+    static let systemCapturesHideThumbnail = "systemCapturesHideThumbnail"
+    static let systemCapturesDismissAfter = "systemCapturesDismissAfter"
+    /// What the floating thumbnail held before the first change (machine state).
+    static let systemCapturesThumbnailOriginal = "systemCapturesThumbnailOriginal"
     static let brightnessUpdatePromptState = "brightnessUpdatePromptState"
     static let updateShowcaseIntroVersion = "updateShowcaseIntroVersion"
     static let updateShowcaseMediaOverride = "updateShowcaseMediaOverride"
@@ -1285,6 +1303,19 @@ enum Defaults {
     static let registeredDefaults: [String: Any] = [
         DefaultsKey.appearance: AppAppearance.fallback.rawValue,
         DefaultsKey.liquidGlassEnabled: false,
+        DefaultsKey.featureHubLayout: "list",
+        DefaultsKey.monitorMenuBarLayout: "list",
+        DefaultsKey.finderWindowSizeEnabled: false,
+        DefaultsKey.finderWindowWidth: 1100.0,
+        DefaultsKey.finderWindowHeight: 700.0,
+        DefaultsKey.finderWindowPlacement: "center",
+        DefaultsKey.menuBarHiderEnabled: false,
+        DefaultsKey.menuBarHiderAutoHide: false,
+        DefaultsKey.menuBarHiderDelay: 10,
+        DefaultsKey.menuBarHiderStartHidden: false,
+        DefaultsKey.displayResolutionShowAll: false,
+        DefaultsKey.systemCapturesHideThumbnail: true,
+        DefaultsKey.systemCapturesDismissAfter: 8,
         DefaultsKey.notchLiquidGlassEnabled: false,
         DefaultsKey.clamshellPreferred: false,
         DefaultsKey.dimScreenOnLidClose: false,

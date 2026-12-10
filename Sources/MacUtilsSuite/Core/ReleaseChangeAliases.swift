@@ -98,6 +98,11 @@ enum ReleaseChangeAliases {
         case .finderCutPaste: return ["cut & paste", "cut and paste", "cut files", "finder cut", "cut operations"]
         case .finderRename: return ["finder shortcuts", "rename shortcut", "renames selected files"]
         case .finderNewFile: return ["finder new file", "new file from finder", "new file context menu"]
+        case .finderTweaks: return ["finder your way", "finder window size", "finder tweaks"]
+        case .nightShift: return ["night shift", "blue light", "warmer screen"]
+        case .displayResolution: return ["screen resolution", "hidpi", "display resolution"]
+        case .menuBarHider: return ["hide menu bar icons", "menu bar hider", "hidden icons"]
+        case .menuBarControls: return ["menu bar controls", "controls in the menu bar"]
         case .shelf: return [.exact("Shelf"), .island("shelf"), "drop zone", "docked shelf", "temporary shelf",
             "on the shelf", "shelf files"]
         case .urlCleaner: return ["clean url", "url cleaner", "url cleaning"]
@@ -130,6 +135,7 @@ enum ReleaseChangeAliases {
         case .homebrew: return ["homebrew", "package management", "package manager", "package updates",
             "package jobs"]
         case .appUpdates: return ["app updates", "app update"]
+        case .systemCaptures: return ["supercharged screenshots", "screenshot panel", "after each screenshot"]
         case .screenshot: return ["screenshot", "screenshots", "screenshot editor", "screen capture",
             "screen captures", "recent captures", "window capture", .exact("Window captures"), "magnifier",
             "capture controls", "capture tool", "capture tools", "capture tool picker", "capture history",

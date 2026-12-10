@@ -4,6 +4,10 @@
 <dict>
     <key>Label</key>
     <string>dev.anglerson.macutilssuite.fan-control</string>
+    <key>AssociatedBundleIdentifiers</key>
+    <array>
+        <string>dev.anglerson.macutilssuite</string>
+    </array>
     <key>BundleProgram</key>
     <string>Contents/Library/LaunchServices/dev.anglerson.macutilssuite.fan-control</string>
     <key>MachServices</key>

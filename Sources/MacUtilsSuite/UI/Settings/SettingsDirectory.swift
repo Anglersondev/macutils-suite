@@ -235,6 +235,16 @@ enum SettingsDirectory {
         return items
     }
 
+    /// Every switch on the Finder your way sections, so search finds each one.
+    private static func finderTweaksKeywords(_ language: AppLanguage) -> [String] {
+        let text = FinderTweaksStrings.localized(language)
+        return [text.hubTitle, text.windowSize, text.useCurrentWindow, text.sideBySide, text.newWindowsShow,
+                text.tabBar, text.foldersInTabs, text.pathBar, text.statusBar, text.fullPathInTitle,
+                text.viewStyle, text.groupBy, text.foldersFirst, text.foldersFirstDesktop,
+                text.showExtensions, text.showHidden, text.showLibrary, text.noExtensionWarning,
+                text.searchCurrentFolder, text.emptyTrash, text.noDSStore, text.restartButton]
+    }
+
     static func sections(_ s: Strings,
                          language: AppLanguage,
                          superKeySource: SuperKeySource = SuperKeyService.shared.source,
@@ -245,6 +255,10 @@ enum SettingsDirectory {
         let quitProtection = FeatureStrings.quitProtection(language)
         let brightness = FeatureStrings.brightness(language)
         let bluetooth = FeatureStrings.bluetoothSleep(language)
+        let nightShift = NightShiftStrings.localized(language)
+        let resolution = DisplayResolutionStrings.localized(language)
+        let hider = MenuBarHiderStrings.localized(language)
+        let controls = MenuBarControlsStrings.localized(language)
         let barStyle = FeatureStrings.menuBarAppearance(language)
         let previews = FeatureStrings.windowPreviewExclusions(language)
         let notch = FeatureStrings.notch(language)
@@ -342,6 +356,10 @@ enum SettingsDirectory {
                                         (.mixer, [s.mixerSection]),
                                         (.soundOutputSwitcher, [s.soundOutputSwitcherTitle]),
                                         (.audioPriority, [s.audioPrioritySection]),
+                                        (.menuBarHider, [hider.title, hider.enable, hider.autoHide, hider.delay,
+                                                         hider.startHidden]),
+                                        (.menuBarControls, [controls.title, controls.keepAwake, controls.mic,
+                                                            controls.volume, controls.brightness]),
                                         (.keepAwake, [s.globalHotkeySection, s.hotkeyToggle]),
                                        ]),
                 // Searching any feature name lands here even when the feature
@@ -371,6 +389,8 @@ enum SettingsDirectory {
                                         (.brightness, [brightness.pageTitle, brightness.enable]),
                                         (.extraBrightness, [s.extraBrightnessName]),
                                         (.bluetoothSleep, [bluetooth.pageTitle]),
+                                        (.nightShift, [nightShift.title, nightShift.toggle, nightShift.strength]),
+                                        (.displayResolution, [resolution.title, resolution.hidpi, resolution.showAll]),
                                        ], terms: [
                                         .init([s.dimScreenOnLidCloseTitle], feature: .keepAwake,
                                               when: state.on(DefaultsKey.clamshellPreferred)),
@@ -536,6 +556,7 @@ enum SettingsDirectory {
                                             finderNewFile.menuName, finderNewFile.fileName, finderNewFile.suffixLabel,
                                             finderNewFile.templateLabel]
                                             + FinderNewFileKind.allCases.map { $0.title(finderNewFile) }),
+                                         (.finderTweaks, finderTweaksKeywords(language)),
                                        ]),
                 SettingsDirectoryItem(page: .shelf, title: s.shelfName, icon: "tray.full",
                                       keywords: [s.shelfEnable, s.shelfShiftToggle, s.shelfDropZoneToggle, s.shelfEdgeToggle,

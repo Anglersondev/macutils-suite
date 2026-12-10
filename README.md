@@ -1,81 +1,152 @@
+<div align="center">
+
+<img src="Resources/Brand/AppIcon-Default.png" width="128" height="128" alt="MacUtils Suite icon">
+
 # MacUtils Suite
 
-**The all-in-one menu bar toolkit for Apple silicon Macs.** System monitor, fan control, window manager, app switcher, clipboard history, mouse and keyboard remapping, screenshots, screen recording and 80+ more tools in one native app. Install only the tools you use: everything else stays off and costs nothing.
+**The all-in-one menu bar app for Apple silicon Macs.**<br>
+System monitor, window snapping, app switcher, mouse buttons, clipboard history, screenshots,<br>
+Finder tweaks, keep awake and 80+ more tools in one light, native app.
+Install only what you use.
 
-- **Light.** About 25 MB of memory at rest and 0% CPU when idle. A tool you did not install runs no code.
-- **Native.** Swift, SwiftUI and AppKit. No Electron, no web views, no background agents you did not ask for.
-- **Private.** No account, no ads, no analytics. Your data stays on your Mac.
-- **Free and open source.** GPL-3.0.
+[![Download](https://img.shields.io/github/v/release/Anglersondev/macutils-suite?label=Download&style=for-the-badge&color=2f6fde)](https://github.com/Anglersondev/macutils-suite/releases/latest)
+
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
+![Apple silicon](https://img.shields.io/badge/Apple%20silicon-M1%E2%80%93M4-111)
+![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-F05138?logo=swift&logoColor=white)
+![License](https://img.shields.io/badge/license-GPL--3.0-2f6fde)
+![Languages](https://img.shields.io/badge/languages-15-4a4a4a)
+
+[Download](#install) · [Features](#features) · [Screenshots](#screenshots) · [Permissions](#permissions-and-privacy) · [FAQ](#faq) · [Português](#em-português)
+
+<img src="docs/screenshots/01-features-list.png" width="860" alt="MacUtils Suite Settings, Features page, list of installable tools">
+
+</div>
+
+## Why MacUtils Suite
+
+Most Macs end up with ten small menu bar apps: one for the CPU temperature, one for window snapping, one for the clipboard, one for the mouse, one to keep the screen on. Each one is another process, another updater, another icon.
+
+MacUtils Suite puts all of those jobs in **one native app** and lets you **install each tool separately**. A tool you did not install runs no code, asks for no permission and uses no memory. Start with a ready-made pack or pick tools one by one, and remove any of them later with one click.
+
+- **Light.** Swift, SwiftUI and AppKit. No Electron, no web views, no background agents you did not ask for. Measured on an M4 Pro: 25 to 50 MB of memory and under 2% of one core with the monitor on.
+- **Plain language.** Settings read like instructions, not like a developer console. `mds_stores` reads as "Spotlight indexing".
+- **Private.** No account, no ads, no analytics, no telemetry. The only network call is the update check against this repository's releases.
+- **Free and open source.** GPL-3.0. Build it yourself in one command.
 - **15 languages.** English, Português (Brasil), Español, Deutsch, Français, Italiano, Türkçe, Русский, Українська, Slovenčina, 日本語, 한국어, 简体中文, 繁體中文 (台灣), 繁體中文 (香港).
 
-Requires an Apple silicon Mac (M1 or later) with macOS 14 Sonoma or later.
+## Screenshots
 
-## Install
+| | |
+| --- | --- |
+| <img src="docs/screenshots/03-menu-panel.png" alt="Menu bar panel with CPU, GPU, memory, network and disk readings"> | <img src="docs/screenshots/05-monitor-settings.png" alt="Monitor settings: choose what the menu bar shows"> |
+| **Menu bar panel.** CPU, GPU, memory, network, disk and power at a glance, with history graphs. | **Monitor settings.** Pick the readings for the menu bar, their order and their style. |
+| <img src="docs/screenshots/06-mouse-buttons.png" alt="Mouse buttons settings with the list of system actions"> | <img src="docs/screenshots/02-features-cards.png" alt="Features page in cards view"> |
+| **Mouse buttons.** Give any button a shortcut or a system action, such as Show Desktop or Mission Control. | **Features.** List or cards, filter by category, install and remove tools with one click. |
+| <img src="docs/screenshots/07-window-layout.png" alt="Window snapping and layout settings"> | <img src="docs/screenshots/04-menubar.png" alt="Live readings in the macOS menu bar"> |
+| **Window snapping.** Halves, thirds, quarters and custom layouts by shortcut, edge drag or gesture. | **Menu bar readings.** As values or bars, together or as separate items. |
 
-1. Download the latest `MacUtilsSuite-<version>.dmg` from [Releases](../../releases/latest).
-2. Open it and drag **MacUtils Suite** to **Applications**.
-3. Open the app. On first launch macOS may ask you to confirm in **System Settings › Privacy & Security › Open Anyway**.
-4. Pick a starter pack or choose your tools one by one in **Settings › Features**.
+## Features
 
-The app updates itself from this repository's releases.
-
-## What is inside
-
-Every item below is a separate feature you can install, switch off or remove at any time.
+Every item below is a separate tool you can install, switch off or remove at any time in **Settings › Features**.
 
 ### System monitor
 
 - **CPU, GPU, memory, network, disk and power** in the menu bar and in a compact panel, with history graphs.
-- **CPU temperature done right**: the average of the CPU sensors by default, the hottest sensor for alerts, and a selector if you prefer the peak. A full list of every temperature sensor is one click away.
-- **Fan control** with automatic curves, a maximum cooling button and a protected helper that always hands the fans back to macOS.
-- **Process list in plain language**: `mds_stores` reads as "Spotlight indexing", with a line on what it does and whether a high reading is expected.
-- **Connected devices** at a glance, with battery levels when a device reports them.
+- **Menu bar modules you arrange.** Add, remove and reorder 15 modules as a list or as cards, and hide the app's own icon if you only want the modules.
+- **CPU temperature done right.** The average of the CPU sensors by default, the hottest sensor for alerts, and a selector if you prefer the peak. Every temperature sensor is listed one click away.
+- **Memory** used, app memory and pressure, with a colored pressure dot in the menu bar.
+- **Alerts** when CPU load stays high, the CPU or battery runs hot, memory pressure climbs or the battery runs low.
+- **Fan control** (beta) with automatic curves, a maximum cooling button and a helper that always hands the fans back to macOS.
+- **Process list that explains itself.** Each system process has a line on what it does and whether a high reading is expected.
+- **Battery, power and charging**, battery of your mouse, keyboard and headphones, and connected devices.
 
 ### Windows and Dock
 
-- **App and window switcher** (Alt-Tab style) with live previews.
-- **Dock previews** and click-to-minimize on Dock icons.
-- **Window snapping and layouts** by shortcut, by dragging to screen edges or by gesture.
-- **Window maximizer**, automatic quit for apps with no windows, and fixed order for Spaces.
+- **App and window switcher** with live previews, an Alt-Tab style replacement for ⌘Tab.
+- **Window snapping and layouts** by shortcut, by dragging to a screen edge or by gesture, then fine-tune them by dragging.
+- **Dock previews** when you hover an icon, and **click a Dock icon to minimize** or cycle its windows.
+- **Green button maximizes** instead of entering full screen.
+- **Quit apps when their last window closes**, and a fixed order for Spaces.
+- **Hide menu bar icons** behind an arrow, with optional auto-hide, and **menu bar controls**: Keep awake, microphone, Night Shift, volume, brightness and quick toggles, each with its own icon.
 
 ### Mouse and keyboard
 
-- **Mouse button shortcuts**: give any button or side wheel a shortcut. It also recognises side buttons that a mouse sends as keys or media commands, which most tools cannot see.
-- **Key remapping**: turn any key into another key or shortcut. Press the key, press what it should become, done.
-- **Scroll tools**: reverse the mouse wheel without touching the trackpad, smooth scrolling, linear scrolling, scroll speed, horizontal scroll and scroll to zoom.
-- **Pointer tools**: acceleration off, back and forward on the side buttons, three finger middle click, focus follows mouse, per-app exceptions.
-- **Super Key**: turn Caps Lock or a right modifier into a hyper key.
-- **Text snippets**, key and click debounce for worn switches, and protection against quitting by accident with ⌘Q.
+- **Mouse button actions.** Give any button or side wheel a keyboard shortcut or pick a system action from a list: Show Desktop, Mission Control, Launchpad, switch Spaces, Spotlight, lock screen, screenshots, media keys, browser tabs, window layouts, open an app or a website. It also recognises side buttons that a mouse sends as keys or media commands, which most tools cannot see.
+- **Reverse the mouse wheel** without touching the trackpad direction, **smooth scrolling**, linear scrolling, scroll speed, horizontal scroll and scroll to zoom.
+- **Pointer tools.** Acceleration off, back and forward on the side buttons, three finger middle click, focus follows mouse, per-app exceptions.
+- **Key remapping.** Press a key, press what it should become, done.
+- **Super Key.** Caps Lock or a right modifier becomes a hyper key.
+- **Text snippets**, debounce for worn mouse switches and double key presses, and protection against quitting by accident with ⌘Q.
 
 ### Clipboard and files
 
-- **Clipboard history** kept on your Mac, with search, and paste as plain text.
-- **Finder extras**: cut and paste files, rename with Return, New File in the context menu.
-- **Shelf**: drop files on the menu bar to hold them. A **link cleaner** strips tracking junk from copied links, and a disk image installer puts apps in place for you.
+- **Clipboard history** stored on your Mac, with search, and **paste as plain text**.
+- **Finder extras.** Cut and paste files, rename with Return, **New File** in the right-click menu.
+- **Finder your way.** A fixed size for new Finder windows, tabs, path bar, status bar, default view, folders first, hidden files and more. Everything goes back as it was on uninstall.
+- **Shelf.** Drop files on the menu bar to hold them while you move between apps.
+- **Link cleaner** that strips tracking parameters from copied links, and a **disk image installer** that puts apps in place for you.
 
 ### Sound
 
-- **Per-app volume mixer**, output switcher, device priority, a global microphone mute and a block for music apps that open on their own.
+- **Per-app volume mixer** with pinning and custom order.
+- **Output switcher** by shortcut, **preferred device priority**, a **global microphone mute** and a **block for music apps** that open on their own.
 
 ### Energy and display
 
-- **Keep awake**, brightness for external monitors, extra brightness on XDR displays and Bluetooth off during sleep.
+- **Keep awake.** Keep the Mac and the screen on for a set time, until a time of day, or automatically while charging, with an external display or while chosen apps run.
+- **Brightness for external monitors** and **extra brightness** on XDR displays.
+- **Bluetooth off during sleep.**
+- **Night Shift** on or off and its warmth, from Settings or the panel.
+- **Screen resolution** with the HiDPI modes System Settings hides. A new mode goes back on its own after 15 seconds unless you keep it.
 
 ### Tools
 
-- **Screenshots** with annotation, scrolling capture, OCR and a colour picker.
-- **Screen recorder** with GIF and video export.
+- **Screenshots** with annotation, scrolling capture, **text recognition (OCR)** and QR codes.
+- **Mac screenshots, supercharged.** Keep using ⌘⇧3, ⌘⇧4 and ⌘⇧5. After each capture a small panel lets you drag, copy, copy the text, edit, pin, AirDrop or delete it. Recordings get trim, GIF and export.
+- **Screen recorder** with GIF and video export, and **media tools** to compress videos, images and GIFs.
 - **Command bar**, quick launcher, radial menu, quick toggles and a scratchpad.
-- **Cleaner** and **app uninstaller** that also removes leftovers.
-- **Homebrew** and app update manager, port manager, process killer, cleaning mode for wiping the keyboard, camera preview, media tools and wallpaper.
+- **Cleaner** for caches and junk, and an **app uninstaller** that also removes leftovers.
+- **Homebrew** and app update manager, port manager, process killer, colour picker, camera preview, wallpaper and a cleaning mode that locks the keyboard and screen while you wipe them.
 
-### Notch
+### Dynamic Island for the notch
 
-- A **Dynamic Island for the Mac notch**: now playing with lyrics and queue, calendar, timers, notifications, downloads, live equalizer, gestures and more.
+- A **Dynamic Island for the MacBook notch**: now playing with lyrics and queue, calendar, timers, notifications, downloads, live equalizer, gestures and more.
 
-## Permissions
+## One app instead of many
 
-MacUtils Suite asks for a permission only when a tool you installed needs it, and tells you which tool is asking. See [docs/PERMISSIONS.md](docs/PERMISSIONS.md) and [docs/PRIVACY.md](docs/PRIVACY.md).
+MacUtils Suite does the everyday job of these single-purpose apps. They are great apps; this is for people who want one place and one update.
+
+| Job | Often done with |
+| --- | --- |
+| Menu bar system monitor, temperatures, fans | Stats, iStat Menus, Macs Fan Control |
+| Window snapping and layouts | Rectangle, Magnet |
+| App and window switcher | AltTab |
+| Mouse buttons, reverse scroll, smooth scroll | Mos, LinearMouse, SteerMouse |
+| Clipboard history | Maccy, Paste |
+| Keep awake | Amphetamine, Caffeine |
+| External monitor brightness | MonitorControl |
+| Per-app volume | SoundSource, Background Music |
+| Screenshots with annotation and OCR | CleanShot X, TextSniper |
+| App uninstaller and cleaner | AppCleaner |
+| Notch Dynamic Island | NotchNook |
+
+Names belong to their owners. MacUtils Suite is not affiliated with any of them.
+
+## Install
+
+1. Download the latest `MacUtilsSuite-<version>.dmg` from **[Releases](https://github.com/Anglersondev/macutils-suite/releases/latest)**.
+2. Open it and drag **MacUtils Suite** to **Applications**.
+3. Open the app. The first time, macOS may ask you to confirm in **System Settings › Privacy & Security › Open Anyway**.
+4. Pick a starter pack or choose tools one by one in **Settings › Features**.
+
+The app updates itself from this repository's releases.
+
+**Requirements:** a Mac with Apple silicon (M1 or later) and macOS 14 Sonoma or later. Intel Macs are not supported.
+
+## Permissions and privacy
+
+MacUtils Suite asks for a permission only when a tool you installed needs it. Installing such a tool opens the macOS prompt right away and the app notices as soon as you allow it, no restart needed.
 
 | Permission | Used by |
 | --- | --- |
@@ -84,7 +155,29 @@ MacUtils Suite asks for a permission only when a tool you installed needs it, an
 | Screen Recording | Screenshots, recorder, window previews |
 | Full Disk Access | Cleaner and uninstaller |
 
-Trouble with a permission or a tool? See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+Nothing leaves your Mac. Details in [docs/PERMISSIONS.md](docs/PERMISSIONS.md) and [docs/PRIVACY.md](docs/PRIVACY.md).
+
+## FAQ
+
+**Does installing more tools make the app heavier?**
+A little, and only for what you install. Each tool loads when you install it and unloads when you remove it. The monitor samples only the readings you show in the menu bar, an open panel or an alert.
+
+**Will it slow down my Mac?**
+No. With the monitor refreshing every 2 seconds the app stays under 2% of one core and around 25 to 50 MB of memory on an M4 Pro.
+
+**Why does macOS say the app is from an unidentified developer?**
+Releases are signed but not notarized by Apple yet. Use **Open Anyway** once in Privacy & Security, or build it yourself from source.
+
+**How do I uninstall it?**
+**Settings › Advanced › Uninstall**, or run `./Tools/uninstall.sh`. Both remove the app, its helper and its settings.
+
+**Something does not work.**
+See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) or open an issue.
+
+## Coming next
+
+- **Scrolling screenshot** as its own install.
+- **CPU and GPU stacked** in one menu bar module, and more memory formats.
 
 ## Build from source
 
@@ -98,10 +191,23 @@ Trouble with a permission or a tool? See [docs/TROUBLESHOOTING.md](docs/TROUBLES
 
 You need the Xcode Command Line Tools. There are no third-party dependencies.
 
-## Uninstall
+## Em português
 
-Use **Settings › Advanced › Uninstall**, or run `./Tools/uninstall.sh`. Both remove the app, its helper and its settings.
+**MacUtils Suite** é um app de barra de menus para Macs com Apple silicon que junta dezenas de utilitários num só lugar: monitor do sistema (CPU, GPU, memória, temperatura, rede, disco, bateria), encaixe de janelas, alternador de apps, botões do mouse com ações do sistema, histórico da área de transferência, capturas de tela com texto (OCR), extras do Finder, manter acordado, mixer de volume por app, Ilha Dinâmica no notch e muito mais.
+
+- **Instale só o que usar.** Cada recurso é instalado à parte. O que você não instalou não roda, não pede permissão e não gasta memória.
+- **Leve e nativo.** Feito em Swift, sem Electron. Fica entre 25 e 50 MB de memória num M4 Pro.
+- **Privado.** Sem conta, sem anúncios, sem rastreamento. Nada sai do seu Mac.
+- **Em português**, e em mais 14 idiomas.
+
+**Como instalar:** baixe o `.dmg` em [Releases](https://github.com/Anglersondev/macutils-suite/releases/latest), arraste para Aplicativos e abra. Na primeira vez, confirme em **Ajustes do Sistema › Privacidade e Segurança › Abrir Mesmo Assim**. Requer Mac com Apple silicon (M1 ou mais novo) e macOS 14 ou mais novo.
+
+## Contributing
+
+Bug reports, translations and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [SUPPORT.md](SUPPORT.md).
 
 ## License
 
-GPL-3.0-or-later. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+GPL-3.0-or-later. See [LICENSE](LICENSE). MacUtils Suite builds on Vorssaint Utils by Vorssaint and includes other open source work credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+<sub>Keywords: macOS menu bar app, Mac system monitor, CPU temperature Mac, Apple silicon utilities, window manager for Mac, window snapping, Alt-Tab for Mac, mouse button remapping Mac, reverse mouse scroll, smooth scrolling Mac, clipboard manager Mac, screenshot OCR Mac, keep Mac awake, per-app volume Mac, Finder cut and paste, Dynamic Island Mac notch.</sub>

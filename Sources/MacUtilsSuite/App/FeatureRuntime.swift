@@ -247,6 +247,8 @@ final class FeatureRuntime: ObservableObject {
         revision += 1
         if AppFeature.commandBar.isAvailable { CommandBarService.shared.noteHubChange() }
         if AppFeature.notch.isAvailable { NotchService.shared.syncWithPreferences() }
+        // A control leaves the menu bar with the feature behind it.
+        if MenuBarControlsService.isLoaded { MenuBarControlsService.shared.syncWithPreferences() }
     }
 
     /// What each feature must re-evaluate when its availability (or a
@@ -304,6 +306,10 @@ final class FeatureRuntime: ObservableObject {
         .finderCutPaste: { FinderCutPaste.shared.syncWithPreferences() },
         .finderRename: { FinderRenameService.shared.syncWithPreferences() },
         .finderNewFile: { FinderNewFileService.syncWithPreferences() },
+        .finderTweaks: { FinderTweaksService.syncWithPreferences() },
+        .menuBarHider: { MenuBarHiderService.syncWithPreferences() },
+        .systemCaptures: { SystemCaptureService.shared.syncWithPreferences() },
+        .menuBarControls: { MenuBarControlsService.shared.syncWithPreferences() },
         .shelf: {
             ShelfService.shared.syncWithPreferences()
             NotchFileToolsService.shared.syncWithPreferences()

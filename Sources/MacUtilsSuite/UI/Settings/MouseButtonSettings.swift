@@ -6,8 +6,9 @@ import AppKit
 import SwiftUI
 
 /// Settings > Mouse > Mouse button shortcuts: the switch, one row per mapped
-/// button with its recorded combination, and a capture flow that asks for a
-/// real press instead of making the user guess button numbers. The Spaces and
+/// button with the action it runs, picked from a list of Mac actions or
+/// recorded as a combination, and a capture flow that asks for a real press
+/// instead of making the user guess button numbers. The Spaces and
 /// Mission Control drag (issue #1012) lives at the bottom of the same card,
 /// because it hands a button a job the same way and borrows the same capture.
 struct MouseButtonShortcutsSection: View {
@@ -21,17 +22,14 @@ struct MouseButtonShortcutsSection: View {
 
     @State private var mappings = MouseButtonShortcutSupport.decode(
         UserDefaults.standard.dictionary(forKey: DefaultsKey.mouseButtonShortcuts) as? [String: String])
-    /// A button that was just captured and is waiting for its first key
-    /// combination. Nothing persists until the combination lands, so backing
-    /// out leaves no half-made row behind.
+    /// A button that was just captured and is waiting for its first action.
+    /// Nothing persists until an action is chosen, so backing out leaves no
+    /// half-made row behind.
     @State private var pendingButton: Int64?
     @State private var capturing = false
     @State private var captureFeedback: String?
-    @State private var recordingButton: Int64?
-    /// The recorder's complaint and the row it belongs to; it stays visible
-    /// until that row records again, the same way the shortcut rows behave.
-    @State private var recordError: String?
-    @State private var recordErrorButton: Int64?
+    /// The row whose action list is open.
+    @State private var pickerButton: Int64?
     @State private var spacesCapturing = false
     @State private var spacesFeedback: String?
     /// Neither permission below has a notification to watch, so both are
@@ -40,6 +38,7 @@ struct MouseButtonShortcutsSection: View {
     @State private var keyPressesBlocked = MouseHIDButtonService.keyPressesBlocked
 
     private var text: MouseButtonFeatureStrings { FeatureStrings.mouseButtons(l10n.language) }
+    private var actionText: MouseActionStrings { .localized(l10n.language) }
     private var hidText: MouseHIDStrings { .localized(l10n.language) }
 
     /// A side button the mouse sends as a key has no button number to count,
@@ -76,10 +75,10 @@ struct MouseButtonShortcutsSection: View {
                             .foregroundStyle(.secondary)
                     }
                     ForEach(MouseButtonShortcutSupport.sortedButtons(mappings), id: \.self) { button in
-                        mappingRow(button, shortcut: mappings[button])
+                        mappingRow(button, action: mappings[button])
                     }
                     if let pendingButton {
-                        mappingRow(pendingButton, shortcut: nil)
+                        mappingRow(pendingButton, action: nil)
                     }
                     captureRow
                 }
@@ -148,23 +147,44 @@ struct MouseButtonShortcutsSection: View {
 
     // MARK: - Rows
 
-    private func mappingRow(_ button: Int64, shortcut: GlobalShortcut?) -> some View {
+    private func mappingRow(_ button: Int64, action: MouseButtonAction?) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 8) {
                 Text(inputName(button))
                 Spacer()
-                ShortcutRecorderButton(shortcut: shortcut ?? GlobalShortcut.keepAwakeDefault,
-                                       isEnabled: true,
-                                       waitingTitle: l10n.s.shortcutPressKeys,
-                                       emptyTitle: shortcut == nil ? text.setShortcutButton : nil,
-                                       notCapturedAction: { setRecordError(l10n.s.shortcutNotCaptured, button) },
-                                       recordingChanged: { recording in
-                                           recordingButton = recording ? button : nil
-                                           if recording { setRecordError(nil, button) }
-                                       },
-                                       invalidAction: { setRecordError(l10n.s.shortcutInvalid, button) },
-                                       captureAction: { save(button: button, shortcut: $0) })
-                    .frame(width: 108)
+                Button {
+                    pickerButton = button
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: action?.symbolName ?? "plus.circle")
+                            .accessibilityHidden(true)
+                        Text(action?.title(actionText, language: l10n.language) ?? actionText.chooseAction)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(maxWidth: 210, alignment: .leading)
+                }
+                .help(String(format: actionText.pickerTitleFormat, inputName(button)))
+                .popover(isPresented: pickerBinding(for: button), arrowEdge: .bottom) {
+                    MouseButtonActionPicker(
+                        buttonName: inputName(button),
+                        current: action,
+                        recordTitle: text.setShortcutButton,
+                        choose: { chosen in
+                            pickerButton = nil
+                            save(button: button, action: chosen)
+                        },
+                        chooseApp: {
+                            pickerButton = nil
+                            MouseButtonAppChooser.choose(prompt: actionText.chooseAppPrompt) { path in
+                                save(button: button, action: .openApp(path: path))
+                            }
+                        })
+                }
                 Button {
                     remove(button)
                 } label: {
@@ -176,21 +196,29 @@ struct MouseButtonShortcutsSection: View {
                 .help(text.removeButton)
                 .accessibilityLabel(text.removeButton)
             }
-            if let recordError, recordErrorButton == button {
-                Text(recordError)
+            if let action, !action.isReady {
+                Text(actionText.unavailableNote)
                     .font(.caption)
                     .foregroundStyle(.orange)
-            } else if recordingButton == button {
-                Text(ShortcutRecordingCaption.text(l10n.s, canClear: false))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            if shortcut != nil, RadialMenuSupport.claimsMouseButton(button) {
+            if action != nil, RadialMenuSupport.claimsMouseButton(button) {
                 Text(text.rowWheelNote)
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
         }
+    }
+
+    private func pickerBinding(for button: Int64) -> Binding<Bool> {
+        Binding(get: { pickerButton == button },
+                set: { open in
+                    if open {
+                        pickerButton = button
+                    } else if pickerButton == button {
+                        pickerButton = nil
+                    }
+                })
     }
 
     @ViewBuilder
@@ -362,8 +390,9 @@ struct MouseButtonShortcutsSection: View {
             captureFeedback = text.captureExists
         } else {
             pendingButton = seen
-            recordError = nil
             stopCapture()
+            // The list opens on the new row once that row exists.
+            DispatchQueue.main.async { pickerButton = seen }
         }
     }
 
@@ -405,20 +434,14 @@ struct MouseButtonShortcutsSection: View {
 
     // MARK: - Persistence
 
-    private func setRecordError(_ message: String?, _ button: Int64) {
-        recordError = message
-        recordErrorButton = message == nil ? nil : button
-    }
-
-    private func save(button: Int64, shortcut: GlobalShortcut) {
-        mappings[button] = shortcut
+    private func save(button: Int64, action: MouseButtonAction) {
+        mappings[button] = action
         if pendingButton == button { pendingButton = nil }
-        setRecordError(nil, button)
         persist()
     }
 
     private func remove(_ button: Int64) {
-        if recordErrorButton == button { setRecordError(nil, button) }
+        if pickerButton == button { pickerButton = nil }
         if pendingButton == button {
             pendingButton = nil
             return

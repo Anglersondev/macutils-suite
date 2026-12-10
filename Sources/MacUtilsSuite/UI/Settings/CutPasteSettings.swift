@@ -139,6 +139,10 @@ struct CutPasteSettings: View {
                 FinderNewFileSettings()
             }
 
+            if AppFeature.finderTweaks.isAvailable {
+                FinderTweaksSettings()
+            }
+
             if needsAccessibility, !permissions.accessibility {
                 Section(l10n.s.permissionRequired) {
                     PermissionRow(kind: .accessibility)

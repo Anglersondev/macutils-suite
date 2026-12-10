@@ -1887,6 +1887,7 @@ enum PointerInputFeatureTests {
                "tap recovery keeps custody only for extra buttons still physically held")
 
         let buttonCombo = GlobalShortcut(keyCode: 0, modifiers: [.command, .shift])
+        let buttonAction = MouseButtonAction.shortcut(buttonCombo)
         let decodedButtons = MouseButtonShortcutSupport.decode([
             "3": buttonCombo.storageValue,
             "4": "command:11",
@@ -1897,20 +1898,55 @@ enum PointerInputFeatureTests {
             "5": "garbage",
             "6": ":48",
         ])
-        suite.expect(decodedButtons.count == 3 && decodedButtons[3] == buttonCombo && decodedButtons[4] != nil
+        suite.expect(decodedButtons.count == 3 && decodedButtons[3] == buttonAction && decodedButtons[4] != nil
                 && decodedButtons[MouseButtonShortcutSupport.sideWheelLeftInput] != nil,
                "decoding keeps valid button and side-wheel mappings and drops everything else")
         suite.expect(MouseButtonShortcutSupport.decode(MouseButtonShortcutSupport.encode(decodedButtons))
                 == decodedButtons,
                "mappings round-trip through their stored form")
+        let storedActions = MouseButtonShortcutSupport.decode([
+            "3": "system:showDesktop",
+            "4": "layout:leftHalf",
+            "5": "tool:screenOCR",
+            "6": "toggle:darkMode",
+            "7": "app:/System/Applications/Calculator.app",
+            "8": "url:https://example.com/page",
+            "9": "system:noSuchAction",
+            "10": "app:relative/Calculator.app",
+            "11": "url:not a site",
+            "12": "layout:",
+        ])
+        suite.expect(storedActions == [
+            3: .system(.showDesktop),
+            4: .windowLayout(.leftHalf),
+            5: .tool(.screenOCR),
+            6: .quickToggle(.darkMode),
+            7: .openApp(path: "/System/Applications/Calculator.app"),
+            8: .openURL("https://example.com/page"),
+        ], "every action kind decodes, and unknown or unsafe stored actions are dropped")
+        suite.expect(MouseButtonShortcutSupport.decode(MouseButtonShortcutSupport.encode(storedActions)) == storedActions,
+               "every action kind round-trips through its stored form")
+        suite.expect(MouseButtonAction.webAddress("example.com") == "https://example.com"
+                && MouseButtonAction.webAddress("http://localhost:8080/x") == "http://localhost:8080/x"
+                && MouseButtonAction.webAddress("ftp://example.com") == nil
+                && MouseButtonAction.webAddress("javascript:alert(1)") == nil
+                && MouseButtonAction.webAddress("no dot") == nil
+                && MouseButtonAction.webAddress("") == nil,
+               "only plain web addresses become open-a-site actions, with https added when missing")
+        suite.expect(MouseSystemAction.allCases.allSatisfy { MouseButtonAction(storageValue: MouseButtonAction.system($0).storageValue) == .system($0) },
+               "every system action survives its stored form")
+        suite.expect(MouseButtonShortcutSupport.firesShortcut(for: 3, isAvailable: true, isEnabled: true,
+                                                        mappings: [3: .system(.missionControl)],
+                                                        claimedByWheel: { _ in false }) == .system(.missionControl),
+               "a system action fires like a recorded shortcut")
         suite.expect(MouseButtonShortcutSupport.decode(nil).isEmpty,
                "no stored mappings decode to none")
         suite.expect(MouseButtonShortcutSupport.sortedButtons([
-            5: buttonCombo,
-            MouseButtonShortcutSupport.sideWheelRightInput: buttonCombo,
-            MouseButtonShortcutSupport.sideWheelLeftInput: buttonCombo,
-            3: buttonCombo,
-            12: buttonCombo,
+            5: buttonAction,
+            MouseButtonShortcutSupport.sideWheelRightInput: buttonAction,
+            MouseButtonShortcutSupport.sideWheelLeftInput: buttonAction,
+            3: buttonAction,
+            12: buttonAction,
         ]) == [MouseButtonShortcutSupport.sideWheelLeftInput,
                MouseButtonShortcutSupport.sideWheelRightInput, 3, 5, 12],
                "settings rows keep side-wheel directions together before numbered buttons")
@@ -1958,21 +1994,21 @@ enum PointerInputFeatureTests {
                "stopping the tap clears the side-wheel gesture state")
 
         suite.expect(MouseButtonShortcutSupport.firesShortcut(for: 3, isAvailable: true, isEnabled: true,
-                                                        mappings: [3: buttonCombo],
-                                                        claimedByWheel: { _ in false }) == buttonCombo,
+                                                        mappings: [3: buttonAction],
+                                                        claimedByWheel: { _ in false }) == buttonAction,
                "an available, enabled mapping fires its combination")
         suite.expect(MouseButtonShortcutSupport.firesShortcut(for: 3, isAvailable: true, isEnabled: true,
-                                                        mappings: [3: buttonCombo],
+                                                        mappings: [3: buttonAction],
                                                         claimedByWheel: { $0 == 3 }) == nil,
                "the radial menu's summoner button never doubles as a shortcut")
         suite.expect(MouseButtonShortcutSupport.firesShortcut(for: 3, isAvailable: false, isEnabled: true,
-                                                        mappings: [3: buttonCombo],
+                                                        mappings: [3: buttonAction],
                                                         claimedByWheel: { _ in false }) == nil
                 && MouseButtonShortcutSupport.firesShortcut(for: 3, isAvailable: true, isEnabled: false,
-                                                            mappings: [3: buttonCombo],
+                                                            mappings: [3: buttonAction],
                                                             claimedByWheel: { _ in false }) == nil
                 && MouseButtonShortcutSupport.firesShortcut(for: 4, isAvailable: true, isEnabled: true,
-                                                            mappings: [3: buttonCombo],
+                                                            mappings: [3: buttonAction],
                                                             claimedByWheel: { _ in false }) == nil,
                "hub-off, switch-off and unmapped buttons all stay inert")
         suite.expect(!MouseButtonShortcutSupport.claimsButton(3) && !MouseButtonShortcutSupport.claimsButton(4),
@@ -2286,7 +2322,7 @@ enum PointerInputFeatureTests {
         var callSitesMissingShortcutSwitch: [String] = []
         for (index, line) in spacesServiceLines.enumerated()
         where isCodeLine(line)
-            && line.contains("guard let shortcut = MouseButtonShortcutSupport.firesShortcut(") {
+            && line.contains("guard let action = MouseButtonShortcutSupport.firesShortcut(") {
             shortcutCallSites += 1
             let window = spacesServiceLines[index...].prefix(7)
             let readsSwitch = window.contains {

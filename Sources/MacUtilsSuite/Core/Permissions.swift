@@ -267,6 +267,25 @@ final class Permissions: ObservableObject {
         }
     }
 
+    /// Installing a feature that works in the background asks macOS for the
+    /// permission it cannot run without, right then, with the system's own
+    /// request. Without this the feature sat installed and silently idle
+    /// until someone found the Permissions tab. One request at a time:
+    /// Accessibility first, because most features need it, then Screen
+    /// Recording on a later install once Accessibility is settled. Tools that
+    /// run once (a capture, a color pick) keep asking at the moment they run,
+    /// where the request makes sense to the person.
+    func requestMissing(for features: [AppFeature]) {
+        let needed = Set(features
+            .filter { $0.isAvailable && $0.monitorsPermissionChanges }
+            .flatMap(\.permissions))
+        if needed.contains(.accessibility), !AXIsProcessTrusted() {
+            requestAccessibility()
+        } else if needed.contains(.screenRecording), !CGPreflightScreenCaptureAccess() {
+            requestScreenRecording()
+        }
+    }
+
     /// Shows the system Screen Recording prompt (once per TCC reset) and
     /// floats the guide card, like the Accessibility path.
     func requestScreenRecording() {

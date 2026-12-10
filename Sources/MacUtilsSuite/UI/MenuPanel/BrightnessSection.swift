@@ -39,6 +39,10 @@ struct BrightnessSection: View {
                     Divider()
                     keyboardLightRow
                 }
+                if AppFeature.nightShift.isAvailable {
+                    Divider()
+                    NightShiftPanelRow()
+                }
                 if service.brightnessOSDSupported {
                     Divider()
                     Toggle(strings.osdToggle, isOn: $brightnessOSDEnabled)
