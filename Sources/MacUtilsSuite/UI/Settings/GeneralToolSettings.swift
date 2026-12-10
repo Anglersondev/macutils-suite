@@ -54,6 +54,9 @@ struct GeneralToolSettings: View {
                 case .menuBarHider:
                     MenuBarHiderSettings()
                         .settingsSectionAnchor(.menuBarHider, cornerRadius: 16)
+                case .menuBarControls:
+                    MenuBarControlsSettings()
+                        .settingsSectionAnchor(.menuBarControls, cornerRadius: 16)
                 default:
                     EmptyView()
                 }

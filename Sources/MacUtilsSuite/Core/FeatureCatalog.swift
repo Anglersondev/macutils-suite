@@ -15,7 +15,7 @@ import Foundation
 /// primary control when no enable choice was saved before.
 enum AppFeature: String, CaseIterable {
     // Windows and Dock
-    case switcher, dockPreview, dockClick, windowMaximizer, windowLayout, autoQuit, spacesOrder, menuBarHider
+    case switcher, dockPreview, dockClick, windowMaximizer, windowLayout, autoQuit, spacesOrder, menuBarHider, menuBarControls
     // Mouse and keyboard
     case scrollInverter, scrollHorizontal, scrollZoom, focusFollowsMouse, smoothScroll, linearScroll, scrollSpeed, mouseAcceleration, mouseNavigation, mouseButtonShortcuts, middleClick,
          mouseClickDebounce, keyboardDebounce, textSnippets, superKey, keyRemap, quitWindowProtection
@@ -84,7 +84,7 @@ extension AppFeature {
         // Watch asks when an area is chosen and checks on every reading. The
         // companion uses no permission at all.
         case .screenOCR, .cleaningMode, .screenshot, .commandBar, .screenRecorder, .wallpaper, .notchWatch,
-             .notchMascot, .finderNewFile, .systemCaptures:
+             .notchMascot, .finderNewFile, .systemCaptures, .menuBarControls:
             return false
         // Only the fixed window size needs Accessibility while it runs.
         case .finderTweaks:
@@ -106,7 +106,7 @@ extension AppFeature {
     var group: FeatureGroup {
         switch self {
         case .switcher, .dockPreview, .dockClick, .windowMaximizer, .windowLayout, .autoQuit, .spacesOrder,
-             .menuBarHider:
+             .menuBarHider, .menuBarControls:
             return .windowsDock
         case .scrollInverter, .scrollHorizontal, .scrollZoom, .focusFollowsMouse, .smoothScroll, .linearScroll, .scrollSpeed, .mouseAcceleration, .mouseNavigation, .mouseButtonShortcuts, .middleClick,
              .keyboardDebounce, .textSnippets, .superKey, .keyRemap, .quitWindowProtection, .mouseClickDebounce:
@@ -182,6 +182,7 @@ extension AppFeature {
         case .nightShift: return "moon.stars"
         case .displayResolution: return "aspectratio"
         case .menuBarHider: return "menubar.arrow.up.rectangle"
+        case .menuBarControls: return "menubar.rectangle"
         case .quickLauncher: return "wand.and.rays"
         case .quickToggles: return "togglepower"
         case .quitApps: return "xmark.app"
@@ -311,6 +312,8 @@ extension AppFeature {
         // The resolution is the system's own setting; installing changes nothing.
         case .displayResolution: return []
         case .menuBarHider: return [DefaultsKey.menuBarHiderEnabled]
+        // Each control has its own switch on the settings card.
+        case .menuBarControls: return []
         // Installing is the switch: the folder watch runs while installed.
         case .systemCaptures: return []
         case .windowLayout, .diskImageInstaller, .mixer, .micMute, .keepAwake,
@@ -416,7 +419,7 @@ extension AppFeature {
         case .monitorCPU, .monitorMemory, .monitorDisk, .monitorPower: return [.notifications]
         case .clipboardHistory, .shelf, .urlCleaner,
              .soundOutputSwitcher, .audioPriority,
-             .extraBrightness, .bluetoothSleep, .nightShift, .displayResolution, .menuBarHider, .systemCaptures, .quickLauncher, .colorPicker, .micMute,
+             .extraBrightness, .bluetoothSleep, .nightShift, .displayResolution, .menuBarHider, .menuBarControls, .systemCaptures, .quickLauncher, .colorPicker, .micMute,
              .mediaTools,
              .scratchpad, .wallpaper, .monitorGPU, .monitorNetwork, .connectedDevices, .fanControl, .killProcess,
              .portManager,
@@ -521,7 +524,7 @@ extension AppFeature {
             return true
         case .focusFollowsMouse, .scrollHorizontal, .scrollZoom, .linearScroll, .scrollSpeed, .keyRemap, .diskImageInstaller, .audioPriority,
              .wallpaper, .killProcess, .portManager, .fanControl, .notchMascot, .spacesOrder, .quitApps, .finderNewFile,
-             .finderTweaks, .nightShift, .displayResolution, .menuBarHider, .systemCaptures:
+             .finderTweaks, .nightShift, .displayResolution, .menuBarHider, .menuBarControls, .systemCaptures:
             return false
         }
     }

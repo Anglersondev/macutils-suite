@@ -102,6 +102,7 @@ enum ReleaseChangeAliases {
         case .nightShift: return ["night shift", "blue light", "warmer screen"]
         case .displayResolution: return ["screen resolution", "hidpi", "display resolution"]
         case .menuBarHider: return ["hide menu bar icons", "menu bar hider", "hidden icons"]
+        case .menuBarControls: return ["menu bar controls", "controls in the menu bar"]
         case .shelf: return [.exact("Shelf"), .island("shelf"), "drop zone", "docked shelf", "temporary shelf",
             "on the shelf", "shelf files"]
         case .urlCleaner: return ["clean url", "url cleaner", "url cleaning"]

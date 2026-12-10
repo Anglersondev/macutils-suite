@@ -1424,6 +1424,7 @@ extension AppFeature {
         case .nightShift: return NightShiftStrings.localized(language).title
         case .displayResolution: return DisplayResolutionStrings.localized(language).title
         case .menuBarHider: return MenuBarHiderStrings.localized(language).title
+        case .menuBarControls: return MenuBarControlsStrings.localized(language).title
         case .quickLauncher: return s.launcherName
         case .quickToggles: return FeatureStrings.quickToggles(language).pageTitle
         case .quitApps: return s.quitAppsName
@@ -1518,6 +1519,7 @@ extension AppFeature {
         case .nightShift: return NightShiftStrings.localized(L10n.shared.language).hubDescription
         case .displayResolution: return DisplayResolutionStrings.localized(L10n.shared.language).hubDescription
         case .menuBarHider: return MenuBarHiderStrings.localized(L10n.shared.language).hubDescription
+        case .menuBarControls: return MenuBarControlsStrings.localized(L10n.shared.language).hubDescription
         case .quickLauncher: return hub.descQuickLauncher
         case .quickToggles: return FeatureStrings.quickToggles(L10n.shared.language).hubDescription
         case .quitApps: return L10n.shared.s.quitAppsCaption

@@ -69,11 +69,12 @@ enum SettingsSectionAnchor: String, CaseIterable, Hashable {
     case monitorAlerts
     case windowMaximizer
     case menuBarHider
+    case menuBarControls
 
     var page: SettingsPage {
         switch self {
         case .panelConfiguration, .mixer, .audioPriority, .musicBlocking,
-             .soundOutputSwitcher, .menuBarHider:
+             .soundOutputSwitcher, .menuBarHider, .menuBarControls:
             return .general
         case .keepAwake, .brightness, .extraBrightness, .bluetoothSleep, .nightShift, .displayResolution: return .energy
         case .scrollDirection, .scrollZoom, .focusFollowsMouse, .smoothScroll, .linearScroll, .scrollSpeed, .mouseAcceleration, .mouseNavigation, .mouseButtonShortcuts,
@@ -343,6 +344,7 @@ extension AppFeature {
         case .autoQuit: return FeatureSettingsDestination(.autoQuit)
         case .quitWindowProtection: return FeatureSettingsDestination(.quitProtection)
         case .menuBarHider: return FeatureSettingsDestination(.general, sectionAnchor: .menuBarHider)
+        case .menuBarControls: return FeatureSettingsDestination(.general, sectionAnchor: .menuBarControls)
 
         case .scrollInverter, .scrollHorizontal:
             return FeatureSettingsDestination(.mouse, sectionAnchor: .scrollDirection)

@@ -258,6 +258,7 @@ enum SettingsDirectory {
         let nightShift = NightShiftStrings.localized(language)
         let resolution = DisplayResolutionStrings.localized(language)
         let hider = MenuBarHiderStrings.localized(language)
+        let controls = MenuBarControlsStrings.localized(language)
         let barStyle = FeatureStrings.menuBarAppearance(language)
         let previews = FeatureStrings.windowPreviewExclusions(language)
         let notch = FeatureStrings.notch(language)
@@ -357,6 +358,8 @@ enum SettingsDirectory {
                                         (.audioPriority, [s.audioPrioritySection]),
                                         (.menuBarHider, [hider.title, hider.enable, hider.autoHide, hider.delay,
                                                          hider.startHidden]),
+                                        (.menuBarControls, [controls.title, controls.keepAwake, controls.mic,
+                                                            controls.volume, controls.brightness]),
                                         (.keepAwake, [s.globalHotkeySection, s.hotkeyToggle]),
                                        ]),
                 // Searching any feature name lands here even when the feature
