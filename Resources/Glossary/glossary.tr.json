@@ -1,0 +1,2260 @@
+{
+ "version": 1,
+ "language": "tr",
+ "entries": [
+  {
+   "match": {
+    "name": "kernel_task"
+   },
+   "title": "Çekirdek",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "macOS'in kendi çekirdeği. Mac'i serin tutmak için bilerek de CPU kullanır; bu yüzden burada yüksek kullanım çoğu zaman bir sorun değil, ısının yönetildiği anlamına gelir. Kapatılamaz, kapatmak da işe yaramaz."
+  },
+  {
+   "match": {
+    "name": "WindowServer"
+   },
+   "title": "Pencere Sunucusu",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Gördüğünüz her şeyi çizer ve tıklamalarınızı uygulamalara iletir. Ekran sayısı, yüksek yenileme hızı ve animasyonlarla birlikte artar; harici monitörler onu daha çok çalıştırır. Vazgeçilmezdir."
+  },
+  {
+   "match": {
+    "name": "launchd"
+   },
+   "title": "launchd",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "macOS'in başlattığı ilk işlem, kimliği 1. Diğer tüm servisleri başlatır ve denetler. Vazgeçilmezdir, asla kapatmayın."
+  },
+  {
+   "match": {
+    "name": "loginwindow"
+   },
+   "title": "Giriş Penceresi",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Oturumunuzu yönetir, oturumu kapatmayı ve Mac'i kapatmayı düzenler. Kapatırsanız oturumunuz hemen kapanır."
+  },
+  {
+   "match": {
+    "name": "Dock"
+   },
+   "title": "Dock",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Dock, Mission Control ve Stage Manager. Kapatmak zararsızdır; macOS onu bir saniye içinde yeniden başlatır."
+  },
+  {
+   "match": {
+    "name": "Finder"
+   },
+   "title": "Finder",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Dosya yöneticisi ve masaüstü. Kapatmak güvenlidir, hemen geri gelir."
+  },
+  {
+   "match": {
+    "name": "SystemUIServer"
+   },
+   "title": "Menü Çubuğu Ekleri",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Menü çubuğunun sağındaki eski tip öğeleri çizer. Kapatılırsa yeniden başlar ve simgeler geri gelir."
+  },
+  {
+   "match": {
+    "name": "ControlCenter"
+   },
+   "title": "Denetim Merkezi",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Denetim Merkezi ve modern menü çubuğu öğelerinin çoğu. Kapatılırsa kendiliğinden yeniden başlar."
+  },
+  {
+   "match": {
+    "name": "WindowManager"
+   },
+   "title": "Stage Manager",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Stage Manager'ı ve pencere döşemeyi yönetir. Bunları kullanmıyorsanız boştadır."
+  },
+  {
+   "match": {
+    "name": "runningboardd"
+   },
+   "title": "RunningBoard",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Hangi işlemlerin çalışacağına karar verir ve kullanılmayan uygulamaları askıya alır. Arka plandaki uygulamaların hafif kalmasını sağlayan şeylerden biridir."
+  },
+  {
+   "match": {
+    "name": "mds"
+   },
+   "title": "Spotlight (dizin sunucusu)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Spotlight dizin sunucusu. Dizinlemeyi düzenler ama kendisi az iş yapar; asıl yük mds_stores ve mdworker üzerindedir.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mds_stores"
+   },
+   "title": "Spotlight (dizinleme)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Spotlight dizinini yazar. Büyük bir dosya kopyalama, taşıma veya macOS güncellemesinden sonra bir süre yoğun çalışması normaldir ve kendiliğinden sakinleşir. Hiç sakinleşmezse dizin yeniden oluşturulabilir.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mdworker"
+   },
+   "title": "Spotlight (dosya okuyucu)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Spotlight içeriklerini dizinleyebilsin diye dosyaları tek tek okur. Kısa ömürlü çok sayıda kopyası olması normaldir.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mdworker_shared"
+   },
+   "title": "Spotlight (dosya okuyucu)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Spotlight dizini için dosyaları tek tek okur. Kısa ömürlüdür ve gruplar halinde başlar.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "corespotlightd"
+   },
+   "title": "Spotlight (uygulama verileri)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Diskteki dosyalar yerine uygulamaların Spotlight'a verdiği e-posta ve mesaj gibi verileri dizinler.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "bird"
+   },
+   "title": "iCloud Drive",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "iCloud Drive'ı eşzamanlar. Dosyalar yüklenirken veya indirilirken meşguldür, diğer zamanlarda sakindir. Garip adı eskiden kalmadır."
+  },
+  {
+   "match": {
+    "name": "cloudd"
+   },
+   "title": "iCloud",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Verilerini iCloud'da saklayan uygulamalar adına iCloud ile konuşur. Etkinliği, eşzamanlanan şeye bağlıdır."
+  },
+  {
+   "match": {
+    "name": "fileproviderd"
+   },
+   "title": "Dosya Sağlayıcıları",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Finder'da görünen bulut depolama bütünleştirmelerini çalıştırır; iCloud Drive, Dropbox ve OneDrive dahil."
+  },
+  {
+   "match": {
+    "name": "backupd"
+   },
+   "title": "Time Machine",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Time Machine yedeklemelerini yapar. Yedekleme sırasında yüksek disk ve CPU kullanımı işin kendisidir ve yedekleme bitince durur."
+  },
+  {
+   "match": {
+    "name": "nsurlsessiond"
+   },
+   "title": "Arka Plan İndirmeleri",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Uygulamalar adına arka planda indirir ve yükler; App Store ve sistem güncellemeleri dahil."
+  },
+  {
+   "match": {
+    "name": "apsd"
+   },
+   "title": "Anlık Bildirimler",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Apple'ın anlık bildirim servisine bağlantıyı açık tutar. Neredeyse her zaman boştadır."
+  },
+  {
+   "match": {
+    "name": "photoanalysisd"
+   },
+   "title": "Fotoğraflar (analiz)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Fotoğraf arşivinizi yüzler, sahneler ve yinelenenler için tarar. Büyük bir içe aktarmadan sonra saatlerce yoğun çalışır, sonra tamamen durur. Mac'in boşta ve güce bağlı olmasını da bekler."
+  },
+  {
+   "match": {
+    "name": "photolibraryd"
+   },
+   "title": "Fotoğraflar (arşiv)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Fotoğraflar veya ondan okuyan herhangi bir şey açıkken Fotoğraflar arşivini yönetir."
+  },
+  {
+   "match": {
+    "name": "mediaanalysisd"
+   },
+   "title": "Ortam Analizi",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Görsel Araştır ve Canlı Metin için görüntü ve videoları analiz eder. Mac boştayken çalışmayı tercih eder."
+  },
+  {
+   "match": {
+    "name": "coreaudiod"
+   },
+   "title": "Core Audio",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Tüm ses girişini ve çıkışını yönetir. Bir şey çalarken sürekli düşük kullanım normaldir ve hiçbir zaman tamamen durmaz."
+  },
+  {
+   "match": {
+    "name": "AudioComponentRegistrar"
+   },
+   "title": "Ses Eklentisi Tarayıcısı",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Uygulamalar listeleyebilsin diye ses eklentilerini tarar. Eklenti kurulduktan sonra kısa süre çalışır."
+  },
+  {
+   "match": {
+    "name": "airportd"
+   },
+   "title": "Wi-Fi",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Ağ taraması dahil Wi-Fi bağlantısını yönetir. Ağlar değiştiğinde kısa süreli etkinlik beklenir."
+  },
+  {
+   "match": {
+    "name": "bluetoothd"
+   },
+   "title": "Bluetooth",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Bluetooth aygıtlarını ve bağlantılarını yönetir."
+  },
+  {
+   "match": {
+    "name": "sharingd"
+   },
+   "title": "Paylaşma",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "AirDrop, Handoff, Evrensel Pano ve ekran paylaşımını çalıştırır."
+  },
+  {
+   "match": {
+    "name": "rapportd"
+   },
+   "title": "Süreklilik",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Handoff, Sidecar ve Süreklilik Kamerası için yakındaki Apple aygıtlarını bulur."
+  },
+  {
+   "match": {
+    "name": "mDNSResponder"
+   },
+   "title": "Bonjour",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Yerel ağınızdaki adları çözer; yazıcıları, hoparlörleri ve diğer aygıtları bulur. Sıradan ad aramalarında da rol alır."
+  },
+  {
+   "match": {
+    "name": "configd"
+   },
+   "title": "Sistem Yapılandırması",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Ağ yapılandırmasını izler ve değiştiğinde uygulamalara haber verir."
+  },
+  {
+   "match": {
+    "name": "symptomsd"
+   },
+   "title": "Ağ Kalitesi",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Sistem kötü bir bağlantıya tepki verebilsin diye ağ koşullarını izler."
+  },
+  {
+   "match": {
+    "name": "socketfilterfw"
+   },
+   "title": "Uygulama Güvenlik Duvarı",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "macOS uygulama güvenlik duvarı. Açık değilse ve süzme yapmıyorsa boştadır."
+  },
+  {
+   "match": {
+    "name": "trustd"
+   },
+   "title": "Sertifika Denetimleri",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Uygulamalar güvenli bağlantı kurduğunda sertifikaları denetler. Sık ve kısa sıçramalar normaldir; ağı kullanan şey adına çalışır."
+  },
+  {
+   "match": {
+    "name": "securityd"
+   },
+   "title": "Anahtar Zinciri",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Anahtar zincirlerini ve şifreleme işlemlerini yönetir."
+  },
+  {
+   "match": {
+    "name": "syspolicyd"
+   },
+   "title": "Gatekeeper",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Uygulamaları çalışmadan önce denetler ve Gatekeeper'ı uygular. Yeni indirilen bir uygulamayı ilk açışınızda en yoğun halindedir."
+  },
+  {
+   "match": {
+    "name": "amfid"
+   },
+   "title": "Kod İmzalama",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Programlar başlarken kod imzalarını doğrular."
+  },
+  {
+   "match": {
+    "name": "XProtect"
+   },
+   "title": "XProtect",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Apple'ın yerleşik kötü amaçlı yazılım tarayıcısı. Arada bir ve kısa süre çalışır."
+  },
+  {
+   "match": {
+    "name": "XProtectRemediatorScan"
+   },
+   "title": "XProtect Taraması",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Apple'ın kötü amaçlı yazılım temizleme taraması. Zamanlanmış çalışır, birkaç dakika CPU kullanır ve durur."
+  },
+  {
+   "match": {
+    "name": "opendirectoryd"
+   },
+   "title": "Dizin Servisleri",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Kullanıcı hesaplarını, grupları ve kimlik doğrulamayı yönetir."
+  },
+  {
+   "match": {
+    "name": "tccd"
+   },
+   "title": "Gizlilik İzinleri",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Kamera, mikrofon ve ekran kaydı erişimi gibi verdiğiniz gizlilik izinlerini uygular."
+  },
+  {
+   "match": {
+    "name": "cfprefsd"
+   },
+   "title": "Tercihler",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Uygulama tercihlerini okur ve yazar. Her kullanıcı oturumunda bulunur ve normalde boştadır."
+  },
+  {
+   "match": {
+    "name": "distnoted"
+   },
+   "title": "Bildirimler (dahili)",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "İşlemler arasında dahili bildirimleri iletir. Ekranda gördüğünüz bildirimler değildir."
+  },
+  {
+   "match": {
+    "name": "notifyd"
+   },
+   "title": "Bildirimler (dahili)",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "İşlemler arasında düşük düzeyli sistem bildirimlerini iletir."
+  },
+  {
+   "match": {
+    "name": "logd"
+   },
+   "title": "Birleşik Günlük",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Sistem günlüğünü toplar. Kısa etkinlik normaldir; uzun süren yoğun kullanım genellikle başka bir şeyin aşırı günlük yazdığını gösterir."
+  },
+  {
+   "match": {
+    "name": "diagnosticd"
+   },
+   "title": "Tanılama",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Bir uygulama veya sistem istediğinde tanılama bilgisi toplar."
+  },
+  {
+   "match": {
+    "name": "powerd"
+   },
+   "title": "Güç Yönetimi",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Uykuyu, uyanmayı ve güç isteklerini yönetir. Mac'inizin uyuyup uyuyamayacağına o karar verir."
+  },
+  {
+   "match": {
+    "name": "thermalmonitord"
+   },
+   "title": "Isı Yönetimi",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Sıcaklığı izler ve gerektiğinde sistemden yavaşlamasını ister."
+  },
+  {
+   "match": {
+    "name": "lsd"
+   },
+   "title": "Launch Services",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Hangi uygulamanın hangi dosya türünü açtığını takip eder."
+  },
+  {
+   "match": {
+    "name": "launchservicesd"
+   },
+   "title": "Launch Services",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Yüklü uygulamaları ve açabildikleri belgeleri kaydeder."
+  },
+  {
+   "match": {
+    "name": "appleeventsd"
+   },
+   "title": "Apple Events",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Uygulamalar arasında otomasyon mesajlarını yönlendirir; AppleScript ve Kestirmeler dahil."
+  },
+  {
+   "match": {
+    "name": "UserEventAgent"
+   },
+   "title": "Sistem Olayları",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Aygıt bağlanması gibi olaylara tepki veren küçük sistem eklentilerini çalıştırır."
+  },
+  {
+   "match": {
+    "name": "fseventsd"
+   },
+   "title": "Dosya Sistemi Olayları",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Uygulamalara neyin değiştiği bildirilebilsin diye dosya sistemi değişikliklerini kaydeder. Çok sayıda dosya yazılırken meşguldür."
+  },
+  {
+   "match": {
+    "name": "revisiond"
+   },
+   "title": "Belge Sürümleri",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Şuna Dön özelliğini destekleyen uygulamalar için belge sürüm geçmişini saklar."
+  },
+  {
+   "match": {
+    "name": "spindump"
+   },
+   "title": "Takılma Raporlayıcı",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Yanıt vermeyen bir uygulamayı örnekler ve rapor oluşturulmasını sağlar. Varlığı, başka bir şeyin takıldığı anlamına gelir."
+  },
+  {
+   "match": {
+    "name": "ReportCrash"
+   },
+   "title": "Çökme Raporlayıcı",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Bir uygulama beklenmedik şekilde kapandıktan sonra çökme raporu yazar. Kısa ömürlüdür."
+  },
+  {
+   "match": {
+    "name": "swift-frontend"
+   },
+   "title": "Swift Derleyicisi",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Swift kodunu derler. Derleme sırasındaki yoğun CPU kullanımı derlemenin kendisidir."
+  },
+  {
+   "match": {
+    "name": "clang"
+   },
+   "title": "Clang Derleyicisi",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "C, C++ ve Objective-C kodunu derler."
+  },
+  {
+   "match": {
+    "name": "SourceKitService"
+   },
+   "title": "Xcode (kod zekası)",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Xcode içinde tamamlama ve sözdizimi denetimi sağlar. Büyük projelerde ağır olabilir.",
+   "group": "Xcode"
+  },
+  {
+   "match": {
+    "name": "XCBBuildService"
+   },
+   "title": "Xcode (derleme sistemi)",
+   "category": "developer",
+   "vendor": "Apple",
+   "description": "Xcode derlemelerini düzenler.",
+   "group": "Xcode"
+  },
+  {
+   "match": {
+    "name": "com.apple.CodeSigningHelper"
+   },
+   "title": "Kod İmzalama Yardımcısı",
+   "category": "developer",
+   "vendor": "Apple",
+   "description": "Derleme sırasında kodu imzalar."
+  },
+  {
+   "match": {
+    "name": "node"
+   },
+   "title": "Node.js",
+   "category": "developer",
+   "vendor": null,
+   "description": "Bir Node.js programı. Ne yaptığı tamamen onu başlatan projeye bağlıdır."
+  },
+  {
+   "match": {
+    "name": "Terminal"
+   },
+   "title": "Terminal",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Terminal uygulaması. CPU kullanımı genellikle içinde çalışan şeye aittir."
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.WebContent"
+   },
+   "title": "Web sayfası (WebKit)",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "macOS'in yalıttığı işlem içinde tek bir web sayfası. Bunları Safari kullanır; ama Mail, Notlar, App Store ve web içeriği gösteren her uygulama da kullanır, bu yüzden hangi uygulamaya ait olduğunu söylemez.",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.Networking"
+   },
+   "title": "Web ağı (WebKit)",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "Web içeriğini gösteren uygulamalar adına o içeriğin ağ trafiğini getirir.",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.GPU"
+   },
+   "title": "Web grafikleri (WebKit)",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "Web içeriğini grafik çipiyle çizer; web görünümü gösteren tüm uygulamalar bunu paylaşır.",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "Safari"
+   },
+   "title": "Safari",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Safari'nin kendisi. Sayfalar ayrı işlemlerde çalışır; bu yüzden yoğun bir sekme burada değil, Safari (web sayfası) altında görünür."
+  },
+  {
+   "match": {
+    "name": "wdavdaemon"
+   },
+   "title": "Microsoft Defender",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Microsoft Defender'ın tarama motoru. Geliştirici makinesinde uzun süren yüksek kullanım genellikle derleme çıktısını taradığını gösterir; derleme klasörlerini hariç tutmak olağan çözümdür ve yönetilen Mac'lerde BT'nin kararıdır.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "wdavdaemon_enterprise"
+   },
+   "title": "Microsoft Defender (yönetilen)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Microsoft Defender'ın yönetilen bileşeni; sizin değil, kuruluşunuzun yapılandırdığı kısım.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "wdavdaemon_unprivileged"
+   },
+   "title": "Microsoft Defender (tarayıcı)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Microsoft Defender'ın dosyaları yükseltilmiş yetki olmadan inceleyen kısmı.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "com.microsoft.autoupdate.helper"
+   },
+   "title": "Microsoft AutoUpdate",
+   "category": "background",
+   "vendor": "Microsoft",
+   "description": "Microsoft uygulamalarının güncellemelerini denetler ve yükler."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (Renderer)"
+   },
+   "title": "Tarayıcı sekmesi veya penceresi",
+   "category": "helper",
+   "vendor": null,
+   "description": "Chromium veya Electron üzerine kurulu bir uygulamanın tek bir sayfası veya penceresi; buna tarayıcıların yanında birçok masaüstü uygulaması da dahildir. Her sekmenin kendi işlemi vardır, bu yüzden ağır bir sayfa uygulamanın altında değil burada görünür."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (GPU)"
+   },
+   "title": "Uygulama grafik yardımcısı",
+   "category": "helper",
+   "vendor": null,
+   "description": "Chromium veya Electron uygulamasının arayüzünü GPU ile çizer."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (Plugin)"
+   },
+   "title": "Uygulama eklenti yardımcısı",
+   "category": "helper",
+   "vendor": null,
+   "description": "Chromium veya Electron uygulamasının bir eklentisini uygulamadan yalıtılmış olarak çalıştırır."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper"
+   },
+   "title": "Uygulama yardımcı işlemi",
+   "category": "helper",
+   "vendor": null,
+   "description": "Adı önünde yazan uygulamaya ait bir arka plan işlemi. Chromium ve Electron uygulamaları işlerini bunlardan birkaçına böler."
+  },
+  {
+   "match": {
+    "name": "plugin-container"
+   },
+   "title": "Firefox (sayfa veya eklenti)",
+   "category": "helper",
+   "vendor": "Mozilla",
+   "description": "Firefox için tek bir sayfayı çizer veya tek bir eklentiyi çalıştırır. Birkaç tane olması normaldir ve ağır bir sekme Firefox altında değil burada görünür.",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "firefox"
+   },
+   "title": "Firefox",
+   "category": "app",
+   "vendor": "Mozilla",
+   "description": "Firefox'un kendisi. Sayfalar plugin-container olarak çalışır; yoğun bir sekme orada görünür.",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "corebrightnessd"
+   },
+   "title": "Ekran Parlaklığı",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Ekran parlaklığını, Night Shift'i ve True Tone'u yönetir."
+  },
+  {
+   "match": {
+    "name": "nearbyd"
+   },
+   "title": "Yakındaki Aygıtlar",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "AirDrop, Handoff ve Süreklilik için yakındaki Apple aygıtlarını algılar."
+  },
+  {
+   "match": {
+    "name": "wifip2pd"
+   },
+   "title": "Wi-Fi Direct",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "AirDrop ve AirPlay'in kullandığı aygıttan aygıta doğrudan Wi-Fi'yi yönetir."
+  },
+  {
+   "match": {
+    "name": "SidecarRelay"
+   },
+   "title": "Sidecar",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "iPad'i ikinci ekran olarak kullanan Sidecar'ı çalıştırır."
+  },
+  {
+   "match": {
+    "name": "ContinuityCaptureAgent"
+   },
+   "title": "Süreklilik Kamerası",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "iPhone'unuzun bu Mac için kamera veya mikrofon olmasını sağlar."
+  },
+  {
+   "match": {
+    "name": "com.apple.cmio.registerassistantservice"
+   },
+   "title": "Kamera Servisi",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Uygulamalar kullanabilsin diye kamera aygıtlarını kaydeder."
+  },
+  {
+   "match": {
+    "name": "com.apple.DriverKit-AppleBCMWLAN"
+   },
+   "title": "Wi-Fi Sürücüsü",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Wi-Fi donanım sürücüsü; macOS'in artık gerektirdiği gibi çekirdeğin dışında çalışır."
+  },
+  {
+   "match": {
+    "name": "netext"
+   },
+   "title": "Defender (ağ uzantısı)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Microsoft Defender'ın ağ süzgeci; kuruluşunuz tarafından sistem uzantısı olarak kurulur.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "epsext"
+   },
+   "title": "Defender (uç nokta güvenliği)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Microsoft Defender'ın uç nokta güvenliği uzantısı; işlem ve dosya etkinliğini gerçekleşirken inceler.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "locationd"
+   },
+   "title": "Konum Servisleri",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Mac'inizin yerini GPS yerine Wi-Fi ağlarını kullanarak bulur. Bir uygulama veya sistem istediğinde çalışır; saat dilimi ve hava durumu için de."
+  },
+  {
+   "match": {
+    "name": "searchpartyd"
+   },
+   "title": "Bul",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Bul'u çalıştırır; başkalarının kayıp aygıtlarını bulmaya yardım eden anonim aktarma da buna dahildir."
+  },
+  {
+   "match": {
+    "name": "mediaremoted"
+   },
+   "title": "Ortam Denetimleri",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Klavyelerden, kulaklıklardan ve Denetim Merkezi'nden gelen oynat, duraklat ve atla komutlarını yönetir."
+  },
+  {
+   "match": {
+    "name": "VTDecoderXPCService"
+   },
+   "title": "Video Kod Çözücü",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Güvenlik için ayrı bir işlemde, bir uygulama adına videonun kodunu çözer. Bir şey video oynatırken etkindir."
+  },
+  {
+   "match": {
+    "name": "contextstored"
+   },
+   "title": "Siri Önerileri",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Siri Önerileri ve Spotlight sıralamasının dayandığı kullanım alışkanlıklarını aygıtta saklar."
+  },
+  {
+   "match": {
+    "name": "zsh"
+   },
+   "title": "Kabuk",
+   "category": "developer",
+   "vendor": null,
+   "description": "Bir komut satırı kabuğu. CPU kullanımı içinde çalışan komuta aittir."
+  },
+  {
+   "match": {
+    "name": "bash"
+   },
+   "title": "Kabuk",
+   "category": "developer",
+   "vendor": null,
+   "description": "Bir komut satırı kabuğu. CPU kullanımı içinde çalışan komuta aittir."
+  },
+  {
+   "match": {
+    "name": "Spotlight"
+   },
+   "title": "Spotlight (arama penceresi)",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Dizinleyici değil, Spotlight arama penceresinin kendisi. Dizinleme mds_stores olarak görünür."
+  },
+  {
+   "match": {
+    "name": "Music"
+   },
+   "title": "Müzik",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Müzik uygulaması."
+  },
+  {
+   "match": {
+    "name": "Mail"
+   },
+   "title": "Mail",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Mail uygulaması. Büyük bir posta kutusunu getirmek ve dizinlemek, kurulumdan sonra onu bir süre meşgul eder."
+  },
+  {
+   "match": {
+    "name": "Spotlight indexing"
+   },
+   "title": "Spotlight (dizinleme)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Spotlight arama dizinini oluşturan arka plan işlemleri grubu. macOS güncellemesinden sonra veya çok sayıda dosya değiştiğinde en yoğun çalışırlar ve dizin güncel olunca kendiliğinden sakinleşirler."
+  },
+  {
+   "match": {
+    "name": "WebKit"
+   },
+   "title": "WebKit (web sayfaları)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "macOS'in web sayfalarını göstermek için kullandığı işlemler. Safari kullanır; ama Mail, Notlar, App Store ve web içeriği gösteren her uygulama da kullanır, bu yüzden tek bir uygulamaya bağlanamazlar."
+  },
+  {
+   "match": {
+    "name": "Xcode"
+   },
+   "title": "Xcode",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Apple'ın geliştirme ortamı ve derleme ile kod tamamlama için çalıştırdığı yardımcılar. Derleme veya dizinleme sürerken yoğun CPU kullanımı beklenir."
+  },
+  {
+   "match": {
+    "name": "Claude"
+   },
+   "title": "Claude (masaüstü uygulaması)",
+   "category": "app",
+   "vendor": "Anthropic",
+   "expectedHigh": false,
+   "description": "Anthropic'in Claude masaüstü uygulaması. Diğer Electron uygulamaları gibi her pencere ve arka plan görevi için bir yardımcı işlem çalıştırır; bu yüzden grup olarak görünür.",
+   "group": "Claude"
+  },
+  {
+   "match": {
+    "name": "claude"
+   },
+   "title": "Claude Code (komut satırı)",
+   "category": "developer",
+   "vendor": "Anthropic",
+   "expectedHigh": false,
+   "description": "Anthropic'in terminalde çalışan kodlama yardımcısı. Claude masaüstü uygulamasından farklı bir programdır; bu yüzden ikisi ayrı satırlarda görünür."
+  },
+  {
+   "match": {
+    "name": "MSTeams"
+   },
+   "title": "Microsoft Teams",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Microsoft'un sohbet ve toplantı uygulaması. Her pencere için bir web görünümü ve aramalar için ayrı bir işlem çalıştırır; bu yüzden genellikle birkaç işlemlik bir grup olarak görünür."
+  },
+  {
+   "match": {
+    "name": "Microsoft Teams WebView"
+   },
+   "title": "Microsoft Teams (pencere)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Tek bir Teams penceresi veya paneli. Teams açık her görünüm için bunlardan birini çalıştırır; bu yüzden aynı anda birkaç tane görünür.",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "Microsoft Teams ModuleHost"
+   },
+   "title": "Microsoft Teams (eklentiler)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Teams'in toplantı eklentileri gibi ayrı yüklenen kısımlarını çalıştırır.",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "WhatsApp"
+   },
+   "title": "WhatsApp",
+   "category": "app",
+   "vendor": "Meta",
+   "expectedHigh": false,
+   "description": "WhatsApp masaüstü uygulaması. Bellek kullanımı açık tutulan sohbet ve ortam sayısıyla artar."
+  },
+  {
+   "match": {
+    "name": "OneDrive"
+   },
+   "title": "OneDrive",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Microsoft'un dosya eşzamanlaması. Yüklerken veya indirirken meşgul, her şey eşitlendiğinde sakindir."
+  },
+  {
+   "match": {
+    "name": "com.apple.geod"
+   },
+   "title": "Konum Servisleri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "İsteyen uygulamalar için ve saat dilimi, Bul gibi şeyler için Mac'in yerini bulur."
+  },
+  {
+   "match": {
+    "name": "Siri"
+   },
+   "title": "Siri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Siri'nin ve macOS önerilerinin arkasındaki arka plan servisleri. Aygıtta çalışırlar ve sürekli çalışmak yerine kısa süreliğine uyanırlar."
+  },
+  {
+   "match": {
+    "name": "siriactionsd"
+   },
+   "title": "Siri (kestirmeler)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Kestirmeler'i ve uygulamaların Siri'ye sunduğu eylemleri yönetir.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "siriknowledged"
+   },
+   "title": "Siri (aygıttaki bilgi)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Siri ve Spotlight'ın öneri yapmak için kullandığı bilgileri aygıtta tutar.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "duetexpertd"
+   },
+   "title": "Öneriler",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "macOS önerebilsin diye hangi uygulamayı ne zaman kullandığınızı öğrenir. Aygıtta çalışır ve çoğu zaman boştadır."
+  },
+  {
+   "match": {
+    "name": "chronod"
+   },
+   "title": "Araç Takımları",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Masaüstündeki ve Bildirim Merkezi'ndeki araç takımlarını güncel tutar."
+  },
+  {
+   "match": {
+    "name": "NotificationCenter"
+   },
+   "title": "Bildirim Merkezi",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Bildirimleri ve toplandıkları paneli gösterir."
+  },
+  {
+   "match": {
+    "name": "AppleSpell"
+   },
+   "title": "Yazım denetimi",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Sistem metin alanlarını kullanan her uygulama için yazım ve dilbilgisini denetler."
+  },
+  {
+   "match": {
+    "name": "BackgroundShortcutRunner"
+   },
+   "title": "Kestirmeler (arka plan)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Siz uygulamayı açmadan, otomatik tetiklenen kestirmeleri çalıştırır."
+  },
+  {
+   "match": {
+    "name": "IntuneMdmDaemon"
+   },
+   "title": "Microsoft Intune",
+   "category": "security",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "İşverenin bu Mac'i yönetirken kullandığı ayarları ve ilkeleri uygular. İş bilgisayarlarında bulunur."
+  },
+  {
+   "match": {
+    "name": "logioptionsplus_agent"
+   },
+   "title": "Logi Options+",
+   "category": "app",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Logitech'in fare ve klavye yazılımı; düğme atamalarını ve hareketleri yönetir."
+  },
+  {
+   "match": {
+    "name": "LogiPluginService"
+   },
+   "title": "Logi Options+ (eklentiler)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Logi Options+'ın desteklenen uygulamalara özel davranış ekleyen kısmı.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "com.apple.Virtualization.VirtualMachine"
+   },
+   "title": "Sanal makine",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Apple'ın Virtualization çerçevesiyle çalışan bir sanal makine; başka bir işletim sistemi çalıştıran araçlar kullanır. Kullanımı, içinde çalışan şeyin kullanımıdır."
+  },
+  {
+   "match": {
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   "title": "Safari (platform desteği)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Safari'nin uzantılar ve web uygulamaları gibi özellikler için kullandığı arka plan yardımcıları."
+  },
+  {
+   "match": {
+    "name": "WallpaperAerialsExtension"
+   },
+   "title": "Duvar Kâğıdı (havadan)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Hareketli havadan görüntülü duvar kâğıtlarını ve ekran koruyucuları oynatır. Yalnızca biri ekrandayken meşguldür."
+  },
+  {
+   "match": {
+    "name": "Bitwarden"
+   },
+   "title": "Bitwarden",
+   "category": "app",
+   "vendor": "Bitwarden",
+   "expectedHigh": false,
+   "description": "Bir parola yöneticisi. Diğer Electron uygulamaları gibi birkaç işlem çalıştırır ve kilidi açıkken kasanızı bellekte çözülmüş halde tutar."
+  },
+  {
+   "match": {
+    "name": "MTLCompilerService"
+   },
+   "title": "Metal gölgelendirici derleyicisi",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Uygulamalar ve oyunlar için grafik kodunu gerektikçe derler. Bir şey başladığında veya yeni bir sahne yüklediğinde kısa sıçramalarla çalışır, sonra kaybolur."
+  },
+  {
+   "match": {
+    "name": "usernoted"
+   },
+   "title": "Bildirimler (teslim)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Bildirimleri teslim eder; afişleri ve işaretleri uygulamaların gönderdikleriyle uyumlu tutar."
+  },
+  {
+   "match": {
+    "name": "softwareupdated"
+   },
+   "title": "Yazılım Güncelleme",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "macOS güncellemelerini arka planda denetler ve indirir. Yalnızca bir güncelleme inerken ağırdır."
+  },
+  {
+   "match": {
+    "name": "appstoreagent"
+   },
+   "title": "App Store (arka plan)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "App Store penceresi açık olmadan uygulama güncellemelerini denetler ve satın alımları yönetir."
+  },
+  {
+   "match": {
+    "name": "dataaccessd"
+   },
+   "title": "Hesap eşzamanlaması",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mail, Kişiler ve Takvim'i eklediğiniz hesaplarla eşzamanlar. Uzun süre çevrimdışı kaldıktan sonra veya hesap ilk kurulduğunda meşguldür."
+  },
+  {
+   "match": {
+    "name": "proactived"
+   },
+   "title": "Öneriler (aygıtta)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mac'i nasıl kullandığınıza bakarak macOS'in sırada ne önereceğini belirler. Aygıtta çalışır ve çoğu zaman boştadır."
+  },
+  {
+   "match": {
+    "name": "QuickLookUIService"
+   },
+   "title": "Göz At",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Bir dosyada Boşluk tuşuna bastığınızda gördüğünüz önizlemeyi çizer. Önizleme açıkken görünür, sonra kaybolur."
+  },
+  {
+   "match": {
+    "name": "extensionkitservice"
+   },
+   "title": "Uygulama uzantısı sunucusu",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Bir uygulamanın sağladığı paylaşma seçeneği veya araç takımı gibi bir uzantıyı kendi işleminde çalıştırır."
+  },
+  {
+   "match": {
+    "name": "AirDrop"
+   },
+   "title": "AirDrop",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Yakındaki aygıtları bulur ve onlara dosya aktarır. Paylaşma sayfası açıkken veya aktarım sürerken etkindir."
+  },
+  {
+   "match": {
+    "name": "generativeexperiencesd"
+   },
+   "title": "Apple Intelligence",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Apple'ın yazma ve özetleme özelliklerinin aygıttaki kısmını çalıştırır. Bunlardan biri çalışırken meşgul, diğer zamanlarda boştadır."
+  },
+  {
+   "match": {
+    "name": "TGOnDeviceInferenceProviderService"
+   },
+   "title": "Aygıttaki model",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Sunucuya hiçbir şey göndermeden çalışan özellikler için bir makine öğrenimi modelini yerel olarak çalıştırır."
+  },
+  {
+   "match": {
+    "name": "managedcorespotlightd"
+   },
+   "title": "Spotlight (yönetilen veriler)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "İşverenin aygıt yönetiminin aranmasına izin verdiği uygulama içeriğini dizinler.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "AMPLibraryAgent"
+   },
+   "title": "Müzik arşivi",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Müzik ve TV arşivlerini düzenli ve eşzamanlı tutar. İçe aktarmadan veya büyük bir arşiv değişikliğinden sonra meşguldür."
+  },
+  {
+   "match": {
+    "name": "weatherd"
+   },
+   "title": "Hava Durumu",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Hava Durumu uygulaması, araç takımı ve menü çubuğu için tahminleri getirir."
+  },
+  {
+   "match": {
+    "name": "com.apple.weather.menu"
+   },
+   "title": "Hava Durumu (menü çubuğu)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Menü çubuğundaki hava durumu öğesi.",
+   "group": "weatherd"
+  },
+  {
+   "match": {
+    "name": "WeatherWidget"
+   },
+   "title": "Hava Durumu (araç takımı)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Masaüstündeki veya Bildirim Merkezi'ndeki hava durumu araç takımı.",
+   "group": "weatherd"
+  },
+  {
+   "match": {
+    "name": "com.apple.Safari.SafeBrowsing.Service"
+   },
+   "title": "Safari (dolandırıcılık uyarısı)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Bulunduğunuz sayfayı Apple'a göndermeden, sayfaları Apple'ın bilinen dolandırıcı siteler listesiyle karşılaştırır.",
+   "group": "Safari"
+  },
+  {
+   "match": {
+    "name": "nbagent"
+   },
+   "title": "Notlar (arka plan)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Uygulama kapalıyken Notlar eşzamanlamasını ve paylaşma uzantısını yönetir."
+  },
+  {
+   "match": {
+    "name": "OneDrive Sync Service"
+   },
+   "title": "OneDrive (eşzamanlama)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "OneDrive'ın yükleme ve indirmeyi fiilen yapan kısmı.",
+   "group": "OneDrive"
+  },
+  {
+   "match": {
+    "name": "com.microsoft.teams2.notificationcenter"
+   },
+   "title": "Microsoft Teams (bildirimler)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Ana pencere kapalıyken bile Teams bildirimlerini gösterir.",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "Citrix Workspace"
+   },
+   "title": "Citrix Workspace",
+   "category": "app",
+   "vendor": "Citrix",
+   "expectedHigh": false,
+   "description": "İşverenin barındırdığı uygulamalara ve masaüstlerine bağlanır. Uzak oturum ekrandayken daha fazla CPU kullanır."
+  },
+  {
+   "match": {
+    "name": "FortiTray"
+   },
+   "title": "FortiClient",
+   "category": "security",
+   "vendor": "Fortinet",
+   "expectedHigh": false,
+   "description": "Fortinet'in VPN ve güvenlik istemcisinin menü çubuğu kısmı; genellikle işveren kurar."
+  },
+  {
+   "match": {
+    "name": "DisplayLinkUserAgent"
+   },
+   "title": "DisplayLink",
+   "category": "app",
+   "vendor": "DisplayLink",
+   "expectedHigh": true,
+   "description": "Video kapısı yerine bir dock üzerinden bağlanan ek monitörleri sürer. Ekran görüntüsünü kendisi sıkıştırdığı için gerçekten CPU kullanır."
+  },
+  {
+   "match": {
+    "name": "PowerChime"
+   },
+   "title": "Şarj sesi",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Gücü taktığınızda sesi çalar ve parlamayı gösterir. Bir an çalışır ve durur."
+  },
+  {
+   "match": {
+    "name": "Firefox GPU Helper"
+   },
+   "title": "Firefox (grafikler)",
+   "category": "helper",
+   "vendor": "Mozilla",
+   "expectedHigh": false,
+   "description": "Firefox sayfalarını grafik çipiyle çizer. Adı firefox'tan o kadar farklıdır ki ikisini ancak sözlük bağlayabilir.",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "LogiPluginServiceExt"
+   },
+   "title": "Logi Options+ (eklenti sunucusu)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Logi Options+'ın sağladığı uygulamaya özel eklentilerden birini çalıştırır.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "LogiPluginServiceNative"
+   },
+   "title": "Logi Options+ (aygıt bağlantısı)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Bağlı Logitech fare veya klavyeyle konuşur.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "telemetryd_v2"
+   },
+   "title": "Microsoft Defender (raporlama)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Defender'ın sağlık ve tespit raporlarını bu Mac'i yönetene gönderir.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "eapolclient"
+   },
+   "title": "Ağ oturumu açma (802.1X)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mac'i, şirket ve üniversite Wi-Fi'lerinde olduğu gibi kimlik bilgisi isteyen bir ağa bağlar."
+  },
+  {
+   "match": {
+    "name": "Spotify"
+   },
+   "title": "Spotify",
+   "category": "app",
+   "vendor": "Spotify",
+   "expectedHigh": false,
+   "description": "Spotify müzik çalar. Diğer Electron uygulamaları gibi arayüzü ve çalma için birkaç yardımcı işlem çalıştırır."
+  },
+  {
+   "match": {
+    "name": "Microsoft Outlook"
+   },
+   "title": "Microsoft Outlook",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Microsoft'un posta ve takvim uygulaması. Bellek, posta kutusu sayısı ve yerel önbelleğin boyutuyla artar."
+  },
+  {
+   "match": {
+    "name": "AdobeAcrobat"
+   },
+   "title": "Adobe Acrobat",
+   "category": "app",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Adobe'nin PDF okuyucusu ve düzenleyicisi; çizim ve yerleşik tarayıcısı için çalıştırdığı yardımcı işlemlerle birlikte."
+  },
+  {
+   "match": {
+    "name": "AcroCEF"
+   },
+   "title": "Adobe Acrobat (web görünümü)",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Acrobat'ın oturum açma, belge bulutu ve uygulama içi sayfalar için kullandığı gömülü tarayıcı.",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "AdobeResourceSynchronizer"
+   },
+   "title": "Adobe Acrobat (eşzamanlama)",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Acrobat'ın fontlarını, ayarlarını ve bulut belgelerini arka planda uyumlu tutar.",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "Acrobat Updater"
+   },
+   "title": "Adobe Acrobat (güncelleyici)",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Acrobat güncellemelerini denetler ve yükler.",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "Microsoft AutoUpdate"
+   },
+   "title": "Microsoft AutoUpdate",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Office, Teams, Edge ve Defender'ı güncel tutar. Yalnızca denetlerken veya indirirken meşguldür."
+  },
+  {
+   "match": {
+    "name": "Microsoft Update Assistant"
+   },
+   "title": "Microsoft AutoUpdate (yardımcı)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Microsoft AutoUpdate'in yeni sürümleri izleyen arka plan kısmı.",
+   "group": "Microsoft AutoUpdate"
+  },
+  {
+   "match": {
+    "name": "Windows App"
+   },
+   "title": "Windows App",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Microsoft'un uzak masaüstü istemcisi, eski adıyla Remote Desktop. Oturum ekrandayken daha fazla CPU kullanır."
+  },
+  {
+   "match": {
+    "name": "RemoteDesktopManager"
+   },
+   "title": "Remote Desktop Manager",
+   "category": "app",
+   "vendor": "Devolutions",
+   "expectedHigh": false,
+   "description": "Devolutions'ın uzak bağlantıları ve kimlik bilgilerini yönetme aracı."
+  },
+  {
+   "match": {
+    "name": "RoyalTSX"
+   },
+   "title": "Royal TSX",
+   "category": "app",
+   "vendor": "Royal Apps",
+   "expectedHigh": false,
+   "description": "Uzak masaüstü, SSH ve VNC bağlantıları için bir yönetici."
+  },
+  {
+   "match": {
+    "name": "Messages"
+   },
+   "title": "Mesajlar",
+   "category": "app",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Apple'ın Mesajlar uygulaması. Uzun bir yazışma geçmişini eşzamanlarken veya ekleri yüklerken meşguldür."
+  },
+  {
+   "match": {
+    "name": "boringNotch"
+   },
+   "title": "boringNotch",
+   "category": "app",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "Çentik alanını ortam ve denetim şeridine çeviren üçüncü parti bir uygulama."
+  },
+  {
+   "match": {
+    "name": "DockDoor"
+   },
+   "title": "DockDoor",
+   "category": "app",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "Dock'un üzerine gelindiğinde pencere önizlemeleri gösteren üçüncü parti bir uygulama."
+  },
+  {
+   "match": {
+    "name": "logioptionsplus_updater"
+   },
+   "title": "Logi Options+ (güncelleyici)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Logitech'in fare ve klavye yazılımı için güncellemeleri denetler.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "system_profiler"
+   },
+   "title": "Sistem bilgileri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "macOS'in donanım ve yazılım ayrıntılarını toplamak için kullandığı komut. Uygulamalar Bluetooth pil düzeyi gibi şeyleri okumak için kısa süre çalıştırır, sonra kaybolur."
+  },
+  {
+   "match": {
+    "name": "ditto"
+   },
+   "title": "Dosya kopyalama",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "macOS'in izinleri ve meta verileri koruyarak klasör kopyalamak için kullandığı komut. Yükleyiciler ve yedekleme araçları çalıştırır; kopyalama bitince çıkar."
+  },
+  {
+   "match": {
+    "name": "oahd"
+   },
+   "title": "Rosetta",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Intel uygulamalarını Apple Silicon'da çalışacak şekilde çevirir. Yalnızca böyle bir uygulama açıkken bulunur ve her birinin ilk açılışında meşguldür."
+  },
+  {
+   "match": {
+    "name": "ecosystemd"
+   },
+   "title": "Süreklilik",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Bu Mac'in iPhone ve iPad'inizle birlikte çalışmasını sağlar: Handoff, evrensel pano, telefon aramaları ve mesajlar."
+  },
+  {
+   "match": {
+    "name": "ecosystemanalyticsd"
+   },
+   "title": "Süreklilik (tanılama)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Süreklilik özelliklerinin ne kadar iyi çalıştığını aygıtın kendisinde kaydeder.",
+   "group": "ecosystemd"
+  },
+  {
+   "match": {
+    "name": "iconservicesagent"
+   },
+   "title": "Uygulama simgeleri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Uygulamaların Dock, Finder ve menülerde kullandığı simgeleri çizer ve önbelleğe alır."
+  },
+  {
+   "match": {
+    "name": "sharedfilelistd"
+   },
+   "title": "Son kullanılanlar",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Dock ve Finder'ın gösterdiği son belgeler, favoriler ve giriş öğeleri listelerini tutar."
+  },
+  {
+   "match": {
+    "name": "akd"
+   },
+   "title": "Apple Hesabı",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Apple Hesabınıza girişi ve onu güvende tutan anahtarları yönetir."
+  },
+  {
+   "match": {
+    "name": "coreauthd"
+   },
+   "title": "Touch ID ve parola istemleri",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Touch ID, parolanız veya Apple Watch'unuzu isteyen pencereleri gösterir."
+  },
+  {
+   "match": {
+    "name": "suggestd"
+   },
+   "title": "Siri (öğrenme)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Spotlight ve Siri öneri yapabilsin diye yazdıklarınızdan ve açtıklarınızdan öğrenir. Aygıtta kalır.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "secinitd"
+   },
+   "title": "Uygulama korumalı alan hazırlığı",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Her uygulamanın içinde çalıştığı korumalı alanı hazırlar. Bir uygulama her açıldığında kısa süre görünür."
+  },
+  {
+   "match": {
+    "name": "storekitagent"
+   },
+   "title": "Uygulama içi satın alımlar",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Uygulamaların içinde yapılan satın alımları ve abonelikleri yönetir."
+  },
+  {
+   "match": {
+    "name": "PerfPowerServices"
+   },
+   "title": "Pil ve performans günlüğü",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Apple tanılaması ve Pil ayarları için pil sağlığı ve performans verilerini kaydeder."
+  },
+  {
+   "match": {
+    "name": "systemsoundserverd"
+   },
+   "title": "Sistem sesleri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Uyarı seslerini ve arayüz efektlerini çalar."
+  },
+  {
+   "match": {
+    "name": "avatarsd"
+   },
+   "title": "Kişi resimleri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mesajlar, Mail ve Kişiler'de kişiler için gösterilen fotoğrafları ve Memoji'leri hazırlar."
+  },
+  {
+   "match": {
+    "name": "pkd"
+   },
+   "title": "Uzantı kaydı",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Uygulamaların sağladığı paylaşma seçenekleri, araç takımları ve Finder eylemleri gibi uzantıları takip eder."
+  },
+  {
+   "match": {
+    "name": "passd"
+   },
+   "title": "Cüzdan",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Cüzdan'daki kartları ve biletleri, ayrıca Apple Pay'i yönetir."
+  },
+  {
+   "match": {
+    "name": "frauddefensed"
+   },
+   "title": "Apple Pay dolandırıcılık denetimleri",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Ödeme isteklerini Apple'ın dolandırıcılık korumalarıyla karşılaştırır."
+  },
+  {
+   "match": {
+    "name": "maild"
+   },
+   "title": "Mail (arka plan)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mail uygulaması kapalıyken postayı getirir ve dizinler."
+  },
+  {
+   "match": {
+    "name": "bluetoothuserd"
+   },
+   "title": "Bluetooth (oturumunuz)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Bluetooth'un oturum açmış kullanıcıya ait kısmı; eşleme istemlerini ve aygıt erişimini yönetir."
+  },
+  {
+   "match": {
+    "name": "VTEncoderXPCService"
+   },
+   "title": "Video kodlama",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Ekran kaydı, ekran paylaşımı, FaceTime ve video dışa aktarma için videoyu sıkıştırır. Bunlardan biri çalışırken yoğun kullanım beklenir."
+  },
+  {
+   "match": {
+    "name": "XProtectBridgeService"
+   },
+   "title": "Kötü amaçlı yazılım taraması",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "macOS'te yerleşik kötü amaçlı yazılım denetimi XProtect'in bir parçası. Yeni bir şey açıldığında veya indirildiğinde çalışır."
+  },
+  {
+   "match": {
+    "name": "replicatord"
+   },
+   "title": "iCloud eşzamanlaması",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Değişiklikleri iCloud üzerinden bu Mac ile diğer aygıtlarınız arasında kopyalar."
+  },
+  {
+   "match": {
+    "name": "ShareSheetUI"
+   },
+   "title": "Paylaşma sayfası",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Bir şey paylaştığınızda görünen panel. Yalnızca açıkken vardır."
+  },
+  {
+   "match": {
+    "name": "TextThumbnailExtension"
+   },
+   "title": "Metin önizlemeleri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Finder ve Göz At'ta gösterilen metin belgelerinin küçük önizlemelerini çizer."
+  },
+  {
+   "match": {
+    "name": "Downloader"
+   },
+   "title": "Uygulama güncellemesi indirme (Sparkle)",
+   "category": "helper",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "Sparkle güncelleme çerçevesini kullanan bir uygulama için güncelleme indirir. Birkaç uygulama bu adı paylaşır, bu yüzden hangisi olduğunu söylemez."
+  },
+  {
+   "match": {
+    "name": "universalAccessAuthWarn"
+   },
+   "title": "Erişilebilirlik izni istemi",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Bir uygulamanın Erişilebilirlik üzerinden Mac'inizi denetleyip denetleyemeyeceğini soran pencere. Yalnızca bir şey istediğinde görünür."
+  },
+  {
+   "match": {
+    "name": "managedappdistributiond"
+   },
+   "title": "Yönetilen uygulama yüklemeleri",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "İşverenin aygıt yönetiminin bu Mac'e gönderdiği uygulamaları yükler ve günceller."
+  },
+  {
+   "match": {
+    "name": "systemmigrationd"
+   },
+   "title": "Geçiş Yardımcısı",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Başka bir Mac'ten veya yedekten hesapları, uygulamaları ve dosyaları kopyalar. Yalnızca geçiş sırasında bulunur ve çalışırken ağırdır."
+  },
+  {
+   "match": {
+    "name": "voicebankingd"
+   },
+   "title": "Kişisel Ses",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Kişisel Ses erişilebilirlik özelliğinde kaydedilen yapay sesi oluşturur. Yalnızca Mac boşta ve prize takılıyken çalışır."
+  },
+  {
+   "match": {
+    "name": "CloudTelemetryService"
+   },
+   "title": "Apple tanılama gönderimi",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Apple ile paylaşmayı kabul ettiyseniz tanılama raporlarını gönderir. Paylaşım kapalıyken hiçbir şey gönderilmez."
+  },
+  {
+   "match": {
+    "name": "EAUpdaterService"
+   },
+   "title": "Aksesuar donanım yazılımı güncellemeleri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "AirPods ve Apple klavyeleri gibi bağlı aksesuarların donanım yazılımını günceller."
+  },
+  {
+   "match": {
+    "name": "com.apple.DriverKit.AppleUserECM"
+   },
+   "title": "USB ağ sürücüsü",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "USB ile bağlanan bir ağ bağdaştırıcısını sürer; iPhone'dan internet paylaşımı dahil."
+  },
+  {
+   "match": {
+    "name": "amsengagementd"
+   },
+   "title": "App Store teklifleri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "App Store'un gösterdiği teklifleri ve abonelik anımsatıcılarını yönetir."
+  },
+  {
+   "match": {
+    "name": "amsondevicestoraged"
+   },
+   "title": "App Store teklifleri (aygıtta)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "App Store'un teklif verilerini yerelde saklar; böylece neyin gösterileceğini seçmek sunucu gerektirmez.",
+   "group": "amsengagementd"
+  },
+  {
+   "match": {
+    "name": "promotedcontentd"
+   },
+   "title": "App Store reklam gizliliği",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "App Store reklam ölçümünü, sizi reklamverenlere tanıtmadan aygıtta tutar."
+  },
+  {
+   "match": {
+    "name": "adprivacyd"
+   },
+   "title": "Reklam gizliliği",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Kişiselleştirilmiş reklam ayarını yönetir ve kullandığı tanıtıcıları yerelde tutar."
+  },
+  {
+   "match": {
+    "name": "homeenergyd"
+   },
+   "title": "Ev (enerji)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Ev uygulaması için HomeKit aksesuarlarından enerji ölçümlerini toplar."
+  },
+  {
+   "match": {
+    "name": "AccessibilityVisualsAgent"
+   },
+   "title": "Erişilebilirlik görselleri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Hareketi azaltma, artırılmış kontrast ve imleç boyutu gibi görsel erişilebilirlik ayarlarını uygular."
+  },
+  {
+   "match": {
+    "name": "FeatureAccessAgent"
+   },
+   "title": "Özellik kullanılabilirliği",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Bölgeniz, diliniz ve hesabınız için hangi macOS özelliklerinin kullanılabildiğini belirler."
+  },
+  {
+   "match": {
+    "name": "assistant_cdmd"
+   },
+   "title": "Siri (veri işleme)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Siri'nin aygıtta ne tuttuğunu ve ne göndermesine izin verildiğini yönetir.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "com.apple.sbd"
+   },
+   "title": "iCloud Anahtar Zinciri kurtarma",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "iCloud Anahtar Zinciri'nizi yeni bir aygıtta kurtarmanızı sağlayan emaneti tutar."
+  },
+  {
+   "match": {
+    "name": "contactsdonationagent"
+   },
+   "title": "Kişi önerileri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Kişiler önerebilsin diye posta ve mesajlarınızdaki adları ve adresleri fark eder. Aygıtta kalır."
+  },
+  {
+   "match": {
+    "name": "swcd"
+   },
+   "title": "Uygulama ve web sitesi bağlantıları",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Paylaşılan parolalar ve uygulamada açılan bağlantılar için bir web sitesinin hangi uygulamaları yetkilendirdiğini denetler."
+  },
+  {
+   "match": {
+    "name": "itunescloudd"
+   },
+   "title": "Müzik (bulut arşivi)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Müzik arşivinizi iCloud ve Apple Music ile uyumlu tutar."
+  },
+  {
+   "match": {
+    "name": "parsecd"
+   },
+   "title": "Spotlight (web sonuçları)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Spotlight'ın ve Safari arama alanının gösterdiği web önerilerini getirir. Yalnızca siz arama yazarken etkindir."
+  },
+  {
+   "match": {
+    "name": "AppPredictionIntentsHelperService"
+   },
+   "title": "Uygulama önerileri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mac'i nasıl kullandığınıza bakarak sırada hangi uygulamanın veya kestirmenin önerileceğini belirler."
+  },
+  {
+   "match": {
+    "name": "transparencyd"
+   },
+   "title": "Sertifika şeffaflığı",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Web sitelerinin sunduğu sertifikaların herkese açık olarak kaydedildiğini denetler; sahte olanlar böyle yakalanır."
+  },
+  {
+   "match": {
+    "name": "findmydeviced"
+   },
+   "title": "Bul",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Bu Mac'i bulunabilir tutar ve diğer aygıtlarınızı ve AirTag'lerinizi bulmaya yardım eder."
+  },
+  {
+   "match": {
+    "name": "UsageTrackingAgent"
+   },
+   "title": "Ekran Süresi (kullanım)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Ekran Süresi raporları için uygulamaların ve web sitelerinin ne kadar kullanıldığını kaydeder.",
+   "group": "ScreenTimeAgent"
+  },
+  {
+   "match": {
+    "name": "ScreenTimeAgent"
+   },
+   "title": "Ekran Süresi",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Ayarladığınız Ekran Süresi sınırlarını ve ekrandan uzak kalma süresini uygular, aygıtlarınız arasında eşzamanlar."
+  },
+  {
+   "match": {
+    "name": "Messages Assistant Extension"
+   },
+   "title": "Mesajlar (Siri)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Siri'nin sizin adınıza mesaj okuyup göndermesini sağlar.",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "IMDPersistenceAgent"
+   },
+   "title": "Mesajlar (saklama)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Ekler ve arama dahil mesaj veritabanını diskte tutar.",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "facetimemessagestored"
+   },
+   "title": "FaceTime ve Mesajlar (saklama)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "FaceTime ile Mesajlar arasında paylaşılan arama geçmişini ve mesaj verilerini saklar.",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "managedappdistributionagent"
+   },
+   "title": "Yönetilen uygulama yüklemeleri (oturumunuz)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Yönetilen uygulama yüklemesinin kullanıcı tarafı; ilerlemeyi ve istemleri gösterir.",
+   "group": "managedappdistributiond"
+  },
+  {
+   "match": {
+    "name": "postersyncd"
+   },
+   "title": "Kilitli ekran posterleri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Kilitli ekran ve kişi posteri görüntülerini hazırlar ve eşzamanlar."
+  },
+  {
+   "match": {
+    "name": "BackgroundTaskManagementAgent"
+   },
+   "title": "Giriş öğeleri (oturumunuz)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Bir uygulama kendini giriş veya arka plan öğelerinize eklediğinde bildirimi gösterir.",
+   "group": "backgroundtaskmanagementd"
+  },
+  {
+   "match": {
+    "name": "backgroundtaskmanagementd"
+   },
+   "title": "Giriş ve arka plan öğeleri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Sistem Ayarları'nda gösterildiği gibi, girişte açılmasına veya arka planda çalışmasına izin verilen uygulamaların listesini tutar."
+  },
+  {
+   "match": {
+    "name": "GamePolicyAgent"
+   },
+   "title": "Oyun Modu",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Bir oyuna CPU ve GPU'da öncelik veren Oyun Modu'nun ne zaman açılacağına karar verir."
+  },
+  {
+   "match": {
+    "name": "coreautha"
+   },
+   "title": "Touch ID istemleri (oturumunuz)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Touch ID ve parola pencerelerinin kullanıcı tarafı.",
+   "group": "coreauthd"
+  },
+  {
+   "match": {
+    "name": "DockHelper"
+   },
+   "title": "Dock (yardımcı)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Sürükleyip bırakma ve pencere önizlemeleri gibi Dock işlerinin bir kısmını yapar.",
+   "group": "Dock"
+  },
+  {
+   "match": {
+    "name": "com.apple.Notes.SpotlightIndexExtension"
+   },
+   "title": "Spotlight (Notlar)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Spotlight'ta bulunabilsin diye Notlar'ın içeriğini dizinler.",
+   "group": "Spotlight indexing"
+  }
+ ]
+}

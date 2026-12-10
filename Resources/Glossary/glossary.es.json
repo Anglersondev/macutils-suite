@@ -1,0 +1,2260 @@
+{
+ "version": 1,
+ "language": "es",
+ "entries": [
+  {
+   "match": {
+    "name": "kernel_task"
+   },
+   "title": "Kernel",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "El núcleo del propio macOS. También usa CPU a propósito para mantener el equipo fresco, así que un uso alto aquí suele significar que se está gestionando el calor y no que algo vaya mal. No se puede cerrar y no serviría de nada."
+  },
+  {
+   "match": {
+    "name": "WindowServer"
+   },
+   "title": "Window Server",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Dibuja todo lo que ves y transmite tus clics a las apps. Aumenta con el número de pantallas, las tasas de refresco altas y las animaciones, así que los monitores externos lo hacen trabajar más. Esencial."
+  },
+  {
+   "match": {
+    "name": "launchd"
+   },
+   "title": "launchd",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "El primer proceso que inicia macOS, con el ID de proceso 1. Inicia y supervisa todos los demás servicios. Esencial, nunca lo cierres."
+  },
+  {
+   "match": {
+    "name": "loginwindow"
+   },
+   "title": "Ventana de inicio de sesión",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Controla tu sesión de inicio y coordina el cierre de sesión y el apagado. Cerrarlo te desconecta de inmediato."
+  },
+  {
+   "match": {
+    "name": "Dock"
+   },
+   "title": "Dock",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "El Dock, Mission Control y Stage Manager. Cerrarlo es inofensivo; macOS lo reinicia en un segundo."
+  },
+  {
+   "match": {
+    "name": "Finder"
+   },
+   "title": "Finder",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "El gestor de archivos y el escritorio. Se puede cerrar sin problema, y vuelve enseguida."
+  },
+  {
+   "match": {
+    "name": "SystemUIServer"
+   },
+   "title": "Extras de la barra de menús",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Dibuja el estilo más antiguo de elemento de la barra de menús, a la derecha. Cerrarlo lo reinicia y los iconos vuelven a aparecer."
+  },
+  {
+   "match": {
+    "name": "ControlCenter"
+   },
+   "title": "Centro de control",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Centro de control y la mayoría de los elementos modernos de la barra de menús. Se reinicia solo si se cierra."
+  },
+  {
+   "match": {
+    "name": "WindowManager"
+   },
+   "title": "Stage Manager",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Gestiona Stage Manager y la distribución de ventanas en mosaico. Inactivo a menos que uses estas funciones."
+  },
+  {
+   "match": {
+    "name": "runningboardd"
+   },
+   "title": "RunningBoard",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Decide qué procesos pueden ejecutarse y suspende las apps que no se están usando. Es parte de cómo macOS mantiene las apps en segundo plano con bajo consumo."
+  },
+  {
+   "match": {
+    "name": "mds"
+   },
+   "title": "Spotlight (servidor de índice)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "El servidor de índice de Spotlight. Coordina la indexación pero hace poco trabajo por sí mismo; el trabajo pesado ocurre en mds_stores y mdworker.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mds_stores"
+   },
+   "title": "Spotlight (indexación)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Escribe el índice de Spotlight. Un uso intenso es normal durante un tiempo después de copiar muchos archivos, una migración o una actualización de macOS, y se calma por sí solo. Si nunca se calma, el índice se puede reconstruir.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mdworker"
+   },
+   "title": "Spotlight (lector de archivos)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Lee archivos individuales para que Spotlight pueda indexar su contenido. Es normal ver muchas copias de corta duración de este proceso.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mdworker_shared"
+   },
+   "title": "Spotlight (lector de archivos)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Lee archivos individuales para el índice de Spotlight. De corta duración y se inicia en lotes.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "corespotlightd"
+   },
+   "title": "Spotlight (datos de apps)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Indexa datos que las apps entregan a Spotlight, como el correo y los mensajes, en lugar de archivos del disco.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "bird"
+   },
+   "title": "iCloud Drive",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Sincroniza iCloud Drive. Está ocupado mientras se suben o bajan archivos, y tranquilo el resto del tiempo. El nombre curioso es cosa de la historia."
+  },
+  {
+   "match": {
+    "name": "cloudd"
+   },
+   "title": "iCloud",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Se comunica con iCloud para las apps que guardan datos ahí. La actividad depende de lo que se esté sincronizando."
+  },
+  {
+   "match": {
+    "name": "fileproviderd"
+   },
+   "title": "Proveedores de archivos",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Ejecuta las integraciones de almacenamiento en la nube que aparecen en Finder, incluidas iCloud Drive, Dropbox y OneDrive."
+  },
+  {
+   "match": {
+    "name": "backupd"
+   },
+   "title": "Time Machine",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Ejecuta las copias de seguridad de Time Machine. El uso alto de disco y CPU durante una copia de seguridad es el trabajo en marcha, y se detiene cuando termina."
+  },
+  {
+   "match": {
+    "name": "nsurlsessiond"
+   },
+   "title": "Descargas en segundo plano",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Descarga y sube datos en nombre de las apps en segundo plano, incluidas las de App Store y las actualizaciones del sistema."
+  },
+  {
+   "match": {
+    "name": "apsd"
+   },
+   "title": "Notificaciones push",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Mantiene la conexión con el servicio de notificaciones push de Apple. Casi siempre está inactivo."
+  },
+  {
+   "match": {
+    "name": "photoanalysisd"
+   },
+   "title": "Photos (análisis)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Analiza tu biblioteca de fotos en busca de caras, escenas y duplicados. Trabaja intensamente durante horas después de una importación grande y luego se detiene por completo. También espera a que el Mac esté inactivo y conectado a la corriente."
+  },
+  {
+   "match": {
+    "name": "photolibraryd"
+   },
+   "title": "Photos (biblioteca)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Gestiona la biblioteca de Photos mientras Photos o cualquier app que la lea esté abierta."
+  },
+  {
+   "match": {
+    "name": "mediaanalysisd"
+   },
+   "title": "Análisis de medios",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Analiza imágenes y vídeos para Visual Look Up y Live Text. Prefiere ejecutarse mientras el Mac está inactivo."
+  },
+  {
+   "match": {
+    "name": "coreaudiod"
+   },
+   "title": "Core Audio",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Gestiona toda la entrada y salida de audio. Es normal un uso bajo y constante mientras algo se está reproduciendo, y nunca se detiene del todo."
+  },
+  {
+   "match": {
+    "name": "AudioComponentRegistrar"
+   },
+   "title": "Analizador de complementos de audio",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Analiza los complementos de audio para que las apps puedan listarlos. Se ejecuta brevemente después de instalar complementos."
+  },
+  {
+   "match": {
+    "name": "airportd"
+   },
+   "title": "Wi-Fi",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Gestiona la conexión Wi-Fi, incluida la búsqueda de redes. Es normal que haya actividad breve cuando las redes cambian."
+  },
+  {
+   "match": {
+    "name": "bluetoothd"
+   },
+   "title": "Bluetooth",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Gestiona los dispositivos Bluetooth y sus conexiones."
+  },
+  {
+   "match": {
+    "name": "sharingd"
+   },
+   "title": "Compartir",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Impulsa AirDrop, Handoff, el portapapeles universal y compartir pantalla."
+  },
+  {
+   "match": {
+    "name": "rapportd"
+   },
+   "title": "Continuity",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Encuentra dispositivos Apple cercanos para Handoff, Sidecar y Continuity Camera."
+  },
+  {
+   "match": {
+    "name": "mDNSResponder"
+   },
+   "title": "Bonjour",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Resuelve nombres en tu red local y encuentra impresoras, altavoces y otros dispositivos. También interviene en las búsquedas de nombres normales."
+  },
+  {
+   "match": {
+    "name": "configd"
+   },
+   "title": "Configuración del sistema",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Controla la configuración de red y avisa a las apps cuando cambia."
+  },
+  {
+   "match": {
+    "name": "symptomsd"
+   },
+   "title": "Calidad de red",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Vigila las condiciones de la red para que el sistema pueda reaccionar ante una conexión deficiente."
+  },
+  {
+   "match": {
+    "name": "socketfilterfw"
+   },
+   "title": "Cortafuegos de aplicaciones",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "El cortafuegos de aplicaciones de macOS. Inactivo a menos que esté activado y filtrando."
+  },
+  {
+   "match": {
+    "name": "trustd"
+   },
+   "title": "Comprobación de certificados",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Comprueba los certificados cuando las apps establecen conexiones seguras. Son normales ráfagas breves y frecuentes; lo hace en nombre de lo que esté usando la red."
+  },
+  {
+   "match": {
+    "name": "securityd"
+   },
+   "title": "Llavero",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Gestiona los llaveros y las operaciones criptográficas."
+  },
+  {
+   "match": {
+    "name": "syspolicyd"
+   },
+   "title": "Gatekeeper",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Comprueba las apps antes de ejecutarlas y aplica Gatekeeper. Está más ocupado la primera vez que abres una app recién descargada."
+  },
+  {
+   "match": {
+    "name": "amfid"
+   },
+   "title": "Firma de código",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Verifica las firmas de código cuando se inician los programas."
+  },
+  {
+   "match": {
+    "name": "XProtect"
+   },
+   "title": "XProtect",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "El antimalware integrado de Apple. Se ejecuta de forma ocasional y breve."
+  },
+  {
+   "match": {
+    "name": "XProtectRemediatorScan"
+   },
+   "title": "Análisis de XProtect",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "El análisis de reparación de malware de Apple. Se ejecuta según un calendario, usa CPU durante unos minutos y luego se detiene."
+  },
+  {
+   "match": {
+    "name": "opendirectoryd"
+   },
+   "title": "Servicios de directorio",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Gestiona las cuentas de usuario, los grupos y la autenticación."
+  },
+  {
+   "match": {
+    "name": "tccd"
+   },
+   "title": "Permisos de privacidad",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Aplica los permisos de privacidad que concedes, como el acceso a la cámara, el micrófono y la grabación de pantalla."
+  },
+  {
+   "match": {
+    "name": "cfprefsd"
+   },
+   "title": "Preferencias",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Lee y escribe las preferencias de las apps. Presente en cada sesión de usuario y normalmente inactivo."
+  },
+  {
+   "match": {
+    "name": "distnoted"
+   },
+   "title": "Notificaciones (internas)",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Transmite notificaciones internas entre procesos. No son las notificaciones que ves en pantalla."
+  },
+  {
+   "match": {
+    "name": "notifyd"
+   },
+   "title": "Notificaciones (internas)",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Entrega notificaciones internas de bajo nivel entre procesos."
+  },
+  {
+   "match": {
+    "name": "logd"
+   },
+   "title": "Registro unificado",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Recoge el registro del sistema. Es normal una actividad breve; un uso intenso y sostenido suele significar que otra cosa está generando registros en exceso."
+  },
+  {
+   "match": {
+    "name": "diagnosticd"
+   },
+   "title": "Diagnósticos",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Recoge información de diagnóstico cuando una app o el sistema la solicita."
+  },
+  {
+   "match": {
+    "name": "powerd"
+   },
+   "title": "Gestión de energía",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Gestiona el reposo, el despertar y las peticiones de energía. Es lo que decide si tu Mac puede entrar en reposo."
+  },
+  {
+   "match": {
+    "name": "thermalmonitord"
+   },
+   "title": "Gestión térmica",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Vigila la temperatura y pide al sistema que reduzca el rendimiento cuando hace falta."
+  },
+  {
+   "match": {
+    "name": "lsd"
+   },
+   "title": "Launch Services",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Lleva el control de qué app abre cada tipo de archivo."
+  },
+  {
+   "match": {
+    "name": "launchservicesd"
+   },
+   "title": "Launch Services",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Registra las apps instaladas y los documentos que pueden abrir."
+  },
+  {
+   "match": {
+    "name": "appleeventsd"
+   },
+   "title": "Apple Events",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Enruta mensajes de automatización entre apps, incluidos AppleScript y Atajos."
+  },
+  {
+   "match": {
+    "name": "UserEventAgent"
+   },
+   "title": "Eventos del sistema",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Ejecuta pequeños complementos del sistema que reaccionan a eventos como la conexión de dispositivos."
+  },
+  {
+   "match": {
+    "name": "fseventsd"
+   },
+   "title": "Eventos del sistema de archivos",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Registra los cambios del sistema de archivos para poder informar a las apps de lo que ha cambiado. Ocupado mientras se escriben grandes cantidades de archivos."
+  },
+  {
+   "match": {
+    "name": "revisiond"
+   },
+   "title": "Versiones de documentos",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Guarda el historial de versiones de documentos para las apps que admiten Revert To."
+  },
+  {
+   "match": {
+    "name": "spindump"
+   },
+   "title": "Informador de bloqueos",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Toma una muestra de una app que ha dejado de responder, para poder generar un informe. Su presencia significa que otra cosa se ha quedado bloqueada."
+  },
+  {
+   "match": {
+    "name": "ReportCrash"
+   },
+   "title": "Informador de fallos",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Escribe un informe de fallo cuando una app se cierra de forma inesperada. De corta duración."
+  },
+  {
+   "match": {
+    "name": "swift-frontend"
+   },
+   "title": "Compilador de Swift",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Compila código Swift. El uso intenso de CPU durante una compilación es la propia compilación."
+  },
+  {
+   "match": {
+    "name": "clang"
+   },
+   "title": "Compilador de Clang",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Compila código C, C++ y Objective-C."
+  },
+  {
+   "match": {
+    "name": "SourceKitService"
+   },
+   "title": "Xcode (inteligencia de código)",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Proporciona autocompletado y comprobación de sintaxis dentro de Xcode. Puede ser intenso en proyectos grandes.",
+   "group": "Xcode"
+  },
+  {
+   "match": {
+    "name": "XCBBuildService"
+   },
+   "title": "Xcode (sistema de compilación)",
+   "category": "developer",
+   "vendor": "Apple",
+   "description": "Coordina las compilaciones de Xcode.",
+   "group": "Xcode"
+  },
+  {
+   "match": {
+    "name": "com.apple.CodeSigningHelper"
+   },
+   "title": "Ayudante de firma de código",
+   "category": "developer",
+   "vendor": "Apple",
+   "description": "Firma el código durante una compilación."
+  },
+  {
+   "match": {
+    "name": "node"
+   },
+   "title": "Node.js",
+   "category": "developer",
+   "vendor": null,
+   "description": "Un programa de Node.js. Lo que hace depende por completo de qué proyecto lo haya iniciado."
+  },
+  {
+   "match": {
+    "name": "Terminal"
+   },
+   "title": "Terminal",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "La app Terminal. Su uso de CPU suele pertenecer a lo que se esté ejecutando dentro de ella."
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.WebContent"
+   },
+   "title": "Página web (WebKit)",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "Una página web, en el proceso donde macOS la aísla. La usa Safari, pero también Mail, Notas, la App Store y cualquier app con contenido web, así que no indica a qué app pertenece.",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.Networking"
+   },
+   "title": "Red web (WebKit)",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "Obtiene el tráfico de red del contenido web, por cuenta de las apps que lo muestran.",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.GPU"
+   },
+   "title": "Gráficos web (WebKit)",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "Dibuja el contenido web con el chip gráfico, compartido por todas las apps con una vista web.",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "Safari"
+   },
+   "title": "Safari",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Safari en sí. Las páginas individuales se ejecutan en procesos separados, así que una pestaña ocupada aparece bajo Safari (página web) en lugar de aquí."
+  },
+  {
+   "match": {
+    "name": "wdavdaemon"
+   },
+   "title": "Microsoft Defender",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "El motor de análisis de Microsoft Defender. Un uso alto y sostenido en un equipo de desarrollo suele significar que está analizando los archivos generados por la compilación; excluir los directorios de compilación es la solución habitual y es una decisión de TI en los Mac gestionados.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "wdavdaemon_enterprise"
+   },
+   "title": "Microsoft Defender (gestionado)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "El componente gestionado de Microsoft Defender, configurado por tu organización y no por ti.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "wdavdaemon_unprivileged"
+   },
+   "title": "Microsoft Defender (analizador)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "La parte de Microsoft Defender que inspecciona archivos sin privilegios elevados.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "com.microsoft.autoupdate.helper"
+   },
+   "title": "Microsoft AutoUpdate",
+   "category": "background",
+   "vendor": "Microsoft",
+   "description": "Comprueba si hay actualizaciones de las aplicaciones de Microsoft y las instala."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (Renderer)"
+   },
+   "title": "Pestaña o ventana del navegador",
+   "category": "helper",
+   "vendor": null,
+   "description": "Una página o ventana de una app basada en Chromium o Electron, lo que incluye muchas apps de escritorio además de navegadores. Cada pestaña tiene su propio proceso, así que una página pesada aparece aquí en lugar de bajo la app en sí."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (GPU)"
+   },
+   "title": "Ayudante de gráficos de la app",
+   "category": "helper",
+   "vendor": null,
+   "description": "Dibuja la interfaz de una app basada en Chromium o Electron usando la GPU."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (Plugin)"
+   },
+   "title": "Ayudante de complementos de la app",
+   "category": "helper",
+   "vendor": null,
+   "description": "Ejecuta un complemento para una app basada en Chromium o Electron, aislado de la app en sí."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper"
+   },
+   "title": "Proceso ayudante de la app",
+   "category": "helper",
+   "vendor": null,
+   "description": "Un proceso en segundo plano perteneciente a la app nombrada antes de él. Las apps basadas en Chromium y Electron reparten su trabajo entre varios de estos."
+  },
+  {
+   "match": {
+    "name": "plugin-container"
+   },
+   "title": "Firefox (página o complemento)",
+   "category": "helper",
+   "vendor": "Mozilla",
+   "description": "Renderiza una página o ejecuta un complemento para Firefox. Es normal ver varios, y una pestaña pesada aparece aquí en lugar de bajo Firefox.",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "firefox"
+   },
+   "title": "Firefox",
+   "category": "app",
+   "vendor": "Mozilla",
+   "description": "Firefox en sí. Las páginas individuales se ejecutan como plugin-container, así que una pestaña ocupada aparece ahí.",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "corebrightnessd"
+   },
+   "title": "Brillo de la pantalla",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Gestiona el brillo de la pantalla, Night Shift y True Tone."
+  },
+  {
+   "match": {
+    "name": "nearbyd"
+   },
+   "title": "Dispositivos cercanos",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Detecta dispositivos Apple cercanos para AirDrop, Handoff y Continuity."
+  },
+  {
+   "match": {
+    "name": "wifip2pd"
+   },
+   "title": "Wi-Fi Direct",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Gestiona la conexión Wi-Fi directa entre dispositivos que usan AirDrop y AirPlay."
+  },
+  {
+   "match": {
+    "name": "SidecarRelay"
+   },
+   "title": "Sidecar",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Ejecuta Sidecar, que permite usar un iPad como segunda pantalla."
+  },
+  {
+   "match": {
+    "name": "ContinuityCaptureAgent"
+   },
+   "title": "Continuity Camera",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Permite que tu iPhone actúe como cámara o micrófono para este Mac."
+  },
+  {
+   "match": {
+    "name": "com.apple.cmio.registerassistantservice"
+   },
+   "title": "Servicio de cámara",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Registra los dispositivos de cámara para que las apps puedan usarlos."
+  },
+  {
+   "match": {
+    "name": "com.apple.DriverKit-AppleBCMWLAN"
+   },
+   "title": "Controlador Wi-Fi",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "El controlador del hardware Wi-Fi, que se ejecuta fuera del núcleo como ahora exige macOS."
+  },
+  {
+   "match": {
+    "name": "netext"
+   },
+   "title": "Defender (extensión de red)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "El filtro de red de Microsoft Defender, instalado como una extensión del sistema por tu organización.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "epsext"
+   },
+   "title": "Defender (seguridad de endpoints)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "La extensión de seguridad de endpoints de Microsoft Defender, que inspecciona la actividad de procesos y archivos a medida que ocurre.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "locationd"
+   },
+   "title": "Servicios de ubicación",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Calcula dónde está tu Mac, usando redes Wi-Fi en lugar de GPS. Se ejecuta cuando una app o el sistema lo solicita, incluido para la zona horaria y el tiempo."
+  },
+  {
+   "match": {
+    "name": "searchpartyd"
+   },
+   "title": "Buscar",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Impulsa Buscar, incluido el relé anónimo que ayuda a localizar los dispositivos perdidos de otras personas."
+  },
+  {
+   "match": {
+    "name": "mediaremoted"
+   },
+   "title": "Controles multimedia",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Gestiona reproducir, pausar y saltar desde teclados, auriculares y el Centro de control."
+  },
+  {
+   "match": {
+    "name": "VTDecoderXPCService"
+   },
+   "title": "Decodificador de vídeo",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Decodifica vídeo en nombre de una app, en un proceso separado por seguridad. Activo mientras se esté reproduciendo cualquier vídeo."
+  },
+  {
+   "match": {
+    "name": "contextstored"
+   },
+   "title": "Sugerencias de Siri",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Almacena en el dispositivo los patrones de uso detrás de Sugerencias de Siri y la clasificación de Spotlight."
+  },
+  {
+   "match": {
+    "name": "zsh"
+   },
+   "title": "Shell",
+   "category": "developer",
+   "vendor": null,
+   "description": "Un shell de línea de comandos. Su uso de CPU pertenece al comando que se esté ejecutando dentro de él."
+  },
+  {
+   "match": {
+    "name": "bash"
+   },
+   "title": "Shell",
+   "category": "developer",
+   "vendor": null,
+   "description": "Un shell de línea de comandos. Su uso de CPU pertenece al comando que se esté ejecutando dentro de él."
+  },
+  {
+   "match": {
+    "name": "Spotlight"
+   },
+   "title": "Spotlight (ventana de búsqueda)",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "La propia ventana de búsqueda de Spotlight, no el indexador. La indexación aparece como mds_stores."
+  },
+  {
+   "match": {
+    "name": "Music"
+   },
+   "title": "Música",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "La app Música."
+  },
+  {
+   "match": {
+    "name": "Mail"
+   },
+   "title": "Mail",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "La app Mail. Descargar e indexar un buzón grande la mantiene ocupada durante un tiempo después de configurarla."
+  },
+  {
+   "match": {
+    "name": "Spotlight indexing"
+   },
+   "title": "Spotlight (indexación)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Los procesos en segundo plano que construyen el índice de búsqueda de Spotlight. Trabajan más tras una actualización de macOS o cuando cambian muchos archivos, y se calman solos al terminar."
+  },
+  {
+   "match": {
+    "name": "WebKit"
+   },
+   "title": "WebKit (páginas web)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Los procesos con los que macOS muestra páginas web. Los usa Safari, pero también Mail, Notas, la App Store y cualquier app con contenido web, así que no se pueden atribuir a una sola."
+  },
+  {
+   "match": {
+    "name": "Xcode"
+   },
+   "title": "Xcode",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "El entorno de desarrollo de Apple, junto con los procesos auxiliares de compilación y autocompletado. Un uso alto de CPU durante una compilación o indexación es normal."
+  },
+  {
+   "match": {
+    "name": "Claude"
+   },
+   "title": "Claude (app de escritorio)",
+   "category": "app",
+   "vendor": "Anthropic",
+   "expectedHigh": false,
+   "description": "La aplicación de escritorio Claude de Anthropic. Como otras apps de Electron, ejecuta un proceso auxiliar por ventana y por tarea en segundo plano, por eso aparece como grupo.",
+   "group": "Claude"
+  },
+  {
+   "match": {
+    "name": "claude"
+   },
+   "title": "Claude Code (línea de comandos)",
+   "category": "developer",
+   "vendor": "Anthropic",
+   "expectedHigh": false,
+   "description": "El asistente de programación de Anthropic en una terminal. Es un programa distinto de la app de escritorio Claude, por eso aparecen en filas separadas."
+  },
+  {
+   "match": {
+    "name": "MSTeams"
+   },
+   "title": "Microsoft Teams",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "La app de chat y reuniones de Microsoft. Ejecuta una vista web por ventana y un proceso aparte para las llamadas, por eso suele aparecer como grupo."
+  },
+  {
+   "match": {
+    "name": "Microsoft Teams WebView"
+   },
+   "title": "Microsoft Teams (ventana)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Una ventana o panel de Teams. Teams ejecuta uno por cada vista abierta, por eso aparecen varios.",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "Microsoft Teams ModuleHost"
+   },
+   "title": "Microsoft Teams (complementos)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Ejecuta las partes de Teams que se cargan por separado, como los complementos de reunión.",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "WhatsApp"
+   },
+   "title": "WhatsApp",
+   "category": "app",
+   "vendor": "Meta",
+   "expectedHigh": false,
+   "description": "La app de escritorio de WhatsApp. El uso de memoria crece con el número de chats y archivos abiertos."
+  },
+  {
+   "match": {
+    "name": "OneDrive"
+   },
+   "title": "OneDrive",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "La sincronización de archivos de Microsoft. Activa al subir o bajar archivos, tranquila cuando todo está al día."
+  },
+  {
+   "match": {
+    "name": "com.apple.geod"
+   },
+   "title": "Localización",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Determina dónde está el Mac, para las apps que lo piden y para cosas como la zona horaria o Buscar."
+  },
+  {
+   "match": {
+    "name": "Siri"
+   },
+   "title": "Siri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Los servicios en segundo plano detrás de Siri y de las sugerencias de macOS. Funcionan en el propio equipo y solo se activan un momento."
+  },
+  {
+   "match": {
+    "name": "siriactionsd"
+   },
+   "title": "Siri (atajos)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Gestiona los Atajos y las acciones que las apps ofrecen a Siri.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "siriknowledged"
+   },
+   "title": "Siri (conocimiento local)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mantiene la información local que Siri y Spotlight usan para sus sugerencias.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "duetexpertd"
+   },
+   "title": "Sugerencias",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Aprende qué apps usas y cuándo, para que macOS pueda sugerirlas. Funciona en el equipo y casi siempre está inactivo."
+  },
+  {
+   "match": {
+    "name": "chronod"
+   },
+   "title": "Widgets",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mantiene actualizados los widgets del escritorio y del centro de notificaciones."
+  },
+  {
+   "match": {
+    "name": "NotificationCenter"
+   },
+   "title": "Centro de notificaciones",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Muestra las notificaciones y el panel donde se agrupan."
+  },
+  {
+   "match": {
+    "name": "AppleSpell"
+   },
+   "title": "Corrector ortográfico",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Revisa la ortografía y la gramática de todas las apps que usan los campos de texto del sistema."
+  },
+  {
+   "match": {
+    "name": "BackgroundShortcutRunner"
+   },
+   "title": "Atajos (segundo plano)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Ejecuta los atajos que se activan solos en lugar de al abrir la app."
+  },
+  {
+   "match": {
+    "name": "IntuneMdmDaemon"
+   },
+   "title": "Microsoft Intune",
+   "category": "security",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Aplica los ajustes y las políticas con las que una empresa gestiona este Mac. Presente en equipos de trabajo."
+  },
+  {
+   "match": {
+    "name": "logioptionsplus_agent"
+   },
+   "title": "Logi Options+",
+   "category": "app",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "El software de Logitech para sus ratones y teclados, encargado de botones y gestos."
+  },
+  {
+   "match": {
+    "name": "LogiPluginService"
+   },
+   "title": "Logi Options+ (complementos)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "La parte de Logi Options+ que añade comportamiento por app en las aplicaciones compatibles.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "com.apple.Virtualization.VirtualMachine"
+   },
+   "title": "Máquina virtual",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Una máquina virtual mediante el framework Virtualization de Apple, usada por herramientas que ejecutan otro sistema. Su consumo es el de lo que corre dentro."
+  },
+  {
+   "match": {
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   "title": "Safari (soporte de plataforma)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Procesos auxiliares que Safari usa para extensiones y apps web."
+  },
+  {
+   "match": {
+    "name": "WallpaperAerialsExtension"
+   },
+   "title": "Fondo de pantalla (aéreos)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Reproduce los fondos y salvapantallas aéreos en movimiento. Solo trabaja mientras uno está en pantalla."
+  },
+  {
+   "match": {
+    "name": "Bitwarden"
+   },
+   "title": "Bitwarden",
+   "category": "app",
+   "vendor": "Bitwarden",
+   "expectedHigh": false,
+   "description": "Un gestor de contraseñas. Como otras apps de Electron ejecuta varios procesos, y mantiene tu caja fuerte descifrada en memoria mientras está desbloqueada."
+  },
+  {
+   "match": {
+    "name": "MTLCompilerService"
+   },
+   "title": "Compilador de shaders Metal",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Compila el código gráfico de apps y juegos cuando hace falta. Trabaja a ráfagas al arrancar algo o cargar una escena, y luego desaparece."
+  },
+  {
+   "match": {
+    "name": "usernoted"
+   },
+   "title": "Notificaciones (entrega)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Entrega las notificaciones y mantiene banners y globos al día con lo que envían las apps."
+  },
+  {
+   "match": {
+    "name": "softwareupdated"
+   },
+   "title": "Actualización de software",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Busca y descarga actualizaciones de macOS en segundo plano. Solo pesa mientras se descarga una."
+  },
+  {
+   "match": {
+    "name": "appstoreagent"
+   },
+   "title": "App Store (segundo plano)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Busca actualizaciones y gestiona compras sin que la ventana del App Store esté abierta."
+  },
+  {
+   "match": {
+    "name": "dataaccessd"
+   },
+   "title": "Sincronización de cuentas",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Sincroniza Mail, Contactos y Calendario con tus cuentas. Trabaja tras mucho tiempo sin conexión o al añadir una cuenta."
+  },
+  {
+   "match": {
+    "name": "proactived"
+   },
+   "title": "Sugerencias (en el dispositivo)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Deduce qué debería sugerir macOS a partir de tu uso. Funciona localmente y casi siempre está inactivo."
+  },
+  {
+   "match": {
+    "name": "QuickLookUIService"
+   },
+   "title": "Vista rápida",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Muestra la previsualización que aparece al pulsar Espacio sobre un archivo. Solo existe mientras la vista está abierta."
+  },
+  {
+   "match": {
+    "name": "extensionkitservice"
+   },
+   "title": "Anfitrión de extensiones",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Ejecuta una extensión que ofrece una app, como una opción de compartir o un widget, en su propio proceso."
+  },
+  {
+   "match": {
+    "name": "AirDrop"
+   },
+   "title": "AirDrop",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Encuentra dispositivos cercanos y les envía archivos. Activo mientras el panel de compartir está abierto o hay una transferencia."
+  },
+  {
+   "match": {
+    "name": "generativeexperiencesd"
+   },
+   "title": "Apple Intelligence",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Ejecuta la parte local de las funciones de escritura y resumen de Apple. Trabaja mientras una de ellas está en marcha."
+  },
+  {
+   "match": {
+    "name": "TGOnDeviceInferenceProviderService"
+   },
+   "title": "Modelo en el dispositivo",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Ejecuta localmente un modelo de aprendizaje automático, para funciones que no envían nada a un servidor."
+  },
+  {
+   "match": {
+    "name": "managedcorespotlightd"
+   },
+   "title": "Spotlight (datos gestionados)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Indexa contenido de apps que la gestión de dispositivos de una empresa permite buscar.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "AMPLibraryAgent"
+   },
+   "title": "Biblioteca de música",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mantiene ordenadas y sincronizadas las bibliotecas de Música y TV. Trabaja tras importar o un cambio grande."
+  },
+  {
+   "match": {
+    "name": "weatherd"
+   },
+   "title": "Tiempo",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Obtiene las previsiones para la app Tiempo, su widget y la barra de menús."
+  },
+  {
+   "match": {
+    "name": "com.apple.weather.menu"
+   },
+   "title": "Tiempo (barra de menús)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "El elemento del tiempo en la barra de menús.",
+   "group": "weatherd"
+  },
+  {
+   "match": {
+    "name": "WeatherWidget"
+   },
+   "title": "Tiempo (widget)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "El widget del tiempo en el escritorio o en el centro de notificaciones.",
+   "group": "weatherd"
+  },
+  {
+   "match": {
+    "name": "com.apple.Safari.SafeBrowsing.Service"
+   },
+   "title": "Safari (aviso de fraude)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Compara páginas con la lista de Apple de sitios fraudulentos conocidos, sin decirle a Apple qué página visitas.",
+   "group": "Safari"
+  },
+  {
+   "match": {
+    "name": "nbagent"
+   },
+   "title": "Notas (segundo plano)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Se encarga de sincronizar Notas y de su extensión de compartir con la app cerrada."
+  },
+  {
+   "match": {
+    "name": "OneDrive Sync Service"
+   },
+   "title": "OneDrive (sincronización)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "La parte de OneDrive que realiza las subidas y descargas.",
+   "group": "OneDrive"
+  },
+  {
+   "match": {
+    "name": "com.microsoft.teams2.notificationcenter"
+   },
+   "title": "Microsoft Teams (notificaciones)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Muestra las notificaciones de Teams, también con la ventana principal cerrada.",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "Citrix Workspace"
+   },
+   "title": "Citrix Workspace",
+   "category": "app",
+   "vendor": "Citrix",
+   "expectedHigh": false,
+   "description": "Conecta con aplicaciones y escritorios alojados por una empresa. Usa más CPU mientras hay una sesión en pantalla."
+  },
+  {
+   "match": {
+    "name": "FortiTray"
+   },
+   "title": "FortiClient",
+   "category": "security",
+   "vendor": "Fortinet",
+   "expectedHigh": false,
+   "description": "La parte de barra de menús del cliente VPN y de seguridad de Fortinet, normalmente instalado por la empresa."
+  },
+  {
+   "match": {
+    "name": "DisplayLinkUserAgent"
+   },
+   "title": "DisplayLink",
+   "category": "app",
+   "vendor": "DisplayLink",
+   "expectedHigh": true,
+   "description": "Controla monitores adicionales conectados por una base en vez de un puerto de vídeo. Consume CPU real porque comprime la imagen él mismo."
+  },
+  {
+   "match": {
+    "name": "PowerChime"
+   },
+   "title": "Sonido de carga",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Reproduce el sonido y muestra el destello al conectar la corriente. Solo se ejecuta un momento."
+  },
+  {
+   "match": {
+    "name": "Firefox GPU Helper"
+   },
+   "title": "Firefox (gráficos)",
+   "category": "helper",
+   "vendor": "Mozilla",
+   "expectedHigh": false,
+   "description": "Dibuja las páginas de Firefox con el chip gráfico. Su nombre difiere lo bastante de firefox como para que solo el glosario los relacione.",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "LogiPluginServiceExt"
+   },
+   "title": "Logi Options+ (anfitrión de complementos)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Ejecuta uno de los complementos por app que ofrece Logi Options+.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "LogiPluginServiceNative"
+   },
+   "title": "Logi Options+ (enlace de dispositivo)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Se comunica con el ratón o teclado Logitech conectado.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "telemetryd_v2"
+   },
+   "title": "Microsoft Defender (informes)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Envía los informes de estado y detección de Defender a quien gestiona este Mac.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "eapolclient"
+   },
+   "title": "Inicio de sesión de red (802.1X)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Autentica el Mac en una red que pide credenciales, como suelen hacer las wifis de empresa y universidad."
+  },
+  {
+   "match": {
+    "name": "Spotify"
+   },
+   "title": "Spotify",
+   "category": "app",
+   "vendor": "Spotify",
+   "expectedHigh": false,
+   "description": "El reproductor de música de Spotify. Como otras apps de Electron, usa varios procesos auxiliares para la interfaz y la reproducción."
+  },
+  {
+   "match": {
+    "name": "Microsoft Outlook"
+   },
+   "title": "Microsoft Outlook",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "La app de correo y calendario de Microsoft. La memoria crece con el número de buzones y el tamaño de la caché local."
+  },
+  {
+   "match": {
+    "name": "AdobeAcrobat"
+   },
+   "title": "Adobe Acrobat",
+   "category": "app",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "El lector y editor de PDF de Adobe, junto con los procesos auxiliares de renderizado y su navegador integrado."
+  },
+  {
+   "match": {
+    "name": "AcroCEF"
+   },
+   "title": "Adobe Acrobat (vista web)",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "El navegador integrado que Acrobat usa para iniciar sesión, la nube de documentos y sus páginas internas.",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "AdobeResourceSynchronizer"
+   },
+   "title": "Adobe Acrobat (sincronización)",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Mantiene al día en segundo plano las fuentes, ajustes y documentos en la nube de Acrobat.",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "Acrobat Updater"
+   },
+   "title": "Adobe Acrobat (actualizador)",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Busca e instala las actualizaciones de Acrobat.",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "Microsoft AutoUpdate"
+   },
+   "title": "Microsoft AutoUpdate",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Mantiene al día Office, Teams, Edge y Defender. Solo trabaja al comprobar o descargar."
+  },
+  {
+   "match": {
+    "name": "Microsoft Update Assistant"
+   },
+   "title": "Microsoft AutoUpdate (asistente)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "La parte en segundo plano de Microsoft AutoUpdate que vigila las nuevas versiones.",
+   "group": "Microsoft AutoUpdate"
+  },
+  {
+   "match": {
+    "name": "Windows App"
+   },
+   "title": "Windows App",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "El cliente de escritorio remoto de Microsoft, antes Remote Desktop. Usa más CPU mientras hay una sesión en pantalla."
+  },
+  {
+   "match": {
+    "name": "RemoteDesktopManager"
+   },
+   "title": "Remote Desktop Manager",
+   "category": "app",
+   "vendor": "Devolutions",
+   "expectedHigh": false,
+   "description": "La herramienta de Devolutions para gestionar conexiones remotas y credenciales."
+  },
+  {
+   "match": {
+    "name": "RoyalTSX"
+   },
+   "title": "Royal TSX",
+   "category": "app",
+   "vendor": "Royal Apps",
+   "expectedHigh": false,
+   "description": "Un gestor de conexiones de escritorio remoto, SSH y VNC."
+  },
+  {
+   "match": {
+    "name": "Messages"
+   },
+   "title": "Mensajes",
+   "category": "app",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "La app Mensajes de Apple. Trabaja al sincronizar un historial largo o al cargar adjuntos."
+  },
+  {
+   "match": {
+    "name": "boringNotch"
+   },
+   "title": "boringNotch",
+   "category": "app",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "Una app de terceros que convierte la zona de la muesca en una franja de medios y controles."
+  },
+  {
+   "match": {
+    "name": "DockDoor"
+   },
+   "title": "DockDoor",
+   "category": "app",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "Una app de terceros que muestra vistas previas de ventanas al pasar por el Dock."
+  },
+  {
+   "match": {
+    "name": "logioptionsplus_updater"
+   },
+   "title": "Logi Options+ (actualizador)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Busca actualizaciones del software de ratón y teclado de Logitech.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "system_profiler"
+   },
+   "title": "Información del sistema",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "El comando con el que macOS reúne datos de hardware y software. Las apps lo ejecutan un momento, por ejemplo para leer la batería de dispositivos Bluetooth."
+  },
+  {
+   "match": {
+    "name": "ditto"
+   },
+   "title": "Copia de archivos",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "El comando con el que macOS copia carpetas conservando permisos y metadatos. Lo usan instaladores y herramientas de copia de seguridad, y termina al acabar."
+  },
+  {
+   "match": {
+    "name": "oahd"
+   },
+   "title": "Rosetta",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Traduce apps de Intel para que funcionen en Apple Silicon. Solo aparece si una de ellas está abierta, y trabaja en su primer arranque."
+  },
+  {
+   "match": {
+    "name": "ecosystemd"
+   },
+   "title": "Continuidad",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Hace que este Mac funcione junto a tu iPhone y iPad: Handoff, portapapeles universal, llamadas y mensajes."
+  },
+  {
+   "match": {
+    "name": "ecosystemanalyticsd"
+   },
+   "title": "Continuidad (diagnóstico)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Registra en el propio equipo cómo funcionan las funciones de continuidad.",
+   "group": "ecosystemd"
+  },
+  {
+   "match": {
+    "name": "iconservicesagent"
+   },
+   "title": "Iconos de apps",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Dibuja y almacena los iconos que usan las apps en el Dock, el Finder y los menús."
+  },
+  {
+   "match": {
+    "name": "sharedfilelistd"
+   },
+   "title": "Ítems recientes",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mantiene las listas de documentos recientes, favoritos e ítems de inicio del Dock y el Finder."
+  },
+  {
+   "match": {
+    "name": "akd"
+   },
+   "title": "Cuenta de Apple",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Gestiona el inicio de sesión en tu cuenta de Apple y las claves que lo protegen."
+  },
+  {
+   "match": {
+    "name": "coreauthd"
+   },
+   "title": "Touch ID y contraseñas",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Muestra los diálogos que piden Touch ID, tu contraseña o tu Apple Watch."
+  },
+  {
+   "match": {
+    "name": "suggestd"
+   },
+   "title": "Siri (aprendizaje)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Aprende de lo que escribes y abres para que Spotlight y Siri sugieran cosas. No sale del dispositivo.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "secinitd"
+   },
+   "title": "Preparación del sandbox",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Prepara el entorno aislado en el que se ejecuta cada app. Aparece un instante en cada arranque."
+  },
+  {
+   "match": {
+    "name": "storekitagent"
+   },
+   "title": "Compras dentro de apps",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Gestiona las compras y suscripciones hechas dentro de las apps."
+  },
+  {
+   "match": {
+    "name": "PerfPowerServices"
+   },
+   "title": "Registro de batería y rendimiento",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Registra el estado de la batería y el rendimiento para los diagnósticos de Apple y los ajustes de Batería."
+  },
+  {
+   "match": {
+    "name": "systemsoundserverd"
+   },
+   "title": "Sonidos del sistema",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Reproduce los sonidos de alerta y los efectos de la interfaz."
+  },
+  {
+   "match": {
+    "name": "avatarsd"
+   },
+   "title": "Imágenes de contactos",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Prepara las fotos y Memoji que se muestran para los contactos en Mensajes, Mail y Contactos."
+  },
+  {
+   "match": {
+    "name": "pkd"
+   },
+   "title": "Registro de extensiones",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Lleva el registro de las extensiones que ofrecen las apps: compartir, widgets y acciones del Finder."
+  },
+  {
+   "match": {
+    "name": "passd"
+   },
+   "title": "Cartera",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Gestiona las tarjetas y pases de Cartera, y Apple Pay."
+  },
+  {
+   "match": {
+    "name": "frauddefensed"
+   },
+   "title": "Comprobación antifraude de Apple Pay",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Comprueba las solicitudes de pago frente a las protecciones antifraude de Apple."
+  },
+  {
+   "match": {
+    "name": "maild"
+   },
+   "title": "Mail (segundo plano)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Descarga e indexa el correo aunque la app Mail esté cerrada."
+  },
+  {
+   "match": {
+    "name": "bluetoothuserd"
+   },
+   "title": "Bluetooth (tu sesión)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "La parte de Bluetooth del usuario con sesión iniciada: solicitudes de emparejamiento y acceso a dispositivos."
+  },
+  {
+   "match": {
+    "name": "VTEncoderXPCService"
+   },
+   "title": "Codificación de vídeo",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Comprime vídeo para grabación y compartición de pantalla, FaceTime y exportación. Un uso alto es normal mientras eso ocurre."
+  },
+  {
+   "match": {
+    "name": "XProtectBridgeService"
+   },
+   "title": "Análisis de malware",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Parte de XProtect, la protección integrada en macOS. Se ejecuta al abrir o descargar algo nuevo."
+  },
+  {
+   "match": {
+    "name": "replicatord"
+   },
+   "title": "Sincronización con iCloud",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Copia los cambios entre este Mac y tus otros dispositivos mediante iCloud."
+  },
+  {
+   "match": {
+    "name": "ShareSheetUI"
+   },
+   "title": "Panel de compartir",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "El panel que aparece al compartir algo. Solo existe mientras está abierto."
+  },
+  {
+   "match": {
+    "name": "TextThumbnailExtension"
+   },
+   "title": "Vistas previas de texto",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Dibuja las miniaturas de documentos de texto en el Finder y Vista rápida."
+  },
+  {
+   "match": {
+    "name": "Downloader"
+   },
+   "title": "Descarga de actualización (Sparkle)",
+   "category": "helper",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "Descarga la actualización de una app que usa el framework Sparkle. Varias apps comparten este nombre, así que no indica cuál."
+  },
+  {
+   "match": {
+    "name": "universalAccessAuthWarn"
+   },
+   "title": "Solicitud de accesibilidad",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "El diálogo que pregunta si una app puede controlar tu Mac mediante Accesibilidad. Solo aparece cuando algo lo pide."
+  },
+  {
+   "match": {
+    "name": "managedappdistributiond"
+   },
+   "title": "Instalación de apps gestionadas",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Instala y actualiza las apps que la gestión de dispositivos de la empresa envía a este Mac."
+  },
+  {
+   "match": {
+    "name": "systemmigrationd"
+   },
+   "title": "Asistente de Migración",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Copia cuentas, apps y archivos desde otro Mac o una copia de seguridad. Solo aparece durante una migración, y entonces trabaja mucho."
+  },
+  {
+   "match": {
+    "name": "voicebankingd"
+   },
+   "title": "Voz personal",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Crea la voz sintética grabada con la función de accesibilidad Voz personal. Solo se ejecuta con el Mac inactivo y enchufado."
+  },
+  {
+   "match": {
+    "name": "CloudTelemetryService"
+   },
+   "title": "Envío de diagnósticos a Apple",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Envía los informes de diagnóstico que aceptaste compartir. Si está desactivado, no se envía nada."
+  },
+  {
+   "match": {
+    "name": "EAUpdaterService"
+   },
+   "title": "Actualización de accesorios",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Actualiza el firmware de accesorios conectados como los AirPods y los teclados de Apple."
+  },
+  {
+   "match": {
+    "name": "com.apple.DriverKit.AppleUserECM"
+   },
+   "title": "Controlador de red USB",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Controla un adaptador de red conectado por USB, incluido el anclaje desde un iPhone."
+  },
+  {
+   "match": {
+    "name": "amsengagementd"
+   },
+   "title": "Ofertas del App Store",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Gestiona las ofertas y recordatorios de suscripción que muestra el App Store."
+  },
+  {
+   "match": {
+    "name": "amsondevicestoraged"
+   },
+   "title": "Ofertas del App Store (local)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Guarda localmente los datos de ofertas del App Store, para elegir sin consultar a un servidor.",
+   "group": "amsengagementd"
+  },
+  {
+   "match": {
+    "name": "promotedcontentd"
+   },
+   "title": "Privacidad de anuncios del App Store",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mantiene la medición publicitaria del App Store en el dispositivo, sin identificarte ante los anunciantes."
+  },
+  {
+   "match": {
+    "name": "adprivacyd"
+   },
+   "title": "Privacidad publicitaria",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Gestiona el ajuste de publicidad personalizada y mantiene locales los identificadores que usa."
+  },
+  {
+   "match": {
+    "name": "homeenergyd"
+   },
+   "title": "Casa (energía)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Recopila las lecturas de energía de los accesorios HomeKit para la app Casa."
+  },
+  {
+   "match": {
+    "name": "AccessibilityVisualsAgent"
+   },
+   "title": "Accesibilidad visual",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Aplica los ajustes visuales de accesibilidad: menos movimiento, más contraste y tamaño del puntero."
+  },
+  {
+   "match": {
+    "name": "FeatureAccessAgent"
+   },
+   "title": "Disponibilidad de funciones",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Determina qué funciones de macOS están disponibles según tu región, idioma y cuenta."
+  },
+  {
+   "match": {
+    "name": "assistant_cdmd"
+   },
+   "title": "Siri (gestión de datos)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Gestiona lo que Siri guarda en el dispositivo y lo que puede enviar.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "com.apple.sbd"
+   },
+   "title": "Recuperación del llavero de iCloud",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Guarda el depósito que permite recuperar tu llavero de iCloud en un dispositivo nuevo."
+  },
+  {
+   "match": {
+    "name": "contactsdonationagent"
+   },
+   "title": "Sugerencias de contactos",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Detecta nombres y direcciones en tu correo y mensajes para que Contactos los sugiera. No sale del dispositivo."
+  },
+  {
+   "match": {
+    "name": "swcd"
+   },
+   "title": "Vínculos de apps y sitios web",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Comprueba qué apps ha autorizado un sitio web, para contraseñas compartidas y enlaces que abren una app."
+  },
+  {
+   "match": {
+    "name": "itunescloudd"
+   },
+   "title": "Música (biblioteca en la nube)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mantiene tu biblioteca de Música sincronizada con iCloud y Apple Music."
+  },
+  {
+   "match": {
+    "name": "parsecd"
+   },
+   "title": "Spotlight (resultados web)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Obtiene las sugerencias web que muestran Spotlight y el campo de búsqueda de Safari. Solo activo mientras escribes."
+  },
+  {
+   "match": {
+    "name": "AppPredictionIntentsHelperService"
+   },
+   "title": "Sugerencias de apps",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Deduce qué app o atajo sugerir a continuación a partir de tu uso."
+  },
+  {
+   "match": {
+    "name": "transparencyd"
+   },
+   "title": "Transparencia de certificados",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Comprueba que los certificados que presentan los sitios estén registrados públicamente, que es como se detectan los falsos."
+  },
+  {
+   "match": {
+    "name": "findmydeviced"
+   },
+   "title": "Buscar",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mantiene este Mac localizable y ayuda a encontrar tus otros dispositivos y AirTags."
+  },
+  {
+   "match": {
+    "name": "UsageTrackingAgent"
+   },
+   "title": "Tiempo de uso (registro)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Registra cuánto se usan apps y sitios web, para los informes de Tiempo de uso.",
+   "group": "ScreenTimeAgent"
+  },
+  {
+   "match": {
+    "name": "ScreenTimeAgent"
+   },
+   "title": "Tiempo de uso",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Aplica los límites y el tiempo de descanso configurados, y los sincroniza entre tus dispositivos."
+  },
+  {
+   "match": {
+    "name": "Messages Assistant Extension"
+   },
+   "title": "Mensajes (Siri)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Permite a Siri leer y enviar mensajes en tu nombre.",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "IMDPersistenceAgent"
+   },
+   "title": "Mensajes (almacenamiento)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Gestiona la base de datos de mensajes en disco, incluidos adjuntos y búsqueda.",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "facetimemessagestored"
+   },
+   "title": "FaceTime y Mensajes (almacenamiento)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Guarda el historial de llamadas y los datos que comparten FaceTime y Mensajes.",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "managedappdistributionagent"
+   },
+   "title": "Instalación gestionada (tu sesión)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "La parte de usuario de la instalación gestionada, que muestra el progreso y los avisos.",
+   "group": "managedappdistributiond"
+  },
+  {
+   "match": {
+    "name": "postersyncd"
+   },
+   "title": "Pósteres de pantalla bloqueada",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Prepara y sincroniza las imágenes de la pantalla bloqueada y los pósteres de contacto."
+  },
+  {
+   "match": {
+    "name": "BackgroundTaskManagementAgent"
+   },
+   "title": "Ítems de inicio (tu sesión)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Muestra el aviso cuando una app se añade a tus ítems de inicio o de fondo.",
+   "group": "backgroundtaskmanagementd"
+  },
+  {
+   "match": {
+    "name": "backgroundtaskmanagementd"
+   },
+   "title": "Ítems de inicio y de fondo",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mantiene la lista de apps que pueden abrirse al iniciar sesión o ejecutarse en segundo plano."
+  },
+  {
+   "match": {
+    "name": "GamePolicyAgent"
+   },
+   "title": "Modo Juego",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Decide cuándo se activa el modo Juego, que da prioridad al juego en la CPU y la GPU."
+  },
+  {
+   "match": {
+    "name": "coreautha"
+   },
+   "title": "Solicitudes de Touch ID (tu sesión)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "La parte de usuario de los diálogos de Touch ID y contraseña.",
+   "group": "coreauthd"
+  },
+  {
+   "match": {
+    "name": "DockHelper"
+   },
+   "title": "Dock (auxiliar)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Se encarga de parte del trabajo del Dock, como arrastrar y soltar y las vistas previas.",
+   "group": "Dock"
+  },
+  {
+   "match": {
+    "name": "com.apple.Notes.SpotlightIndexExtension"
+   },
+   "title": "Spotlight (Notas)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Indexa el contenido de Notas para que se pueda encontrar en Spotlight.",
+   "group": "Spotlight indexing"
+  }
+ ]
+}

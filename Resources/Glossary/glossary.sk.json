@@ -1,0 +1,2260 @@
+{
+ "version": 1,
+ "language": "sk",
+ "entries": [
+  {
+   "match": {
+    "name": "kernel_task"
+   },
+   "title": "Jadro",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Jadro samotného macOS. Procesor využíva aj zámerne, aby Mac udržalo chladný, takže vysoké využitie tu často znamená, že sa riadi teplo, nie že je niečo zle. Ukončiť sa nedá a ani by to nepomohlo."
+  },
+  {
+   "match": {
+    "name": "WindowServer"
+   },
+   "title": "Server okien",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Kreslí všetko, čo vidíte, a odovzdáva vaše kliknutia aplikáciám. Rastie s počtom displejov, vysokou obnovovacou frekvenciou a animáciami, takže externé monitory ho zamestnajú viac. Nevyhnutný."
+  },
+  {
+   "match": {
+    "name": "launchd"
+   },
+   "title": "launchd",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Prvý proces, ktorý macOS spustí, s ID 1. Spúšťa všetky ostatné služby a dohliada na ne. Nevyhnutný, nikdy ho neukončujte."
+  },
+  {
+   "match": {
+    "name": "loginwindow"
+   },
+   "title": "Prihlasovacie okno",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Spravuje vašu reláciu a riadi odhlásenie a vypnutie. Ak ho ukončíte, okamžite vás odhlási."
+  },
+  {
+   "match": {
+    "name": "Dock"
+   },
+   "title": "Dock",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Dock, Mission Control a Stage Manager. Ukončenie je neškodné, macOS ho do sekundy spustí znova."
+  },
+  {
+   "match": {
+    "name": "Finder"
+   },
+   "title": "Finder",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Správca súborov a plocha. Dá sa bezpečne ukončiť a hneď sa vráti."
+  },
+  {
+   "match": {
+    "name": "SystemUIServer"
+   },
+   "title": "Doplnky lišty",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Kreslí staršie typy položiek v pravej časti lišty. Po ukončení sa spustí znova a ikony sa vrátia."
+  },
+  {
+   "match": {
+    "name": "ControlCenter"
+   },
+   "title": "Ovládacie centrum",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Ovládacie centrum a väčšina moderných položiek lišty. Po ukončení sa spustí samo."
+  },
+  {
+   "match": {
+    "name": "WindowManager"
+   },
+   "title": "Stage Manager",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Stará sa o Stage Manager a usporiadanie okien. Ak ich nepoužívate, je nečinný."
+  },
+  {
+   "match": {
+    "name": "runningboardd"
+   },
+   "title": "RunningBoard",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Rozhoduje, ktoré procesy môžu bežať, a pozastavuje nepoužívané aplikácie. Aj vďaka nemu aplikácie na pozadí takmer nič nestoja."
+  },
+  {
+   "match": {
+    "name": "mds"
+   },
+   "title": "Spotlight (server indexu)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Server indexu Spotlightu. Riadi indexovanie, ale sám robí málo. Hlavnú prácu odvádzajú mds_stores a mdworker.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mds_stores"
+   },
+   "title": "Spotlight (indexovanie)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Zapisuje index Spotlightu. Vysoké využitie je bežné istý čas po veľkom kopírovaní súborov, migrácii alebo aktualizácii macOS a upokojí sa samo. Ak sa neupokojí nikdy, index sa dá vytvoriť nanovo.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mdworker"
+   },
+   "title": "Spotlight (čítanie súborov)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Číta jednotlivé súbory, aby Spotlight mohol indexovať ich obsah. Veľa krátko žijúcich kópií je bežných.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mdworker_shared"
+   },
+   "title": "Spotlight (čítanie súborov)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Číta jednotlivé súbory pre index Spotlightu. Žije krátko a spúšťa sa v dávkach.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "corespotlightd"
+   },
+   "title": "Spotlight (dáta aplikácií)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Indexuje dáta, ktoré aplikácie odovzdávajú Spotlightu, napríklad poštu a správy, nie súbory na disku.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "bird"
+   },
+   "title": "iCloud Drive",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Synchronizuje iCloud Drive. Zaneprázdnený je pri nahrávaní alebo sťahovaní súborov, inak je pokojný. Zvláštny názov je historický."
+  },
+  {
+   "match": {
+    "name": "cloudd"
+   },
+   "title": "iCloud",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Komunikuje s iCloudom za aplikácie, ktoré si tam ukladajú dáta. Aktivita závisí od toho, čo sa práve synchronizuje."
+  },
+  {
+   "match": {
+    "name": "fileproviderd"
+   },
+   "title": "Poskytovatelia súborov",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Spúšťa integrácie cloudových úložísk, ktoré sa zobrazujú vo Finderi, vrátane iCloud Drive, Dropboxu a OneDrive."
+  },
+  {
+   "match": {
+    "name": "backupd"
+   },
+   "title": "Time Machine",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Robí zálohy Time Machine. Vysoké využitie disku a procesora počas zálohy je samotná práca a skončí sa so zálohou."
+  },
+  {
+   "match": {
+    "name": "nsurlsessiond"
+   },
+   "title": "Sťahovanie na pozadí",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Sťahuje a nahráva dáta za aplikácie na pozadí vrátane aktualizácií z App Storu a systému."
+  },
+  {
+   "match": {
+    "name": "apsd"
+   },
+   "title": "Push hlásenia",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Udržiava spojenie so službou push hlásení Apple. Takmer vždy je nečinný."
+  },
+  {
+   "match": {
+    "name": "photoanalysisd"
+   },
+   "title": "Fotky (analýza)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Prehľadáva knižnicu fotiek a hľadá tváre, scény a duplikáty. Po veľkom importe pracuje naplno celé hodiny a potom natrvalo prestane. Čaká tiež, kým je Mac nečinný a pripojený k napájaniu."
+  },
+  {
+   "match": {
+    "name": "photolibraryd"
+   },
+   "title": "Fotky (knižnica)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Spravuje knižnicu Fotiek, kým sú otvorené Fotky alebo čokoľvek, čo z nej číta."
+  },
+  {
+   "match": {
+    "name": "mediaanalysisd"
+   },
+   "title": "Analýza médií",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Analyzuje obrázky a video pre funkcie Vizuálne vyhľadávanie a Živý text. Radšej pracuje, keď je Mac nečinný."
+  },
+  {
+   "match": {
+    "name": "coreaudiod"
+   },
+   "title": "Core Audio",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Stará sa o celý zvukový vstup a výstup. Stále nízke využitie počas prehrávania je bežné a nikdy sa úplne nezastaví."
+  },
+  {
+   "match": {
+    "name": "AudioComponentRegistrar"
+   },
+   "title": "Skener zvukových pluginov",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Prehľadáva zvukové pluginy, aby ich aplikácie vedeli vypísať. Beží krátko po inštalácii pluginov."
+  },
+  {
+   "match": {
+    "name": "airportd"
+   },
+   "title": "Wi-Fi",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Spravuje pripojenie Wi-Fi vrátane hľadania sietí. Krátka aktivita pri zmene sietí je očakávaná."
+  },
+  {
+   "match": {
+    "name": "bluetoothd"
+   },
+   "title": "Bluetooth",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Spravuje zariadenia Bluetooth a ich pripojenia."
+  },
+  {
+   "match": {
+    "name": "sharingd"
+   },
+   "title": "Zdieľanie",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Poháňa AirDrop, Handoff, univerzálnu schránku a zdieľanie obrazovky."
+  },
+  {
+   "match": {
+    "name": "rapportd"
+   },
+   "title": "Kontinuita",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Hľadá zariadenia Apple v okolí pre Handoff, Sidecar a Kameru Continuity."
+  },
+  {
+   "match": {
+    "name": "mDNSResponder"
+   },
+   "title": "Bonjour",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Prekladá názvy v lokálnej sieti a hľadá tlačiarne, reproduktory a iné zariadenia. Zapája sa aj do bežného vyhľadávania názvov."
+  },
+  {
+   "match": {
+    "name": "configd"
+   },
+   "title": "Konfigurácia systému",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Sleduje konfiguráciu siete a oznamuje aplikáciám jej zmeny."
+  },
+  {
+   "match": {
+    "name": "symptomsd"
+   },
+   "title": "Kvalita siete",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Sleduje stav siete, aby systém vedel reagovať na slabé pripojenie."
+  },
+  {
+   "match": {
+    "name": "socketfilterfw"
+   },
+   "title": "Firewall aplikácií",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Firewall aplikácií v macOS. Je nečinný, ak nie je zapnutý a nefiltruje."
+  },
+  {
+   "match": {
+    "name": "trustd"
+   },
+   "title": "Kontroly certifikátov",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Kontroluje certifikáty, keď aplikácie nadväzujú zabezpečené spojenia. Časté krátke špičky sú bežné, pracuje za to, čo práve používa sieť."
+  },
+  {
+   "match": {
+    "name": "securityd"
+   },
+   "title": "Kľúčenka",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Spravuje kľúčenky a kryptografické operácie."
+  },
+  {
+   "match": {
+    "name": "syspolicyd"
+   },
+   "title": "Gatekeeper",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Kontroluje aplikácie pred spustením a uplatňuje Gatekeeper. Najviac práce má pri prvom otvorení čerstvo stiahnutej aplikácie."
+  },
+  {
+   "match": {
+    "name": "amfid"
+   },
+   "title": "Podpisovanie kódu",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Overuje podpisy kódu pri spúšťaní programov."
+  },
+  {
+   "match": {
+    "name": "XProtect"
+   },
+   "title": "XProtect",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Vstavaný skener malvéru od Apple. Beží občas a krátko."
+  },
+  {
+   "match": {
+    "name": "XProtectRemediatorScan"
+   },
+   "title": "Kontrola XProtect",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Kontrola Apple na odstraňovanie malvéru. Beží podľa plánu, niekoľko minút využíva procesor a potom skončí."
+  },
+  {
+   "match": {
+    "name": "opendirectoryd"
+   },
+   "title": "Adresárové služby",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Stará sa o používateľské účty, skupiny a overovanie."
+  },
+  {
+   "match": {
+    "name": "tccd"
+   },
+   "title": "Oprávnenia súkromia",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Uplatňuje oprávnenia súkromia, ktoré udelíte, napríklad prístup ku kamere, mikrofónu a nahrávaniu obrazovky."
+  },
+  {
+   "match": {
+    "name": "cfprefsd"
+   },
+   "title": "Nastavenia",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Číta a zapisuje nastavenia aplikácií. Je v každej relácii používateľa a bežne je nečinný."
+  },
+  {
+   "match": {
+    "name": "distnoted"
+   },
+   "title": "Hlásenia (interné)",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Odovzdáva interné hlásenia medzi procesmi. Nie sú to hlásenia, ktoré vidíte na obrazovke."
+  },
+  {
+   "match": {
+    "name": "notifyd"
+   },
+   "title": "Hlásenia (interné)",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Doručuje nízkoúrovňové systémové hlásenia medzi procesmi."
+  },
+  {
+   "match": {
+    "name": "logd"
+   },
+   "title": "Jednotný záznam",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Zbiera systémový záznam. Krátka aktivita je bežná, dlhodobo vysoké využitie zvyčajne znamená, že niečo iné zapisuje priveľa."
+  },
+  {
+   "match": {
+    "name": "diagnosticd"
+   },
+   "title": "Diagnostika",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Zbiera diagnostické informácie, keď si ich vyžiada aplikácia alebo systém."
+  },
+  {
+   "match": {
+    "name": "powerd"
+   },
+   "title": "Správa napájania",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Riadi spánok, prebudenie a požiadavky na napájanie. Práve on rozhoduje, či Mac smie zaspať."
+  },
+  {
+   "match": {
+    "name": "thermalmonitord"
+   },
+   "title": "Správa teploty",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Sleduje teplotu a podľa potreby žiada systém, aby spomalil."
+  },
+  {
+   "match": {
+    "name": "lsd"
+   },
+   "title": "Launch Services",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Sleduje, ktorá aplikácia otvára ktorý typ súboru."
+  },
+  {
+   "match": {
+    "name": "launchservicesd"
+   },
+   "title": "Launch Services",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Registruje nainštalované aplikácie a dokumenty, ktoré vedia otvoriť."
+  },
+  {
+   "match": {
+    "name": "appleeventsd"
+   },
+   "title": "Apple Events",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Smeruje správy automatizácie medzi aplikáciami vrátane AppleScriptu a Skratiek."
+  },
+  {
+   "match": {
+    "name": "UserEventAgent"
+   },
+   "title": "Systémové udalosti",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Spúšťa malé systémové pluginy, ktoré reagujú na udalosti, napríklad pripojenie zariadení."
+  },
+  {
+   "match": {
+    "name": "fseventsd"
+   },
+   "title": "Udalosti súborového systému",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Zaznamenáva zmeny v súborovom systéme, aby sa aplikácie dozvedeli, čo sa zmenilo. Zaneprázdnený je pri zápise veľkého počtu súborov."
+  },
+  {
+   "match": {
+    "name": "revisiond"
+   },
+   "title": "Verzie dokumentov",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Ukladá históriu verzií dokumentov pre aplikácie s podporou návratu k verzii."
+  },
+  {
+   "match": {
+    "name": "spindump"
+   },
+   "title": "Hlásenie zamrznutí",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Vzorkuje aplikáciu, ktorá prestala reagovať, aby mohlo vzniknúť hlásenie. Jeho prítomnosť znamená, že uviazlo niečo iné."
+  },
+  {
+   "match": {
+    "name": "ReportCrash"
+   },
+   "title": "Hlásenie pádov",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Zapíše hlásenie po neočakávanom ukončení aplikácie. Žije krátko."
+  },
+  {
+   "match": {
+    "name": "swift-frontend"
+   },
+   "title": "Kompilátor Swift",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Kompiluje kód Swift. Vysoké využitie procesora počas zostavovania je samotné zostavovanie."
+  },
+  {
+   "match": {
+    "name": "clang"
+   },
+   "title": "Kompilátor Clang",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Kompiluje kód C, C++ a Objective-C."
+  },
+  {
+   "match": {
+    "name": "SourceKitService"
+   },
+   "title": "Xcode (analýza kódu)",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Poskytuje dopĺňanie a kontrolu syntaxe v Xcode. Vo veľkých projektoch môže byť náročný.",
+   "group": "Xcode"
+  },
+  {
+   "match": {
+    "name": "XCBBuildService"
+   },
+   "title": "Xcode (systém zostavovania)",
+   "category": "developer",
+   "vendor": "Apple",
+   "description": "Riadi zostavovanie v Xcode.",
+   "group": "Xcode"
+  },
+  {
+   "match": {
+    "name": "com.apple.CodeSigningHelper"
+   },
+   "title": "Pomocník podpisovania kódu",
+   "category": "developer",
+   "vendor": "Apple",
+   "description": "Podpisuje kód počas zostavovania."
+  },
+  {
+   "match": {
+    "name": "node"
+   },
+   "title": "Node.js",
+   "category": "developer",
+   "vendor": null,
+   "description": "Program Node.js. Čo robí, závisí úplne od projektu, ktorý ho spustil."
+  },
+  {
+   "match": {
+    "name": "Terminal"
+   },
+   "title": "Terminál",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Aplikácia Terminál. Jej využitie procesora zvyčajne patrí tomu, čo v nej beží."
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.WebContent"
+   },
+   "title": "Webová stránka (WebKit)",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "Jedna webová stránka v procese, v ktorom ju macOS izoluje. Používa ich Safari, ale aj Mail, Poznámky, App Store a každá aplikácia s webovým obsahom, takže to nepovie, ktorej aplikácii patrí.",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.Networking"
+   },
+   "title": "Webová sieť (WebKit)",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "Načítava sieťovú prevádzku webového obsahu za aplikácie, ktoré ho zobrazujú.",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.GPU"
+   },
+   "title": "Webová grafika (WebKit)",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "Kreslí webový obsah grafickým čipom, spoločne pre všetky aplikácie s webovým zobrazením.",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "Safari"
+   },
+   "title": "Safari",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Samotné Safari. Stránky bežia v samostatných procesoch, takže vyťažený tab sa zobrazí pod Safari (webová stránka), nie tu."
+  },
+  {
+   "match": {
+    "name": "wdavdaemon"
+   },
+   "title": "Microsoft Defender",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Skenovacie jadro Microsoft Defender. Dlhodobo vysoké využitie na vývojárskom počítači zvyčajne znamená, že kontroluje výstupy zostavovania. Bežným riešením je vylúčiť priečinky zostavovania a na spravovaných Macoch o tom rozhoduje IT.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "wdavdaemon_enterprise"
+   },
+   "title": "Microsoft Defender (spravovaný)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Spravovaná súčasť Microsoft Defender, ktorú nastavuje vaša organizácia, nie vy.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "wdavdaemon_unprivileged"
+   },
+   "title": "Microsoft Defender (skener)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Časť Microsoft Defender, ktorá kontroluje súbory bez zvýšených oprávnení.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "com.microsoft.autoupdate.helper"
+   },
+   "title": "Microsoft AutoUpdate",
+   "category": "background",
+   "vendor": "Microsoft",
+   "description": "Hľadá a inštaluje aktualizácie aplikácií Microsoft."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (Renderer)"
+   },
+   "title": "Tab alebo okno prehliadača",
+   "category": "helper",
+   "vendor": null,
+   "description": "Jedna stránka alebo okno aplikácie postavenej na Chromiu alebo Electrone, kam okrem prehliadačov patrí aj veľa bežných aplikácií. Každý tab má vlastný proces, takže náročná stránka sa zobrazí tu, nie pod samotnou aplikáciou."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (GPU)"
+   },
+   "title": "Grafický pomocník aplikácie",
+   "category": "helper",
+   "vendor": null,
+   "description": "Kreslí rozhranie aplikácie na Chromiu alebo Electrone pomocou GPU."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (Plugin)"
+   },
+   "title": "Pomocník pluginov aplikácie",
+   "category": "helper",
+   "vendor": null,
+   "description": "Spúšťa plugin aplikácie na Chromiu alebo Electrone oddelene od samotnej aplikácie."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper"
+   },
+   "title": "Pomocný proces aplikácie",
+   "category": "helper",
+   "vendor": null,
+   "description": "Proces na pozadí patriaci aplikácii, ktorej názov stojí pred ním. Aplikácie na Chromiu a Electrone si prácu delia medzi viaceré takéto procesy."
+  },
+  {
+   "match": {
+    "name": "plugin-container"
+   },
+   "title": "Firefox (stránka alebo plugin)",
+   "category": "helper",
+   "vendor": "Mozilla",
+   "description": "Vykresľuje jednu stránku alebo spúšťa jeden plugin Firefoxu. Viacero je bežných a náročný tab sa zobrazí tu, nie pod Firefoxom.",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "firefox"
+   },
+   "title": "Firefox",
+   "category": "app",
+   "vendor": "Mozilla",
+   "description": "Samotný Firefox. Stránky bežia ako plugin-container, takže vyťažený tab sa zobrazí tam.",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "corebrightnessd"
+   },
+   "title": "Jas displeja",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Spravuje jas displeja, Night Shift a True Tone."
+  },
+  {
+   "match": {
+    "name": "nearbyd"
+   },
+   "title": "Zariadenia v okolí",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Zisťuje zariadenia Apple v okolí pre AirDrop, Handoff a Kontinuitu."
+  },
+  {
+   "match": {
+    "name": "wifip2pd"
+   },
+   "title": "Wi-Fi Direct",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Stará sa o priame Wi-Fi spojenie medzi zariadeniami, ktoré používajú AirDrop a AirPlay."
+  },
+  {
+   "match": {
+    "name": "SidecarRelay"
+   },
+   "title": "Sidecar",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Spúšťa Sidecar, ktorý používa iPad ako druhý displej."
+  },
+  {
+   "match": {
+    "name": "ContinuityCaptureAgent"
+   },
+   "title": "Kamera Continuity",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Umožňuje iPhonu slúžiť ako kamera alebo mikrofón pre tento Mac."
+  },
+  {
+   "match": {
+    "name": "com.apple.cmio.registerassistantservice"
+   },
+   "title": "Služba kamery",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Registruje kamery, aby ich aplikácie mohli používať."
+  },
+  {
+   "match": {
+    "name": "com.apple.DriverKit-AppleBCMWLAN"
+   },
+   "title": "Ovládač Wi-Fi",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Ovládač hardvéru Wi-Fi, ktorý beží mimo jadra, ako to macOS teraz vyžaduje."
+  },
+  {
+   "match": {
+    "name": "netext"
+   },
+   "title": "Defender (sieťové rozšírenie)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Sieťový filter Microsoft Defender, ktorý ako systémové rozšírenie nainštalovala vaša organizácia.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "epsext"
+   },
+   "title": "Defender (zabezpečenie koncových bodov)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Bezpečnostné rozšírenie Microsoft Defender, ktoré kontroluje aktivitu procesov a súborov priamo počas nej.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "locationd"
+   },
+   "title": "Lokalizačné služby",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Zisťuje polohu Macu pomocou sietí Wi-Fi, nie GPS. Beží, keď to žiada aplikácia alebo systém, aj kvôli časovému pásmu a počasiu."
+  },
+  {
+   "match": {
+    "name": "searchpartyd"
+   },
+   "title": "Nájsť",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Poháňa službu Nájsť vrátane anonymného prenosu, ktorý pomáha nájsť stratené zariadenia iných ľudí."
+  },
+  {
+   "match": {
+    "name": "mediaremoted"
+   },
+   "title": "Ovládanie médií",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Spracúva prehrávanie, pauzu a preskakovanie z klávesníc, slúchadiel a Ovládacieho centra."
+  },
+  {
+   "match": {
+    "name": "VTDecoderXPCService"
+   },
+   "title": "Dekodér videa",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Dekóduje video za aplikáciu, kvôli bezpečnosti v samostatnom procese. Je aktívny, kým sa niečo prehráva."
+  },
+  {
+   "match": {
+    "name": "contextstored"
+   },
+   "title": "Návrhy Siri",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Ukladá v zariadení vzorce používania, o ktoré sa opierajú Návrhy Siri a poradie v Spotlighte."
+  },
+  {
+   "match": {
+    "name": "zsh"
+   },
+   "title": "Shell",
+   "category": "developer",
+   "vendor": null,
+   "description": "Príkazový riadok. Jeho využitie procesora patrí príkazu, ktorý v ňom beží."
+  },
+  {
+   "match": {
+    "name": "bash"
+   },
+   "title": "Shell",
+   "category": "developer",
+   "vendor": null,
+   "description": "Príkazový riadok. Jeho využitie procesora patrí príkazu, ktorý v ňom beží."
+  },
+  {
+   "match": {
+    "name": "Spotlight"
+   },
+   "title": "Spotlight (okno hľadania)",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Samotné okno hľadania Spotlightu, nie indexovač. Indexovanie sa zobrazuje ako mds_stores."
+  },
+  {
+   "match": {
+    "name": "Music"
+   },
+   "title": "Hudba",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Aplikácia Hudba."
+  },
+  {
+   "match": {
+    "name": "Mail"
+   },
+   "title": "Mail",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Aplikácia Mail. Načítanie a indexovanie veľkej schránky ju po nastavení na istý čas zamestná."
+  },
+  {
+   "match": {
+    "name": "Spotlight indexing"
+   },
+   "title": "Spotlight (indexovanie)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Skupina procesov na pozadí, ktoré vytvárajú vyhľadávací index Spotlightu. Najviac pracujú po aktualizácii macOS alebo pri zmene veľkého počtu súborov a samy sa upokoja, keď je index aktuálny."
+  },
+  {
+   "match": {
+    "name": "WebKit"
+   },
+   "title": "WebKit (webové stránky)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Procesy, ktorými macOS zobrazuje webové stránky. Používa ich Safari, ale aj Mail, Poznámky, App Store a každá aplikácia s webovým obsahom, takže ich nemožno priradiť jednej aplikácii."
+  },
+  {
+   "match": {
+    "name": "Xcode"
+   },
+   "title": "Xcode",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Vývojové prostredie Apple spolu s pomocníkmi na zostavovanie a dopĺňanie kódu. Vysoké využitie procesora počas zostavovania alebo indexovania je očakávané."
+  },
+  {
+   "match": {
+    "name": "Claude"
+   },
+   "title": "Claude (aplikácia pre počítač)",
+   "category": "app",
+   "vendor": "Anthropic",
+   "expectedHigh": false,
+   "description": "Aplikácia Claude od spoločnosti Anthropic. Ako iné aplikácie na Electrone spúšťa pomocný proces pre každé okno a úlohu na pozadí, preto sa zobrazuje ako skupina.",
+   "group": "Claude"
+  },
+  {
+   "match": {
+    "name": "claude"
+   },
+   "title": "Claude Code (príkazový riadok)",
+   "category": "developer",
+   "vendor": "Anthropic",
+   "expectedHigh": false,
+   "description": "Programovací asistent od Anthropic bežiaci v termináli. Je to iný program než aplikácia Claude, preto sú v samostatných riadkoch."
+  },
+  {
+   "match": {
+    "name": "MSTeams"
+   },
+   "title": "Microsoft Teams",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Aplikácia Microsoftu na chat a schôdze. Pre každé okno spúšťa webové zobrazenie a pre hovory samostatný proces, takže sa zvyčajne zobrazuje ako skupina."
+  },
+  {
+   "match": {
+    "name": "Microsoft Teams WebView"
+   },
+   "title": "Microsoft Teams (okno)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Jedno okno alebo panel Teams. Teams spúšťa jeden pre každé otvorené zobrazenie, preto ich vidno viac naraz.",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "Microsoft Teams ModuleHost"
+   },
+   "title": "Microsoft Teams (doplnky)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Spúšťa časti Teams, ktoré sa načítavajú samostatne, napríklad doplnky schôdzí.",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "WhatsApp"
+   },
+   "title": "WhatsApp",
+   "category": "app",
+   "vendor": "Meta",
+   "expectedHigh": false,
+   "description": "Aplikácia WhatsApp pre počítač. Využitie pamäte rastie s počtom otvorených chatov a médií."
+  },
+  {
+   "match": {
+    "name": "OneDrive"
+   },
+   "title": "OneDrive",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Synchronizácia súborov od Microsoftu. Zaneprázdnená pri nahrávaní alebo sťahovaní, pokojná, keď je všetko zosynchronizované."
+  },
+  {
+   "match": {
+    "name": "com.apple.geod"
+   },
+   "title": "Lokalizačné služby",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Zisťuje, kde sa Mac nachádza, pre aplikácie, ktoré o to žiadajú, a pre veci ako časové pásmo a Nájsť."
+  },
+  {
+   "match": {
+    "name": "Siri"
+   },
+   "title": "Siri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Služby na pozadí, ktoré stoja za Siri a návrhmi macOS. Bežia v zariadení a prebúdzajú sa nakrátko, nepracujú nepretržite."
+  },
+  {
+   "match": {
+    "name": "siriactionsd"
+   },
+   "title": "Siri (skratky)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Stará sa o Skratky a akcie, ktoré aplikácie ponúkajú Siri.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "siriknowledged"
+   },
+   "title": "Siri (znalosti v zariadení)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Uchováva v zariadení informácie, podľa ktorých Siri a Spotlight navrhujú.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "duetexpertd"
+   },
+   "title": "Návrhy",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Učí sa, ktoré aplikácie kedy používate, aby ich macOS vedel navrhnúť. Beží v zariadení a väčšinou je nečinný."
+  },
+  {
+   "match": {
+    "name": "chronod"
+   },
+   "title": "Widgety",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Udržiava aktuálne widgety na ploche a v Centre hlásení."
+  },
+  {
+   "match": {
+    "name": "NotificationCenter"
+   },
+   "title": "Centrum hlásení",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Zobrazuje hlásenia a panel, v ktorom sa zhromažďujú."
+  },
+  {
+   "match": {
+    "name": "AppleSpell"
+   },
+   "title": "Kontrola pravopisu",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Kontroluje pravopis a gramatiku pre každú aplikáciu, ktorá používa systémové textové polia."
+  },
+  {
+   "match": {
+    "name": "BackgroundShortcutRunner"
+   },
+   "title": "Skratky (pozadie)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Spúšťa skratky, ktoré sa spúšťajú automaticky, nie tým, že otvoríte aplikáciu."
+  },
+  {
+   "match": {
+    "name": "IntuneMdmDaemon"
+   },
+   "title": "Microsoft Intune",
+   "category": "security",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Uplatňuje nastavenia a pravidlá, ktorými zamestnávateľ spravuje tento Mac. Je na pracovných počítačoch."
+  },
+  {
+   "match": {
+    "name": "logioptionsplus_agent"
+   },
+   "title": "Logi Options+",
+   "category": "app",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Softvér Logitechu pre myši a klávesnice, stará sa o priradenie tlačidiel a gestá."
+  },
+  {
+   "match": {
+    "name": "LogiPluginService"
+   },
+   "title": "Logi Options+ (pluginy)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Časť Logi Options+, ktorá pridáva správanie podľa aplikácie pre podporované aplikácie.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "com.apple.Virtualization.VirtualMachine"
+   },
+   "title": "Virtuálny počítač",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Virtuálny počítač bežiaci cez framework Virtualization od Apple, ktorý používajú nástroje na spúšťanie iného operačného systému. Jeho využitie je využitie toho, čo v ňom beží."
+  },
+  {
+   "match": {
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   "title": "Safari (podpora platformy)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Pomocníci na pozadí, ktorých Safari používa pre funkcie ako rozšírenia a webové aplikácie."
+  },
+  {
+   "match": {
+    "name": "WallpaperAerialsExtension"
+   },
+   "title": "Pozadie (letecké zábery)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Prehráva pohyblivé letecké pozadia a šetriče obrazovky. Zaneprázdnený je len vtedy, keď je niektoré na obrazovke."
+  },
+  {
+   "match": {
+    "name": "Bitwarden"
+   },
+   "title": "Bitwarden",
+   "category": "app",
+   "vendor": "Bitwarden",
+   "expectedHigh": false,
+   "description": "Správca hesiel. Ako iné aplikácie na Electrone spúšťa viacero procesov a kým je odomknutý, drží trezor dešifrovaný v pamäti."
+  },
+  {
+   "match": {
+    "name": "MTLCompilerService"
+   },
+   "title": "Kompilátor shaderov Metal",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Kompiluje grafický kód pre aplikácie a hry podľa potreby. Pracuje v nárazoch, keď sa niečo spúšťa alebo načítava novú scénu, potom zmizne."
+  },
+  {
+   "match": {
+    "name": "usernoted"
+   },
+   "title": "Hlásenia (doručovanie)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Doručuje hlásenia a udržiava bannery a odznaky v súlade s tým, čo aplikácie poslali."
+  },
+  {
+   "match": {
+    "name": "softwareupdated"
+   },
+   "title": "Aktualizácia softvéru",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Hľadá a sťahuje aktualizácie macOS na pozadí. Náročná je len počas sťahovania aktualizácie."
+  },
+  {
+   "match": {
+    "name": "appstoreagent"
+   },
+   "title": "App Store (pozadie)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Hľadá aktualizácie aplikácií a vybavuje nákupy bez otvoreného okna App Storu."
+  },
+  {
+   "match": {
+    "name": "dataaccessd"
+   },
+   "title": "Synchronizácia účtov",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Synchronizuje Mail, Kontakty a Kalendár s účtami, ktoré ste pridali. Zaneprázdnená je po dlhom čase offline alebo pri prvom nastavení účtu."
+  },
+  {
+   "match": {
+    "name": "proactived"
+   },
+   "title": "Návrhy (v zariadení)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Zisťuje, čo má macOS navrhnúť ďalej, podľa toho, ako Mac používate. Beží v zariadení a väčšinou je nečinný."
+  },
+  {
+   "match": {
+    "name": "QuickLookUIService"
+   },
+   "title": "Rýchly náhľad",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Kreslí náhľad, ktorý sa zobrazí po stlačení medzerníka na súbore. Objaví sa, kým je náhľad otvorený, a potom zmizne."
+  },
+  {
+   "match": {
+    "name": "extensionkitservice"
+   },
+   "title": "Hostiteľ rozšírení aplikácií",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Spúšťa vo vlastnom procese rozšírenie aplikácie, napríklad možnosť zdieľania alebo widget."
+  },
+  {
+   "match": {
+    "name": "AirDrop"
+   },
+   "title": "AirDrop",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Hľadá zariadenia v okolí a prenáša im súbory. Je aktívny, kým je otvorený hárok zdieľania alebo prebieha prenos."
+  },
+  {
+   "match": {
+    "name": "generativeexperiencesd"
+   },
+   "title": "Apple Intelligence",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Spúšťa v zariadení časť funkcií Apple na písanie a zhrnutia. Zaneprázdnený je, kým niektorá pracuje, inak je nečinný."
+  },
+  {
+   "match": {
+    "name": "TGOnDeviceInferenceProviderService"
+   },
+   "title": "Model v zariadení",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Spúšťa model strojového učenia lokálne pre funkcie, ktoré neposielajú nič na server."
+  },
+  {
+   "match": {
+    "name": "managedcorespotlightd"
+   },
+   "title": "Spotlight (spravované dáta)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Indexuje obsah aplikácií, ktorý správa zariadení zamestnávateľa povoľuje prehľadávať.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "AMPLibraryAgent"
+   },
+   "title": "Hudobná knižnica",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Udržiava knižnice Hudby a TV v poriadku a zosynchronizované. Zaneprázdnená je po importe alebo veľkej zmene knižnice."
+  },
+  {
+   "match": {
+    "name": "weatherd"
+   },
+   "title": "Počasie",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Načítava predpovede pre aplikáciu Počasie, jej widget a lištu."
+  },
+  {
+   "match": {
+    "name": "com.apple.weather.menu"
+   },
+   "title": "Počasie (lišta)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Položka počasia v lište.",
+   "group": "weatherd"
+  },
+  {
+   "match": {
+    "name": "WeatherWidget"
+   },
+   "title": "Počasie (widget)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Widget počasia na ploche alebo v Centre hlásení.",
+   "group": "weatherd"
+  },
+  {
+   "match": {
+    "name": "com.apple.Safari.SafeBrowsing.Service"
+   },
+   "title": "Safari (varovanie pred podvodom)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Porovnáva stránky so zoznamom známych podvodných stránok Apple bez toho, aby Apple poslal stránku, na ktorej ste.",
+   "group": "Safari"
+  },
+  {
+   "match": {
+    "name": "nbagent"
+   },
+   "title": "Poznámky (pozadie)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Stará sa o synchronizáciu Poznámok a ich rozšírenie zdieľania, keď je aplikácia zatvorená."
+  },
+  {
+   "match": {
+    "name": "OneDrive Sync Service"
+   },
+   "title": "OneDrive (synchronizácia)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Časť OneDrive, ktorá naozaj nahráva a sťahuje.",
+   "group": "OneDrive"
+  },
+  {
+   "match": {
+    "name": "com.microsoft.teams2.notificationcenter"
+   },
+   "title": "Microsoft Teams (hlásenia)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Zobrazuje hlásenia Teams, aj keď je hlavné okno zatvorené.",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "Citrix Workspace"
+   },
+   "title": "Citrix Workspace",
+   "category": "app",
+   "vendor": "Citrix",
+   "expectedHigh": false,
+   "description": "Pripája sa k aplikáciám a plochám, ktoré hostí zamestnávateľ. Viac procesora využíva, kým je vzdialená relácia na obrazovke."
+  },
+  {
+   "match": {
+    "name": "FortiTray"
+   },
+   "title": "FortiClient",
+   "category": "security",
+   "vendor": "Fortinet",
+   "expectedHigh": false,
+   "description": "Časť klienta VPN a zabezpečenia Fortinet v lište, zvyčajne nainštalovaná zamestnávateľom."
+  },
+  {
+   "match": {
+    "name": "DisplayLinkUserAgent"
+   },
+   "title": "DisplayLink",
+   "category": "app",
+   "vendor": "DisplayLink",
+   "expectedHigh": true,
+   "description": "Ovláda ďalšie monitory pripojené cez dok, nie cez video port. Naozaj využíva procesor, lebo obraz obrazovky komprimuje sám."
+  },
+  {
+   "match": {
+    "name": "PowerChime"
+   },
+   "title": "Zvuk nabíjania",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Prehrá zvuk a zobrazí záblesk po pripojení napájania. Beží chvíľu a skončí."
+  },
+  {
+   "match": {
+    "name": "Firefox GPU Helper"
+   },
+   "title": "Firefox (grafika)",
+   "category": "helper",
+   "vendor": "Mozilla",
+   "expectedHigh": false,
+   "description": "Kreslí stránky Firefoxu grafickým čipom. Volá sa tak odlišne od firefox, že ich spojí len slovník.",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "LogiPluginServiceExt"
+   },
+   "title": "Logi Options+ (hostiteľ pluginov)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Spúšťa jeden z pluginov pre aplikácie, ktoré poskytuje Logi Options+.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "LogiPluginServiceNative"
+   },
+   "title": "Logi Options+ (spojenie so zariadením)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Komunikuje s pripojenou myšou alebo klávesnicou Logitech.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "telemetryd_v2"
+   },
+   "title": "Microsoft Defender (hlásenia)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Posiela hlásenia Defenderu o stave a zisteniach tomu, kto tento Mac spravuje.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "eapolclient"
+   },
+   "title": "Prihlásenie do siete (802.1X)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Prihlasuje Mac do siete, ktorá žiada prihlasovacie údaje, ako zvyčajne firemné a univerzitné Wi-Fi."
+  },
+  {
+   "match": {
+    "name": "Spotify"
+   },
+   "title": "Spotify",
+   "category": "app",
+   "vendor": "Spotify",
+   "expectedHigh": false,
+   "description": "Hudobný prehrávač Spotify. Ako iné aplikácie na Electrone spúšťa viacero pomocných procesov pre rozhranie a prehrávanie."
+  },
+  {
+   "match": {
+    "name": "Microsoft Outlook"
+   },
+   "title": "Microsoft Outlook",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Aplikácia Microsoftu na poštu a kalendár. Pamäť rastie s počtom schránok a veľkosťou lokálnej vyrovnávacej pamäte."
+  },
+  {
+   "match": {
+    "name": "AdobeAcrobat"
+   },
+   "title": "Adobe Acrobat",
+   "category": "app",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Čítačka a editor PDF od Adobe spolu s pomocnými procesmi na vykresľovanie a vstavaný prehliadač."
+  },
+  {
+   "match": {
+    "name": "AcroCEF"
+   },
+   "title": "Adobe Acrobat (webové zobrazenie)",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Vstavaný prehliadač, ktorý Acrobat používa na prihlásenie, cloud dokumentov a stránky v aplikácii.",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "AdobeResourceSynchronizer"
+   },
+   "title": "Adobe Acrobat (synchronizácia)",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Na pozadí udržiava písma, nastavenia a cloudové dokumenty Acrobatu v súlade.",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "Acrobat Updater"
+   },
+   "title": "Adobe Acrobat (aktualizácie)",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Hľadá a inštaluje aktualizácie Acrobatu.",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "Microsoft AutoUpdate"
+   },
+   "title": "Microsoft AutoUpdate",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Udržiava Office, Teams, Edge a Defender aktuálne. Zaneprázdnený je len pri kontrole alebo sťahovaní."
+  },
+  {
+   "match": {
+    "name": "Microsoft Update Assistant"
+   },
+   "title": "Microsoft AutoUpdate (asistent)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Časť Microsoft AutoUpdate na pozadí, ktorá sleduje nové verzie.",
+   "group": "Microsoft AutoUpdate"
+  },
+  {
+   "match": {
+    "name": "Windows App"
+   },
+   "title": "Windows App",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Klient vzdialenej plochy od Microsoftu, predtým Remote Desktop. Viac procesora využíva, kým je relácia na obrazovke."
+  },
+  {
+   "match": {
+    "name": "RemoteDesktopManager"
+   },
+   "title": "Remote Desktop Manager",
+   "category": "app",
+   "vendor": "Devolutions",
+   "expectedHigh": false,
+   "description": "Nástroj Devolutions na správu vzdialených pripojení a prihlasovacích údajov."
+  },
+  {
+   "match": {
+    "name": "RoyalTSX"
+   },
+   "title": "Royal TSX",
+   "category": "app",
+   "vendor": "Royal Apps",
+   "expectedHigh": false,
+   "description": "Správca pripojení vzdialenej plochy, SSH a VNC."
+  },
+  {
+   "match": {
+    "name": "Messages"
+   },
+   "title": "Správy",
+   "category": "app",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Aplikácia Správy od Apple. Zaneprázdnená je pri synchronizácii dlhej histórie konverzácií alebo načítavaní príloh."
+  },
+  {
+   "match": {
+    "name": "boringNotch"
+   },
+   "title": "boringNotch",
+   "category": "app",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "Aplikácia tretej strany, ktorá mení oblasť výrezu na pás s médiami a ovládaním."
+  },
+  {
+   "match": {
+    "name": "DockDoor"
+   },
+   "title": "DockDoor",
+   "category": "app",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "Aplikácia tretej strany, ktorá zobrazuje náhľady okien po prejdení nad Dockom."
+  },
+  {
+   "match": {
+    "name": "logioptionsplus_updater"
+   },
+   "title": "Logi Options+ (aktualizácie)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Hľadá aktualizácie softvéru Logitechu pre myši a klávesnice.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "system_profiler"
+   },
+   "title": "Informácie o systéme",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Príkaz, ktorým macOS zbiera údaje o hardvéri a softvéri. Aplikácie ho krátko spúšťajú, napríklad aby zistili stav batérie zariadení Bluetooth, a potom zmizne."
+  },
+  {
+   "match": {
+    "name": "ditto"
+   },
+   "title": "Kopírovanie súborov",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Príkaz, ktorým macOS kopíruje priečinky so zachovaním oprávnení a metadát. Spúšťajú ho inštalátory a zálohovacie nástroje, skončí po dokončení kopírovania."
+  },
+  {
+   "match": {
+    "name": "oahd"
+   },
+   "title": "Rosetta",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Prekladá aplikácie pre Intel, aby bežali na Apple Silicon. Je prítomná len vtedy, keď je taká aplikácia otvorená, a zaneprázdnená pri prvom spustení každej z nich."
+  },
+  {
+   "match": {
+    "name": "ecosystemd"
+   },
+   "title": "Kontinuita",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Zabezpečuje spoluprácu tohto Macu s iPhonom a iPadom: Handoff, univerzálna schránka, telefonáty a správy."
+  },
+  {
+   "match": {
+    "name": "ecosystemanalyticsd"
+   },
+   "title": "Kontinuita (diagnostika)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Zaznamenáva priamo v zariadení, ako dobre fungujú funkcie Kontinuity.",
+   "group": "ecosystemd"
+  },
+  {
+   "match": {
+    "name": "iconservicesagent"
+   },
+   "title": "Ikony aplikácií",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Kreslí a ukladá do vyrovnávacej pamäte ikony aplikácií pre Dock, Finder a menu."
+  },
+  {
+   "match": {
+    "name": "sharedfilelistd"
+   },
+   "title": "Posledné položky",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Uchováva zoznamy posledných dokumentov, obľúbených a položiek prihlásenia, ktoré zobrazujú Dock a Finder."
+  },
+  {
+   "match": {
+    "name": "akd"
+   },
+   "title": "Apple účet",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Stará sa o prihlásenie do Apple účtu a kľúče, ktoré ho chránia."
+  },
+  {
+   "match": {
+    "name": "coreauthd"
+   },
+   "title": "Výzvy Touch ID a hesla",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Zobrazuje okná, ktoré žiadajú Touch ID, heslo alebo Apple Watch."
+  },
+  {
+   "match": {
+    "name": "suggestd"
+   },
+   "title": "Siri (učenie)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Učí sa z toho, čo píšete a otvárate, aby Spotlight a Siri vedeli navrhovať. Zostáva v zariadení.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "secinitd"
+   },
+   "title": "Príprava sandboxu aplikácie",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Pripravuje sandbox, v ktorom beží každá aplikácia. Krátko sa objaví pri každom spustení aplikácie."
+  },
+  {
+   "match": {
+    "name": "storekitagent"
+   },
+   "title": "Nákupy v aplikáciách",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Vybavuje nákupy a predplatné uskutočnené v aplikáciách."
+  },
+  {
+   "match": {
+    "name": "PerfPowerServices"
+   },
+   "title": "Záznam batérie a výkonu",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Zaznamenáva kondíciu batérie a údaje o výkone pre diagnostiku Apple a nastavenia Batérie."
+  },
+  {
+   "match": {
+    "name": "systemsoundserverd"
+   },
+   "title": "Systémové zvuky",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Prehráva zvuky upozornení a efekty rozhrania."
+  },
+  {
+   "match": {
+    "name": "avatarsd"
+   },
+   "title": "Obrázky kontaktov",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Pripravuje fotky a Memoji kontaktov pre Správy, Mail a Kontakty."
+  },
+  {
+   "match": {
+    "name": "pkd"
+   },
+   "title": "Register rozšírení",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Sleduje rozšírenia aplikácií, napríklad možnosti zdieľania, widgety a akcie Findera."
+  },
+  {
+   "match": {
+    "name": "passd"
+   },
+   "title": "Peňaženka",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Spravuje karty a lístky v Peňaženke a Apple Pay."
+  },
+  {
+   "match": {
+    "name": "frauddefensed"
+   },
+   "title": "Kontroly podvodov Apple Pay",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Porovnáva platobné požiadavky s ochranou Apple proti podvodom."
+  },
+  {
+   "match": {
+    "name": "maild"
+   },
+   "title": "Mail (pozadie)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Načítava a indexuje poštu, kým je aplikácia Mail zatvorená."
+  },
+  {
+   "match": {
+    "name": "bluetoothuserd"
+   },
+   "title": "Bluetooth (vaša relácia)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Časť Bluetooth patriaca prihlásenému používateľovi, stará sa o výzvy na párovanie a prístup k zariadeniam."
+  },
+  {
+   "match": {
+    "name": "VTEncoderXPCService"
+   },
+   "title": "Kódovanie videa",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Komprimuje video pre nahrávanie a zdieľanie obrazovky, FaceTime a export videa. Vysoké využitie je očakávané, kým niečo z toho beží."
+  },
+  {
+   "match": {
+    "name": "XProtectBridgeService"
+   },
+   "title": "Kontrola malvéru",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Súčasť XProtect, kontroly malvéru vstavanej v macOS. Beží, keď sa otvorí alebo stiahne niečo nové."
+  },
+  {
+   "match": {
+    "name": "replicatord"
+   },
+   "title": "Synchronizácia iCloud",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Kopíruje zmeny medzi týmto Macom a vašimi ďalšími zariadeniami cez iCloud."
+  },
+  {
+   "match": {
+    "name": "ShareSheetUI"
+   },
+   "title": "Hárok zdieľania",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Panel, ktorý sa zobrazí, keď niečo zdieľate. Existuje len vtedy, keď je otvorený."
+  },
+  {
+   "match": {
+    "name": "TextThumbnailExtension"
+   },
+   "title": "Náhľady textu",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Kreslí malé náhľady textových dokumentov vo Finderi a Rýchlom náhľade."
+  },
+  {
+   "match": {
+    "name": "Downloader"
+   },
+   "title": "Sťahovanie aktualizácie aplikácie (Sparkle)",
+   "category": "helper",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "Sťahuje aktualizáciu aplikácie, ktorá používa framework Sparkle. Tento názov zdieľa viac aplikácií, takže nepovie, ktorá to je."
+  },
+  {
+   "match": {
+    "name": "universalAccessAuthWarn"
+   },
+   "title": "Výzva na oprávnenie Prístupnosť",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Okno s otázkou, či aplikácia smie ovládať Mac cez Prístupnosť. Zobrazí sa, len keď si to niečo vyžiada."
+  },
+  {
+   "match": {
+    "name": "managedappdistributiond"
+   },
+   "title": "Inštalácie spravovaných aplikácií",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Inštaluje a aktualizuje aplikácie, ktoré na tento Mac posiela správa zariadení zamestnávateľa."
+  },
+  {
+   "match": {
+    "name": "systemmigrationd"
+   },
+   "title": "Sprievodca migráciou",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Kopíruje účty, aplikácie a súbory z iného Macu alebo zo zálohy. Je prítomný len počas migrácie a vtedy je náročný."
+  },
+  {
+   "match": {
+    "name": "voicebankingd"
+   },
+   "title": "Osobný hlas",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Vytvára syntetický hlas nahraný vo funkcii prístupnosti Osobný hlas. Beží len vtedy, keď je Mac nečinný a pripojený k napájaniu."
+  },
+  {
+   "match": {
+    "name": "CloudTelemetryService"
+   },
+   "title": "Odosielanie diagnostiky Apple",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Posiela diagnostické hlásenia, ktoré ste súhlasili zdieľať s Apple. Keď je zdieľanie vypnuté, neposiela sa nič."
+  },
+  {
+   "match": {
+    "name": "EAUpdaterService"
+   },
+   "title": "Aktualizácie firmvéru príslušenstva",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Aktualizuje firmvér pripojeného príslušenstva, napríklad AirPodov a klávesníc Apple."
+  },
+  {
+   "match": {
+    "name": "com.apple.DriverKit.AppleUserECM"
+   },
+   "title": "Sieťový ovládač USB",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Ovláda sieťový adaptér pripojený cez USB vrátane zdieľania internetu z iPhonu."
+  },
+  {
+   "match": {
+    "name": "amsengagementd"
+   },
+   "title": "Ponuky App Storu",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Stará sa o ponuky a pripomienky predplatného, ktoré zobrazuje App Store."
+  },
+  {
+   "match": {
+    "name": "amsondevicestoraged"
+   },
+   "title": "Ponuky App Storu (v zariadení)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Ukladá dáta ponúk App Storu lokálne, aby výber toho, čo zobraziť, nepotreboval server.",
+   "group": "amsengagementd"
+  },
+  {
+   "match": {
+    "name": "promotedcontentd"
+   },
+   "title": "Súkromie reklám App Storu",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Meranie reklám App Storu ponecháva v zariadení a neodhaľuje vás inzerentom."
+  },
+  {
+   "match": {
+    "name": "adprivacyd"
+   },
+   "title": "Súkromie reklamy",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Spravuje nastavenie prispôsobenej reklamy a identifikátory, ktoré používa, drží lokálne."
+  },
+  {
+   "match": {
+    "name": "homeenergyd"
+   },
+   "title": "Domácnosť (energia)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Zbiera údaje o energii z príslušenstva HomeKit pre aplikáciu Domácnosť."
+  },
+  {
+   "match": {
+    "name": "AccessibilityVisualsAgent"
+   },
+   "title": "Vizuálne prvky prístupnosti",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Uplatňuje vizuálne nastavenia prístupnosti, napríklad obmedzenie pohybu, vyšší kontrast a veľkosť kurzora."
+  },
+  {
+   "match": {
+    "name": "FeatureAccessAgent"
+   },
+   "title": "Dostupnosť funkcií",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Zisťuje, ktoré funkcie macOS sú dostupné pre váš región, jazyk a účet."
+  },
+  {
+   "match": {
+    "name": "assistant_cdmd"
+   },
+   "title": "Siri (práca s dátami)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Spravuje, čo si Siri ponecháva v zariadení a čo smie odoslať.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "com.apple.sbd"
+   },
+   "title": "Obnova iCloud Kľúčenky",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Uchováva úschovu, ktorá vám umožní obnoviť iCloud Kľúčenku na novom zariadení."
+  },
+  {
+   "match": {
+    "name": "contactsdonationagent"
+   },
+   "title": "Návrhy kontaktov",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Všíma si mená a adresy v pošte a správach, aby ich Kontakty vedeli navrhnúť. Zostáva v zariadení."
+  },
+  {
+   "match": {
+    "name": "swcd"
+   },
+   "title": "Prepojenia aplikácií a webov",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Kontroluje, ktoré aplikácie webová stránka autorizovala, pre zdieľané heslá a odkazy otvárané v aplikácii."
+  },
+  {
+   "match": {
+    "name": "itunescloudd"
+   },
+   "title": "Hudba (cloudová knižnica)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Udržiava knižnicu Hudby v súlade s iCloudom a Apple Music."
+  },
+  {
+   "match": {
+    "name": "parsecd"
+   },
+   "title": "Spotlight (webové výsledky)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Načítava webové návrhy, ktoré zobrazuje Spotlight a vyhľadávacie pole Safari. Je aktívny, len kým píšete hľadaný výraz."
+  },
+  {
+   "match": {
+    "name": "AppPredictionIntentsHelperService"
+   },
+   "title": "Návrhy aplikácií",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Zisťuje, ktorú aplikáciu alebo skratku navrhnúť ďalej, podľa toho, ako Mac používate."
+  },
+  {
+   "match": {
+    "name": "transparencyd"
+   },
+   "title": "Transparentnosť certifikátov",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Kontroluje, či sú certifikáty webových stránok verejne zaznamenané. Tak sa odhalia falošné."
+  },
+  {
+   "match": {
+    "name": "findmydeviced"
+   },
+   "title": "Nájsť",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Udržiava tento Mac dohľadateľný a pomáha nájsť vaše ďalšie zariadenia a AirTagy."
+  },
+  {
+   "match": {
+    "name": "UsageTrackingAgent"
+   },
+   "title": "Čas pred obrazovkou (používanie)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Zaznamenáva, ako dlho sa používajú aplikácie a webové stránky, pre prehľady Času pred obrazovkou.",
+   "group": "ScreenTimeAgent"
+  },
+  {
+   "match": {
+    "name": "ScreenTimeAgent"
+   },
+   "title": "Čas pred obrazovkou",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Uplatňuje limity Času pred obrazovkou a čas odpočinku, ktoré ste nastavili, a synchronizuje ich medzi zariadeniami."
+  },
+  {
+   "match": {
+    "name": "Messages Assistant Extension"
+   },
+   "title": "Správy (Siri)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Umožňuje Siri čítať a posielať správy za vás.",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "IMDPersistenceAgent"
+   },
+   "title": "Správy (úložisko)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Uchováva databázu správ na disku vrátane príloh a hľadania.",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "facetimemessagestored"
+   },
+   "title": "FaceTime a Správy (úložisko)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Ukladá históriu hovorov a dáta správ, ktoré zdieľajú FaceTime a Správy.",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "managedappdistributionagent"
+   },
+   "title": "Inštalácie spravovaných aplikácií (vaša relácia)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Používateľská časť inštalácie spravovaných aplikácií, ktorá zobrazuje priebeh a výzvy.",
+   "group": "managedappdistributiond"
+  },
+  {
+   "match": {
+    "name": "postersyncd"
+   },
+   "title": "Plagáty zamknutej obrazovky",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Pripravuje a synchronizuje obrázky zamknutej obrazovky a plagátov kontaktov."
+  },
+  {
+   "match": {
+    "name": "BackgroundTaskManagementAgent"
+   },
+   "title": "Položky prihlásenia (vaša relácia)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Zobrazí oznámenie, keď sa aplikácia pridá medzi položky prihlásenia alebo pozadia.",
+   "group": "backgroundtaskmanagementd"
+  },
+  {
+   "match": {
+    "name": "backgroundtaskmanagementd"
+   },
+   "title": "Položky prihlásenia a pozadia",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Uchováva zoznam aplikácií, ktoré sa smú spustiť pri prihlásení alebo bežať na pozadí, ako ho zobrazujú Systémové nastavenia."
+  },
+  {
+   "match": {
+    "name": "GamePolicyAgent"
+   },
+   "title": "Herný režim",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Rozhoduje, kedy sa zapne Herný režim, ktorý dáva hre prednosť na procesore a GPU."
+  },
+  {
+   "match": {
+    "name": "coreautha"
+   },
+   "title": "Výzvy Touch ID (vaša relácia)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Používateľská časť okien Touch ID a hesla.",
+   "group": "coreauthd"
+  },
+  {
+   "match": {
+    "name": "DockHelper"
+   },
+   "title": "Dock (pomocník)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Stará sa o časť práce Docku, napríklad ťahanie a náhľady okien.",
+   "group": "Dock"
+  },
+  {
+   "match": {
+    "name": "com.apple.Notes.SpotlightIndexExtension"
+   },
+   "title": "Spotlight (Poznámky)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Indexuje obsah Poznámok, aby sa dal nájsť v Spotlighte.",
+   "group": "Spotlight indexing"
+  }
+ ]
+}

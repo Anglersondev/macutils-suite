@@ -1,0 +1,2260 @@
+{
+ "version": 1,
+ "language": "ja",
+ "entries": [
+  {
+   "match": {
+    "name": "kernel_task"
+   },
+   "title": "カーネル",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "macOS自体の中核です。マシンを冷却するために意図的にCPUを使用することもあるため、ここでの使用率が高い場合は、問題があるというより発熱が管理されていることを意味することがよくあります。終了させることはできず、終了させても意味はありません。"
+  },
+  {
+   "match": {
+    "name": "WindowServer"
+   },
+   "title": "Window Server",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "画面に表示されるすべてを描画し、クリックをアプリに伝えます。ディスプレイの台数、高いリフレッシュレート、アニメーションが増えるほど負荷が高まるため、外部ディスプレイを接続するとより忙しくなります。必須のプロセスです。"
+  },
+  {
+   "match": {
+    "name": "launchd"
+   },
+   "title": "launchd",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "macOSが最初に起動するプロセスで、プロセスID 1を持ちます。他のすべてのサービスを起動し、監督します。必須のプロセスであり、絶対に終了させないでください。"
+  },
+  {
+   "match": {
+    "name": "loginwindow"
+   },
+   "title": "ログインウィンドウ",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "ログインセッションを管理し、ログアウトとシステム終了を調整します。終了させると即座にログアウトされます。"
+  },
+  {
+   "match": {
+    "name": "Dock"
+   },
+   "title": "Dock",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Dock、Mission Control、Stage Managerです。終了させても問題はなく、macOSが1秒以内に再起動します。"
+  },
+  {
+   "match": {
+    "name": "Finder"
+   },
+   "title": "Finder",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "ファイルマネージャとデスクトップです。終了させても安全で、すぐに元通りになります。"
+  },
+  {
+   "match": {
+    "name": "SystemUIServer"
+   },
+   "title": "メニューバーエクストラ",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "メニューバー右側にある旧タイプのメニューバー項目を描画します。終了させると再起動し、アイコンが再び表示されます。"
+  },
+  {
+   "match": {
+    "name": "ControlCenter"
+   },
+   "title": "コントロールセンター",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "コントロールセンターと、最近のメニューバー項目の大部分です。終了させても自動的に再起動します。"
+  },
+  {
+   "match": {
+    "name": "WindowManager"
+   },
+   "title": "Stage Manager",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Stage Managerとウィンドウのタイル表示を処理します。これらの機能を使用していない場合はアイドル状態です。"
+  },
+  {
+   "match": {
+    "name": "runningboardd"
+   },
+   "title": "RunningBoard",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "どのプロセスを実行できるかを決定し、使用されていないアプリを一時停止します。macOSがバックグラウンドアプリを低コストに保つ仕組みの一部です。"
+  },
+  {
+   "match": {
+    "name": "mds"
+   },
+   "title": "Spotlight (インデックスサーバー)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Spotlightのインデックスサーバーです。インデックス作成を統括しますが、それ自体が行う作業はわずかで、実際の重い処理はmds_storesとmdworkerが担っています。",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mds_stores"
+   },
+   "title": "Spotlight (インデックス作成)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Spotlightのインデックスを書き込みます。大量のファイルコピー、移行、macOSのアップデートの後にしばらく高負荷になるのは正常で、自然に落ち着きます。落ち着かない場合は、インデックスを再構築できます。",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mdworker"
+   },
+   "title": "Spotlight (ファイル読み取り)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Spotlightがファイルの内容をインデックスできるよう、個々のファイルを読み取ります。短時間で終了するプロセスが多数現れるのは正常です。",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mdworker_shared"
+   },
+   "title": "Spotlight (ファイル読み取り)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Spotlightのインデックスのために個々のファイルを読み取ります。短時間で終了し、まとまって起動します。",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "corespotlightd"
+   },
+   "title": "Spotlight (アプリデータ)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "ディスク上のファイルではなく、メールやメッセージなどアプリがSpotlightに渡すデータをインデックスします。",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "bird"
+   },
+   "title": "iCloud Drive",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "iCloud Driveを同期します。ファイルのアップロードやダウンロード中は動作し、それ以外は静かです。この変わった名前は歴史的な経緯によるものです。"
+  },
+  {
+   "match": {
+    "name": "cloudd"
+   },
+   "title": "iCloud",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "iCloudにデータを保存するアプリのために、iCloudと通信します。動作状況は同期対象によって変わります。"
+  },
+  {
+   "match": {
+    "name": "fileproviderd"
+   },
+   "title": "ファイルプロバイダ",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "iCloud Drive、Dropbox、OneDriveなど、Finderに表示されるクラウドストレージの連携機能を実行します。"
+  },
+  {
+   "match": {
+    "name": "backupd"
+   },
+   "title": "Time Machine",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Time Machineのバックアップを実行します。バックアップ中にディスクとCPUの使用率が高くなるのはその作業自体であり、バックアップが完了すると止まります。"
+  },
+  {
+   "match": {
+    "name": "nsurlsessiond"
+   },
+   "title": "バックグラウンドダウンロード",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "App Storeやシステムアップデートを含め、アプリに代わってバックグラウンドでダウンロードとアップロードを行います。"
+  },
+  {
+   "match": {
+    "name": "apsd"
+   },
+   "title": "プッシュ通知",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Appleのプッシュ通知サービスへの接続を維持します。ほぼ常にアイドル状態です。"
+  },
+  {
+   "match": {
+    "name": "photoanalysisd"
+   },
+   "title": "写真 (解析)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "写真ライブラリをスキャンし、顔、シーン、重複を検出します。大量の写真を取り込んだ後は数時間にわたり高負荷で動作し、その後は完全に停止します。また、Macがアイドル状態になり電源に接続されるまで動作を待ちます。"
+  },
+  {
+   "match": {
+    "name": "photolibraryd"
+   },
+   "title": "写真 (ライブラリ)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "写真、またはそこからデータを読み取るアプリが開いている間、写真ライブラリを管理します。"
+  },
+  {
+   "match": {
+    "name": "mediaanalysisd"
+   },
+   "title": "メディア解析",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "ビジュアル検索とライブテキストのために、画像や動画を解析します。Macがアイドル状態のときに動作することを優先します。"
+  },
+  {
+   "match": {
+    "name": "coreaudiod"
+   },
+   "title": "Core Audio",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "すべてのオーディオの入力と出力を処理します。何かが再生されている間、常に低い使用率になるのは正常であり、完全に停止することはありません。"
+  },
+  {
+   "match": {
+    "name": "AudioComponentRegistrar"
+   },
+   "title": "オーディオプラグインスキャナー",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "アプリがオーディオプラグインを一覧表示できるよう、それらをスキャンします。プラグインのインストール後、短時間だけ動作します。"
+  },
+  {
+   "match": {
+    "name": "airportd"
+   },
+   "title": "Wi-Fi",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "ネットワークのスキャンを含め、Wi-Fi接続を管理します。ネットワークが変化したときに短時間動作するのは想定内です。"
+  },
+  {
+   "match": {
+    "name": "bluetoothd"
+   },
+   "title": "Bluetooth",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Bluetoothデバイスとその接続を管理します。"
+  },
+  {
+   "match": {
+    "name": "sharingd"
+   },
+   "title": "共有",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "AirDrop、Handoff、ユニバーサルクリップボード、画面共有を支えています。"
+  },
+  {
+   "match": {
+    "name": "rapportd"
+   },
+   "title": "Continuity",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Handoff、Sidecar、Continuity Cameraのために近くのApple製デバイスを見つけます。"
+  },
+  {
+   "match": {
+    "name": "mDNSResponder"
+   },
+   "title": "Bonjour",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "ローカルネットワーク上の名前を解決し、プリンター、スピーカーなどのデバイスを見つけます。通常の名前解決にも関わっています。"
+  },
+  {
+   "match": {
+    "name": "configd"
+   },
+   "title": "システム構成",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "ネットワーク構成を追跡し、変更があったことをアプリに伝えます。"
+  },
+  {
+   "match": {
+    "name": "symptomsd"
+   },
+   "title": "ネットワーク品質",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "ネットワークの状態を監視し、システムが接続不良に対応できるようにします。"
+  },
+  {
+   "match": {
+    "name": "socketfilterfw"
+   },
+   "title": "アプリケーションファイアウォール",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "macOSのアプリケーションファイアウォールです。有効化されてフィルタリングを行っているとき以外はアイドル状態です。"
+  },
+  {
+   "match": {
+    "name": "trustd"
+   },
+   "title": "証明書の確認",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "アプリが安全な接続を確立する際に証明書を確認します。頻繁に短時間の動作が見られるのは正常で、ネットワークを使用している何かのために代行して行っています。"
+  },
+  {
+   "match": {
+    "name": "securityd"
+   },
+   "title": "キーチェーン",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "キーチェーンと暗号処理を管理します。"
+  },
+  {
+   "match": {
+    "name": "syspolicyd"
+   },
+   "title": "Gatekeeper",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "アプリの実行前にチェックを行い、Gatekeeperを適用します。ダウンロードしたばかりのアプリを初めて開くときに最も動作が活発になります。"
+  },
+  {
+   "match": {
+    "name": "amfid"
+   },
+   "title": "コード署名",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "プログラムの起動時にコード署名を検証します。"
+  },
+  {
+   "match": {
+    "name": "XProtect"
+   },
+   "title": "XProtect",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Apple標準搭載のマルウェアスキャナーです。時々、短時間だけ動作します。"
+  },
+  {
+   "match": {
+    "name": "XProtectRemediatorScan"
+   },
+   "title": "XProtectスキャン",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Appleのマルウェア修復スキャンです。スケジュールに従って実行され、数分間CPUを使用した後に停止します。"
+  },
+  {
+   "match": {
+    "name": "opendirectoryd"
+   },
+   "title": "ディレクトリサービス",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "ユーザーアカウント、グループ、認証を処理します。"
+  },
+  {
+   "match": {
+    "name": "tccd"
+   },
+   "title": "プライバシー権限",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "カメラ、マイク、画面収録へのアクセスなど、許可したプライバシー権限を適用します。"
+  },
+  {
+   "match": {
+    "name": "cfprefsd"
+   },
+   "title": "環境設定",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "アプリの環境設定を読み書きします。すべてのユーザーセッションに存在し、通常はアイドル状態です。"
+  },
+  {
+   "match": {
+    "name": "distnoted"
+   },
+   "title": "通知 (内部)",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "プロセス間で内部的な通知を伝達します。画面に表示される通知ではありません。"
+  },
+  {
+   "match": {
+    "name": "notifyd"
+   },
+   "title": "通知 (内部)",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "プロセス間で低レベルなシステム通知を配信します。"
+  },
+  {
+   "match": {
+    "name": "logd"
+   },
+   "title": "統合ログ",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "システムログを収集します。短時間の動作は正常ですが、継続的に高負荷が続く場合は、通常、他の何かが過剰にログを記録していることを意味します。"
+  },
+  {
+   "match": {
+    "name": "diagnosticd"
+   },
+   "title": "診断",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "アプリまたはシステムが要求したときに診断情報を収集します。"
+  },
+  {
+   "match": {
+    "name": "powerd"
+   },
+   "title": "電源管理",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "スリープ、スリープ解除、電源アサーションを管理します。Macがスリープしてよいかどうかを決定するのはこのプロセスです。"
+  },
+  {
+   "match": {
+    "name": "thermalmonitord"
+   },
+   "title": "サーマル管理",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "温度を監視し、必要に応じてシステムに速度を落とすよう要求します。"
+  },
+  {
+   "match": {
+    "name": "lsd"
+   },
+   "title": "Launch Services",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "どのアプリがどのファイル形式を開くかを記録します。"
+  },
+  {
+   "match": {
+    "name": "launchservicesd"
+   },
+   "title": "Launch Services",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "インストールされているアプリと、それらが開けるドキュメントを登録します。"
+  },
+  {
+   "match": {
+    "name": "appleeventsd"
+   },
+   "title": "Apple Events",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "AppleScriptやShortcutsを含め、アプリ間の自動化メッセージを中継します。"
+  },
+  {
+   "match": {
+    "name": "UserEventAgent"
+   },
+   "title": "システムイベント",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "デバイスの接続など、イベントに応じて動作する小さなシステムプラグインを実行します。"
+  },
+  {
+   "match": {
+    "name": "fseventsd"
+   },
+   "title": "ファイルシステムイベント",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "アプリに変更内容を通知できるよう、ファイルシステムの変更を記録します。大量のファイルが書き込まれている間は活発に動作します。"
+  },
+  {
+   "match": {
+    "name": "revisiond"
+   },
+   "title": "書類のバージョン管理",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "以前のバージョンに戻す機能に対応するアプリのために、書類のバージョン履歴を保存します。"
+  },
+  {
+   "match": {
+    "name": "spindump"
+   },
+   "title": "ハングレポーター",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "応答を停止したアプリをサンプリングし、レポートを作成できるようにします。これが存在すること自体、他の何かが固まっていることを意味します。"
+  },
+  {
+   "match": {
+    "name": "ReportCrash"
+   },
+   "title": "クラッシュレポーター",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "アプリが予期せず終了した後にクラッシュレポートを作成します。短時間で終了します。"
+  },
+  {
+   "match": {
+    "name": "swift-frontend"
+   },
+   "title": "Swiftコンパイラ",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Swiftのコードをコンパイルします。ビルド中にCPU使用率が高くなるのは、ビルドそのものが行われているためです。"
+  },
+  {
+   "match": {
+    "name": "clang"
+   },
+   "title": "Clangコンパイラ",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "C、C++、Objective-Cのコードをコンパイルします。"
+  },
+  {
+   "match": {
+    "name": "SourceKitService"
+   },
+   "title": "Xcode (コードインテリジェンス)",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Xcode内で補完と構文チェックを提供します。大規模なプロジェクトでは負荷が高くなることがあります。",
+   "group": "Xcode"
+  },
+  {
+   "match": {
+    "name": "XCBBuildService"
+   },
+   "title": "Xcode (ビルドシステム)",
+   "category": "developer",
+   "vendor": "Apple",
+   "description": "Xcodeのビルドを統括します。",
+   "group": "Xcode"
+  },
+  {
+   "match": {
+    "name": "com.apple.CodeSigningHelper"
+   },
+   "title": "コード署名ヘルパー",
+   "category": "developer",
+   "vendor": "Apple",
+   "description": "ビルド中にコードに署名します。"
+  },
+  {
+   "match": {
+    "name": "node"
+   },
+   "title": "Node.js",
+   "category": "developer",
+   "vendor": null,
+   "description": "Node.jsのプログラムです。何を行っているかは、それを起動したプロジェクトによって完全に異なります。"
+  },
+  {
+   "match": {
+    "name": "Terminal"
+   },
+   "title": "ターミナル",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "ターミナルアプリです。CPU使用率は通常、その中で実行されているものに属します。"
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.WebContent"
+   },
+   "title": "Web ページ（WebKit）",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "macOS がページを隔離するためのプロセス 1 つ分です。Safari のほかメール、メモ、App Store など Web を表示する App も使うため、どの App のものかはこれでは分かりません。",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.Networking"
+   },
+   "title": "Web 通信（WebKit）",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "Web コンテンツを表示している App に代わって、その通信を担当します。",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.GPU"
+   },
+   "title": "Web 描画（WebKit）",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "グラフィックスチップで Web コンテンツを描画します。Web ビューを表示するすべての App が共用します。",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "Safari"
+   },
+   "title": "Safari",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Safari自体です。個々のページは別プロセスで動作するため、負荷の高いタブはここではなくSafari (Webページ)に表示されます。"
+  },
+  {
+   "match": {
+    "name": "wdavdaemon"
+   },
+   "title": "Microsoft Defender",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Microsoft Defenderのスキャンエンジンです。開発機での継続的な高負荷は、通常ビルド出力をスキャンしていることを意味し、ビルドディレクトリを除外するのが一般的な対処法ですが、管理対象Macではこれは組織のIT部門の判断事項です。",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "wdavdaemon_enterprise"
+   },
+   "title": "Microsoft Defender (管理対象)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Microsoft Defenderの管理対象コンポーネントで、利用者本人ではなく組織によって構成されます。",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "wdavdaemon_unprivileged"
+   },
+   "title": "Microsoft Defender (スキャナー)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "権限を昇格せずにファイルを検査する、Microsoft Defenderの一部です。",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "com.microsoft.autoupdate.helper"
+   },
+   "title": "Microsoft AutoUpdate",
+   "category": "background",
+   "vendor": "Microsoft",
+   "description": "Microsoft製アプリケーションのアップデートを確認し、インストールします。"
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (Renderer)"
+   },
+   "title": "ブラウザのタブまたはウィンドウ",
+   "category": "helper",
+   "vendor": null,
+   "description": "ChromiumまたはElectronをベースに構築されたアプリ (多くのデスクトップアプリやブラウザを含む) の1つのページまたはウィンドウです。タブごとに専用のプロセスが割り当てられるため、負荷の高いページはアプリ自体ではなくここに表示されます。"
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (GPU)"
+   },
+   "title": "アプリのグラフィックスヘルパー",
+   "category": "helper",
+   "vendor": null,
+   "description": "GPUを使ってChromiumまたはElectronアプリのインターフェースを描画します。"
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (Plugin)"
+   },
+   "title": "アプリのプラグインヘルパー",
+   "category": "helper",
+   "vendor": null,
+   "description": "ChromiumまたはElectronアプリのプラグインを、アプリ本体から分離して実行します。"
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper"
+   },
+   "title": "アプリのヘルパープロセス",
+   "category": "helper",
+   "vendor": null,
+   "description": "直前に名前が付いたアプリに属するバックグラウンドプロセスです。ChromiumおよびElectronアプリは、作業をこうした複数のプロセスに分割します。"
+  },
+  {
+   "match": {
+    "name": "plugin-container"
+   },
+   "title": "Firefox (ページまたはプラグイン)",
+   "category": "helper",
+   "vendor": "Mozilla",
+   "description": "Firefoxのために1つのページを描画するか、1つのプラグインを実行します。複数存在するのは正常で、負荷の高いタブはFirefox自体ではなくここに表示されます。",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "firefox"
+   },
+   "title": "Firefox",
+   "category": "app",
+   "vendor": "Mozilla",
+   "description": "Firefox自体です。個々のページはplugin-containerとして動作するため、負荷の高いタブはそちらに表示されます。",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "corebrightnessd"
+   },
+   "title": "画面の明るさ",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "画面の明るさ、Night Shift、True Toneを管理します。"
+  },
+  {
+   "match": {
+    "name": "nearbyd"
+   },
+   "title": "近くのデバイス",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "AirDrop、Handoff、Continuityのために近くのApple製デバイスを検出します。"
+  },
+  {
+   "match": {
+    "name": "wifip2pd"
+   },
+   "title": "Wi-Fi Direct",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "AirDropやAirPlayで使用される、デバイス間の直接的なWi-Fi通信を処理します。"
+  },
+  {
+   "match": {
+    "name": "SidecarRelay"
+   },
+   "title": "Sidecar",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "iPadを外部ディスプレイとして使用するSidecarを実行します。"
+  },
+  {
+   "match": {
+    "name": "ContinuityCaptureAgent"
+   },
+   "title": "Continuity Camera",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "iPhoneをこのMacのカメラまたはマイクとして使用できるようにします。"
+  },
+  {
+   "match": {
+    "name": "com.apple.cmio.registerassistantservice"
+   },
+   "title": "カメラサービス",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "アプリがカメラデバイスを使用できるよう登録します。"
+  },
+  {
+   "match": {
+    "name": "com.apple.DriverKit-AppleBCMWLAN"
+   },
+   "title": "Wi-Fiドライバ",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Wi-Fiハードウェアのドライバで、macOSが現在要求する通り、カーネルの外側で動作します。"
+  },
+  {
+   "match": {
+    "name": "netext"
+   },
+   "title": "Defender (ネットワーク拡張機能)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Microsoft Defenderのネットワークフィルターで、組織によってシステム拡張機能としてインストールされます。",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "epsext"
+   },
+   "title": "Defender (エンドポイントセキュリティ)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Microsoft Defenderのエンドポイントセキュリティ拡張機能で、プロセスとファイルの活動をリアルタイムで検査します。",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "locationd"
+   },
+   "title": "位置情報サービス",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "GPSではなくWi-Fiネットワークを使って、Macの現在地を割り出します。タイムゾーンや天気など、アプリまたはシステムが要求したときに動作します。"
+  },
+  {
+   "match": {
+    "name": "searchpartyd"
+   },
+   "title": "探す",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "「探す」を支えるプロセスで、他人が紛失したデバイスの位置特定を助ける匿名のリレー機能も含まれます。"
+  },
+  {
+   "match": {
+    "name": "mediaremoted"
+   },
+   "title": "メディアコントロール",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "キーボード、ヘッドフォン、コントロールセンターからの再生、一時停止、スキップを処理します。"
+  },
+  {
+   "match": {
+    "name": "VTDecoderXPCService"
+   },
+   "title": "ビデオデコーダ",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "安全のため別プロセスで、アプリに代わって動画をデコードします。動画が再生されている間は動作します。"
+  },
+  {
+   "match": {
+    "name": "contextstored"
+   },
+   "title": "Siri Suggestions",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Siri SuggestionsやSpotlightのランキングの背後にある、デバイス上の利用パターンを保存します。"
+  },
+  {
+   "match": {
+    "name": "zsh"
+   },
+   "title": "シェル",
+   "category": "developer",
+   "vendor": null,
+   "description": "コマンドラインシェルです。CPU使用率は、その中で実行されているコマンドに属します。"
+  },
+  {
+   "match": {
+    "name": "bash"
+   },
+   "title": "シェル",
+   "category": "developer",
+   "vendor": null,
+   "description": "コマンドラインシェルです。CPU使用率は、その中で実行されているコマンドに属します。"
+  },
+  {
+   "match": {
+    "name": "Spotlight"
+   },
+   "title": "Spotlight (検索ウィンドウ)",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "インデクサーではなく、Spotlightの検索ウィンドウ自体です。インデックス作成はmds_storesとして表示されます。"
+  },
+  {
+   "match": {
+    "name": "Music"
+   },
+   "title": "ミュージック",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "ミュージックアプリです。"
+  },
+  {
+   "match": {
+    "name": "Mail"
+   },
+   "title": "メール",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "メールアプリです。大きなメールボックスの取得とインデックス作成のため、設定後しばらくは動作が続きます。"
+  },
+  {
+   "match": {
+    "name": "Spotlight indexing"
+   },
+   "title": "Spotlight（インデックス作成）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Spotlight の検索インデックスを作る一連のバックグラウンドプロセスです。macOS のアップデート後や多数のファイルが変わったときに最も活発になり、完了すれば自然に落ち着きます。"
+  },
+  {
+   "match": {
+    "name": "WebKit"
+   },
+   "title": "WebKit（Web ページ）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "macOS が Web ページを表示するために使うプロセスです。Safari だけでなくメール、メモ、App Store など Web 内容を表示するすべての App が使うため、特定の App には結び付けられません。"
+  },
+  {
+   "match": {
+    "name": "Xcode"
+   },
+   "title": "Xcode",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Apple の開発環境と、ビルドやコード補完のために起動される補助プロセスです。ビルド中やインデックス作成中に CPU を多く使うのは正常です。"
+  },
+  {
+   "match": {
+    "name": "Claude"
+   },
+   "title": "Claude（デスクトップ App）",
+   "category": "app",
+   "vendor": "Anthropic",
+   "expectedHigh": false,
+   "description": "Anthropic の Claude デスクトップアプリです。他の Electron アプリと同じくウインドウごと・バックグラウンド処理ごとに補助プロセスを起動するため、グループとして表示されます。",
+   "group": "Claude"
+  },
+  {
+   "match": {
+    "name": "claude"
+   },
+   "title": "Claude Code（コマンドライン）",
+   "category": "developer",
+   "vendor": "Anthropic",
+   "expectedHigh": false,
+   "description": "ターミナルで動く Anthropic のコーディング支援ツールです。Claude デスクトップ App とは別のプログラムのため、行が分かれます。"
+  },
+  {
+   "match": {
+    "name": "MSTeams"
+   },
+   "title": "Microsoft Teams",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Microsoft のチャット・会議アプリです。ウインドウごとに Web ビュー、通話に別プロセスを使うため、通常はグループとして表示されます。"
+  },
+  {
+   "match": {
+    "name": "Microsoft Teams WebView"
+   },
+   "title": "Microsoft Teams（ウインドウ）",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Teams のウインドウやパネル 1 つ分です。開いているビューごとに 1 つ動くため、複数同時に現れます。",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "Microsoft Teams ModuleHost"
+   },
+   "title": "Microsoft Teams（アドイン）",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "会議アドインなど、Teams の中で別に読み込まれる部分を動かします。",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "WhatsApp"
+   },
+   "title": "WhatsApp",
+   "category": "app",
+   "vendor": "Meta",
+   "expectedHigh": false,
+   "description": "WhatsApp のデスクトップアプリです。開いているチャットやメディアが増えるほどメモリを使います。"
+  },
+  {
+   "match": {
+    "name": "OneDrive"
+   },
+   "title": "OneDrive",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Microsoft のファイル同期です。アップロードやダウンロード中は活発で、同期が終われば静かになります。"
+  },
+  {
+   "match": {
+    "name": "com.apple.geod"
+   },
+   "title": "位置情報サービス",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Mac の位置を割り出します。位置情報を求める App のほか、時間帯や「探す」でも使われます。"
+  },
+  {
+   "match": {
+    "name": "Siri"
+   },
+   "title": "Siri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Siri と macOS の提案機能を支えるバックグラウンドサービスです。デバイス上で動き、短時間だけ起動します。"
+  },
+  {
+   "match": {
+    "name": "siriactionsd"
+   },
+   "title": "Siri（ショートカット）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "ショートカットと、App が Siri に提供する操作を扱います。",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "siriknowledged"
+   },
+   "title": "Siri（デバイス上の知識）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Siri や Spotlight が提案に使うデバイス上の情報を保持します。",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "duetexpertd"
+   },
+   "title": "使用状況の提案",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "いつどの App を使うかを学習し、macOS が提案できるようにします。デバイス上で動き、ほとんどの時間は待機しています。"
+  },
+  {
+   "match": {
+    "name": "chronod"
+   },
+   "title": "ウィジェット",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "デスクトップや通知センターのウィジェットを最新に保ちます。"
+  },
+  {
+   "match": {
+    "name": "NotificationCenter"
+   },
+   "title": "通知センター",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "通知と、それらをまとめるパネルを表示します。"
+  },
+  {
+   "match": {
+    "name": "AppleSpell"
+   },
+   "title": "スペルチェック",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "システムのテキスト入力を使うすべての App で、スペルと文法を確認します。"
+  },
+  {
+   "match": {
+    "name": "BackgroundShortcutRunner"
+   },
+   "title": "ショートカット（バックグラウンド）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "App を開いたときではなく、自動的に実行されるショートカットを動かします。"
+  },
+  {
+   "match": {
+    "name": "IntuneMdmDaemon"
+   },
+   "title": "Microsoft Intune",
+   "category": "security",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "勤務先がこの Mac を管理するための設定やポリシーを適用します。業務用マシンに入っています。"
+  },
+  {
+   "match": {
+    "name": "logioptionsplus_agent"
+   },
+   "title": "Logi Options+",
+   "category": "app",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "ロジクールのマウスやキーボード用ソフトで、ボタン割り当てやジェスチャを扱います。"
+  },
+  {
+   "match": {
+    "name": "LogiPluginService"
+   },
+   "title": "Logi Options+（プラグイン）",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "対応アプリごとの動作を追加する Logi Options+ の部分です。",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "com.apple.Virtualization.VirtualMachine"
+   },
+   "title": "仮想マシン",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Apple の Virtualization フレームワークで動く仮想マシンで、別の OS を動かすツールが使います。使用量は中で動いているものによります。"
+  },
+  {
+   "match": {
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   "title": "Safari（プラットフォーム支援）",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "拡張機能や Web App などのために Safari が使うバックグラウンドの補助プロセスです。"
+  },
+  {
+   "match": {
+    "name": "WallpaperAerialsExtension"
+   },
+   "title": "壁紙（空撮）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "動く空撮の壁紙やスクリーンセーバを再生します。表示中だけ動作します。"
+  },
+  {
+   "match": {
+    "name": "Bitwarden"
+   },
+   "title": "Bitwarden",
+   "category": "app",
+   "vendor": "Bitwarden",
+   "expectedHigh": false,
+   "description": "パスワード管理アプリです。他の Electron アプリ同様に複数のプロセスを使い、ロック解除中は保管庫を復号した状態でメモリに保持します。"
+  },
+  {
+   "match": {
+    "name": "MTLCompilerService"
+   },
+   "title": "Metal シェーダコンパイラ",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "App やゲームのグラフィックスコードを必要に応じてコンパイルします。起動時や新しい場面の読み込み時に短く動き、その後消えます。"
+  },
+  {
+   "match": {
+    "name": "usernoted"
+   },
+   "title": "通知（配信）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "通知を配信し、バナーやバッジを App が送った内容と一致させ続けます。"
+  },
+  {
+   "match": {
+    "name": "softwareupdated"
+   },
+   "title": "ソフトウェア・アップデート",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "macOS のアップデートをバックグラウンドで確認・ダウンロードします。負荷が高いのはダウンロード中だけです。"
+  },
+  {
+   "match": {
+    "name": "appstoreagent"
+   },
+   "title": "App Store（バックグラウンド）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "App Store のウインドウを開かなくても、アップデートの確認や購入処理を行います。"
+  },
+  {
+   "match": {
+    "name": "dataaccessd"
+   },
+   "title": "アカウント同期",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "メール、連絡先、カレンダーを追加済みのアカウントと同期します。長くオフラインだった後や新規追加時に活発になります。"
+  },
+  {
+   "match": {
+    "name": "proactived"
+   },
+   "title": "提案（デバイス上）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "使い方をもとに、macOS が次に何を提案すべきかを判断します。デバイス上で動き、ほとんどの時間は待機しています。"
+  },
+  {
+   "match": {
+    "name": "QuickLookUIService"
+   },
+   "title": "クイックルック",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "ファイル選択中にスペースキーを押すと出るプレビューを描画します。プレビューを開いている間だけ存在します。"
+  },
+  {
+   "match": {
+    "name": "extensionkitservice"
+   },
+   "title": "App 機能拡張ホスト",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "共有オプションやウィジェットなど、App が提供する機能拡張を独立したプロセスで動かします。"
+  },
+  {
+   "match": {
+    "name": "AirDrop"
+   },
+   "title": "AirDrop",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "近くのデバイスを見つけてファイルを転送します。共有シートを開いている間や転送中に動作します。"
+  },
+  {
+   "match": {
+    "name": "generativeexperiencesd"
+   },
+   "title": "Apple Intelligence",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Apple の作文・要約機能のうち、デバイス上で動く部分を担当します。動作中だけ負荷が上がります。"
+  },
+  {
+   "match": {
+    "name": "TGOnDeviceInferenceProviderService"
+   },
+   "title": "デバイス上のモデル",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "機械学習モデルをローカルで動かします。サーバに何も送らずに動く機能で使われます。"
+  },
+  {
+   "match": {
+    "name": "managedcorespotlightd"
+   },
+   "title": "Spotlight（管理対象データ）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "勤務先のデバイス管理が検索を許可した App の内容をインデックスします。",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "AMPLibraryAgent"
+   },
+   "title": "ミュージックライブラリ",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "ミュージックと TV のライブラリを整理・同期します。読み込み後や大きな変更後に活発になります。"
+  },
+  {
+   "match": {
+    "name": "weatherd"
+   },
+   "title": "天気",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "天気 App、そのウィジェット、メニューバー用の予報を取得します。"
+  },
+  {
+   "match": {
+    "name": "com.apple.weather.menu"
+   },
+   "title": "天気（メニューバー）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "メニューバーの天気項目です。",
+   "group": "weatherd"
+  },
+  {
+   "match": {
+    "name": "WeatherWidget"
+   },
+   "title": "天気（ウィジェット）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "デスクトップまたは通知センターの天気ウィジェットです。",
+   "group": "weatherd"
+  },
+  {
+   "match": {
+    "name": "com.apple.Safari.SafeBrowsing.Service"
+   },
+   "title": "Safari（詐欺サイト警告）",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Apple の既知の詐欺サイト一覧と照合します。閲覧中のページを Apple に送ることはありません。",
+   "group": "Safari"
+  },
+  {
+   "match": {
+    "name": "nbagent"
+   },
+   "title": "メモ（バックグラウンド）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "App を閉じていてもメモの同期と共有機能拡張を処理します。"
+  },
+  {
+   "match": {
+    "name": "OneDrive Sync Service"
+   },
+   "title": "OneDrive（同期）",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "実際のアップロードとダウンロードを行う OneDrive の部分です。",
+   "group": "OneDrive"
+  },
+  {
+   "match": {
+    "name": "com.microsoft.teams2.notificationcenter"
+   },
+   "title": "Microsoft Teams（通知）",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "メインウインドウを閉じていても Teams の通知を表示します。",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "Citrix Workspace"
+   },
+   "title": "Citrix Workspace",
+   "category": "app",
+   "vendor": "Citrix",
+   "expectedHigh": false,
+   "description": "勤務先がホストするアプリやデスクトップに接続します。リモートセッション表示中は CPU 使用率が上がります。"
+  },
+  {
+   "match": {
+    "name": "FortiTray"
+   },
+   "title": "FortiClient",
+   "category": "security",
+   "vendor": "Fortinet",
+   "expectedHigh": false,
+   "description": "Fortinet の VPN・セキュリティクライアントのメニューバー部分です。多くは勤務先が導入します。"
+  },
+  {
+   "match": {
+    "name": "DisplayLinkUserAgent"
+   },
+   "title": "DisplayLink",
+   "category": "app",
+   "vendor": "DisplayLink",
+   "expectedHigh": true,
+   "description": "映像端子ではなくドック経由で接続した追加ディスプレイを駆動します。画面を自前で圧縮するため CPU を実際に使います。"
+  },
+  {
+   "match": {
+    "name": "PowerChime"
+   },
+   "title": "充電音",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "電源を接続したときに音を鳴らし、稲妻マークを表示します。ごく短時間だけ動きます。"
+  },
+  {
+   "match": {
+    "name": "Firefox GPU Helper"
+   },
+   "title": "Firefox（描画）",
+   "category": "helper",
+   "vendor": "Mozilla",
+   "expectedHigh": false,
+   "description": "グラフィックスチップで Firefox のページを描画します。firefox とは名前が離れているため、用語集だけが両者を結び付けられます。",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "LogiPluginServiceExt"
+   },
+   "title": "Logi Options+（プラグインホスト）",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Logi Options+ が提供するアプリ別プラグインの 1 つを動かします。",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "LogiPluginServiceNative"
+   },
+   "title": "Logi Options+（デバイス通信）",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "接続中のロジクール製マウスやキーボードと通信します。",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "telemetryd_v2"
+   },
+   "title": "Microsoft Defender（レポート）",
+   "category": "security",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Defender の稼働状況と検出結果を、この Mac の管理者に送信します。",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "eapolclient"
+   },
+   "title": "ネットワーク認証（802.1X）",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "資格情報を求めるネットワークに Mac をサインインさせます。企業や大学の Wi-Fi で一般的です。"
+  },
+  {
+   "match": {
+    "name": "Spotify"
+   },
+   "title": "Spotify",
+   "category": "app",
+   "vendor": "Spotify",
+   "expectedHigh": false,
+   "description": "Spotify の音楽プレーヤーです。他の Electron アプリ同様、画面表示と再生のために複数の補助プロセスを使います。"
+  },
+  {
+   "match": {
+    "name": "Microsoft Outlook"
+   },
+   "title": "Microsoft Outlook",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Microsoft のメール・カレンダー App です。メールボックスの数とローカルキャッシュの大きさに応じてメモリが増えます。"
+  },
+  {
+   "match": {
+    "name": "AdobeAcrobat"
+   },
+   "title": "Adobe Acrobat",
+   "category": "app",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Adobe の PDF 閲覧・編集ソフトと、描画や内蔵ブラウザ用の補助プロセスです。"
+  },
+  {
+   "match": {
+    "name": "AcroCEF"
+   },
+   "title": "Adobe Acrobat（Web ビュー）",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "サインインやドキュメントクラウド、アプリ内ページに使う Acrobat の内蔵ブラウザです。",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "AdobeResourceSynchronizer"
+   },
+   "title": "Adobe Acrobat（同期）",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Acrobat のフォント、設定、クラウド文書をバックグラウンドで同期します。",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "Acrobat Updater"
+   },
+   "title": "Adobe Acrobat（アップデータ）",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Acrobat のアップデートを確認してインストールします。",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "Microsoft AutoUpdate"
+   },
+   "title": "Microsoft AutoUpdate",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Office、Teams、Edge、Defender を最新に保ちます。確認中やダウンロード中だけ動きます。"
+  },
+  {
+   "match": {
+    "name": "Microsoft Update Assistant"
+   },
+   "title": "Microsoft AutoUpdate（アシスタント）",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "新しいバージョンを監視する Microsoft AutoUpdate のバックグラウンド部分です。",
+   "group": "Microsoft AutoUpdate"
+  },
+  {
+   "match": {
+    "name": "Windows App"
+   },
+   "title": "Windows App",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Microsoft のリモートデスクトップクライアント（旧 Remote Desktop）です。セッション表示中は CPU 使用率が上がります。"
+  },
+  {
+   "match": {
+    "name": "RemoteDesktopManager"
+   },
+   "title": "Remote Desktop Manager",
+   "category": "app",
+   "vendor": "Devolutions",
+   "expectedHigh": false,
+   "description": "リモート接続と資格情報を管理する Devolutions のツールです。"
+  },
+  {
+   "match": {
+    "name": "RoyalTSX"
+   },
+   "title": "Royal TSX",
+   "category": "app",
+   "vendor": "Royal Apps",
+   "expectedHigh": false,
+   "description": "リモートデスクトップ、SSH、VNC 接続を管理するツールです。"
+  },
+  {
+   "match": {
+    "name": "Messages"
+   },
+   "title": "メッセージ",
+   "category": "app",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Apple のメッセージ App です。長い履歴の同期中や添付の読み込み中に活発になります。"
+  },
+  {
+   "match": {
+    "name": "boringNotch"
+   },
+   "title": "boringNotch",
+   "category": "app",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "ノッチ周辺をメディアや操作パネルに変える他社製 App です。"
+  },
+  {
+   "match": {
+    "name": "DockDoor"
+   },
+   "title": "DockDoor",
+   "category": "app",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "Dock にポインタを重ねるとウインドウのプレビューを表示する他社製 App です。"
+  },
+  {
+   "match": {
+    "name": "logioptionsplus_updater"
+   },
+   "title": "Logi Options+（アップデータ）",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "ロジクールのマウス・キーボード用ソフトの更新を確認します。",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "system_profiler"
+   },
+   "title": "システム情報",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "macOS がハードウェアとソフトウェアの情報を集めるコマンドです。App が Bluetooth の電池残量取得などのために一時的に実行します。"
+  },
+  {
+   "match": {
+    "name": "ditto"
+   },
+   "title": "ファイルコピー",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "アクセス権やメタデータを保ったままフォルダをコピーする macOS のコマンドです。インストーラやバックアップツールが使い、完了すると終了します。"
+  },
+  {
+   "match": {
+    "name": "oahd"
+   },
+   "title": "Rosetta",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Intel 向け App を Apple シリコンで動かすために変換します。該当 App を開いているときだけ存在し、初回起動時に活発です。"
+  },
+  {
+   "match": {
+    "name": "ecosystemd"
+   },
+   "title": "連係機能",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "この Mac と iPhone・iPad の連携を担当します。Handoff、ユニバーサルクリップボード、通話やメッセージなどです。"
+  },
+  {
+   "match": {
+    "name": "ecosystemanalyticsd"
+   },
+   "title": "連係機能（診断）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "連係機能の動作状況をデバイス上で記録します。",
+   "group": "ecosystemd"
+  },
+  {
+   "match": {
+    "name": "iconservicesagent"
+   },
+   "title": "App アイコン",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Dock、Finder、メニューで使うアイコンを描画してキャッシュします。"
+  },
+  {
+   "match": {
+    "name": "sharedfilelistd"
+   },
+   "title": "最近使用した項目",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Dock や Finder が表示する最近の書類、よく使う項目、ログイン項目の一覧を管理します。"
+  },
+  {
+   "match": {
+    "name": "akd"
+   },
+   "title": "Apple アカウント",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Apple アカウントへのサインインと、それを保護する鍵を扱います。"
+  },
+  {
+   "match": {
+    "name": "coreauthd"
+   },
+   "title": "Touch ID・パスワードの確認",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Touch ID、パスワード、Apple Watch を求めるダイアログを表示します。"
+  },
+  {
+   "match": {
+    "name": "suggestd"
+   },
+   "title": "Siri（学習）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "入力内容や開いた項目から学習し、Spotlight や Siri の提案に使います。データはデバイス内に留まります。",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "secinitd"
+   },
+   "title": "App サンドボックス準備",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "各 App が動くサンドボックスを用意します。App の起動時に短時間だけ現れます。"
+  },
+  {
+   "match": {
+    "name": "storekitagent"
+   },
+   "title": "App 内課金",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "App 内での購入やサブスクリプションを処理します。"
+  },
+  {
+   "match": {
+    "name": "PerfPowerServices"
+   },
+   "title": "バッテリー・性能の記録",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "バッテリーの状態と性能値を記録し、Apple の診断やバッテリー設定で使われます。"
+  },
+  {
+   "match": {
+    "name": "systemsoundserverd"
+   },
+   "title": "システムサウンド",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "警告音やインターフェイスの効果音を鳴らします。"
+  },
+  {
+   "match": {
+    "name": "avatarsd"
+   },
+   "title": "連絡先の画像",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "メッセージ、メール、連絡先に表示される写真やミー文字を用意します。"
+  },
+  {
+   "match": {
+    "name": "pkd"
+   },
+   "title": "機能拡張の登録",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "共有オプション、ウィジェット、Finder 機能拡張など、App が提供する拡張を管理します。"
+  },
+  {
+   "match": {
+    "name": "passd"
+   },
+   "title": "ウォレット",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "ウォレット内のカードやパス、Apple Pay を管理します。"
+  },
+  {
+   "match": {
+    "name": "frauddefensed"
+   },
+   "title": "Apple Pay の不正防止",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "支払い要求を Apple の不正防止の仕組みと照合します。"
+  },
+  {
+   "match": {
+    "name": "maild"
+   },
+   "title": "メール（バックグラウンド）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "メール App を閉じていてもメールの受信とインデックス作成を行います。"
+  },
+  {
+   "match": {
+    "name": "bluetoothuserd"
+   },
+   "title": "Bluetooth（ログイン中のユーザ）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "ペアリング要求やデバイスへのアクセスなど、ログイン中のユーザに属する Bluetooth の部分です。"
+  },
+  {
+   "match": {
+    "name": "VTEncoderXPCService"
+   },
+   "title": "ビデオエンコード",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "画面収録、画面共有、FaceTime、書き出しのために動画を圧縮します。その間の高負荷は正常です。"
+  },
+  {
+   "match": {
+    "name": "XProtectBridgeService"
+   },
+   "title": "マルウェア検査",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "macOS 内蔵のマルウェア対策 XProtect の一部です。新しいものを開いたりダウンロードしたときに動きます。"
+  },
+  {
+   "match": {
+    "name": "replicatord"
+   },
+   "title": "iCloud 同期",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "iCloud 経由で、この Mac と他のデバイス間の変更をやり取りします。"
+  },
+  {
+   "match": {
+    "name": "ShareSheetUI"
+   },
+   "title": "共有シート",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "何かを共有するときに出るパネルです。開いている間だけ存在します。"
+  },
+  {
+   "match": {
+    "name": "TextThumbnailExtension"
+   },
+   "title": "テキストのプレビュー",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Finder やクイックルックに出るテキスト書類のサムネールを描画します。"
+  },
+  {
+   "match": {
+    "name": "Downloader"
+   },
+   "title": "App アップデートのダウンロード（Sparkle）",
+   "category": "helper",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "Sparkle 更新フレームワークを使う App の更新を取得します。複数の App が同じ名前を使うため、どの App かは分かりません。"
+  },
+  {
+   "match": {
+    "name": "universalAccessAuthWarn"
+   },
+   "title": "アクセシビリティ許可の確認",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "App がアクセシビリティ経由で Mac を操作してよいか尋ねるダイアログです。要求があったときだけ現れます。"
+  },
+  {
+   "match": {
+    "name": "managedappdistributiond"
+   },
+   "title": "管理対象 App のインストール",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "勤務先のデバイス管理が配布する App のインストールと更新を行います。"
+  },
+  {
+   "match": {
+    "name": "systemmigrationd"
+   },
+   "title": "移行アシスタント",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "別の Mac やバックアップからアカウント、App、ファイルを移します。移行中だけ存在し、その間は高負荷です。"
+  },
+  {
+   "match": {
+    "name": "voicebankingd"
+   },
+   "title": "パーソナルボイス",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "アクセシビリティ機能「パーソナルボイス」で録音した音声から合成音声を作ります。Mac が待機中かつ電源接続中のみ動きます。"
+  },
+  {
+   "match": {
+    "name": "CloudTelemetryService"
+   },
+   "title": "Apple への診断送信",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "共有に同意した診断レポートを送信します。共有がオフなら何も送られません。"
+  },
+  {
+   "match": {
+    "name": "EAUpdaterService"
+   },
+   "title": "アクセサリのファームウェア更新",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "AirPods や Apple 製キーボードなど、接続中のアクセサリのファームウェアを更新します。"
+  },
+  {
+   "match": {
+    "name": "com.apple.DriverKit.AppleUserECM"
+   },
+   "title": "USB ネットワークドライバ",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "USB 接続のネットワークアダプタを制御します。iPhone のテザリングも含みます。"
+  },
+  {
+   "match": {
+    "name": "amsengagementd"
+   },
+   "title": "App Store の案内",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "App Store が表示する特典やサブスクリプションの通知を扱います。"
+  },
+  {
+   "match": {
+    "name": "amsondevicestoraged"
+   },
+   "title": "App Store の案内（デバイス上）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "App Store の案内データをローカルに保存し、表示内容の判断をサーバなしで行います。",
+   "group": "amsengagementd"
+  },
+  {
+   "match": {
+    "name": "promotedcontentd"
+   },
+   "title": "App Store 広告のプライバシー",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "App Store の広告計測をデバイス内で行い、広告主にあなたを identify させません。"
+  },
+  {
+   "match": {
+    "name": "adprivacyd"
+   },
+   "title": "広告のプライバシー",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "パーソナライズ広告の設定を管理し、使用する識別子をローカルに保ちます。"
+  },
+  {
+   "match": {
+    "name": "homeenergyd"
+   },
+   "title": "ホーム（電力）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "ホーム App 用に HomeKit アクセサリの電力データを集めます。"
+  },
+  {
+   "match": {
+    "name": "AccessibilityVisualsAgent"
+   },
+   "title": "アクセシビリティ（視覚）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "視差効果を減らす、コントラストを上げる、ポインタサイズなどの視覚設定を適用します。"
+  },
+  {
+   "match": {
+    "name": "FeatureAccessAgent"
+   },
+   "title": "機能の利用可否",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "地域・言語・アカウントに応じて、利用できる macOS 機能を判断します。"
+  },
+  {
+   "match": {
+    "name": "assistant_cdmd"
+   },
+   "title": "Siri（データ管理）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Siri がデバイス上に保持する内容と、送信が許される内容を管理します。",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "com.apple.sbd"
+   },
+   "title": "iCloud キーチェーンの復元",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "新しいデバイスで iCloud キーチェーンを復元するための預託情報を保持します。"
+  },
+  {
+   "match": {
+    "name": "contactsdonationagent"
+   },
+   "title": "連絡先の候補",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "メールやメッセージ内の名前や住所を見つけ、連絡先が候補として提示できるようにします。データはデバイス内に留まります。"
+  },
+  {
+   "match": {
+    "name": "swcd"
+   },
+   "title": "App と Web サイトの関連付け",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Web サイトが許可している App を確認します。パスワード共有や App で開くリンクに使われます。"
+  },
+  {
+   "match": {
+    "name": "itunescloudd"
+   },
+   "title": "ミュージック（クラウドライブラリ）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "ミュージックのライブラリを iCloud と Apple Music と同期させます。"
+  },
+  {
+   "match": {
+    "name": "parsecd"
+   },
+   "title": "Spotlight（Web 検索候補）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Spotlight や Safari の検索欄に出る Web 候補を取得します。入力中だけ動作します。"
+  },
+  {
+   "match": {
+    "name": "AppPredictionIntentsHelperService"
+   },
+   "title": "App の候補",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "使い方をもとに、次に提案する App やショートカットを判断します。"
+  },
+  {
+   "match": {
+    "name": "transparencyd"
+   },
+   "title": "証明書の透明性",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Web サイトが提示する証明書が公開ログに記録されているかを確認します。偽造の検出手段です。"
+  },
+  {
+   "match": {
+    "name": "findmydeviced"
+   },
+   "title": "探す",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "この Mac を探せる状態に保ち、他のデバイスや AirTag の位置特定を助けます。"
+  },
+  {
+   "match": {
+    "name": "UsageTrackingAgent"
+   },
+   "title": "スクリーンタイム（利用記録）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "App や Web サイトの利用時間を記録し、スクリーンタイムのレポートに使います。",
+   "group": "ScreenTimeAgent"
+  },
+  {
+   "match": {
+    "name": "ScreenTimeAgent"
+   },
+   "title": "スクリーンタイム",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "設定した使用制限や休止時間を適用し、デバイス間で同期します。"
+  },
+  {
+   "match": {
+    "name": "Messages Assistant Extension"
+   },
+   "title": "メッセージ（Siri）",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Siri がメッセージを読み上げたり、代わりに送信できるようにします。",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "IMDPersistenceAgent"
+   },
+   "title": "メッセージ（保存）",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "添付ファイルや検索を含む、ディスク上のメッセージデータベースを管理します。",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "facetimemessagestored"
+   },
+   "title": "FaceTime とメッセージ（保存）",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "FaceTime とメッセージが共有する通話履歴やメッセージデータを保存します。",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "managedappdistributionagent"
+   },
+   "title": "管理対象 App のインストール（ユーザ側）",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "進行状況や確認を表示する、管理対象 App インストールのユーザ側部分です。",
+   "group": "managedappdistributiond"
+  },
+  {
+   "match": {
+    "name": "postersyncd"
+   },
+   "title": "ロック画面ポスター",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "ロック画面や連絡先ポスターの画像を用意し、同期します。"
+  },
+  {
+   "match": {
+    "name": "BackgroundTaskManagementAgent"
+   },
+   "title": "ログイン項目（ユーザ側）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "App が自分をログイン項目やバックグラウンド項目に追加したときの通知を表示します。",
+   "group": "backgroundtaskmanagementd"
+  },
+  {
+   "match": {
+    "name": "backgroundtaskmanagementd"
+   },
+   "title": "ログイン項目とバックグラウンド項目",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "ログイン時に起動、またはバックグラウンドで動作を許可された App の一覧を管理します。"
+  },
+  {
+   "match": {
+    "name": "GamePolicyAgent"
+   },
+   "title": "ゲームモード",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "ゲームに CPU と GPU の優先度を与えるゲームモードを、いつ有効にするか判断します。"
+  },
+  {
+   "match": {
+    "name": "coreautha"
+   },
+   "title": "Touch ID の確認（ユーザ側）",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Touch ID とパスワードのダイアログのユーザ側部分です。",
+   "group": "coreauthd"
+  },
+  {
+   "match": {
+    "name": "DockHelper"
+   },
+   "title": "Dock（補助）",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "ドラッグ＆ドロップやウインドウのプレビューなど、Dock の処理の一部を担います。",
+   "group": "Dock"
+  },
+  {
+   "match": {
+    "name": "com.apple.Notes.SpotlightIndexExtension"
+   },
+   "title": "Spotlight（メモ）",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "メモの内容をインデックスし、Spotlight で検索できるようにします。",
+   "group": "Spotlight indexing"
+  }
+ ]
+}

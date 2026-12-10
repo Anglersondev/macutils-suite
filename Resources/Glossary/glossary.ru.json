@@ -1,0 +1,2260 @@
+{
+ "version": 1,
+ "language": "ru",
+ "entries": [
+  {
+   "match": {
+    "name": "kernel_task"
+   },
+   "title": "Ядро",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Ядро самой macOS. Оно также намеренно занимает процессор, чтобы Mac не перегревался, поэтому высокая нагрузка здесь часто означает управление нагревом, а не неполадку. Завершить его нельзя, и это бы не помогло."
+  },
+  {
+   "match": {
+    "name": "WindowServer"
+   },
+   "title": "Сервер окон",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Рисует всё, что вы видите, и передаёт нажатия приложениям. Нагрузка растёт с числом дисплеев, высокой частотой обновления и анимацией, поэтому внешние мониторы нагружают его сильнее. Необходим системе."
+  },
+  {
+   "match": {
+    "name": "launchd"
+   },
+   "title": "launchd",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Первый процесс, который запускает macOS, с идентификатором 1. Запускает все остальные службы и следит за ними. Необходим системе, никогда его не завершайте."
+  },
+  {
+   "match": {
+    "name": "loginwindow"
+   },
+   "title": "Окно входа",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Управляет вашим сеансом, выходом из системы и выключением. Если его завершить, вы сразу выйдете из системы."
+  },
+  {
+   "match": {
+    "name": "Dock"
+   },
+   "title": "Dock",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Dock, Mission Control и Stage Manager. Завершать безопасно: macOS перезапустит его за секунду."
+  },
+  {
+   "match": {
+    "name": "Finder"
+   },
+   "title": "Finder",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Файловый менеджер и рабочий стол. Можно завершить без вреда, он сразу вернётся."
+  },
+  {
+   "match": {
+    "name": "SystemUIServer"
+   },
+   "title": "Значки строки меню",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Рисует элементы старого типа в правой части строки меню. После завершения перезапускается, и значки появляются снова."
+  },
+  {
+   "match": {
+    "name": "ControlCenter"
+   },
+   "title": "Пункт управления",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Пункт управления и большинство современных элементов строки меню. После завершения перезапускается сам."
+  },
+  {
+   "match": {
+    "name": "WindowManager"
+   },
+   "title": "Stage Manager",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Отвечает за Stage Manager и расстановку окон. Простаивает, если вы ими не пользуетесь."
+  },
+  {
+   "match": {
+    "name": "runningboardd"
+   },
+   "title": "RunningBoard",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Решает, каким процессам можно работать, и приостанавливает неиспользуемые приложения. Благодаря ему фоновые приложения почти ничего не расходуют."
+  },
+  {
+   "match": {
+    "name": "mds"
+   },
+   "title": "Spotlight (сервер индекса)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Сервер индекса Spotlight. Координирует индексирование, но сам делает мало: основную работу выполняют mds_stores и mdworker.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mds_stores"
+   },
+   "title": "Spotlight (индексирование)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Записывает индекс Spotlight. Высокая нагрузка нормальна некоторое время после копирования большого объёма файлов, переноса данных или обновления macOS и проходит сама. Если не проходит, индекс можно перестроить.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mdworker"
+   },
+   "title": "Spotlight (чтение файлов)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Читает отдельные файлы, чтобы Spotlight мог проиндексировать их содержимое. Много короткоживущих копий процесса нормально.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "mdworker_shared"
+   },
+   "title": "Spotlight (чтение файлов)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Читает отдельные файлы для индекса Spotlight. Живёт недолго и запускается группами.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "corespotlightd"
+   },
+   "title": "Spotlight (данные приложений)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Индексирует данные, которые приложения передают Spotlight, например почту и сообщения, а не файлы на диске.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "bird"
+   },
+   "title": "iCloud Drive",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Синхронизирует iCloud Drive. Занят, пока файлы выгружаются или загружаются, в остальное время простаивает. Странное имя сложилось исторически."
+  },
+  {
+   "match": {
+    "name": "cloudd"
+   },
+   "title": "iCloud",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Обменивается данными с iCloud для приложений, которые хранят там данные. Активность зависит от того, что синхронизируется."
+  },
+  {
+   "match": {
+    "name": "fileproviderd"
+   },
+   "title": "Поставщики файлов",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Запускает интеграции облачных хранилищ, которые видны в Finder, включая iCloud Drive, Dropbox и OneDrive."
+  },
+  {
+   "match": {
+    "name": "backupd"
+   },
+   "title": "Time Machine",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Выполняет резервное копирование Time Machine. Высокая нагрузка на диск и процессор во время копирования и есть сама работа, она прекращается по завершении."
+  },
+  {
+   "match": {
+    "name": "nsurlsessiond"
+   },
+   "title": "Фоновые загрузки",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Загружает и выгружает данные для приложений в фоне, включая обновления App Store и системы."
+  },
+  {
+   "match": {
+    "name": "apsd"
+   },
+   "title": "Push-уведомления",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Поддерживает соединение со службой push-уведомлений Apple. Почти всегда простаивает."
+  },
+  {
+   "match": {
+    "name": "photoanalysisd"
+   },
+   "title": "Фото (анализ)",
+   "category": "background",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Ищет в медиатеке лица, сцены и дубликаты. После крупного импорта работает часами в полную силу, затем окончательно останавливается. Ждёт, когда Mac простаивает и подключён к питанию."
+  },
+  {
+   "match": {
+    "name": "photolibraryd"
+   },
+   "title": "Фото (медиатека)",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Управляет медиатекой Фото, пока открыто приложение Фото или что-то читает из неё."
+  },
+  {
+   "match": {
+    "name": "mediaanalysisd"
+   },
+   "title": "Анализ медиа",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Анализирует изображения и видео для функций «Что на картинке?» и «Сканер текста». Предпочитает работать, когда Mac простаивает."
+  },
+  {
+   "match": {
+    "name": "coreaudiod"
+   },
+   "title": "Core Audio",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Обрабатывает весь ввод и вывод звука. Небольшая постоянная нагрузка при воспроизведении нормальна, и полностью он никогда не останавливается."
+  },
+  {
+   "match": {
+    "name": "AudioComponentRegistrar"
+   },
+   "title": "Сканер аудиоплагинов",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Сканирует аудиоплагины, чтобы приложения могли показать их список. Работает недолго после установки плагинов."
+  },
+  {
+   "match": {
+    "name": "airportd"
+   },
+   "title": "Wi-Fi",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Управляет подключением Wi-Fi, включая поиск сетей. Кратковременная активность при смене сетей ожидаема."
+  },
+  {
+   "match": {
+    "name": "bluetoothd"
+   },
+   "title": "Bluetooth",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Управляет устройствами Bluetooth и их подключениями."
+  },
+  {
+   "match": {
+    "name": "sharingd"
+   },
+   "title": "Общий доступ",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Обеспечивает работу AirDrop, Handoff, универсального буфера обмена и общего экрана."
+  },
+  {
+   "match": {
+    "name": "rapportd"
+   },
+   "title": "Непрерывность",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Находит устройства Apple поблизости для Handoff, Sidecar и Камеры Continuity."
+  },
+  {
+   "match": {
+    "name": "mDNSResponder"
+   },
+   "title": "Bonjour",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Определяет имена в локальной сети и находит принтеры, колонки и другие устройства. Участвует и в обычном поиске имён."
+  },
+  {
+   "match": {
+    "name": "configd"
+   },
+   "title": "Конфигурация системы",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Отслеживает настройки сети и сообщает приложениям об их изменении."
+  },
+  {
+   "match": {
+    "name": "symptomsd"
+   },
+   "title": "Качество сети",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Следит за состоянием сети, чтобы система могла отреагировать на плохое соединение."
+  },
+  {
+   "match": {
+    "name": "socketfilterfw"
+   },
+   "title": "Брандмауэр приложений",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Брандмауэр приложений macOS. Простаивает, если не включён и ничего не фильтрует."
+  },
+  {
+   "match": {
+    "name": "trustd"
+   },
+   "title": "Проверка сертификатов",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Проверяет сертификаты, когда приложения устанавливают защищённые соединения. Частые короткие всплески нормальны: он работает от имени того, кто использует сеть."
+  },
+  {
+   "match": {
+    "name": "securityd"
+   },
+   "title": "Связка ключей",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Управляет связками ключей и криптографическими операциями."
+  },
+  {
+   "match": {
+    "name": "syspolicyd"
+   },
+   "title": "Gatekeeper",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Проверяет приложения перед запуском и применяет правила Gatekeeper. Больше всего занят при первом открытии только что загруженного приложения."
+  },
+  {
+   "match": {
+    "name": "amfid"
+   },
+   "title": "Подпись кода",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Проверяет подписи кода при запуске программ."
+  },
+  {
+   "match": {
+    "name": "XProtect"
+   },
+   "title": "XProtect",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Встроенный сканер вредоносных программ Apple. Работает изредка и недолго."
+  },
+  {
+   "match": {
+    "name": "XProtectRemediatorScan"
+   },
+   "title": "Сканирование XProtect",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Проверка Apple для устранения вредоносных программ. Запускается по расписанию, занимает процессор на несколько минут и останавливается."
+  },
+  {
+   "match": {
+    "name": "opendirectoryd"
+   },
+   "title": "Службы каталогов",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Отвечает за учётные записи, группы и аутентификацию."
+  },
+  {
+   "match": {
+    "name": "tccd"
+   },
+   "title": "Разрешения конфиденциальности",
+   "category": "security",
+   "vendor": "Apple",
+   "description": "Применяет выданные вами разрешения, например доступ к камере, микрофону и записи экрана."
+  },
+  {
+   "match": {
+    "name": "cfprefsd"
+   },
+   "title": "Настройки",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Читает и записывает настройки приложений. Есть в каждом сеансе пользователя и обычно простаивает."
+  },
+  {
+   "match": {
+    "name": "distnoted"
+   },
+   "title": "Уведомления (внутренние)",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Передаёт внутренние уведомления между процессами. Это не те уведомления, которые вы видите на экране."
+  },
+  {
+   "match": {
+    "name": "notifyd"
+   },
+   "title": "Уведомления (внутренние)",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Доставляет низкоуровневые системные уведомления между процессами."
+  },
+  {
+   "match": {
+    "name": "logd"
+   },
+   "title": "Единый журнал",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Собирает системный журнал. Кратковременная активность нормальна; длительная высокая нагрузка обычно означает, что что-то другое пишет слишком много записей."
+  },
+  {
+   "match": {
+    "name": "diagnosticd"
+   },
+   "title": "Диагностика",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Собирает диагностические сведения по запросу приложения или системы."
+  },
+  {
+   "match": {
+    "name": "powerd"
+   },
+   "title": "Управление питанием",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Управляет сном, пробуждением и запретами сна. Именно он решает, можно ли Mac уснуть."
+  },
+  {
+   "match": {
+    "name": "thermalmonitord"
+   },
+   "title": "Управление температурой",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Следит за температурой и просит систему замедлиться при необходимости."
+  },
+  {
+   "match": {
+    "name": "lsd"
+   },
+   "title": "Launch Services",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Отслеживает, какое приложение открывает какой тип файлов."
+  },
+  {
+   "match": {
+    "name": "launchservicesd"
+   },
+   "title": "Launch Services",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Регистрирует установленные приложения и документы, которые они могут открывать."
+  },
+  {
+   "match": {
+    "name": "appleeventsd"
+   },
+   "title": "Apple Events",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Передаёт сообщения автоматизации между приложениями, включая AppleScript и Быстрые команды."
+  },
+  {
+   "match": {
+    "name": "UserEventAgent"
+   },
+   "title": "Системные события",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Запускает небольшие системные плагины, реагирующие на события вроде подключения устройств."
+  },
+  {
+   "match": {
+    "name": "fseventsd"
+   },
+   "title": "События файловой системы",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Записывает изменения файловой системы, чтобы приложения узнавали, что изменилось. Занят, пока записывается много файлов."
+  },
+  {
+   "match": {
+    "name": "revisiond"
+   },
+   "title": "Версии документов",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Хранит историю версий документов для приложений, поддерживающих возврат к версии."
+  },
+  {
+   "match": {
+    "name": "spindump"
+   },
+   "title": "Отчёты о зависаниях",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Снимает пробу с приложения, которое перестало отвечать, чтобы составить отчёт. Его появление означает, что зависло что-то другое."
+  },
+  {
+   "match": {
+    "name": "ReportCrash"
+   },
+   "title": "Отчёты о сбоях",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Записывает отчёт после неожиданного завершения приложения. Живёт недолго."
+  },
+  {
+   "match": {
+    "name": "swift-frontend"
+   },
+   "title": "Компилятор Swift",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Компилирует код Swift. Высокая нагрузка на процессор во время сборки и есть сборка."
+  },
+  {
+   "match": {
+    "name": "clang"
+   },
+   "title": "Компилятор Clang",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Компилирует код C, C++ и Objective-C."
+  },
+  {
+   "match": {
+    "name": "SourceKitService"
+   },
+   "title": "Xcode (анализ кода)",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Обеспечивает автодополнение и проверку синтаксиса в Xcode. В больших проектах может быть тяжёлым.",
+   "group": "Xcode"
+  },
+  {
+   "match": {
+    "name": "XCBBuildService"
+   },
+   "title": "Xcode (система сборки)",
+   "category": "developer",
+   "vendor": "Apple",
+   "description": "Координирует сборки Xcode.",
+   "group": "Xcode"
+  },
+  {
+   "match": {
+    "name": "com.apple.CodeSigningHelper"
+   },
+   "title": "Помощник подписи кода",
+   "category": "developer",
+   "vendor": "Apple",
+   "description": "Подписывает код во время сборки."
+  },
+  {
+   "match": {
+    "name": "node"
+   },
+   "title": "Node.js",
+   "category": "developer",
+   "vendor": null,
+   "description": "Программа Node.js. Чем она занята, полностью зависит от запустившего её проекта."
+  },
+  {
+   "match": {
+    "name": "Terminal"
+   },
+   "title": "Терминал",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Приложение Терминал. Его нагрузка на процессор обычно относится к тому, что работает внутри."
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.WebContent"
+   },
+   "title": "Веб-страница (WebKit)",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "Одна веб-страница в процессе, в котором macOS её изолирует. Такие процессы использует Safari, но также Почта, Заметки, App Store и любое приложение с веб-содержимым, поэтому по нему нельзя понять, чьё оно.",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.Networking"
+   },
+   "title": "Веб-сеть (WebKit)",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "Получает сетевой трафик веб-содержимого от имени приложений, которые его показывают.",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "com.apple.WebKit.GPU"
+   },
+   "title": "Веб-графика (WebKit)",
+   "category": "helper",
+   "vendor": "Apple",
+   "description": "Рисует веб-содержимое с помощью графического чипа, общего для всех приложений с веб-представлением.",
+   "group": "WebKit"
+  },
+  {
+   "match": {
+    "name": "Safari"
+   },
+   "title": "Safari",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Сам Safari. Страницы работают в отдельных процессах, поэтому загруженная вкладка видна как Safari (веб-страница), а не здесь."
+  },
+  {
+   "match": {
+    "name": "wdavdaemon"
+   },
+   "title": "Microsoft Defender",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Сканирующее ядро Microsoft Defender. Длительная высокая нагрузка на компьютере разработчика обычно означает проверку результатов сборки; обычно помогает исключение каталогов сборки, а на управляемых Mac это решает ИТ-отдел.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "wdavdaemon_enterprise"
+   },
+   "title": "Microsoft Defender (управляемый)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Управляемый компонент Microsoft Defender, который настраивает ваша организация, а не вы.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "wdavdaemon_unprivileged"
+   },
+   "title": "Microsoft Defender (сканер)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Часть Microsoft Defender, проверяющая файлы без повышенных прав.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "com.microsoft.autoupdate.helper"
+   },
+   "title": "Microsoft AutoUpdate",
+   "category": "background",
+   "vendor": "Microsoft",
+   "description": "Проверяет и устанавливает обновления приложений Microsoft."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (Renderer)"
+   },
+   "title": "Вкладка или окно браузера",
+   "category": "helper",
+   "vendor": null,
+   "description": "Одна страница или окно приложения на Chromium или Electron, а это не только браузеры, но и многие настольные приложения. У каждой вкладки свой процесс, поэтому тяжёлая страница видна здесь, а не под самим приложением."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (GPU)"
+   },
+   "title": "Графический помощник приложения",
+   "category": "helper",
+   "vendor": null,
+   "description": "Рисует интерфейс приложения на Chromium или Electron с помощью графического процессора."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper (Plugin)"
+   },
+   "title": "Помощник плагинов приложения",
+   "category": "helper",
+   "vendor": null,
+   "description": "Запускает плагин приложения на Chromium или Electron отдельно от самого приложения."
+  },
+  {
+   "match": {
+    "nameSuffix": " Helper"
+   },
+   "title": "Вспомогательный процесс приложения",
+   "category": "helper",
+   "vendor": null,
+   "description": "Фоновый процесс приложения, название которого стоит перед ним. Приложения на Chromium и Electron делят работу между несколькими такими процессами."
+  },
+  {
+   "match": {
+    "name": "plugin-container"
+   },
+   "title": "Firefox (страница или плагин)",
+   "category": "helper",
+   "vendor": "Mozilla",
+   "description": "Отрисовывает одну страницу или запускает один плагин Firefox. Несколько таких процессов нормально, и тяжёлая вкладка видна здесь, а не под Firefox.",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "firefox"
+   },
+   "title": "Firefox",
+   "category": "app",
+   "vendor": "Mozilla",
+   "description": "Сам Firefox. Страницы работают как plugin-container, поэтому загруженная вкладка видна там.",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "corebrightnessd"
+   },
+   "title": "Яркость дисплея",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Управляет яркостью дисплея, Night Shift и True Tone."
+  },
+  {
+   "match": {
+    "name": "nearbyd"
+   },
+   "title": "Устройства поблизости",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Обнаруживает устройства Apple поблизости для AirDrop, Handoff и Непрерывности."
+  },
+  {
+   "match": {
+    "name": "wifip2pd"
+   },
+   "title": "Wi-Fi Direct",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Обеспечивает прямое соединение Wi-Fi между устройствами для AirDrop и AirPlay."
+  },
+  {
+   "match": {
+    "name": "SidecarRelay"
+   },
+   "title": "Sidecar",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Запускает Sidecar, который использует iPad как второй дисплей."
+  },
+  {
+   "match": {
+    "name": "ContinuityCaptureAgent"
+   },
+   "title": "Камера Continuity",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Позволяет iPhone работать камерой или микрофоном для этого Mac."
+  },
+  {
+   "match": {
+    "name": "com.apple.cmio.registerassistantservice"
+   },
+   "title": "Служба камеры",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Регистрирует камеры, чтобы приложения могли ими пользоваться."
+  },
+  {
+   "match": {
+    "name": "com.apple.DriverKit-AppleBCMWLAN"
+   },
+   "title": "Драйвер Wi-Fi",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Драйвер оборудования Wi-Fi, работающий вне ядра, как теперь требует macOS."
+  },
+  {
+   "match": {
+    "name": "netext"
+   },
+   "title": "Defender (сетевое расширение)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Сетевой фильтр Microsoft Defender, установленный вашей организацией как системное расширение.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "epsext"
+   },
+   "title": "Defender (защита конечных точек)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "description": "Расширение защиты Microsoft Defender, которое проверяет действия процессов и файлов по мере их выполнения.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "locationd"
+   },
+   "title": "Службы геолокации",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Определяет местоположение Mac по сетям Wi-Fi, а не по GPS. Работает по запросу приложения или системы, в том числе для часового пояса и погоды."
+  },
+  {
+   "match": {
+    "name": "searchpartyd"
+   },
+   "title": "Локатор",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Обеспечивает работу Локатора, включая анонимную ретрансляцию, которая помогает находить потерянные устройства других людей."
+  },
+  {
+   "match": {
+    "name": "mediaremoted"
+   },
+   "title": "Управление медиа",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Обрабатывает воспроизведение, паузу и переключение с клавиатур, наушников и Пункта управления."
+  },
+  {
+   "match": {
+    "name": "VTDecoderXPCService"
+   },
+   "title": "Декодер видео",
+   "category": "system",
+   "vendor": "Apple",
+   "description": "Декодирует видео для приложения в отдельном процессе ради безопасности. Активен, пока что-то воспроизводит видео."
+  },
+  {
+   "match": {
+    "name": "contextstored"
+   },
+   "title": "Предложения Siri",
+   "category": "background",
+   "vendor": "Apple",
+   "description": "Хранит на устройстве сведения о привычках использования для Предложений Siri и ранжирования Spotlight."
+  },
+  {
+   "match": {
+    "name": "zsh"
+   },
+   "title": "Оболочка",
+   "category": "developer",
+   "vendor": null,
+   "description": "Командная оболочка. Её нагрузка на процессор относится к команде, которая в ней выполняется."
+  },
+  {
+   "match": {
+    "name": "bash"
+   },
+   "title": "Оболочка",
+   "category": "developer",
+   "vendor": null,
+   "description": "Командная оболочка. Её нагрузка на процессор относится к команде, которая в ней выполняется."
+  },
+  {
+   "match": {
+    "name": "Spotlight"
+   },
+   "title": "Spotlight (окно поиска)",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Само окно поиска Spotlight, а не индексатор. Индексирование отображается как mds_stores."
+  },
+  {
+   "match": {
+    "name": "Music"
+   },
+   "title": "Музыка",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Приложение Музыка."
+  },
+  {
+   "match": {
+    "name": "Mail"
+   },
+   "title": "Почта",
+   "category": "app",
+   "vendor": "Apple",
+   "description": "Приложение Почта. Загрузка и индексирование большого ящика занимают его на некоторое время после настройки."
+  },
+  {
+   "match": {
+    "name": "Spotlight indexing"
+   },
+   "title": "Spotlight (индексирование)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Группа фоновых процессов, создающих поисковый индекс Spotlight. Больше всего работают после обновления macOS или при изменении множества файлов и сами успокаиваются, когда индекс обновлён."
+  },
+  {
+   "match": {
+    "name": "WebKit"
+   },
+   "title": "WebKit (веб-страницы)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Процессы, с помощью которых macOS показывает веб-страницы. Их использует Safari, но также Почта, Заметки, App Store и любое приложение с веб-содержимым, поэтому связать их с одним приложением нельзя."
+  },
+  {
+   "match": {
+    "name": "Xcode"
+   },
+   "title": "Xcode",
+   "category": "developer",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Среда разработки Apple вместе с помощниками для сборки и автодополнения. Высокая нагрузка на процессор во время сборки или индексирования ожидаема."
+  },
+  {
+   "match": {
+    "name": "Claude"
+   },
+   "title": "Claude (настольное приложение)",
+   "category": "app",
+   "vendor": "Anthropic",
+   "expectedHigh": false,
+   "description": "Настольное приложение Claude от Anthropic. Как и другие приложения на Electron, запускает вспомогательный процесс на каждое окно и фоновую задачу, поэтому отображается группой.",
+   "group": "Claude"
+  },
+  {
+   "match": {
+    "name": "claude"
+   },
+   "title": "Claude Code (командная строка)",
+   "category": "developer",
+   "vendor": "Anthropic",
+   "expectedHigh": false,
+   "description": "Помощник по программированию от Anthropic, работающий в терминале. Это отдельная программа, не настольное приложение Claude, поэтому они показаны разными строками."
+  },
+  {
+   "match": {
+    "name": "MSTeams"
+   },
+   "title": "Microsoft Teams",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Приложение Microsoft для чатов и встреч. Запускает веб-представление на каждое окно и отдельный процесс для звонков, поэтому обычно отображается группой."
+  },
+  {
+   "match": {
+    "name": "Microsoft Teams WebView"
+   },
+   "title": "Microsoft Teams (окно)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Одно окно или панель Teams. Teams запускает такой процесс для каждого открытого представления, поэтому их видно сразу несколько.",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "Microsoft Teams ModuleHost"
+   },
+   "title": "Microsoft Teams (надстройки)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Запускает части Teams, которые загружаются отдельно, например надстройки для встреч.",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "WhatsApp"
+   },
+   "title": "WhatsApp",
+   "category": "app",
+   "vendor": "Meta",
+   "expectedHigh": false,
+   "description": "Настольное приложение WhatsApp. Расход памяти растёт с числом открытых чатов и медиафайлов."
+  },
+  {
+   "match": {
+    "name": "OneDrive"
+   },
+   "title": "OneDrive",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Синхронизация файлов Microsoft. Занята при выгрузке или загрузке и простаивает, когда всё синхронизировано."
+  },
+  {
+   "match": {
+    "name": "com.apple.geod"
+   },
+   "title": "Службы геолокации",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Определяет, где находится Mac, для запросивших приложений и для таких вещей, как часовой пояс и Локатор."
+  },
+  {
+   "match": {
+    "name": "Siri"
+   },
+   "title": "Siri",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Фоновые службы Siri и предложений macOS. Работают на устройстве и ненадолго просыпаются, а не работают постоянно."
+  },
+  {
+   "match": {
+    "name": "siriactionsd"
+   },
+   "title": "Siri (быстрые команды)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Обрабатывает Быстрые команды и действия, которые приложения предлагают Siri.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "siriknowledged"
+   },
+   "title": "Siri (знания на устройстве)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Хранит на устройстве сведения, по которым Siri и Spotlight делают предложения.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "duetexpertd"
+   },
+   "title": "Предложения",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Запоминает, какими приложениями и когда вы пользуетесь, чтобы macOS могла их предлагать. Работает на устройстве и почти всегда простаивает."
+  },
+  {
+   "match": {
+    "name": "chronod"
+   },
+   "title": "Виджеты",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Обновляет виджеты на рабочем столе и в Центре уведомлений."
+  },
+  {
+   "match": {
+    "name": "NotificationCenter"
+   },
+   "title": "Центр уведомлений",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Показывает уведомления и панель, в которой они собираются."
+  },
+  {
+   "match": {
+    "name": "AppleSpell"
+   },
+   "title": "Проверка правописания",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Проверяет орфографию и грамматику во всех приложениях с системными текстовыми полями."
+  },
+  {
+   "match": {
+    "name": "BackgroundShortcutRunner"
+   },
+   "title": "Быстрые команды (в фоне)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Выполняет быстрые команды, которые запускаются автоматически, а не вами из приложения."
+  },
+  {
+   "match": {
+    "name": "IntuneMdmDaemon"
+   },
+   "title": "Microsoft Intune",
+   "category": "security",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Применяет настройки и политики, с помощью которых работодатель управляет этим Mac. Есть на рабочих компьютерах."
+  },
+  {
+   "match": {
+    "name": "logioptionsplus_agent"
+   },
+   "title": "Logi Options+",
+   "category": "app",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Программа Logitech для мышей и клавиатур, отвечает за назначение кнопок и жесты."
+  },
+  {
+   "match": {
+    "name": "LogiPluginService"
+   },
+   "title": "Logi Options+ (плагины)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Часть Logi Options+, добавляющая особое поведение для поддерживаемых приложений.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "com.apple.Virtualization.VirtualMachine"
+   },
+   "title": "Виртуальная машина",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Виртуальная машина на основе фреймворка Virtualization от Apple, им пользуются инструменты для запуска другой операционной системы. Её нагрузка равна нагрузке того, что работает внутри."
+  },
+  {
+   "match": {
+    "name": "com.apple.SafariPlatformSupport.Helper"
+   },
+   "title": "Safari (поддержка платформы)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Фоновые помощники Safari для расширений, веб-приложений и подобных функций."
+  },
+  {
+   "match": {
+    "name": "WallpaperAerialsExtension"
+   },
+   "title": "Обои (аэросъёмка)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Воспроизводит движущиеся обои и заставки с аэросъёмкой. Занят, только пока они на экране."
+  },
+  {
+   "match": {
+    "name": "Bitwarden"
+   },
+   "title": "Bitwarden",
+   "category": "app",
+   "vendor": "Bitwarden",
+   "expectedHigh": false,
+   "description": "Менеджер паролей. Как и другие приложения на Electron, запускает несколько процессов и держит хранилище расшифрованным в памяти, пока оно разблокировано."
+  },
+  {
+   "match": {
+    "name": "MTLCompilerService"
+   },
+   "title": "Компилятор шейдеров Metal",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Компилирует графический код для приложений и игр по мере надобности. Работает всплесками при запуске или загрузке новой сцены, затем исчезает."
+  },
+  {
+   "match": {
+    "name": "usernoted"
+   },
+   "title": "Уведомления (доставка)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Доставляет уведомления и согласует баннеры и наклейки с тем, что отправили приложения."
+  },
+  {
+   "match": {
+    "name": "softwareupdated"
+   },
+   "title": "Обновление ПО",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Проверяет и загружает обновления macOS в фоне. Тяжёлый только во время загрузки обновления."
+  },
+  {
+   "match": {
+    "name": "appstoreagent"
+   },
+   "title": "App Store (в фоне)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Проверяет обновления приложений и обрабатывает покупки без открытого окна App Store."
+  },
+  {
+   "match": {
+    "name": "dataaccessd"
+   },
+   "title": "Синхронизация учётных записей",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Синхронизирует Почту, Контакты и Календарь с добавленными учётными записями. Занята после долгого времени офлайн или при первой настройке записи."
+  },
+  {
+   "match": {
+    "name": "proactived"
+   },
+   "title": "Предложения (на устройстве)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Определяет, что macOS стоит предложить дальше, по тому, как вы пользуетесь Mac. Работает на устройстве и почти всегда простаивает."
+  },
+  {
+   "match": {
+    "name": "QuickLookUIService"
+   },
+   "title": "Быстрый просмотр",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Рисует предпросмотр, который появляется при нажатии пробела на файле. Виден, пока предпросмотр открыт, затем исчезает."
+  },
+  {
+   "match": {
+    "name": "extensionkitservice"
+   },
+   "title": "Хост расширений приложений",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Запускает в отдельном процессе расширение приложения, например вариант общего доступа или виджет."
+  },
+  {
+   "match": {
+    "name": "AirDrop"
+   },
+   "title": "AirDrop",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Находит устройства поблизости и передаёт им файлы. Активен, пока открыта панель общего доступа или идёт передача."
+  },
+  {
+   "match": {
+    "name": "generativeexperiencesd"
+   },
+   "title": "Apple Intelligence",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Выполняет на устройстве функции Apple для письма и пересказа. Занят, пока одна из них работает, иначе простаивает."
+  },
+  {
+   "match": {
+    "name": "TGOnDeviceInferenceProviderService"
+   },
+   "title": "Модель на устройстве",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Запускает модель машинного обучения локально для функций, которые ничего не отправляют на сервер."
+  },
+  {
+   "match": {
+    "name": "managedcorespotlightd"
+   },
+   "title": "Spotlight (управляемые данные)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Индексирует содержимое приложений, поиск по которому разрешён системой управления устройствами работодателя.",
+   "group": "Spotlight indexing"
+  },
+  {
+   "match": {
+    "name": "AMPLibraryAgent"
+   },
+   "title": "Медиатека",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Поддерживает порядок и синхронизацию медиатек Музыки и TV. Занята после импорта или крупных изменений медиатеки."
+  },
+  {
+   "match": {
+    "name": "weatherd"
+   },
+   "title": "Погода",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Получает прогнозы для приложения Погода, его виджета и строки меню."
+  },
+  {
+   "match": {
+    "name": "com.apple.weather.menu"
+   },
+   "title": "Погода (строка меню)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Элемент погоды в строке меню.",
+   "group": "weatherd"
+  },
+  {
+   "match": {
+    "name": "WeatherWidget"
+   },
+   "title": "Погода (виджет)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Виджет погоды на рабочем столе или в Центре уведомлений.",
+   "group": "weatherd"
+  },
+  {
+   "match": {
+    "name": "com.apple.Safari.SafeBrowsing.Service"
+   },
+   "title": "Safari (предупреждение о мошенничестве)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Сверяет страницы со списком известных мошеннических сайтов Apple, не сообщая Apple, на какой вы странице.",
+   "group": "Safari"
+  },
+  {
+   "match": {
+    "name": "nbagent"
+   },
+   "title": "Заметки (в фоне)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Отвечает за синхронизацию Заметок и их расширение общего доступа, когда само приложение закрыто."
+  },
+  {
+   "match": {
+    "name": "OneDrive Sync Service"
+   },
+   "title": "OneDrive (синхронизация)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Часть OneDrive, которая непосредственно выгружает и загружает файлы.",
+   "group": "OneDrive"
+  },
+  {
+   "match": {
+    "name": "com.microsoft.teams2.notificationcenter"
+   },
+   "title": "Microsoft Teams (уведомления)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Показывает уведомления Teams, в том числе при закрытом главном окне.",
+   "group": "MSTeams"
+  },
+  {
+   "match": {
+    "name": "Citrix Workspace"
+   },
+   "title": "Citrix Workspace",
+   "category": "app",
+   "vendor": "Citrix",
+   "expectedHigh": false,
+   "description": "Подключается к приложениям и рабочим столам, размещённым у работодателя. Больше нагружает процессор, пока удалённый сеанс на экране."
+  },
+  {
+   "match": {
+    "name": "FortiTray"
+   },
+   "title": "FortiClient",
+   "category": "security",
+   "vendor": "Fortinet",
+   "expectedHigh": false,
+   "description": "Часть VPN-клиента и клиента безопасности Fortinet в строке меню, обычно устанавливается работодателем."
+  },
+  {
+   "match": {
+    "name": "DisplayLinkUserAgent"
+   },
+   "title": "DisplayLink",
+   "category": "app",
+   "vendor": "DisplayLink",
+   "expectedHigh": true,
+   "description": "Управляет дополнительными мониторами, подключёнными через док-станцию, а не видеопорт. Реально нагружает процессор, потому что сам сжимает изображение экрана."
+  },
+  {
+   "match": {
+    "name": "PowerChime"
+   },
+   "title": "Звук зарядки",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Воспроизводит звук и показывает вспышку при подключении питания. Работает мгновение и останавливается."
+  },
+  {
+   "match": {
+    "name": "Firefox GPU Helper"
+   },
+   "title": "Firefox (графика)",
+   "category": "helper",
+   "vendor": "Mozilla",
+   "expectedHigh": false,
+   "description": "Рисует страницы Firefox с помощью графического чипа. Имя настолько не похоже на firefox, что связать их может только глоссарий.",
+   "group": "firefox"
+  },
+  {
+   "match": {
+    "name": "LogiPluginServiceExt"
+   },
+   "title": "Logi Options+ (хост плагинов)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Запускает один из плагинов Logi Options+ для отдельных приложений.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "LogiPluginServiceNative"
+   },
+   "title": "Logi Options+ (связь с устройством)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Обменивается данными с подключённой мышью или клавиатурой Logitech.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "telemetryd_v2"
+   },
+   "title": "Microsoft Defender (отчёты)",
+   "category": "security",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Отправляет отчёты Defender о состоянии и обнаружениях тому, кто управляет этим Mac.",
+   "group": "wdavdaemon"
+  },
+  {
+   "match": {
+    "name": "eapolclient"
+   },
+   "title": "Вход в сеть (802.1X)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Выполняет вход Mac в сеть, требующую учётные данные, как обычно бывает с Wi-Fi компаний и университетов."
+  },
+  {
+   "match": {
+    "name": "Spotify"
+   },
+   "title": "Spotify",
+   "category": "app",
+   "vendor": "Spotify",
+   "expectedHigh": false,
+   "description": "Музыкальный плеер Spotify. Как и другие приложения на Electron, запускает несколько вспомогательных процессов для интерфейса и воспроизведения."
+  },
+  {
+   "match": {
+    "name": "Microsoft Outlook"
+   },
+   "title": "Microsoft Outlook",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Приложение Microsoft для почты и календаря. Расход памяти растёт с числом ящиков и размером локального кэша."
+  },
+  {
+   "match": {
+    "name": "AdobeAcrobat"
+   },
+   "title": "Adobe Acrobat",
+   "category": "app",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Программа Adobe для чтения и редактирования PDF вместе со вспомогательными процессами для отрисовки и встроенного браузера."
+  },
+  {
+   "match": {
+    "name": "AcroCEF"
+   },
+   "title": "Adobe Acrobat (веб-представление)",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Встроенный браузер, который Acrobat использует для входа, облака документов и внутренних страниц.",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "AdobeResourceSynchronizer"
+   },
+   "title": "Adobe Acrobat (синхронизация)",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "В фоне согласует шрифты, настройки и облачные документы Acrobat.",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "Acrobat Updater"
+   },
+   "title": "Adobe Acrobat (обновление)",
+   "category": "helper",
+   "vendor": "Adobe",
+   "expectedHigh": false,
+   "description": "Проверяет и устанавливает обновления Acrobat.",
+   "group": "AdobeAcrobat"
+  },
+  {
+   "match": {
+    "name": "Microsoft AutoUpdate"
+   },
+   "title": "Microsoft AutoUpdate",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Обновляет Office, Teams, Edge и Defender. Занят только при проверке или загрузке."
+  },
+  {
+   "match": {
+    "name": "Microsoft Update Assistant"
+   },
+   "title": "Microsoft AutoUpdate (помощник)",
+   "category": "helper",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Фоновая часть Microsoft AutoUpdate, которая следит за новыми версиями.",
+   "group": "Microsoft AutoUpdate"
+  },
+  {
+   "match": {
+    "name": "Windows App"
+   },
+   "title": "Windows App",
+   "category": "app",
+   "vendor": "Microsoft",
+   "expectedHigh": false,
+   "description": "Клиент удалённого рабочего стола Microsoft, раньше Remote Desktop. Больше нагружает процессор, пока сеанс на экране."
+  },
+  {
+   "match": {
+    "name": "RemoteDesktopManager"
+   },
+   "title": "Remote Desktop Manager",
+   "category": "app",
+   "vendor": "Devolutions",
+   "expectedHigh": false,
+   "description": "Инструмент Devolutions для управления удалёнными подключениями и учётными данными."
+  },
+  {
+   "match": {
+    "name": "RoyalTSX"
+   },
+   "title": "Royal TSX",
+   "category": "app",
+   "vendor": "Royal Apps",
+   "expectedHigh": false,
+   "description": "Менеджер подключений к удалённому рабочему столу, SSH и VNC."
+  },
+  {
+   "match": {
+    "name": "Messages"
+   },
+   "title": "Сообщения",
+   "category": "app",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Приложение Сообщения от Apple. Занято при синхронизации длинной истории переписки или загрузке вложений."
+  },
+  {
+   "match": {
+    "name": "boringNotch"
+   },
+   "title": "boringNotch",
+   "category": "app",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "Стороннее приложение, превращающее область выреза в панель медиа и элементов управления."
+  },
+  {
+   "match": {
+    "name": "DockDoor"
+   },
+   "title": "DockDoor",
+   "category": "app",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "Стороннее приложение, показывающее предпросмотр окон при наведении на Dock."
+  },
+  {
+   "match": {
+    "name": "logioptionsplus_updater"
+   },
+   "title": "Logi Options+ (обновление)",
+   "category": "helper",
+   "vendor": "Logitech",
+   "expectedHigh": false,
+   "description": "Проверяет обновления программы Logitech для мышей и клавиатур.",
+   "group": "logioptionsplus_agent"
+  },
+  {
+   "match": {
+    "name": "system_profiler"
+   },
+   "title": "Сведения о системе",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Команда, которой macOS собирает сведения об оборудовании и программах. Приложения ненадолго запускают её, например чтобы узнать заряд устройств Bluetooth, и она исчезает."
+  },
+  {
+   "match": {
+    "name": "ditto"
+   },
+   "title": "Копирование файлов",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Команда, которой macOS копирует папки с сохранением прав и метаданных. Её запускают установщики и средства резервного копирования; завершается по окончании копирования."
+  },
+  {
+   "match": {
+    "name": "oahd"
+   },
+   "title": "Rosetta",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Переводит приложения для Intel, чтобы они работали на Apple Silicon. Есть, только пока открыто такое приложение, и занята при первом запуске каждого."
+  },
+  {
+   "match": {
+    "name": "ecosystemd"
+   },
+   "title": "Непрерывность",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Обеспечивает совместную работу этого Mac с iPhone и iPad: Handoff, универсальный буфер обмена, звонки и сообщения."
+  },
+  {
+   "match": {
+    "name": "ecosystemanalyticsd"
+   },
+   "title": "Непрерывность (диагностика)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Записывает на самом устройстве, насколько хорошо работают функции Непрерывности.",
+   "group": "ecosystemd"
+  },
+  {
+   "match": {
+    "name": "iconservicesagent"
+   },
+   "title": "Значки приложений",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Рисует и кэширует значки приложений для Dock, Finder и меню."
+  },
+  {
+   "match": {
+    "name": "sharedfilelistd"
+   },
+   "title": "Недавние объекты",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Хранит списки недавних документов, избранного и объектов входа, которые показывают Dock и Finder."
+  },
+  {
+   "match": {
+    "name": "akd"
+   },
+   "title": "Аккаунт Apple",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Отвечает за вход в Аккаунт Apple и ключи, которые его защищают."
+  },
+  {
+   "match": {
+    "name": "coreauthd"
+   },
+   "title": "Запросы Touch ID и пароля",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Показывает окна с запросом Touch ID, пароля или Apple Watch."
+  },
+  {
+   "match": {
+    "name": "suggestd"
+   },
+   "title": "Siri (обучение)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Учится на том, что вы вводите и открываете, чтобы Spotlight и Siri могли делать предложения. Данные остаются на устройстве.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "secinitd"
+   },
+   "title": "Подготовка песочницы приложения",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Готовит песочницу, в которой работает каждое приложение. Ненадолго появляется при каждом запуске приложения."
+  },
+  {
+   "match": {
+    "name": "storekitagent"
+   },
+   "title": "Встроенные покупки",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Обрабатывает покупки и подписки, оформленные внутри приложений."
+  },
+  {
+   "match": {
+    "name": "PerfPowerServices"
+   },
+   "title": "Журнал аккумулятора и производительности",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Записывает состояние аккумулятора и показатели производительности для диагностики Apple и настроек Аккумулятора."
+  },
+  {
+   "match": {
+    "name": "systemsoundserverd"
+   },
+   "title": "Системные звуки",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Воспроизводит звуки предупреждений и эффекты интерфейса."
+  },
+  {
+   "match": {
+    "name": "avatarsd"
+   },
+   "title": "Фото контактов",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Готовит фотографии и Memoji контактов для Сообщений, Почты и Контактов."
+  },
+  {
+   "match": {
+    "name": "pkd"
+   },
+   "title": "Реестр расширений",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Отслеживает расширения приложений, такие как варианты общего доступа, виджеты и действия Finder."
+  },
+  {
+   "match": {
+    "name": "passd"
+   },
+   "title": "Wallet",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Управляет картами и билетами в Wallet, а также Apple Pay."
+  },
+  {
+   "match": {
+    "name": "frauddefensed"
+   },
+   "title": "Проверка Apple Pay на мошенничество",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Сверяет платёжные запросы со средствами защиты Apple от мошенничества."
+  },
+  {
+   "match": {
+    "name": "maild"
+   },
+   "title": "Почта (в фоне)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Получает и индексирует почту, пока приложение Почта закрыто."
+  },
+  {
+   "match": {
+    "name": "bluetoothuserd"
+   },
+   "title": "Bluetooth (ваш сеанс)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Часть Bluetooth, относящаяся к вошедшему пользователю: запросы на создание пары и доступ к устройствам."
+  },
+  {
+   "match": {
+    "name": "VTEncoderXPCService"
+   },
+   "title": "Кодирование видео",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Сжимает видео для записи экрана, общего экрана, FaceTime и экспорта. Высокая нагрузка ожидаема, пока что-то из этого работает."
+  },
+  {
+   "match": {
+    "name": "XProtectBridgeService"
+   },
+   "title": "Проверка на вредоносные программы",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Часть XProtect, встроенной в macOS проверки на вредоносные программы. Запускается при открытии или загрузке чего-то нового."
+  },
+  {
+   "match": {
+    "name": "replicatord"
+   },
+   "title": "Синхронизация iCloud",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Копирует изменения между этим Mac и другими вашими устройствами через iCloud."
+  },
+  {
+   "match": {
+    "name": "ShareSheetUI"
+   },
+   "title": "Панель общего доступа",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Панель, которая появляется, когда вы чем-то делитесь. Существует, только пока открыта."
+  },
+  {
+   "match": {
+    "name": "TextThumbnailExtension"
+   },
+   "title": "Предпросмотр текста",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Рисует небольшие превью текстовых документов в Finder и Быстром просмотре."
+  },
+  {
+   "match": {
+    "name": "Downloader"
+   },
+   "title": "Загрузка обновления приложения (Sparkle)",
+   "category": "helper",
+   "vendor": null,
+   "expectedHigh": false,
+   "description": "Загружает обновление приложения, использующего фреймворк Sparkle. Это имя общее для нескольких приложений, поэтому по нему не понять, для какого."
+  },
+  {
+   "match": {
+    "name": "universalAccessAuthWarn"
+   },
+   "title": "Запрос разрешения Универсального доступа",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Окно с вопросом, можно ли приложению управлять Mac через Универсальный доступ. Появляется, только когда что-то это запрашивает."
+  },
+  {
+   "match": {
+    "name": "managedappdistributiond"
+   },
+   "title": "Установка управляемых приложений",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Устанавливает и обновляет приложения, которые система управления устройствами работодателя отправляет на этот Mac."
+  },
+  {
+   "match": {
+    "name": "systemmigrationd"
+   },
+   "title": "Ассистент миграции",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Копирует учётные записи, приложения и файлы с другого Mac или из резервной копии. Есть только во время переноса и сильно нагружает систему."
+  },
+  {
+   "match": {
+    "name": "voicebankingd"
+   },
+   "title": "Личный голос",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": true,
+   "description": "Создаёт синтезированный голос, записанный в функции универсального доступа «Личный голос». Работает, только когда Mac простаивает и подключён к питанию."
+  },
+  {
+   "match": {
+    "name": "CloudTelemetryService"
+   },
+   "title": "Отправка диагностики в Apple",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Отправляет диагностические отчёты, которыми вы согласились делиться с Apple. Если отправка выключена, ничего не передаётся."
+  },
+  {
+   "match": {
+    "name": "EAUpdaterService"
+   },
+   "title": "Обновления прошивки аксессуаров",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Обновляет прошивку подключённых аксессуаров, например AirPods и клавиатур Apple."
+  },
+  {
+   "match": {
+    "name": "com.apple.DriverKit.AppleUserECM"
+   },
+   "title": "Сетевой драйвер USB",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Управляет сетевым адаптером, подключённым по USB, включая режим модема iPhone."
+  },
+  {
+   "match": {
+    "name": "amsengagementd"
+   },
+   "title": "Предложения App Store",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Обрабатывает предложения и напоминания о подписках, которые показывает App Store."
+  },
+  {
+   "match": {
+    "name": "amsondevicestoraged"
+   },
+   "title": "Предложения App Store (на устройстве)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Хранит данные предложений App Store локально, чтобы выбор показываемого не требовал сервера.",
+   "group": "amsengagementd"
+  },
+  {
+   "match": {
+    "name": "promotedcontentd"
+   },
+   "title": "Конфиденциальность рекламы App Store",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Измеряет эффективность рекламы App Store на устройстве, не раскрывая вас рекламодателям."
+  },
+  {
+   "match": {
+    "name": "adprivacyd"
+   },
+   "title": "Конфиденциальность рекламы",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Управляет настройкой персонализированной рекламы и хранит её идентификаторы локально."
+  },
+  {
+   "match": {
+    "name": "homeenergyd"
+   },
+   "title": "Дом (энергия)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Собирает показания энергопотребления с аксессуаров HomeKit для приложения Дом."
+  },
+  {
+   "match": {
+    "name": "AccessibilityVisualsAgent"
+   },
+   "title": "Визуальные настройки универсального доступа",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Применяет визуальные настройки универсального доступа: уменьшение движения, повышенный контраст и размер указателя."
+  },
+  {
+   "match": {
+    "name": "FeatureAccessAgent"
+   },
+   "title": "Доступность функций",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Определяет, какие функции macOS доступны для вашего региона, языка и учётной записи."
+  },
+  {
+   "match": {
+    "name": "assistant_cdmd"
+   },
+   "title": "Siri (обработка данных)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Управляет тем, что Siri хранит на устройстве и что ей разрешено отправлять.",
+   "group": "Siri"
+  },
+  {
+   "match": {
+    "name": "com.apple.sbd"
+   },
+   "title": "Восстановление Связки ключей iCloud",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Хранит депонированные данные, позволяющие восстановить Связку ключей iCloud на новом устройстве."
+  },
+  {
+   "match": {
+    "name": "contactsdonationagent"
+   },
+   "title": "Предложения контактов",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Замечает имена и адреса в почте и сообщениях, чтобы Контакты могли их предложить. Данные остаются на устройстве."
+  },
+  {
+   "match": {
+    "name": "swcd"
+   },
+   "title": "Ссылки приложений и сайтов",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Проверяет, какие приложения разрешил сайт, для общих паролей и ссылок, открывающихся в приложении."
+  },
+  {
+   "match": {
+    "name": "itunescloudd"
+   },
+   "title": "Музыка (облачная медиатека)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Согласует медиатеку Музыки с iCloud и Apple Music."
+  },
+  {
+   "match": {
+    "name": "parsecd"
+   },
+   "title": "Spotlight (веб-результаты)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Получает веб-предложения для Spotlight и поля поиска Safari. Активен, только пока вы вводите запрос."
+  },
+  {
+   "match": {
+    "name": "AppPredictionIntentsHelperService"
+   },
+   "title": "Предложения приложений",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Определяет, какое приложение или быструю команду предложить дальше, по тому, как вы пользуетесь Mac."
+  },
+  {
+   "match": {
+    "name": "transparencyd"
+   },
+   "title": "Прозрачность сертификатов",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Проверяет, что сертификаты сайтов внесены в публичные журналы: так выявляют поддельные."
+  },
+  {
+   "match": {
+    "name": "findmydeviced"
+   },
+   "title": "Локатор",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Позволяет найти этот Mac и помогает находить другие ваши устройства и AirTag."
+  },
+  {
+   "match": {
+    "name": "UsageTrackingAgent"
+   },
+   "title": "Экранное время (использование)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Записывает, сколько времени используются приложения и сайты, для отчётов Экранного времени.",
+   "group": "ScreenTimeAgent"
+  },
+  {
+   "match": {
+    "name": "ScreenTimeAgent"
+   },
+   "title": "Экранное время",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Применяет заданные лимиты Экранного времени и время покоя и синхронизирует их между устройствами."
+  },
+  {
+   "match": {
+    "name": "Messages Assistant Extension"
+   },
+   "title": "Сообщения (Siri)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Позволяет Siri читать и отправлять сообщения от вашего имени.",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "IMDPersistenceAgent"
+   },
+   "title": "Сообщения (хранилище)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Хранит на диске базу сообщений, включая вложения и поиск.",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "facetimemessagestored"
+   },
+   "title": "FaceTime и Сообщения (хранилище)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Хранит историю звонков и данные сообщений, общие для FaceTime и Сообщений.",
+   "group": "Messages"
+  },
+  {
+   "match": {
+    "name": "managedappdistributionagent"
+   },
+   "title": "Установка управляемых приложений (ваш сеанс)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Пользовательская часть установки управляемых приложений: показывает ход установки и запросы.",
+   "group": "managedappdistributiond"
+  },
+  {
+   "match": {
+    "name": "postersyncd"
+   },
+   "title": "Постеры экрана блокировки",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Готовит и синхронизирует изображения экрана блокировки и постеров контактов."
+  },
+  {
+   "match": {
+    "name": "BackgroundTaskManagementAgent"
+   },
+   "title": "Объекты входа (ваш сеанс)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Показывает сообщение, когда приложение добавляет себя в объекты входа или фоновые объекты.",
+   "group": "backgroundtaskmanagementd"
+  },
+  {
+   "match": {
+    "name": "backgroundtaskmanagementd"
+   },
+   "title": "Объекты входа и фоновые объекты",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Хранит список приложений, которым разрешено запускаться при входе или работать в фоне, как в Системных настройках."
+  },
+  {
+   "match": {
+    "name": "GamePolicyAgent"
+   },
+   "title": "Игровой режим",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Решает, когда включается Игровой режим, дающий игре приоритет на процессоре и графическом процессоре."
+  },
+  {
+   "match": {
+    "name": "coreautha"
+   },
+   "title": "Запросы Touch ID (ваш сеанс)",
+   "category": "security",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Пользовательская часть окон Touch ID и пароля.",
+   "group": "coreauthd"
+  },
+  {
+   "match": {
+    "name": "DockHelper"
+   },
+   "title": "Dock (помощник)",
+   "category": "helper",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Выполняет часть работы Dock, например перетягивание и предпросмотр окон.",
+   "group": "Dock"
+  },
+  {
+   "match": {
+    "name": "com.apple.Notes.SpotlightIndexExtension"
+   },
+   "title": "Spotlight (Заметки)",
+   "category": "system",
+   "vendor": "Apple",
+   "expectedHigh": false,
+   "description": "Индексирует содержимое Заметок, чтобы его можно было найти в Spotlight.",
+   "group": "Spotlight indexing"
+  }
+ ]
+}
