@@ -67,6 +67,7 @@ Every item below is a separate tool you can install, switch off or remove at any
 - **Dock previews** when you hover an icon, and **click a Dock icon to minimize** or cycle its windows.
 - **Green button maximizes** instead of entering full screen.
 - **Quit apps when their last window closes**, and a fixed order for Spaces.
+- **Hide menu bar icons** behind an arrow, with optional auto-hide, and **menu bar controls**: Keep awake, microphone, Night Shift, volume, brightness and quick toggles, each with its own icon.
 
 ### Mouse and keyboard
 
@@ -81,6 +82,7 @@ Every item below is a separate tool you can install, switch off or remove at any
 
 - **Clipboard history** stored on your Mac, with search, and **paste as plain text**.
 - **Finder extras.** Cut and paste files, rename with Return, **New File** in the right-click menu.
+- **Finder your way.** A fixed size for new Finder windows, tabs, path bar, status bar, default view, folders first, hidden files and more. Everything goes back as it was on uninstall.
 - **Shelf.** Drop files on the menu bar to hold them while you move between apps.
 - **Link cleaner** that strips tracking parameters from copied links, and a **disk image installer** that puts apps in place for you.
 
@@ -94,10 +96,13 @@ Every item below is a separate tool you can install, switch off or remove at any
 - **Keep awake.** Keep the Mac and the screen on for a set time, until a time of day, or automatically while charging, with an external display or while chosen apps run.
 - **Brightness for external monitors** and **extra brightness** on XDR displays.
 - **Bluetooth off during sleep.**
+- **Night Shift** on or off and its warmth, from Settings or the panel.
+- **Screen resolution** with the HiDPI modes System Settings hides. A new mode goes back on its own after 15 seconds unless you keep it.
 
 ### Tools
 
 - **Screenshots** with annotation, scrolling capture, **text recognition (OCR)** and QR codes.
+- **Mac screenshots, supercharged.** Keep using ⌘⇧3, ⌘⇧4 and ⌘⇧5. After each capture a small panel lets you drag, copy, copy the text, edit, pin, AirDrop or delete it. Recordings get trim, GIF and export.
 - **Screen recorder** with GIF and video export, and **media tools** to compress videos, images and GIFs.
 - **Command bar**, quick launcher, radial menu, quick toggles and a scratchpad.
 - **Cleaner** for caches and junk, and an **app uninstaller** that also removes leftovers.
@@ -170,11 +175,8 @@ See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) or open an issue.
 
 ## Coming next
 
-- **Menu bar modules.** Add, remove and reorder 15+ modules (CPU, GPU, memory, network, disk, temperature, fans, battery, keep awake, brightness, Night Shift, volume, mixer, output, microphone), and hide the app's own icon if you only want the modules.
-- **Screenshots with your own shortcuts** using the macOS capture engine, with a small window after each capture to copy, annotate, recognise text, pin, drag or share.
 - **Scrolling screenshot** as its own install.
-- **Finder your way.** A fixed size for new Finder windows, tabs, path bar, status bar, default view, folders first, hidden files and more, restored on uninstall.
-- **Night Shift**, **HiDPI resolutions** and a **menu bar icon hider**.
+- **CPU and GPU stacked** in one menu bar module, and more memory formats.
 
 ## Build from source
 
