@@ -76,8 +76,9 @@ enum RecorderFeatureTests {
         suite.expect(AppFeature.screenRecorder.energyProfile == .idle,
                "the recorder costs nothing between recordings")
         suite.expect(FeatureVisibilitySupport.features(for: .screenshot)
-                == [.screenshot, .screenRecorder, .screenOCR, .colorPicker]
+                == [.screenshot, .screenRecorder, .screenOCR, .colorPicker, .systemCaptures]
                 && pageVisible(.screenshot, available: [.screenRecorder])
+                && pageVisible(.screenshot, available: [.systemCaptures])
                 && pageVisible(.screenshot, available: [.screenOCR])
                 && pageVisible(.screenshot, available: [.colorPicker])
                 && !pageVisible(.screenshot, available: []),

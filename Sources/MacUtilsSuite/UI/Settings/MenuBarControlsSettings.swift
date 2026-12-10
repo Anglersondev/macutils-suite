@@ -51,7 +51,18 @@ private struct MenuBarControlRow: View {
     }
 
     var body: some View {
-        SettingsRow(symbol: control.symbol(on: false), title: control.title(strings), caption: caption) {
+        // Drawn here rather than as a SettingsRow: the title comes from a
+        // list of controls, and search finds the card by its own keywords.
+        HStack(alignment: .center, spacing: 10) {
+            Image(systemName: control.symbol(on: false))
+                .foregroundStyle(.secondary)
+                .frame(width: 20)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(control.title(strings))
+                Text(caption).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
             Toggle(control.title(strings), isOn: $shown)
                 .labelsHidden()
                 .disabled(!control.feature.isAvailable)

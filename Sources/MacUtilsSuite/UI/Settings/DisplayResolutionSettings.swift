@@ -20,8 +20,20 @@ struct DisplayResolutionSettingsCard: View {
                 trialBanner(deadline: trial.deadline)
             }
             ForEach(service.displays) { display in
-                SettingsRow(symbol: "display", title: display.name,
-                            caption: display.options.count > 1 ? nil : strings.noModes) {
+                // A display's own name is not a setting to search for, so
+                // this row is drawn here rather than as a SettingsRow.
+                HStack(alignment: .center, spacing: 10) {
+                    Image(systemName: "display")
+                        .foregroundStyle(.secondary)
+                        .frame(width: 20)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(display.name)
+                        if display.options.count < 2 {
+                            Text(strings.noModes).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer()
                     Picker(display.name, selection: selection(for: display)) {
                         ForEach(display.options) { option in
                             Text(label(for: option, on: display)).tag(option.id)
