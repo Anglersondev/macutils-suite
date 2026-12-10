@@ -388,6 +388,7 @@ enum SettingsSearchSupport {
         -> [(feature: AppFeature, titles: [String])] {
         let screenshot = FeatureStrings.screenshot(language)
         let recorder = FeatureStrings.recorder(language)
+        let capture = SystemCaptureStrings.localized(language)
         return [
             (.screenshot, [screenshot.pageTitle, screenshot.freezeToggle,
                            screenshot.highlightWindowsToggle, screenshot.highlightWindowsCaption,
@@ -405,6 +406,8 @@ enum SettingsSearchSupport {
                           strings.qrScanName, strings.ocrCaption,
                           "OCR", "Recognize text", "Copy text", "Text recognition"]),
             (.colorPicker, [strings.colorPickerName, strings.colorPickerFormatLabel]),
+            (.systemCaptures, [capture.title, capture.hideThumbnail, capture.dismissAfter,
+                               "⌘⇧3", "⌘⇧4", "⌘⇧5"]),
         ]
     }
 

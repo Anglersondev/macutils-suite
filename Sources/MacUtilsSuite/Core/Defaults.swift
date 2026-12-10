@@ -34,6 +34,10 @@ enum DefaultsKey {
     static let menuBarHiderDelay = "menuBarHiderDelay" // seconds before hiding again
     static let menuBarHiderStartHidden = "menuBarHiderStartHidden"
     static let displayResolutionShowAll = "displayResolutionShowAll"
+    static let systemCapturesHideThumbnail = "systemCapturesHideThumbnail"
+    static let systemCapturesDismissAfter = "systemCapturesDismissAfter"
+    /// What the floating thumbnail held before the first change (machine state).
+    static let systemCapturesThumbnailOriginal = "systemCapturesThumbnailOriginal"
     static let brightnessUpdatePromptState = "brightnessUpdatePromptState"
     static let updateShowcaseIntroVersion = "updateShowcaseIntroVersion"
     static let updateShowcaseMediaOverride = "updateShowcaseMediaOverride"
@@ -1310,6 +1314,8 @@ enum Defaults {
         DefaultsKey.menuBarHiderDelay: 10,
         DefaultsKey.menuBarHiderStartHidden: false,
         DefaultsKey.displayResolutionShowAll: false,
+        DefaultsKey.systemCapturesHideThumbnail: true,
+        DefaultsKey.systemCapturesDismissAfter: 8,
         DefaultsKey.notchLiquidGlassEnabled: false,
         DefaultsKey.clamshellPreferred: false,
         DefaultsKey.dimScreenOnLidClose: false,

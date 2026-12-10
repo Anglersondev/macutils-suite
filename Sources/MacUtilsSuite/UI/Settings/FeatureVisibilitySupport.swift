@@ -53,6 +53,7 @@ enum SettingsSectionAnchor: String, CaseIterable, Hashable {
     case quitApps
     case screenshot
     case screenshotScrolling
+    case systemCaptures
     case screenRecorder
     case colorPicker
     case screenOCR
@@ -85,7 +86,8 @@ enum SettingsSectionAnchor: String, CaseIterable, Hashable {
         case .quickLauncher, .quickToggles, .quitApps, .micMute, .cameraPreview, .wallpaper, .scratchpad,
              .cleaningMode:
             return .quickTools
-        case .screenshot, .screenshotScrolling, .screenRecorder, .colorPicker, .screenOCR, .screenQR:
+        case .screenshot, .screenshotScrolling, .screenRecorder, .colorPicker, .screenOCR, .screenQR,
+             .systemCaptures:
             return .screenshot
         case .keyboardBrightnessShortcuts: return .shortcuts
         case .fanControl, .monitorAlerts: return .monitor
@@ -430,6 +432,8 @@ extension AppFeature {
         case .appUpdates: return FeatureSettingsDestination(.appUpdates)
         case .screenshot:
             return FeatureSettingsDestination(.screenshot, sectionAnchor: .screenshot)
+        case .systemCaptures:
+            return FeatureSettingsDestination(.screenshot, sectionAnchor: .systemCaptures)
         case .cameraPreview:
             return FeatureSettingsDestination(.quickTools, sectionAnchor: .cameraPreview)
         case .wallpaper:
@@ -499,7 +503,7 @@ enum FeatureVisibilitySupport {
         case .superKey: return [.superKey]
         case .keyRemap: return [.keyRemap]
         case .textSnippets: return [.textSnippets]
-        case .screenshot: return [.screenshot, .screenRecorder, .screenOCR, .colorPicker]
+        case .screenshot: return [.screenshot, .screenRecorder, .screenOCR, .colorPicker, .systemCaptures]
         case .notch: return [.notch, .notchCalendar, .notchNotifications, .notchGestures, .notchTimer, .notchAccessories, .notchLyrics, .notchQueue, .notchLiveEqualizer, .notchDownloads, .notchAgents, .notchWatch, .notchMascot]
         case .notchMascot: return [.notchMascot]
         case .radialMenu: return [.radialMenu]

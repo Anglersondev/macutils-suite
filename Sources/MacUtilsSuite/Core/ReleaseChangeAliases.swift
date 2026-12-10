@@ -134,6 +134,7 @@ enum ReleaseChangeAliases {
         case .homebrew: return ["homebrew", "package management", "package manager", "package updates",
             "package jobs"]
         case .appUpdates: return ["app updates", "app update"]
+        case .systemCaptures: return ["supercharged screenshots", "screenshot panel", "after each screenshot"]
         case .screenshot: return ["screenshot", "screenshots", "screenshot editor", "screen capture",
             "screen captures", "recent captures", "window capture", .exact("Window captures"), "magnifier",
             "capture controls", "capture tool", "capture tools", "capture tool picker", "capture history",

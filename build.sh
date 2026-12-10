@@ -395,6 +395,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Core/FinderTweaksStrings.swift
         Sources/MacUtilsSuite/Core/NightShiftStrings.swift
         Sources/MacUtilsSuite/Core/DisplayResolutionStrings.swift
+        Sources/MacUtilsSuite/Core/SystemCaptureStrings.swift
         Sources/MacUtilsSuite/Core/MenuBarHiderStrings.swift
         Sources/MacUtilsSuite/Core/FinderNewFileSupport.swift
         Sources/FinderNewFileExtension/FinderNewFileExtension.swift

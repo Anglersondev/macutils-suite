@@ -1430,6 +1430,7 @@ extension AppFeature {
         case .colorPicker: return s.colorPickerName
         case .screenOCR: return s.ocrName
         case .screenshot: return FeatureStrings.screenshot(language).pageTitle
+        case .systemCaptures: return SystemCaptureStrings.localized(language).title
         case .screenRecorder: return FeatureStrings.recorder(language).pageTitle
         case .cameraPreview: return FeatureStrings.cameraPreview(language).pageTitle
         case .wallpaper: return FeatureStrings.wallpaper(language).pageTitle
@@ -1523,6 +1524,7 @@ extension AppFeature {
         case .colorPicker: return hub.descColorPicker
         case .screenOCR: return hub.descScreenOCR
         case .screenshot: return FeatureStrings.screenshot(L10n.shared.language).hubDescription
+        case .systemCaptures: return SystemCaptureStrings.localized(L10n.shared.language).hubDescription
         case .screenRecorder: return FeatureStrings.recorder(L10n.shared.language).hubDescription
         case .cameraPreview: return FeatureStrings.cameraPreview(L10n.shared.language).hubDescription
         case .wallpaper: return FeatureStrings.wallpaper(L10n.shared.language).hubDescription

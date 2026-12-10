@@ -1,0 +1,169 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Anglerson
+
+import AppKit
+import Combine
+import Darwin
+
+/// Mac screenshots, supercharged. macOS keeps doing the capturing with the
+/// user's own ⌘⇧3, ⌘⇧4 and ⌘⇧5; this only watches the folder those save to
+/// and shows a panel of actions for each new capture. The watch is a kernel
+/// vnode source on one folder: no timer, no polling, nothing at rest. The
+/// floating thumbnail, which holds the file back for seconds, is turned off
+/// while installed and put back exactly as it was afterwards.
+final class SystemCaptureService: ObservableObject {
+    static let shared = SystemCaptureService()
+
+    static let captureDomain = "com.apple.screencapture"
+    static let thumbnailKey = "show-thumbnail"
+    private static let locationKey = "location"
+    /// Written by screencapture on every screenshot and recording it saves.
+    private static let captureAttribute = "com.apple.metadata:kMDItemIsScreenCapture"
+    private static let absent = "__absent__"
+
+    @Published private(set) var folder: URL?
+
+    private let queue = DispatchQueue(label: "dev.anglerson.macutilssuite.system-captures", qos: .utility)
+    private var source: DispatchSourceFileSystemObject?
+    /// Names already in the folder, read and written on `queue` only.
+    private var known: Set<String> = []
+    private var armedAt = Date()
+    private var scanWork: DispatchWorkItem?
+    private var overlay: SystemCaptureOverlayController?
+
+    private init() {}
+
+    func syncWithPreferences() {
+        let installed = AppFeature.systemCaptures.isAvailable
+        let hideThumbnail = installed
+            && UserDefaults.standard.bool(forKey: DefaultsKey.systemCapturesHideThumbnail)
+        Self.setThumbnailHidden(hideThumbnail)
+        if installed {
+            watch(Self.captureFolder())
+        } else {
+            stopWatching()
+            overlay?.close()
+            overlay = nil
+        }
+    }
+
+    /// Puts the floating thumbnail back as it was before the first change.
+    static func restoreOriginalThumbnail() {
+        setThumbnailHidden(false)
+    }
+
+    func revealFolder() {
+        guard let folder else { return }
+        NSWorkspace.shared.open(folder)
+    }
+
+    // MARK: Thumbnail
+
+    private static func setThumbnailHidden(_ hidden: Bool) {
+        let defaults = UserDefaults.standard
+        let saved = defaults.string(forKey: DefaultsKey.systemCapturesThumbnailOriginal)
+        if hidden {
+            if saved == nil {
+                let current = FinderPreferences.read(thumbnailKey, domain: captureDomain) as? Bool
+                defaults.set(current.map { $0 ? "true" : "false" } ?? absent,
+                             forKey: DefaultsKey.systemCapturesThumbnailOriginal)
+            }
+            if FinderPreferences.read(thumbnailKey, domain: captureDomain) as? Bool != false {
+                FinderPreferences.write(false, key: thumbnailKey, domain: captureDomain)
+            }
+        } else if let saved {
+            FinderPreferences.write(saved == absent ? nil : (saved == "true"),
+                                    key: thumbnailKey, domain: captureDomain)
+            defaults.removeObject(forKey: DefaultsKey.systemCapturesThumbnailOriginal)
+        }
+    }
+
+    // MARK: Folder
+
+    /// Where screencapture saves: its own `location`, or the Desktop.
+    static func captureFolder() -> URL {
+        let desktop = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop")
+        guard let raw = FinderPreferences.read(locationKey, domain: captureDomain) as? String,
+              !raw.isEmpty else { return desktop }
+        let url = URL(fileURLWithPath: (raw as NSString).expandingTildeInPath, isDirectory: true)
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory),
+              isDirectory.boolValue else { return desktop }
+        return url
+    }
+
+    private func watch(_ url: URL) {
+        guard url != folder || source == nil else { return }
+        stopWatching()
+        let descriptor = open(url.path, O_EVTONLY)
+        guard descriptor >= 0 else { return }
+        folder = url
+        let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: descriptor,
+                                                               eventMask: [.write, .rename, .delete],
+                                                               queue: queue)
+        source.setEventHandler { [weak self] in self?.scheduleScan() }
+        source.setCancelHandler { close(descriptor) }
+        queue.async { [weak self] in
+            guard let self else { return }
+            self.armedAt = Date()
+            self.known = Set((try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? [])
+        }
+        self.source = source
+        source.resume()
+    }
+
+    private func stopWatching() {
+        source?.cancel()
+        source = nil
+        folder = nil
+        queue.async { [weak self] in
+            self?.scanWork?.cancel()
+            self?.scanWork = nil
+            self?.known = []
+        }
+    }
+
+    /// A save shows up as several writes; one scan after they settle.
+    private func scheduleScan() {
+        scanWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.scan() }
+        scanWork = work
+        queue.asyncAfter(deadline: .now() + 0.35, execute: work)
+    }
+
+    private func scan() {
+        guard let folder = DispatchQueue.main.sync(execute: { self.folder }) else { return }
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        var newest: (url: URL, date: Date)?
+        for name in names where !known.contains(name) && !name.hasPrefix(".") {
+            known.insert(name)
+            let url = folder.appendingPathComponent(name)
+            guard Self.isScreenCapture(url) else { continue }
+            let values = try? url.resourceValues(forKeys: [.creationDateKey, .isRegularFileKey])
+            guard values?.isRegularFile == true else { continue }
+            let created = values?.creationDate ?? Date()
+            guard created >= armedAt.addingTimeInterval(-2) else { continue }
+            if newest == nil || created > newest!.date { newest = (url, created) }
+        }
+        // Names that left the folder may come back as new captures later.
+        known.formIntersection(names)
+        guard let capture = newest?.url else { return }
+        DispatchQueue.main.async { [weak self] in self?.present(capture) }
+    }
+
+    private static func isScreenCapture(_ url: URL) -> Bool {
+        getxattr(url.path, captureAttribute, nil, 0, 0, 0) >= 0
+    }
+
+    // MARK: Panel
+
+    private func present(_ url: URL) {
+        guard AppFeature.systemCaptures.isAvailable else { return }
+        overlay?.close()
+        let controller = SystemCaptureOverlayController(url: url) { [weak self] closed in
+            if self?.overlay === closed { self?.overlay = nil }
+        }
+        overlay = controller
+        controller.show()
+    }
+}

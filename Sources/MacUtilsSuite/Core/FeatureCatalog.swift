@@ -28,7 +28,7 @@ enum AppFeature: String, CaseIterable {
     case keepAwake, brightness, extraBrightness, bluetoothSleep, nightShift, displayResolution
     // Tools
     case quickLauncher, quickToggles, quitApps, colorPicker, screenOCR, cleaningMode, mediaTools,
-         cleaner, uninstaller, homebrew, appUpdates, screenshot, cameraPreview, radialMenu, scratchpad,
+         cleaner, uninstaller, homebrew, appUpdates, screenshot, systemCaptures, cameraPreview, radialMenu, scratchpad,
          commandBar, screenRecorder, wallpaper, killProcess, portManager
     // Dynamic Island, then its extensions
     case notch, notchCalendar, notchNotifications, notchGestures, notchTimer, notchAccessories, notchLyrics,
@@ -84,7 +84,7 @@ extension AppFeature {
         // Watch asks when an area is chosen and checks on every reading. The
         // companion uses no permission at all.
         case .screenOCR, .cleaningMode, .screenshot, .commandBar, .screenRecorder, .wallpaper, .notchWatch,
-             .notchMascot, .finderNewFile:
+             .notchMascot, .finderNewFile, .systemCaptures:
             return false
         // Only the fixed window size needs Accessibility while it runs.
         case .finderTweaks:
@@ -119,7 +119,7 @@ extension AppFeature {
         case .keepAwake, .brightness, .extraBrightness, .bluetoothSleep, .nightShift, .displayResolution:
             return .energyDisplay
         case .quickLauncher, .quickToggles, .quitApps, .colorPicker, .screenOCR, .cleaningMode, .mediaTools,
-             .cleaner, .uninstaller, .homebrew, .appUpdates, .screenshot, .cameraPreview, .radialMenu,
+             .cleaner, .uninstaller, .homebrew, .appUpdates, .screenshot, .systemCaptures, .cameraPreview, .radialMenu,
              .scratchpad, .commandBar, .screenRecorder, .wallpaper, .killProcess, .portManager:
             return .tools
         case .notch, .notchCalendar, .notchNotifications, .notchGestures, .notchTimer, .notchAccessories,
@@ -194,6 +194,7 @@ extension AppFeature {
         case .homebrew: return "shippingbox"
         case .appUpdates: return "arrow.down.app"
         case .screenshot: return "camera.viewfinder"
+        case .systemCaptures: return "camera.on.rectangle"
         case .screenRecorder: return "record.circle"
         case .cameraPreview: return "web.camera"
         case .wallpaper: return "photo.on.rectangle"
@@ -310,6 +311,8 @@ extension AppFeature {
         // The resolution is the system's own setting; installing changes nothing.
         case .displayResolution: return []
         case .menuBarHider: return [DefaultsKey.menuBarHiderEnabled]
+        // Installing is the switch: the folder watch runs while installed.
+        case .systemCaptures: return []
         case .windowLayout, .diskImageInstaller, .mixer, .micMute, .keepAwake,
              .quickLauncher, .quickToggles, .quitApps, .colorPicker, .screenOCR, .cleaningMode, .mediaTools,
              .cleaner, .uninstaller, .homebrew, .appUpdates, .screenshot, .cameraPreview, .scratchpad,
@@ -413,7 +416,7 @@ extension AppFeature {
         case .monitorCPU, .monitorMemory, .monitorDisk, .monitorPower: return [.notifications]
         case .clipboardHistory, .shelf, .urlCleaner,
              .soundOutputSwitcher, .audioPriority,
-             .extraBrightness, .bluetoothSleep, .nightShift, .displayResolution, .menuBarHider, .quickLauncher, .colorPicker, .micMute,
+             .extraBrightness, .bluetoothSleep, .nightShift, .displayResolution, .menuBarHider, .systemCaptures, .quickLauncher, .colorPicker, .micMute,
              .mediaTools,
              .scratchpad, .wallpaper, .monitorGPU, .monitorNetwork, .connectedDevices, .fanControl, .killProcess,
              .portManager,
@@ -518,7 +521,7 @@ extension AppFeature {
             return true
         case .focusFollowsMouse, .scrollHorizontal, .scrollZoom, .linearScroll, .scrollSpeed, .keyRemap, .diskImageInstaller, .audioPriority,
              .wallpaper, .killProcess, .portManager, .fanControl, .notchMascot, .spacesOrder, .quitApps, .finderNewFile,
-             .finderTweaks, .nightShift, .displayResolution, .menuBarHider:
+             .finderTweaks, .nightShift, .displayResolution, .menuBarHider, .systemCaptures:
             return false
         }
     }

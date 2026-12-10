@@ -47,6 +47,10 @@ struct ScreenCaptureSettings: View {
             }
 
             selectedSettings
+
+            if AppFeature.systemCaptures.isAvailable {
+                SystemCaptureSettingsSection()
+            }
         }
         .formStyle(.grouped)
         .onAppear { reconcileSelection(withDestination: true) }
