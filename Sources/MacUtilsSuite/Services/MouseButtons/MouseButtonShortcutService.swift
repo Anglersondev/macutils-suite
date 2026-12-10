@@ -7,8 +7,9 @@ import ApplicationServices
 import Combine
 import CoreGraphics
 
-/// Types a keyboard shortcut when an extra mouse button is pressed. The
-/// mapped button's click is the shortcut's alone: the whole gesture is
+/// Does what an extra mouse button was given (a ready-made action from the
+/// list, or a recorded keyboard shortcut) when it is pressed. The mapped
+/// button's click is the action's alone: the whole gesture is
 /// consumed, so the app under the pointer never sees the press it used to
 /// get (the Settings caption promises exactly that). Nothing is installed
 /// while the feature is off or while no button is mapped. Requires
@@ -42,7 +43,7 @@ final class MouseButtonShortcutService: ObservableObject {
     /// opening the wheel. Main thread only, like the taps that read it.
     private(set) static var isCaptureActive = false
 
-    private var mappings: [Int64: GlobalShortcut] = [:]
+    private var mappings: [Int64: MouseButtonAction] = [:]
     private var tap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var tapIncludesSideWheel = false
@@ -332,9 +333,11 @@ final class MouseButtonShortcutService: ObservableObject {
         if type == .scrollWheel {
             return handleSideWheel(event)
         }
-        // The press this service gave back to the system. Looking at it again
-        // would take it right back and never let go.
-        if event.getIntegerValueField(.eventSourceUserData) == Self.replayedPressMarker {
+        // The press this service gave back to the system, or a click an
+        // action made up (Back, Forward, middle click). Looking at either
+        // again would take it right back and never let go.
+        let userData = event.getIntegerValueField(.eventSourceUserData)
+        if userData == Self.replayedPressMarker || userData == MouseButtonAction.synthesizedClickMarker {
             return Unmanaged.passUnretained(event)
         }
         let button = event.getIntegerValueField(.mouseEventButtonNumber)
@@ -370,7 +373,7 @@ final class MouseButtonShortcutService: ObservableObject {
             if button == spacesButton {
                 return armSpacesGesture(event, button: button)
             }
-            guard let shortcut = MouseButtonShortcutSupport.firesShortcut(
+            guard let action = MouseButtonShortcutSupport.firesShortcut(
                 for: button,
                 isAvailable: AppFeature.mouseButtonShortcuts.isAvailable,
                 isEnabled: UserDefaults.standard.bool(forKey: DefaultsKey.mouseButtonShortcutsEnabled),
@@ -378,7 +381,7 @@ final class MouseButtonShortcutService: ObservableObject {
                 claimedByWheel: RadialMenuSupport.claimsMouseButton)
             else { return Unmanaged.passUnretained(event) }
             consumedButtons.insert(button)
-            post(shortcut)
+            perform(action)
             return nil
         }
 
@@ -530,14 +533,14 @@ final class MouseButtonShortcutService: ObservableObject {
             }
             return nil
         }
-        guard let shortcut = mappings[input] else { return Unmanaged.passUnretained(event) }
+        guard let action = mappings[input] else { return Unmanaged.passUnretained(event) }
         let sourceProcessID = event.getIntegerValueField(.eventSourceUnixProcessID)
         if MouseAppExceptions.shared.excludesActionTarget(
             .buttonShortcuts, at: event.location, sourceProcessID: sourceProcessID) {
             return Unmanaged.passUnretained(event)
         }
         guard sideWheelGesture.shouldFire(input, at: timestamp) else { return nil }
-        post(shortcut)
+        perform(action)
         return nil
     }
 
@@ -576,6 +579,15 @@ final class MouseButtonShortcutService: ObservableObject {
                 point: Double(wheel.getIntegerValueField(.scrollWheelEventPointDeltaAxis2))
             )
         )
+    }
+
+    /// Runs a button's action. A recorded shortcut goes out through `post`
+    /// below; the HID path passes its own marker so its keyboard tap never
+    /// reads the keys back as a press.
+    func perform(_ action: MouseButtonAction, userData: Int64 = 0) {
+        MouseButtonActionRunner.perform(action) { [weak self] shortcut in
+            self?.post(shortcut, userData: userData)
+        }
     }
 
     /// The shortcut goes out as a virtual key plus the flags a real press of

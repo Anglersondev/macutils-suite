@@ -27,7 +27,7 @@ enum MouseSpacesGestureTapTests {
         var restartAfterDrain = false
         var isRunning = true
         var tap: CFMachPort?
-        var mappings: [Int64: GlobalShortcut] = [:]
+        var mappings: [Int64: MouseButtonAction] = [:]
         var consumedButtons: Set<Int64> = []
         var sideWheelGesture = MouseButtonShortcutSupport.SideWheelGestureGate()
         var spacesButton: Int64?
@@ -50,6 +50,7 @@ enum MouseSpacesGestureTapTests {
         func flushSpacesPress(proxy: CGEventTapProxy?, at point: CGPoint?) {}
         func handleSideWheel(_ event: CGEvent) -> Unmanaged<CGEvent>? { Unmanaged.passUnretained(event) }
         func post(_ shortcut: GlobalShortcut) {}
+        func perform(_ action: MouseButtonAction, userData: Int64 = 0) {}
         func perform(_ action: MouseSpacesGestureSupport.Action) { actions.append(action) }
         func recordReplay(_ event: CGEvent) { replayed.append(event) }
     }

@@ -132,6 +132,7 @@ struct FeatureHubSettings: View {
                 withAnimation(.easeOut(duration: 0.22)) {
                     FeatureRuntime.shared.apply(preset)
                 }
+                Permissions.shared.requestMissing(for: Array(preset.features))
             }
             Button(hub.presetConfirmCancel, role: .cancel) {}
         } message: { preset in
@@ -915,6 +916,7 @@ private struct FeatureHubRow: View {
         withAnimation(.easeOut(duration: 0.22)) {
             FeatureRuntime.shared.setAvailable([feature] + companions, install)
         }
+        if install { Permissions.shared.requestMissing(for: [feature] + companions) }
     }
 }
 

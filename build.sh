@@ -521,6 +521,8 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Services/MouseNavigation/MouseNavigationSupport.swift
         Sources/MacUtilsSuite/Services/MouseNavigation/MouseNavigationKeys.swift
         Sources/MacUtilsSuite/Services/MouseButtons/MouseButtonShortcutSupport.swift
+        Sources/MacUtilsSuite/Services/MouseButtons/MouseButtonAction.swift
+        Sources/MacUtilsSuite/Core/MouseActionStrings.swift
         Sources/MacUtilsSuite/Services/MouseButtons/MouseHIDSupport.swift
         Sources/MacUtilsSuite/Services/MouseButtons/MouseSpacesGestureSupport.swift
         Sources/MacUtilsSuite/Services/MouseClickDebounce/MouseClickDebounceSupport.swift

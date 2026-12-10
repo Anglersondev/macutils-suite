@@ -576,6 +576,12 @@ enum SpaceWindowBridge {
         registeredShortcut(overview.hotKeyID)
     }
 
+    /// Any other combination the system registers, by its symbolic hotkey
+    /// id, honoring the person's remaps the same way.
+    static func systemShortcut(_ hotKeyID: Int32) -> SpaceShortcut? {
+        registeredShortcut(hotKeyID)
+    }
+
     private static func registeredShortcut(_ hotKeyID: Int32) -> SpaceShortcut? {
         guard let symbolicHotKeyValue, let symbolicHotKeyEnabled,
               symbolicHotKeyEnabled(hotKeyID) else { return nil }

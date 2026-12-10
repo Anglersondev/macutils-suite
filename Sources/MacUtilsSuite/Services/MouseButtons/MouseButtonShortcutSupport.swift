@@ -107,37 +107,38 @@ enum MouseButtonShortcutSupport {
         return horizontalDelta > 0 ? sideWheelLeftInput : sideWheelRightInput
     }
 
-    /// Mappings persist as a plain dictionary of button number to the same
-    /// storage form every other shortcut in the app uses. Anything that does
-    /// not parse (a hand-edited plist, an imported backup from a newer
-    /// version) is dropped rather than trusted.
-    static func decode(_ raw: [String: String]?) -> [Int64: GlobalShortcut] {
+    /// Mappings persist as a plain dictionary of button number to text: a
+    /// recorded combination in the storage form every other shortcut in the
+    /// app uses, or one of the ready-made actions. Anything that does not
+    /// parse (a hand-edited plist, an imported backup from a newer version)
+    /// is dropped rather than trusted.
+    static func decode(_ raw: [String: String]?) -> [Int64: MouseButtonAction] {
         guard let raw else { return [:] }
-        var mappings: [Int64: GlobalShortcut] = [:]
+        var mappings: [Int64: MouseButtonAction] = [:]
         for (key, value) in raw {
             guard let button = Int64(key), canMap(button),
-                  let shortcut = GlobalShortcut(storageValue: value) else { continue }
-            mappings[button] = shortcut
+                  let action = MouseButtonAction(storageValue: value) else { continue }
+            mappings[button] = action
         }
         return mappings
     }
 
-    static func encode(_ mappings: [Int64: GlobalShortcut]) -> [String: String] {
+    static func encode(_ mappings: [Int64: MouseButtonAction]) -> [String: String] {
         var raw: [String: String] = [:]
-        for (button, shortcut) in mappings where canMap(button) {
-            raw[String(button)] = shortcut.storageValue
+        for (button, action) in mappings where canMap(button) {
+            raw[String(button)] = action.storageValue
         }
         return raw
     }
 
-    /// Whether a button fires its shortcut right now, given plain readers so
-    /// the rule is testable without touching real defaults. The radial menu
-    /// keeps its summoner: a wheel button never doubles as a shortcut.
+    /// The action a button fires right now, given plain readers so the rule
+    /// is testable without touching real defaults. The radial menu keeps its
+    /// summoner: a wheel button never doubles as a shortcut.
     static func firesShortcut(for button: Int64,
                               isAvailable: Bool,
                               isEnabled: Bool,
-                              mappings: [Int64: GlobalShortcut],
-                              claimedByWheel: (Int64) -> Bool) -> GlobalShortcut? {
+                              mappings: [Int64: MouseButtonAction],
+                              claimedByWheel: (Int64) -> Bool) -> MouseButtonAction? {
         guard isAvailable, isEnabled, !claimedByWheel(button) else { return nil }
         return mappings[button]
     }
@@ -175,12 +176,12 @@ enum MouseButtonShortcutSupport {
         guard canMap(button), defaults.bool(forKey: DefaultsKey.mouseButtonShortcutsEnabled) else { return false }
         let raw = defaults.dictionary(forKey: DefaultsKey.mouseButtonShortcuts) as? [String: String]
         guard let stored = raw?[String(button)] else { return false }
-        return GlobalShortcut(storageValue: stored) != nil
+        return MouseButtonAction(storageValue: stored) != nil
     }
 
     /// The rows in Settings sort by button number so the list never reorders
     /// itself between visits.
-    static func sortedButtons(_ mappings: [Int64: GlobalShortcut]) -> [Int64] {
+    static func sortedButtons(_ mappings: [Int64: MouseButtonAction]) -> [Int64] {
         mappings.keys.sorted()
     }
 

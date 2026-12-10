@@ -25,7 +25,7 @@ final class MouseHIDButtonService {
     static let postedShortcutMarker: Int64 = 0x4D555348
 
     private let monitor = MouseHIDMonitor()
-    private var mappings: [MouseHIDSupport.Usage: GlobalShortcut] = [:]
+    private var mappings: [MouseHIDSupport.Usage: MouseButtonAction] = [:]
     private var learning = false
     /// Guards `tap`: the callback reads it on the input thread.
     private let tapLock = NSLock()
@@ -64,11 +64,11 @@ final class MouseHIDButtonService {
 
     /// Called by the owner with its current state. `active` is false whenever
     /// the feature is off, uninstalled, untrusted or its session is away.
-    func sync(active: Bool, capturing: Bool, mappings all: [Int64: GlobalShortcut]) {
-        var hid: [MouseHIDSupport.Usage: GlobalShortcut] = [:]
+    func sync(active: Bool, capturing: Bool, mappings all: [Int64: MouseButtonAction]) {
+        var hid: [MouseHIDSupport.Usage: MouseButtonAction] = [:]
         if active {
-            for (input, shortcut) in all {
-                if let usage = MouseHIDSupport.usage(for: input) { hid[usage] = shortcut }
+            for (input, action) in all {
+                if let usage = MouseHIDSupport.usage(for: input) { hid[usage] = action }
             }
         }
         mappings = hid
@@ -94,14 +94,14 @@ final class MouseHIDButtonService {
             MouseButtonShortcutService.shared.reportHIDInput(input)
             return
         }
-        guard let shortcut = mappings[usage] else { return }
+        guard let action = mappings[usage] else { return }
         let location = CGEvent(source: nil)?.location ?? .zero
         // An app on the exception list keeps its buttons, these included.
         guard !MouseAppExceptions.shared.excludesActionTarget(.buttonShortcuts, at: location) else {
             monitor.withdrawPress(of: usage)
             return
         }
-        MouseButtonShortcutService.shared.post(shortcut, userData: Self.postedShortcutMarker)
+        MouseButtonShortcutService.shared.perform(action, userData: Self.postedShortcutMarker)
     }
 
     // MARK: - Keyboard tap
