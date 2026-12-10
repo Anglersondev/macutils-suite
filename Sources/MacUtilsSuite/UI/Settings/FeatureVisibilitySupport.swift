@@ -26,6 +26,7 @@ enum SettingsSectionAnchor: String, CaseIterable, Hashable {
     case extraBrightness
     case bluetoothSleep
     case nightShift
+    case displayResolution
     case scrollDirection
     case scrollZoom
     case focusFollowsMouse
@@ -73,7 +74,7 @@ enum SettingsSectionAnchor: String, CaseIterable, Hashable {
         case .panelConfiguration, .mixer, .audioPriority, .musicBlocking,
              .soundOutputSwitcher, .menuBarHider:
             return .general
-        case .keepAwake, .brightness, .extraBrightness, .bluetoothSleep, .nightShift: return .energy
+        case .keepAwake, .brightness, .extraBrightness, .bluetoothSleep, .nightShift, .displayResolution: return .energy
         case .scrollDirection, .scrollZoom, .focusFollowsMouse, .smoothScroll, .linearScroll, .scrollSpeed, .mouseAcceleration, .mouseNavigation, .mouseButtonShortcuts,
              .middleClick, .mouseClickDebounce:
             return .mouse
@@ -405,6 +406,8 @@ extension AppFeature {
             return FeatureSettingsDestination(.energy, sectionAnchor: .bluetoothSleep)
         case .nightShift:
             return FeatureSettingsDestination(.energy, sectionAnchor: .nightShift)
+        case .displayResolution:
+            return FeatureSettingsDestination(.energy, sectionAnchor: .displayResolution)
 
         case .quickLauncher:
             return FeatureSettingsDestination(.quickTools, sectionAnchor: .quickLauncher)
@@ -470,7 +473,7 @@ enum FeatureVisibilitySupport {
     /// always shows (General, Shortcuts, About and friends).
     static func features(for page: SettingsPage) -> [AppFeature] {
         switch page {
-        case .energy: return [.keepAwake, .brightness, .extraBrightness, .bluetoothSleep, .nightShift]
+        case .energy: return [.keepAwake, .brightness, .extraBrightness, .bluetoothSleep, .nightShift, .displayResolution]
         case .monitor: return monitorFeatures
         case .mouse: return [.scrollInverter, .scrollHorizontal, .scrollZoom, .focusFollowsMouse, .smoothScroll, .linearScroll, .scrollSpeed, .mouseAcceleration, .mouseNavigation, .mouseButtonShortcuts,
                              .middleClick, .mouseClickDebounce]

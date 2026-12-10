@@ -25,7 +25,7 @@ enum AppFeature: String, CaseIterable {
     // Sound
     case mixer, soundOutputSwitcher, audioPriority, micMute, musicBlock
     // Energy and display
-    case keepAwake, brightness, extraBrightness, bluetoothSleep, nightShift
+    case keepAwake, brightness, extraBrightness, bluetoothSleep, nightShift, displayResolution
     // Tools
     case quickLauncher, quickToggles, quitApps, colorPicker, screenOCR, cleaningMode, mediaTools,
          cleaner, uninstaller, homebrew, appUpdates, screenshot, cameraPreview, radialMenu, scratchpad,
@@ -116,7 +116,7 @@ extension AppFeature {
             return .clipboardFiles
         case .mixer, .soundOutputSwitcher, .audioPriority, .micMute, .musicBlock:
             return .sound
-        case .keepAwake, .brightness, .extraBrightness, .bluetoothSleep, .nightShift:
+        case .keepAwake, .brightness, .extraBrightness, .bluetoothSleep, .nightShift, .displayResolution:
             return .energyDisplay
         case .quickLauncher, .quickToggles, .quitApps, .colorPicker, .screenOCR, .cleaningMode, .mediaTools,
              .cleaner, .uninstaller, .homebrew, .appUpdates, .screenshot, .cameraPreview, .radialMenu,
@@ -180,6 +180,7 @@ extension AppFeature {
         case .extraBrightness: return "sun.max.fill"
         case .bluetoothSleep: return "wave.3.right.circle"
         case .nightShift: return "moon.stars"
+        case .displayResolution: return "aspectratio"
         case .menuBarHider: return "menubar.arrow.up.rectangle"
         case .quickLauncher: return "wand.and.rays"
         case .quickToggles: return "togglepower"
@@ -306,6 +307,8 @@ extension AppFeature {
         case .bluetoothSleep: return [DefaultsKey.bluetoothSleepEnabled]
         // Night Shift is the system's own switch; installing changes nothing.
         case .nightShift: return []
+        // The resolution is the system's own setting; installing changes nothing.
+        case .displayResolution: return []
         case .menuBarHider: return [DefaultsKey.menuBarHiderEnabled]
         case .windowLayout, .diskImageInstaller, .mixer, .micMute, .keepAwake,
              .quickLauncher, .quickToggles, .quitApps, .colorPicker, .screenOCR, .cleaningMode, .mediaTools,
@@ -410,7 +413,7 @@ extension AppFeature {
         case .monitorCPU, .monitorMemory, .monitorDisk, .monitorPower: return [.notifications]
         case .clipboardHistory, .shelf, .urlCleaner,
              .soundOutputSwitcher, .audioPriority,
-             .extraBrightness, .bluetoothSleep, .nightShift, .menuBarHider, .quickLauncher, .colorPicker, .micMute,
+             .extraBrightness, .bluetoothSleep, .nightShift, .displayResolution, .menuBarHider, .quickLauncher, .colorPicker, .micMute,
              .mediaTools,
              .scratchpad, .wallpaper, .monitorGPU, .monitorNetwork, .connectedDevices, .fanControl, .killProcess,
              .portManager,
@@ -515,7 +518,7 @@ extension AppFeature {
             return true
         case .focusFollowsMouse, .scrollHorizontal, .scrollZoom, .linearScroll, .scrollSpeed, .keyRemap, .diskImageInstaller, .audioPriority,
              .wallpaper, .killProcess, .portManager, .fanControl, .notchMascot, .spacesOrder, .quitApps, .finderNewFile,
-             .finderTweaks, .nightShift, .menuBarHider:
+             .finderTweaks, .nightShift, .displayResolution, .menuBarHider:
             return false
         }
     }

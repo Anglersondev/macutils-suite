@@ -256,6 +256,7 @@ enum SettingsDirectory {
         let brightness = FeatureStrings.brightness(language)
         let bluetooth = FeatureStrings.bluetoothSleep(language)
         let nightShift = NightShiftStrings.localized(language)
+        let resolution = DisplayResolutionStrings.localized(language)
         let hider = MenuBarHiderStrings.localized(language)
         let barStyle = FeatureStrings.menuBarAppearance(language)
         let previews = FeatureStrings.windowPreviewExclusions(language)
@@ -386,6 +387,7 @@ enum SettingsDirectory {
                                         (.extraBrightness, [s.extraBrightnessName]),
                                         (.bluetoothSleep, [bluetooth.pageTitle]),
                                         (.nightShift, [nightShift.title, nightShift.toggle, nightShift.strength]),
+                                        (.displayResolution, [resolution.title, resolution.hidpi, resolution.showAll]),
                                        ], terms: [
                                         .init([s.dimScreenOnLidCloseTitle], feature: .keepAwake,
                                               when: state.on(DefaultsKey.clamshellPreferred)),

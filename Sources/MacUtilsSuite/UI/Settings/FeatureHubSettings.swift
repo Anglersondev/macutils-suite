@@ -1422,6 +1422,7 @@ extension AppFeature {
         case .extraBrightness: return s.extraBrightnessName
         case .bluetoothSleep: return FeatureStrings.bluetoothSleep(language).pageTitle
         case .nightShift: return NightShiftStrings.localized(language).title
+        case .displayResolution: return DisplayResolutionStrings.localized(language).title
         case .menuBarHider: return MenuBarHiderStrings.localized(language).title
         case .quickLauncher: return s.launcherName
         case .quickToggles: return FeatureStrings.quickToggles(language).pageTitle
@@ -1514,6 +1515,7 @@ extension AppFeature {
         case .extraBrightness: return hub.descExtraBrightness
         case .bluetoothSleep: return FeatureStrings.bluetoothSleep(L10n.shared.language).hubDescription
         case .nightShift: return NightShiftStrings.localized(L10n.shared.language).hubDescription
+        case .displayResolution: return DisplayResolutionStrings.localized(L10n.shared.language).hubDescription
         case .menuBarHider: return MenuBarHiderStrings.localized(L10n.shared.language).hubDescription
         case .quickLauncher: return hub.descQuickLauncher
         case .quickToggles: return FeatureStrings.quickToggles(L10n.shared.language).hubDescription

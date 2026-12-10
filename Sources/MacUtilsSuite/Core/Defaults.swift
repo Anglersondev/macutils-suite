@@ -33,6 +33,7 @@ enum DefaultsKey {
     static let menuBarHiderAutoHide = "menuBarHiderAutoHide"
     static let menuBarHiderDelay = "menuBarHiderDelay" // seconds before hiding again
     static let menuBarHiderStartHidden = "menuBarHiderStartHidden"
+    static let displayResolutionShowAll = "displayResolutionShowAll"
     static let brightnessUpdatePromptState = "brightnessUpdatePromptState"
     static let updateShowcaseIntroVersion = "updateShowcaseIntroVersion"
     static let updateShowcaseMediaOverride = "updateShowcaseMediaOverride"
@@ -1308,6 +1309,7 @@ enum Defaults {
         DefaultsKey.menuBarHiderAutoHide: false,
         DefaultsKey.menuBarHiderDelay: 10,
         DefaultsKey.menuBarHiderStartHidden: false,
+        DefaultsKey.displayResolutionShowAll: false,
         DefaultsKey.notchLiquidGlassEnabled: false,
         DefaultsKey.clamshellPreferred: false,
         DefaultsKey.dimScreenOnLidClose: false,
