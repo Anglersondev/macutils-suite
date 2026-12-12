@@ -216,7 +216,7 @@ private struct UpdateSupportContent: View {
             HStack(spacing: 14) {
                 ZStack {
                     Circle()
-                        .fill(Theme.spaceGradient)
+                        .fill(Brand.gradient)
                         .frame(width: 44, height: 44)
                     Image(systemName: "heart.fill")
                         .font(.system(size: 19, weight: .semibold))

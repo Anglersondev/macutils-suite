@@ -148,9 +148,9 @@ private struct WelcomeStep: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                Theme.spaceGradient
+                Brand.gradient
                 VStack(spacing: 10) {
-                    BrandMark(width: 130)
+                    BrandTiles(size: 92)
                     Text(AppInfo.name)
                         .font(.system(size: 26, weight: .bold))
                         .foregroundStyle(.white)
@@ -192,7 +192,7 @@ private struct WelcomeStep: View {
         HStack(alignment: .top, spacing: 12) {
             ZStack {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(Theme.spaceGradient)
+                    .fill(Brand.gradient)
                     .frame(width: 30, height: 30)
                 Image(systemName: icon)
                     .font(.system(size: 13, weight: .semibold))
@@ -370,7 +370,7 @@ private struct PurposeStep: View {
             HStack(spacing: 10) {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(selected
-                          ? AnyShapeStyle(Theme.spaceGradient)
+                          ? AnyShapeStyle(Brand.gradient)
                           : AnyShapeStyle(Color.secondary.opacity(0.16)))
                     .frame(width: 32, height: 32)
                     .overlay {
@@ -532,9 +532,9 @@ private struct DoneStep: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                Theme.spaceGradient
+                Brand.gradient
                 VStack(spacing: 14) {
-                    BrandMark(width: 150)
+                    BrandTiles(size: 108)
                     Text(l10n.s.obStepDoneTitle)
                         .font(.system(size: 26, weight: .bold))
                         .foregroundStyle(.white)
@@ -573,7 +573,7 @@ private struct StepHeader: View {
         VStack(spacing: 10) {
             ZStack {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(Theme.spaceGradient)
+                    .fill(Brand.gradient)
                     .frame(width: 56, height: 56)
                 Image(systemName: icon)
                     .font(.system(size: 24, weight: .semibold))

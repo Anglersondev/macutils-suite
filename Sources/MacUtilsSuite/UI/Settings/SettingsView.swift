@@ -64,7 +64,9 @@ struct SettingsView: View {
     @State private var searchState: SettingsSearchState?
     @State private var activeSearchIndex: Int?
     @State private var directoryCache = SettingsDirectoryCache()
-    @State private var collapsedSectionIDs: Set<Int> = []
+    /// The one category open in the sidebar. The category holding the
+    /// selected tool opens by itself; opening another closes the rest.
+    @State private var expandedSectionID: Int?
     @State private var navigationFromSidebar = false
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @FocusState private var sidebarSearchFocused: Bool
@@ -150,12 +152,14 @@ struct SettingsView: View {
                         .settingsSectionFocus(for: router.page)
                         .frame(maxWidth: detailWidth, maxHeight: .infinity, alignment: .top)
                         .frame(maxWidth: .infinity)
+                        .environment(\.settingsTint, pageTint)
                 }
                 .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
                 .background(SettingsSurface.workspace)
             }
         }
         .navigationSplitViewStyle(.balanced)
+        .tint(Brand.accent)
         .toolbar {
             // SwiftUI adds its sidebar button only to windows it creates, and
             // this one is AppKit's. Without it, a sidebar dragged shut could
@@ -225,67 +229,69 @@ struct SettingsView: View {
 
     private func sidebar(searchResults: SearchResultsSnapshot) -> some View {
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                BrandMark(width: 18, tint: .white)
-                    .frame(width: 26, height: 26)
-                    .background(SettingsSurface.selection, in: RoundedRectangle(cornerRadius: 7))
-                    .accessibilityHidden(true)
-                Text(AppInfo.name)
-                    .font(.system(size: 15, weight: .semibold))
-                    .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 10) {
+                BrandBadge(size: 32)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(AppInfo.name)
+                        .font(.system(size: 14, weight: .bold))
+                        .accessibilityAddTraits(.isHeader)
+                    Text(AppInfo.version)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 13)
-            .padding(.top, 7)
-            .padding(.bottom, 6)
+            .padding(.horizontal, 14)
+            .padding(.top, 6)
+            .padding(.bottom, 10)
 
             SidebarSearchField(query: $searchQuery, isFocused: $sidebarSearchFocused)
             sidebarList(searchResults: searchResults)
-
-            Divider()
-                .padding(.horizontal, 12)
-            if let about = sidebarItems.first(where: { $0.id == .page(.about) }) {
-                HStack {
-                    Text(AppInfo.version)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button {
-                        routeSidebarPick(about)
-                    } label: {
-                        Image(systemName: about.icon)
-                            .frame(width: 26, height: 26)
-                    }
-                    .buttonStyle(.plain)
-                    .help(about.title)
-                    .accessibilityLabel(about.title)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 4)
-            }
         }
         .background(SettingsSurface.sidebar)
     }
 
+    /// The page's face: a large tile in its category colour, the title and,
+    /// for a tool, the one line that says what it does.
     @ViewBuilder
     private var workspaceHeader: some View {
         if let selected = selectedSidebarItem,
            let item = sidebarItems.first(where: { $0.id == selected }) {
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Image(systemName: item.icon)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(sidebarColor(for: item.destination.page))
+                    .font(.system(size: 19, weight: .semibold))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 38, height: 38)
+                    .background(pageTint.gradient,
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .accessibilityHidden(true)
-                Text(item.title)
-                    .font(.system(size: 18, weight: .semibold))
-                    .lineLimit(2)
-                    .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.title)
+                        .font(.system(size: 20, weight: .bold))
+                        .lineLimit(2)
+                        .accessibilityAddTraits(.isHeader)
+                    if let summary = headerSummary(for: item) {
+                        Text(summary)
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, SettingsLayout.pageInset)
-            .padding(.vertical, 8)
+            .padding(.top, 12)
+            .padding(.bottom, 10)
             .frame(maxWidth: detailWidth, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
+    }
+
+    private func headerSummary(for item: SettingsSidebarItem) -> String? {
+        guard case .feature(let feature) = item.id else { return nil }
+        let summary = feature.hubDescription(FeatureStrings.hub(l10n.language))
+        return summary.isEmpty ? nil : summary
     }
 
     private var detailWidth: CGFloat {
@@ -383,76 +389,128 @@ struct SettingsView: View {
               let section = sidebarSections.first(where: { section in
                   section.items.contains(where: { $0.id == selected })
               }) else { return }
-        collapsedSectionIDs.remove(section.id)
+        expandedSectionID = section.id
     }
 
+    /// Essentials stand on their own at the top. Every other category is one
+    /// row, like a pane of System Settings, and opens in place to show its
+    /// tools; only one category is open at a time.
     @ViewBuilder
     private var normalSidebarRows: some View {
         let selected = selectedSidebarItem
         ForEach(sidebarSections) { section in
-            let essential = section.id == 0
-            let expanded = !collapsedSectionIDs.contains(section.id)
-            VStack(alignment: .leading, spacing: 1) {
-                Button {
-                    if !collapsedSectionIDs.insert(section.id).inserted {
-                        collapsedSectionIDs.remove(section.id)
-                    }
-                } label: {
-                    HStack(spacing: 8) {
-                        Text(section.title)
-                            .font(.system(size: essential ? 16 : 13, weight: essential ? .bold : .semibold))
-                            .foregroundStyle(essential ? Color.primary : SettingsSurface.groupHeading)
-                        Spacer(minLength: 6)
-                        Image(systemName: expanded ? "chevron.down" : "chevron.forward")
-                            .font(.system(size: 9, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, essential ? 6 : 5)
-                    .contentShape(Rectangle())
+            if section.id == 0 {
+                ForEach(section.items) { item in
+                    sidebarRow(item, tint: sidebarColor(for: item.destination.page),
+                               selected: selected == item.id, nested: false)
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(.isHeader)
-
+                Divider()
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
+            } else {
+                let style = categoryStyle(for: section)
+                let holdsSelection = section.items.contains { $0.id == selected }
+                let expanded = expandedSectionID == section.id
+                categoryRow(section, style: style, active: holdsSelection, expanded: expanded)
                 if expanded {
                     ForEach(section.items) { item in
-                        sidebarRow(item, selected: selected == item.id)
+                        sidebarRow(item, tint: style.color,
+                                   selected: selected == item.id, nested: true)
                     }
+                    .transition(.opacity)
                 }
             }
-            .padding(.top, essential ? 0 : 7)
         }
     }
 
-    private func sidebarRow(_ item: SettingsSidebarItem, selected: Bool) -> some View {
-        let iconSize: CGFloat = 20
-        let tint = sidebarColor(for: item.destination.page)
+    private func categoryRow(_ section: SettingsSidebarSection,
+                             style: (color: Color, icon: String),
+                             active: Bool, expanded: Bool) -> some View {
+        Button {
+            toggleCategory(section, holdsSelection: active)
+        } label: {
+            HStack(spacing: 9) {
+                Image(systemName: style.icon)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 22, height: 22)
+                    .background(style.color.gradient,
+                                in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .accessibilityHidden(true)
+                Text(section.title)
+                    .font(.system(size: 13, weight: active ? .semibold : .medium))
+                    .foregroundStyle(Color.primary)
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                Text(verbatim: "\(section.items.count)")
+                    .font(.system(size: 11, weight: .medium).monospacedDigit())
+                    .foregroundStyle(.tertiary)
+                    .opacity(expanded ? 0 : 1)
+                    .accessibilityHidden(true)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(.tertiary)
+                    .rotationEffect(.degrees(expanded ? 90 : 0))
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 8)
+            .frame(minHeight: 32)
+            .background(active && !expanded ? SettingsSurface.hover : .clear,
+                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(.isHeader)
+        .help(section.title)
+    }
+
+    /// Opening a category also shows its first tool, so a click always lands
+    /// on a page; clicking the open category again folds it.
+    private func toggleCategory(_ section: SettingsSidebarSection, holdsSelection: Bool) {
+        let opening = expandedSectionID != section.id
+        let change = {
+            expandedSectionID = opening ? section.id : nil
+        }
+        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            change()
+        } else {
+            withAnimation(.easeOut(duration: 0.18)) { change() }
+        }
+        if opening, !holdsSelection, let first = section.items.first {
+            routeSidebarPick(first)
+        }
+    }
+
+    private func sidebarRow(_ item: SettingsSidebarItem, tint: Color,
+                            selected: Bool, nested: Bool) -> some View {
+        let iconSize: CGFloat = nested ? 18 : 22
         return Button {
             routeSidebarPick(item)
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: 9) {
                 Image(systemName: item.icon)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(.white)
+                    .font(.system(size: nested ? 9.5 : 11, weight: .semibold))
+                    .foregroundStyle(selected ? Color.white : (nested ? tint : Color.white))
                     .frame(width: iconSize, height: iconSize)
-                    .background(selected ? Color.white.opacity(0.19) : tint,
-                                in: RoundedRectangle(cornerRadius: 5))
+                    .background(selected ? AnyShapeStyle(Color.white.opacity(0.22))
+                                    : (nested ? AnyShapeStyle(tint.opacity(0.16))
+                                              : AnyShapeStyle(tint.gradient)),
+                                in: RoundedRectangle(cornerRadius: nested ? 5 : 6, style: .continuous))
                     .accessibilityHidden(true)
                 Text(item.title)
-                    .font(.system(size: 13, weight: selected ? .semibold : .regular))
+                    .font(.system(size: nested ? 12.5 : 13, weight: selected ? .semibold : .regular))
                     .foregroundStyle(selected ? Color.white : Color.primary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
-            .padding(.leading, 14)
-            .padding(.trailing, 7)
+            .padding(.leading, nested ? 20 : 8)
+            .padding(.trailing, 8)
             .padding(.vertical, 3)
-            .frame(minHeight: 30)
+            .frame(minHeight: nested ? 28 : 32)
             .background(selected ? SettingsSurface.selection : .clear,
-                        in: RoundedRectangle(cornerRadius: 7))
+                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -461,15 +519,47 @@ struct SettingsView: View {
         .help(item.title)
     }
 
+    /// Colours of the pages that stand on their own at the top.
     private func sidebarColor(for page: SettingsPage) -> Color {
         switch page {
-        case .monitor, .energy: return Color(red: 0.00, green: 0.46, blue: 0.48)
-        case .mouse, .shortcuts, .switcher, .dock, .keyRemap, .superKey:
-            return Color(red: 0.33, green: 0.25, blue: 0.75)
-        case .screenshot, .quickTools, .media: return Color(red: 0.52, green: 0.23, blue: 0.68)
-        case .clipboard, .cutPaste, .shelf: return Color(red: 0.66, green: 0.32, blue: 0.04)
-        default: return Color(red: 0.02, green: 0.40, blue: 0.77)
+        case .features: return Brand.accent
+        case .monitor: return SettingsPalette.monitor
+        case .energy: return SettingsPalette.energy
+        case .notch, .notchMascot: return SettingsPalette.island
+        case .general, .advanced: return SettingsPalette.neutral
+        case .mouse, .shortcuts, .keyRemap, .superKey, .keyDebounce: return SettingsPalette.input
+        case .switcher, .dock, .windowLayout, .autoQuit, .quitProtection: return SettingsPalette.windows
+        case .screenshot, .media: return SettingsPalette.capture
+        case .clipboard, .cutPaste, .shelf, .urlCleaner, .textSnippets: return SettingsPalette.files
+        default: return SettingsPalette.tools
         }
+    }
+
+    private func categoryStyle(for section: SettingsSidebarSection) -> (color: Color, icon: String) {
+        switch section.id {
+        case 1: return (SettingsPalette.windows, "macwindow.on.rectangle")
+        case 2: return (SettingsPalette.files, "folder.fill")
+        case 3: return (SettingsPalette.apps, "square.and.arrow.down.on.square.fill")
+        case 4: return (SettingsPalette.tools, "wrench.and.screwdriver.fill")
+        case 5: return (SettingsPalette.neutral, "info.circle.fill")
+        case 6: return (SettingsPalette.sound, "speaker.wave.2.fill")
+        case 7: return (SettingsPalette.energy, "bolt.fill")
+        case 8: return (SettingsPalette.input, "computermouse.fill")
+        default: return (Brand.accent, "square.grid.2x2.fill")
+        }
+    }
+
+    /// The selected page's colour: its category's, or its own at the top.
+    private var pageTint: Color {
+        guard let selected = selectedSidebarItem,
+              let section = sidebarSections.first(where: { section in
+                  section.items.contains(where: { $0.id == selected })
+              }),
+              let item = section.items.first(where: { $0.id == selected }) else {
+            return Brand.accent
+        }
+        return section.id == 0 ? sidebarColor(for: item.destination.page)
+                               : categoryStyle(for: section).color
     }
 
     @ViewBuilder
@@ -1025,7 +1115,7 @@ struct SupportSettings: View {
             VStack(spacing: 18) {
                 ZStack {
                     Circle()
-                        .fill(Theme.spaceGradient)
+                        .fill(Brand.gradient)
                         .frame(width: 78, height: 78)
                     Image(systemName: "heart.fill")
                         .font(.system(size: 29, weight: .semibold))
@@ -1343,11 +1433,12 @@ private extension View {
 
 
 private enum SettingsSurface {
-    static let sidebar = adaptive(light: 0xF3F3F6, dark: 0x25262E)
-    static let field = adaptive(light: 0xE6E6EC, dark: 0x373841)
+    static let sidebar = adaptive(light: 0xF1F3F3, dark: 0x232627)
+    static let field = adaptive(light: 0xE3E7E7, dark: 0x343839)
     static let workspace = Color(nsColor: .windowBackgroundColor)
-    static let groupHeading = adaptive(light: 0x505969, dark: 0xBBC2D4)
-    static let selection = adaptive(light: 0x275AC6, dark: 0x285ABD)
+    static let groupHeading = adaptive(light: 0x4F5A5C, dark: 0xB9C4C6)
+    static let selection = Brand.accent
+    static let hover = adaptive(light: 0xE4E9E9, dark: 0x303536)
 
     private static func adaptive(light: UInt32, dark: UInt32) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
@@ -1356,5 +1447,27 @@ private enum SettingsSurface {
                            green: CGFloat((hex >> 8) & 255) / 255,
                            blue: CGFloat(hex & 255) / 255, alpha: 1)
         })
+    }
+}
+
+/// One colour per category, shared by the sidebar tiles, the page header and
+/// the row icons of that category's pages.
+enum SettingsPalette {
+    static let windows = rgb(0x2F6FDE)
+    static let capture = rgb(0x8E4FD6)
+    static let input = rgb(0x5856D6)
+    static let files = rgb(0xC77A0A)
+    static let sound = rgb(0xD9467A)
+    static let monitor = rgb(0x1E9E5A)
+    static let energy = rgb(0xD49A00)
+    static let island = rgb(0x3F46C9)
+    static let apps = rgb(0x2D7FD0)
+    static let tools = rgb(0x56657A)
+    static let neutral = rgb(0x6B7280)
+
+    private static func rgb(_ hex: UInt32) -> Color {
+        Color(red: Double((hex >> 16) & 255) / 255,
+              green: Double((hex >> 8) & 255) / 255,
+              blue: Double(hex & 255) / 255)
     }
 }

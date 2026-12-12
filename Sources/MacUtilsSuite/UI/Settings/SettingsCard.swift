@@ -20,10 +20,26 @@ enum SettingsLayout {
     static let rowSpacing: CGFloat = 9
 }
 
-/// A group of related controls with an optional heading.
+/// The colour of the page being shown: the row icons on that page take it, so
+/// each category reads as one family, the way System Settings does it.
+private struct SettingsTintKey: EnvironmentKey {
+    static let defaultValue: Color = Brand.accent
+}
+
+extension EnvironmentValues {
+    var settingsTint: Color {
+        get { self[SettingsTintKey.self] }
+        set { self[SettingsTintKey.self] = newValue }
+    }
+}
+
+/// A group of related controls with an optional heading. The heading sits
+/// above the group, as in a grouped form, and the group is a plain rounded
+/// surface: no shadow, so a long page scrolls without extra compositing.
 struct SettingsCard<Content: View>: View {
     let title: String?
     let content: Content
+    @Environment(\.colorScheme) private var colorScheme
 
     init(title: String? = nil, @ViewBuilder content: () -> Content) {
         self.title = title
@@ -31,21 +47,28 @@ struct SettingsCard<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: 7) {
             if let title {
-                Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .padding(.leading, 4)
+                    .accessibilityAddTraits(.isHeader)
             }
-            content
+            VStack(alignment: .leading, spacing: 10) {
+                content
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, SettingsLayout.cardInset + 2)
+            .padding(.vertical, SettingsLayout.cardInset)
+            .background(Color(nsColor: .controlBackgroundColor),
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(.primary.opacity(colorScheme == .dark ? 0.09 : 0.07))
+                    .allowsHitTesting(false)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(SettingsLayout.cardInset)
-        .background(Color(nsColor: .controlBackgroundColor),
-                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(.primary.opacity(0.10))
-                .allowsHitTesting(false)
-        }
     }
 }
 
@@ -60,6 +83,7 @@ struct SettingsRow<Accessory: View>: View {
     let badge: String?
     let caption: String?
     let accessory: Accessory
+    @Environment(\.settingsTint) private var tint
 
     init(symbol: String?, title: String, badge: String? = nil, caption: String? = nil,
          @ViewBuilder accessory: () -> Accessory) {
@@ -82,7 +106,7 @@ struct SettingsRow<Accessory: View>: View {
                             .foregroundStyle(Color.white)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
-                            .background(Capsule().fill(Color.accentColor))
+                            .background(Capsule().fill(Brand.accent))
                             .accessibilityHidden(true)
                     }
                 }
@@ -102,11 +126,11 @@ struct SettingsRow<Accessory: View>: View {
     private var iconTile: some View {
         if let symbol {
             Image(systemName: symbol)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Color.white)
                 .frame(width: SettingsLayout.rowIconSize, height: SettingsLayout.rowIconSize)
-                .background(Color.accentColor.opacity(0.12),
-                            in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                .background(tint.gradient,
+                            in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         } else {
             // The menu bar draws the glyph white on a dark bar; the badge keeps
             // that pairing so it reads as the same icon in both appearances.
@@ -114,7 +138,7 @@ struct SettingsRow<Accessory: View>: View {
                 .frame(width: 17, height: 13)
                 .frame(width: SettingsLayout.rowIconSize, height: SettingsLayout.rowIconSize)
                 .background(Color.black.opacity(0.82),
-                            in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
     }
 }

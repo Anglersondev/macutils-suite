@@ -17,6 +17,54 @@ enum Theme {
     )
 }
 
+/// MacUtils Suite's own identity: the teal four-tile mark ("Ladrilhos").
+/// Everything is drawn as vectors, so no bitmap is loaded for it.
+enum Brand {
+    /// The app's accent: switches, sidebar selection and primary buttons.
+    static let accent = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? NSColor(srgbRed: 0.13, green: 0.66, blue: 0.58, alpha: 1)
+            : NSColor(srgbRed: 0.055, green: 0.486, blue: 0.439, alpha: 1)
+    })
+    static let mint = Color(red: 0.651, green: 0.918, blue: 0.875)
+    /// The app icon's body, top to bottom.
+    static let gradient = LinearGradient(
+        colors: [Color(red: 0.110, green: 0.690, blue: 0.608),
+                 Color(red: 0.059, green: 0.518, blue: 0.459),
+                 Color(red: 0.039, green: 0.380, blue: 0.341)],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+}
+
+/// The four-tile mark: three rounded squares and one circle.
+struct BrandTiles: View {
+    var size: CGFloat
+    var primary: Color = .white
+    var secondary: Color = Brand.mint
+
+    var body: some View {
+        let gap = size * 0.0926
+        let tile = (size - gap) / 2
+        let radius = tile * 0.28
+        VStack(spacing: gap) {
+            HStack(spacing: gap) {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(primary).frame(width: tile, height: tile)
+                Circle().fill(secondary).frame(width: tile, height: tile)
+            }
+            HStack(spacing: gap) {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(secondary).frame(width: tile, height: tile)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(primary).frame(width: tile, height: tile)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
 enum PanelMetricColor {
     static func green(for scheme: ColorScheme) -> Color {
         scheme == .light ? Color(red: 0.00, green: 0.44, blue: 0.18) : .green
@@ -224,17 +272,15 @@ func appDelegate() -> AppDelegate? {
     NSApp.delegate as? AppDelegate
 }
 
-/// The official mark (Resources/Brand/logo.png, trimmed at build time),
-/// tintable for light or dark surfaces.
+/// The small app tile beside the app's name in the menu panel.
 struct SuiteBrandBadge: View {
     var body: some View {
-        BrandMark(width: 18, tint: .white)
-            .frame(width: 29, height: 29)
-            .background(.blue, in: RoundedRectangle(cornerRadius: 8))
-            .accessibilityHidden(true)
+        BrandBadge(size: 29)
     }
 }
 
+/// The official mark (Resources/Brand/logo.png, trimmed at build time),
+/// tintable for light or dark surfaces.
 struct BrandMark: View {
     var width: CGFloat
     var tint: Color = .white
@@ -284,17 +330,20 @@ struct DiscordMark: View {
     }
 }
 
-/// Squircle badge with the mark on the space gradient — the app's face in the
-/// About tab and onboarding.
+/// The app icon in miniature: the four tiles on the teal squircle. The app's
+/// face in the sidebar, the About page and onboarding.
 struct BrandBadge: View {
     var size: CGFloat
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-                .fill(Theme.spaceGradient)
-            BrandMark(width: size * 0.8)
+            RoundedRectangle(cornerRadius: size * 0.225, style: .continuous)
+                .fill(Brand.gradient)
+            RoundedRectangle(cornerRadius: size * 0.225, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.22), lineWidth: max(0.5, size / 120))
+            BrandTiles(size: size * 0.53)
         }
         .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
