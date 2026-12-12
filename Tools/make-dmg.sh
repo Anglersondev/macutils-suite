@@ -38,7 +38,7 @@ VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/C
 OUT="dist/MacUtilsSuite-$VERSION.dmg"
 
 echo "▸ Rendering installer background…"
-swift Tools/MakeDMGBackground.swift build/dmg-background.png
+swift -module-cache-path "${TMPDIR%/}/macutils-dmg-swift-cache" Tools/MakeDMGBackground.swift build/dmg-background.png
 
 echo "▸ Staging DMG contents…"
 STAGING="$(mktemp -d)"

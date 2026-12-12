@@ -85,6 +85,13 @@ developer_id_identity() {
 # every self-signed one; ask codesign itself with a throwaway copy of /bin/echo.
 legacy_identity_installed() {
     local probe signed=1
+    if (( ${#LOCAL_SIGN_ARGS} )); then
+        local local_password
+        local_password="$(security find-generic-password -s 'MacUtils Suite local signing keychain' \
+            -a 'dev.anglerson.macutilssuite.signing' -w \
+            "$HOME/Library/Keychains/login.keychain-db" 2>/dev/null)" || return 1
+        security unlock-keychain -p "$local_password" "$LOCAL_KEYCHAIN" 2>/dev/null || return 1
+    fi
     # A locked keychain still lists its identities but cannot sign with them,
     # and this one is locked after every reboot; unlock it before asking.
     if (( ! ${#LOCAL_SIGN_ARGS} )); then
@@ -98,6 +105,11 @@ legacy_identity_installed() {
     rm -f "$probe"
     return $signed
 }
+
+if (( ${#LOCAL_SIGN_ARGS} )) && ! legacy_identity_installed; then
+    print -u2 "Local signing keychain is unavailable. Unlock it in Keychain Access and retry."
+    exit 1
+fi
 
 # Any build that lands in /Applications needs a stable signature, not just the
 # Developer one: macOS ties Accessibility and Screen Recording grants to the
