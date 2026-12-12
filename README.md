@@ -9,7 +9,7 @@ System monitor, window snapping, app switcher, mouse buttons, clipboard history,
 Finder tweaks, keep awake and 80+ more tools in one light, native app.
 Install only what you use.
 
-[![Download](https://img.shields.io/github/v/release/Anglersondev/macutils-suite?label=Download&style=for-the-badge&color=2f6fde)](https://github.com/Anglersondev/macutils-suite/releases/latest)
+[![Download MacUtils Suite](https://img.shields.io/badge/Download-MacUtils%20Suite-2f6fde?style=for-the-badge)](https://github.com/Anglersondev/macutils-suite/releases/latest)
 
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
 ![Apple silicon](https://img.shields.io/badge/Apple%20silicon-M1%E2%80%93M4-111)
