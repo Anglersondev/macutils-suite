@@ -279,12 +279,8 @@ final class SystemCaptureOverlayController: NSObject, NSWindowDelegate {
             DispatchQueue.global(qos: .userInitiated).async {
                 let saved: Bool
                 do {
-                    if destination.standardizedFileURL != self.url.standardizedFileURL {
-                        // Writing the encoded bytes leaves the native capture
-                        // marker behind. Save As cannot trigger another preview.
-                        let data = try Data(contentsOf: self.url, options: .mappedIfSafe)
-                        try data.write(to: destination, options: .atomic)
-                    }
+                    // Save encoded bytes without the native capture marker.
+                    try SystemCaptureService.saveCapture(from: self.url, to: destination)
                     saved = true
                 } catch {
                     saved = false
@@ -494,7 +490,7 @@ private struct SystemCaptureOverlayView: View {
         let provider = NSItemProvider()
         provider.suggestedName = url.deletingPathExtension().lastPathComponent
         provider.registerDataRepresentation(forTypeIdentifier: type.identifier, visibility: .all) { completion in
-            do { completion(try Data(contentsOf: temporary.url), nil) }
+            do { completion(try temporary.imageData(), nil) }
             catch { completion(nil, error) }
             return nil
         }

@@ -2,7 +2,7 @@
 
 <img src="Resources/Brand/AppIcon-Default.png" width="128" height="128" alt="MacUtils Suite icon">
 
-# MacUtils Suite
+# MacUtils Suite — macOS System Monitor, Window Manager and Menu Bar Utilities
 
 **The all-in-one menu bar app for Apple silicon Macs.**<br>
 System monitor, window snapping, app switcher, mouse buttons, clipboard history, screenshots,<br>
@@ -43,14 +43,19 @@ MacUtils Suite puts all of those jobs in **one native app** and lets you **insta
 
 ## Screenshots
 
-| | |
+The interface below is shown in English. MacUtils Suite also supports Portuguese (Brazil) and 13 other languages.
+
+| Features | Monitor |
 | --- | --- |
-| <img src="docs/screenshots/03-menu-panel.png" alt="Menu bar panel with CPU, GPU, memory, network and disk readings"> | <img src="docs/screenshots/05-monitor-settings.png" alt="Monitor settings: choose what the menu bar shows"> |
-| **Menu bar panel.** CPU, GPU, memory, network, disk and power at a glance, with history graphs. | **Monitor settings.** Pick the readings for the menu bar, their order and their style. |
-| <img src="docs/screenshots/06-mouse-buttons.png" alt="Mouse buttons settings with the list of system actions"> | <img src="docs/screenshots/02-features-cards.png" alt="Features page in cards view"> |
-| **Mouse buttons.** Give any button a shortcut or a system action, such as Show Desktop or Mission Control. | **Features.** List or cards, filter by category, install and remove tools with one click. |
-| <img src="docs/screenshots/07-window-layout.png" alt="Window snapping and layout settings"> | <img src="docs/screenshots/04-menubar.png" alt="Live readings in the macOS menu bar"> |
-| **Window snapping.** Halves, thirds, quarters and custom layouts by shortcut, edge drag or gesture. | **Menu bar readings.** As values or bars, together or as separate items. |
+| ![English settings showing the installable macOS utility modules](docs/screenshots/01-features-list.png) | ![English monitor settings with menu bar modules](docs/screenshots/05-monitor-settings.png) |
+| Choose tools individually and search by name. | Arrange CPU, GPU, memory, battery and other readings. |
+
+| Mouse and trackpad | Window layout |
+| --- | --- |
+| ![English mouse settings showing tracking speed and button mappings](docs/screenshots/06-mouse-buttons.png) | ![English window layout settings showing the Visual Window Organizer](docs/screenshots/07-window-layout.png) |
+| Adjust tracking speed and map mouse buttons. | Open the visual organizer and resize by dragging a miniature. |
+
+![English Features page in cards view](docs/screenshots/02-features-cards.png)
 
 ## Features
 
@@ -59,7 +64,7 @@ Every item below is a separate tool you can install, switch off or remove at any
 ### System monitor
 
 - **CPU, GPU, memory, network, disk and power** in the menu bar and in a compact panel, with history graphs.
-- **Menu bar modules you arrange.** Add, remove and reorder 15 modules as a list or as cards, and hide the app's own icon if you only want the modules.
+- **Menu bar modules you arrange.** Add, remove and reorder readings as a list or as cards. Stack any two readings, including battery and memory, and choose their order. Hide the app icon when the readings are visible.
 - **CPU temperature done right.** The average of the CPU sensors by default, the hottest sensor for alerts, and a selector if you prefer the peak. Every temperature sensor is listed one click away.
 - **Memory** used, app memory and pressure, with a colored pressure dot in the menu bar.
 - **Alerts** when CPU load stays high, the CPU or battery runs hot, memory pressure climbs or the battery runs low.
@@ -70,7 +75,7 @@ Every item below is a separate tool you can install, switch off or remove at any
 ### Windows and Dock
 
 - **App and window switcher** with live previews, an Alt-Tab style replacement for ⌘Tab.
-- **Window snapping and layouts** by shortcut, by dragging to a screen edge or by gesture, then fine-tune them by dragging.
+- **Window snapping and layouts** by shortcut, by dragging to a screen edge or by gesture. In the Visual Window Organizer, drag a miniature to move the real window or pull its highlighted corner to resize it.
 - **Dock previews** when you hover an icon, and **click a Dock icon to minimize** or cycle its windows.
 - **Green button maximizes** instead of entering full screen.
 - **Quit apps when their last window closes**, and a fixed order for Spaces.
@@ -108,7 +113,7 @@ Every item below is a separate tool you can install, switch off or remove at any
 
 ### Tools
 
-- **Screenshots** with annotation, scrolling capture, **text recognition (OCR)** and QR codes.
+- **Screenshots** with annotation, scrolling capture, **text recognition (OCR)** and QR codes. Native macOS captures can be temporary. Copy the image or select text in the full-screen preview, then close to discard, or click Save to keep the file.
 - **Mac screenshots, supercharged.** Keep using ⌘⇧3, ⌘⇧4 and ⌘⇧5. After each capture a small panel lets you drag, copy, copy the text, edit, pin, AirDrop or delete it. Recordings get trim, GIF and export.
 - **Screen recorder** with GIF and video export, and **media tools** to compress videos, images and GIFs.
 - **Command bar**, quick launcher, radial menu, quick toggles and a scratchpad.

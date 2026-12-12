@@ -171,6 +171,12 @@ final class SystemCaptureService: ObservableObject {
         getxattr(url.path, captureAttribute, nil, 0, 0, 0) >= 0
     }
 
+    static func saveCapture(from source: URL, to destination: URL) throws {
+        guard destination.standardizedFileURL != source.standardizedFileURL else { return }
+        let data = try Data(contentsOf: source, options: .mappedIfSafe)
+        try data.write(to: destination, options: .atomic)
+    }
+
     // MARK: Panel
 
     private func present(_ url: URL, temporary: SystemCaptureTemporaryFile?) {
@@ -195,6 +201,10 @@ final class SystemCaptureService: ObservableObject {
 final class SystemCaptureTemporaryFile {
     let originalURL: URL
     let url: URL
+
+    func imageData() throws -> Data {
+        try Data(contentsOf: url)
+    }
 
     init(moving source: URL) throws {
         let directory = FileManager.default.temporaryDirectory
