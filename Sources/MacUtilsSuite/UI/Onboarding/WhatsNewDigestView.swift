@@ -129,7 +129,7 @@ struct WhatsNewDigestView: View {
             Spacer(minLength: 4)
             if isUnread {
                 Circle()
-                    .fill(Color.accentColor)
+                    .fill(Brand.accent)
                     .frame(width: 7, height: 7)
                     .accessibilityHidden(true)
             }
@@ -276,7 +276,7 @@ private struct WhatsNewFeaturePage: View {
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             if change.kind == .new {
                 Image(systemName: "plus.circle.fill")
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Brand.accent)
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 3) {

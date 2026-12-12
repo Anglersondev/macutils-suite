@@ -118,6 +118,8 @@ struct MenuPanelView: View {
                 navigablePanel
             }
         }
+        // Switches, sliders and pickers in every section take the brand color.
+        .tint(Brand.accent)
         .onAppear {
             applyFocus(panelFocus.request)
             KeepAwakeManager.shared.refreshPasswordlessStatus()
@@ -386,7 +388,7 @@ struct MenuPanelView: View {
                 }
                 .buttonStyle(.plain)
                 .focused($focusedSection, equals: id)
-                .foregroundStyle(isActive ? (notchSize != nil ? Color.white : Color.accentColor) : Color.secondary.opacity(0.86))
+                .foregroundStyle(isActive ? (notchSize != nil ? Color.white : Brand.accent) : Color.secondary.opacity(0.86))
                 .background(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(isActive ? navigationActiveFill : Color.clear)
@@ -411,7 +413,7 @@ struct MenuPanelView: View {
 
     private var navigationActiveFill: Color {
         if notchSize != nil { return .black }
-        return colorScheme == .light ? Color.accentColor.opacity(0.13) : Color.accentColor.opacity(0.20)
+        return colorScheme == .light ? Brand.accent.opacity(0.13) : Brand.accent.opacity(0.20)
     }
 
     private func metricNavigationHeader(_ kind: MetricDetailKind) -> some View {
@@ -1300,7 +1302,7 @@ struct QuickControlsSection: View {
                 Spacer(minLength: 0)
                 Text("\(enabledCount)/\(categoryItems.count)")
                     .font(.system(size: 9.5, weight: .semibold, design: .rounded))
-                    .foregroundStyle(enabledCount > 0 ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(enabledCount > 0 ? Brand.accent : Color.secondary)
                     .monospacedDigit()
             }
             .contentShape(Rectangle())
@@ -2220,7 +2222,7 @@ struct UtilityActionButton: View {
 
     private var iconColor: Color {
         if isHiddenInEditor { return .secondary }
-        return needsAttention ? .orange : .accentColor
+        return needsAttention ? .orange : Brand.accent
     }
 
     private var captionColor: Color {
@@ -2344,7 +2346,7 @@ struct PanelToggleRow: View {
     private var iconColor: Color {
         if isHiddenInEditor { return .secondary }
         if needsAttention { return .orange }
-        return isOn ? .accentColor : .secondary
+        return isOn ? Brand.accent : .secondary
     }
 
     private var captionColor: Color {
@@ -2629,7 +2631,7 @@ struct UpdateBanner: View {
         switch updates.state {
         case let .available(version):
             let isBeta = UpdateServiceSupport.SemanticVersion(raw: version)?.isPrerelease ?? false
-            let tintColor: Color = isBeta ? .orange : .accentColor
+            let tintColor: Color = isBeta ? .orange : Brand.accent
 
             Button {
                 appDelegate()?.showUpdatePreview()
@@ -2955,9 +2957,9 @@ struct KeepAwakeCard: View {
     private func automationSystemBadge(_ icon: String) -> some View {
         Image(systemName: icon)
             .font(.system(size: 9, weight: .semibold))
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Brand.accent)
             .frame(width: 17, height: 17)
-            .background(Circle().fill(Color.accentColor.opacity(0.12)))
+            .background(Circle().fill(Brand.accent.opacity(0.12)))
     }
 
     private func compactOptionToggle(icon: String,
@@ -3249,7 +3251,7 @@ struct KeepAwakeChipStyle: ButtonStyle {
             .frame(minHeight: 22)
             .frame(maxWidth: .infinity)
             .background(Capsule().fill(isSelected
-                ? Color.accentColor.opacity(configuration.isPressed ? 0.8 : 1)
+                ? Brand.accent.opacity(configuration.isPressed ? 0.8 : 1)
                 : Color.primary.opacity(configuration.isPressed ? 0.16 : 0.07)))
             .contentShape(Capsule())
     }

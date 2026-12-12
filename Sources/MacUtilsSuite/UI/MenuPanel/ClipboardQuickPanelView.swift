@@ -217,7 +217,7 @@ struct ClipboardQuickPanelView: View {
         } label: {
             Label(text.previewLabel,
                   systemImage: history.quickPreviewPresented ? "sidebar.right" : "eye")
-                .foregroundStyle(history.quickPreviewPresented ? Color.accentColor : Color.secondary)
+                .foregroundStyle(history.quickPreviewPresented ? Brand.accent : Color.secondary)
         }
         .buttonStyle(.bordered)
         .controlSize(.small)
@@ -650,8 +650,8 @@ private struct QuickEntryView: View, Equatable {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .strokeBorder(isBatchSelected ? Color.accentColor.opacity(0.38)
-                              : isSelected ? Color.accentColor.opacity(0.24) : Color.clear,
+                .strokeBorder(isBatchSelected ? Brand.accent.opacity(0.38)
+                              : isSelected ? Brand.accent.opacity(0.24) : Color.clear,
                               lineWidth: 1)
         )
     }
@@ -674,7 +674,7 @@ private struct QuickEntryView: View, Equatable {
         .background(Color(nsColor: .textBackgroundColor))
         .overlay {
             if marked {
-                Color.accentColor.opacity(isBatchSelected ? 0.10 : 0.06).allowsHitTesting(false)
+                Brand.accent.opacity(isBatchSelected ? 0.10 : 0.06).allowsHitTesting(false)
             }
         }
         .clipShape(shape)
@@ -684,7 +684,7 @@ private struct QuickEntryView: View, Equatable {
         .overlay {
             if marked {
                 RoundedRectangle(cornerRadius: Self.cardCornerRadius + 4, style: .continuous)
-                    .strokeBorder(Color.accentColor, lineWidth: 3)
+                    .strokeBorder(Brand.accent, lineWidth: 3)
                     .padding(-5)
                     .allowsHitTesting(false)
             }
@@ -896,7 +896,7 @@ private struct QuickEntryView: View, Equatable {
             HStack(spacing: 6) {
                 if entry.isPinned {
                     Image(systemName: "pin.fill")
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Brand.accent)
                 }
                 Spacer(minLength: 4)
                 if let shortcutIndex {
@@ -905,7 +905,7 @@ private struct QuickEntryView: View, Equatable {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Capsule(style: .continuous).fill(Color.accentColor))
+                        .background(Capsule(style: .continuous).fill(Brand.accent))
                         .transition(.scale.combined(with: .opacity))
                 }
             }
@@ -1096,7 +1096,7 @@ private struct QuickEntryView: View, Equatable {
             // The app's or the file's icon took the pin's place on the left.
             Image(systemName: "pin.fill")
                 .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Brand.accent)
         }
     }
 
@@ -1162,11 +1162,11 @@ private struct QuickEntryView: View, Equatable {
                                isHovered: Bool) -> some View {
         if isBatchSelected {
             Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Brand.accent)
                 .frame(width: 25, height: 25)
         } else if isHovered {
             Image(systemName: "circle")
-                .foregroundStyle(Color.accentColor.opacity(0.7))
+                .foregroundStyle(Brand.accent.opacity(0.7))
                 .frame(width: 25, height: 25)
         } else if !isRow, let app = sourceApp, !showsFileIcon {
             // A row keeps the kind's symbol, as the list always showed.
@@ -1180,7 +1180,7 @@ private struct QuickEntryView: View, Equatable {
                   ClipboardImageStore.isImageFile(atPath: path) {
             Image(systemName: entry.isPinned ? "pin.fill" : "photo")
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(entry.isPinned ? Color.accentColor : Color.secondary)
+                .foregroundStyle(entry.isPinned ? Brand.accent : Color.secondary)
                 .frame(width: 25, height: 25)
         } else if let icon = fileIcon(for: entry) {
             Image(nsImage: icon)
@@ -1190,7 +1190,7 @@ private struct QuickEntryView: View, Equatable {
         } else {
             Image(systemName: entry.isPinned ? "pin.fill" : kindSymbol(entry.kind))
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(entry.isPinned ? Color.accentColor : Color.secondary)
+                .foregroundStyle(entry.isPinned ? Brand.accent : Color.secondary)
                 .frame(width: 25, height: 25)
         }
     }
@@ -1213,8 +1213,8 @@ private struct QuickEntryView: View, Equatable {
     private func rowBackground(isSelected: Bool,
                                isBatchSelected: Bool,
                                isHovered: Bool) -> Color {
-        if isBatchSelected { return Color.accentColor.opacity(isHovered ? 0.17 : 0.13) }
-        if isSelected { return Color.accentColor.opacity(isHovered ? 0.13 : 0.09) }
+        if isBatchSelected { return Brand.accent.opacity(isHovered ? 0.17 : 0.13) }
+        if isSelected { return Brand.accent.opacity(isHovered ? 0.13 : 0.09) }
         if isHovered { return Color.primary.opacity(0.055) }
         return .clear
     }

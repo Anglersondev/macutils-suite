@@ -243,7 +243,7 @@ struct PanelClipboardView: View {
             if entry.isPinned {
                 Label(text.pinned, systemImage: "pin.fill")
                     .font(.system(size: 9.5, weight: .bold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Brand.accent)
             }
             if let note = entry.note {
                 SearchHighlightText.text(note, tokens: searchTokens, fontSize: 10)

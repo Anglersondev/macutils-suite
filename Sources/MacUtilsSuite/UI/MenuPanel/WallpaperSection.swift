@@ -310,7 +310,7 @@ private struct WallpaperThumbButton: View {
                 WallpaperThumbnailView(image: image, height: height)
                     .overlay(
                         RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .strokeBorder(isApplied ? Color.accentColor : Color.clear, lineWidth: 2)
+                            .strokeBorder(isApplied ? Brand.accent : Color.clear, lineWidth: 2)
                     )
             }
             .buttonStyle(.plain)
