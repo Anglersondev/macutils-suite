@@ -18,6 +18,9 @@ final class ScreenCaptureSelectionOptions: ObservableObject {
     var onPresentationReady: (() -> Void)?
     var onSelectionProgressChange: ((Bool) -> Void)?
     var onCaptureControlsSurfaceChange: ((CGRect, CGFloat) -> Void)?
+    /// Closes the chooser and opens the macOS capture bar, so the system's own
+    /// screenshot and recording tools live in the same menu as ours.
+    var onOpenSystemCapture: (() -> Void)?
     let recorderAudio = RecorderSelectionAudioOptions()
     @Published private(set) var selectedTool: ScreenCaptureTool
     @Published var offersRepeatLastRegion = false
@@ -209,8 +212,31 @@ final class ScreenCaptureService: ObservableObject {
                                                     showsCaptureMenu: showsCaptureMenu,
                                                     controlsInNotch: NotchSupport.routesCaptureControls() && NotchService.shared.acceptsSystemFeedback,
                                                     dedicatedTextCapture: dedicatedTextCapture)
+        options.onOpenSystemCapture = { [weak self, weak options] in
+            guard let self, let options, self.options === options else { return }
+            self.cancelSelection()
+            // The overlay must be gone first, or the system bar opens under it.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                Self.openSystemCaptureBar()
+            }
+        }
         self.options = options
         startSelection(options: options)
+    }
+
+    /// The Screenshot app is the ⇧⌘5 bar: opening it shows the macOS capture
+    /// and recording controls, whatever keys the person gave them.
+    static func openSystemCaptureBar() {
+        let url = URL(fileURLWithPath: "/System/Applications/Utilities/Screenshot.app")
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = true
+        NSWorkspace.shared.openApplication(at: url, configuration: configuration) { _, error in
+            guard error != nil else { return }
+            DispatchQueue.main.async {
+                QuickToolHUD.show(icon: "camera.viewfinder",
+                                  message: FeatureStrings.screenshot(L10n.shared.language).captureFailed)
+            }
+        }
     }
 
     private func startSelection(options: ScreenCaptureSelectionOptions) {

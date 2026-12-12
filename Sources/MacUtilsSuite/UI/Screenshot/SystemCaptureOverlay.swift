@@ -148,12 +148,17 @@ final class SystemCaptureOverlayController: NSObject, NSWindowDelegate {
         guard !closed, !isVideo, expandedWindow == nil else { return }
         let screen = panel?.screen ?? NSScreen.main
         let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 700)
-        let window = SystemCapturePreviewWindow(contentRect: visible.insetBy(dx: 26, dy: 26),
-                                                styleMask: [.titled, .closable, .resizable],
+        let frame = Self.previewFrame(in: visible)
+        let window = SystemCapturePreviewWindow(contentRect: frame,
+                                                styleMask: [.titled, .closable, .resizable, .miniaturizable],
                                                 backing: .buffered, defer: false, screen: screen)
         window.copySelection = { [weak self] in self?.copySelectedText() ?? false }
         window.title = url.lastPathComponent
-        window.setFrame(visible.insetBy(dx: 26, dy: 26), display: false)
+        window.setFrame(frame, display: false)
+        window.minSize = NSSize(width: 640, height: 420)
+        // Full screen stays one click away on the green button, but the
+        // preview opens as a window: a capture is checked, saved or thrown
+        // away, and a whole screen for that buries everything behind it.
         window.collectionBehavior = .fullScreenPrimary
         window.isReleasedWhenClosed = false
         window.isRestorable = false
@@ -175,10 +180,14 @@ final class SystemCaptureOverlayController: NSObject, NSWindowDelegate {
 
         let pixels = Int(max(visible.width, visible.height) * (screen?.backingScaleFactor ?? 2))
         model.loadExpandedImage(for: url, maximumPixelSize: pixels)
-        DispatchQueue.main.async { [weak self, weak window] in
-            guard let window, self?.expandedWindow === window else { return }
-            window.toggleFullScreen(nil)
-        }
+    }
+
+    /// About 1200 by 900 points, never more than 85% of the screen, centered.
+    static func previewFrame(in visible: NSRect) -> NSRect {
+        let width = min(1200, (visible.width * 0.85).rounded())
+        let height = min(900, (visible.height * 0.85).rounded())
+        return NSRect(x: (visible.midX - width / 2).rounded(), y: (visible.midY - height / 2).rounded(),
+                      width: width, height: height)
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -553,11 +562,35 @@ private struct SystemCaptureExpandedView: View {
     var body: some View {
         let strings = SystemCaptureStrings.localized(l10n.language)
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                Text(imageName)
-                    .font(.headline)
-                    .lineLimit(1)
-                Spacer()
+            ZStack {
+                Color(white: 0.11)
+                if let image = model.expandedImage {
+                    SystemCaptureLiveText(image: image) { model.selectedText = $0 }
+                        .padding(20)
+                        .accessibilityLabel(imageName)
+                } else if let thumbnail = model.thumbnail {
+                    Image(nsImage: thumbnail)
+                        .resizable()
+                        .scaledToFit()
+                        .padding(20)
+                        .accessibilityLabel(imageName)
+                } else if !model.imageLoadFailed {
+                    ProgressView()
+                        .environment(\.colorScheme, .dark)
+                } else {
+                    Image(systemName: "photo.badge.exclamationmark")
+                        .foregroundStyle(.white)
+                        .font(.largeTitle)
+                        .accessibilityLabel(imageName)
+                }
+            }
+
+            Divider()
+
+            // Everything a capture needs sits in one bar under it: copy it,
+            // copy its text, close (which throws a temporary capture away)
+            // or save it, the one prominent choice.
+            HStack(spacing: 10) {
                 if model.noText {
                     Text(l10n.s.ocrNoText)
                         .font(.caption)
@@ -576,47 +609,28 @@ private struct SystemCaptureExpandedView: View {
                     Label(model.done == .copyText ? strings.copied : strings.copyText,
                           systemImage: model.done == .copyText ? "checkmark" : "text.viewfinder")
                 }
-                .buttonStyle(.borderedProminent)
                 .disabled(model.working)
                 if model.working {
                     ProgressView().controlSize(.small)
                 }
+                Spacer(minLength: 12)
+                Button(strings.close) { perform(.close) }
+                    .keyboardShortcut(.cancelAction)
                 Button {
                     perform(.save)
                 } label: {
                     Label(FeatureStrings.screenshot(l10n.language).saveButton,
                           systemImage: model.done == .save ? "checkmark" : "square.and.arrow.down")
                 }
+                .buttonStyle(.borderedProminent)
+                .tint(Brand.accent)
                 .keyboardShortcut("s", modifiers: .command)
                 .disabled(model.working || model.expandedImage == nil)
-                Button(strings.close) { perform(.close) }
-                    .keyboardShortcut(.cancelAction)
             }
-            .padding(14)
+            .controlSize(.large)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
             .background(Color(nsColor: .windowBackgroundColor))
-
-            ZStack {
-                Color(white: 0.07)
-                if let image = model.expandedImage {
-                    SystemCaptureLiveText(image: image) { model.selectedText = $0 }
-                        .padding(16)
-                        .accessibilityLabel(imageName)
-                } else if let thumbnail = model.thumbnail {
-                    Image(nsImage: thumbnail)
-                        .resizable()
-                        .scaledToFit()
-                        .padding(16)
-                        .accessibilityLabel(imageName)
-                } else if !model.imageLoadFailed {
-                    ProgressView()
-                        .environment(\.colorScheme, .dark)
-                } else {
-                    Image(systemName: "photo.badge.exclamationmark")
-                        .foregroundStyle(.white)
-                        .font(.largeTitle)
-                        .accessibilityLabel(imageName)
-                }
-            }
         }
     }
 }

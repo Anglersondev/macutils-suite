@@ -2033,6 +2033,7 @@ private struct UnifiedCaptureGuideContent: View {
     let scrollingCaptureEnabled: Bool
     let loupeEnabled: Bool
     @State private var hoveredTool: ScreenCaptureTool?
+    @State private var hoveringSystemCapture = false
 
     var body: some View {
         VStack(spacing: 8) {
@@ -2122,6 +2123,12 @@ private struct UnifiedCaptureGuideContent: View {
             ForEach(options.availableTools, id: \.self) { tool in
                 captureModeButton(tool)
             }
+            if options.onOpenSystemCapture != nil {
+                Divider()
+                    .frame(height: 30)
+                    .padding(.horizontal, 4)
+                systemCaptureButton
+            }
         }
         .padding(4)
         .background(CaptureChromeBackdrop(
@@ -2132,6 +2139,35 @@ private struct UnifiedCaptureGuideContent: View {
                 .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
         }
         .shadow(color: .black.opacity(0.18), radius: 12, y: 5)
+    }
+
+    /// The macOS bar (⇧⌘5) sits at the end of our own modes, so every capture
+    /// and recording tool on the Mac is one click from the same menu.
+    private var systemCaptureButton: some View {
+        let help = CaptureMenuStrings.localized(l10n.language).nativeToolHelp
+        return Button {
+            options.onOpenSystemCapture?()
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: "apple.logo")
+                    .font(.system(size: 14, weight: .semibold))
+                    .frame(height: 19)
+                Text(verbatim: "macOS")
+                    .font(.system(size: 10, weight: .medium))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(Color.primary.opacity(hoveringSystemCapture ? 0.95 : 0.78))
+            .frame(width: 76, height: 48)
+            .background(Color.primary.opacity(hoveringSystemCapture ? 0.08 : 0.035),
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering in
+            withAnimation(.easeOut(duration: 0.12)) { hoveringSystemCapture = hovering }
+        }
+        .help(help)
+        .accessibilityLabel(help)
     }
 
     private func captureModeButton(_ tool: ScreenCaptureTool) -> some View {
@@ -2150,7 +2186,7 @@ private struct UnifiedCaptureGuideContent: View {
                         .font(.system(size: 10, weight: .bold, design: .rounded))
                         .foregroundStyle(selected ? Color.white : Color.primary)
                         .frame(width: 19, height: 19)
-                        .background(selected ? Color.accentColor : Color.primary.opacity(0.11),
+                        .background(selected ? Brand.accent : Color.primary.opacity(0.11),
                                     in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                     Image(systemName: tool.systemImageName)
                         .font(.system(size: 13, weight: .semibold))
@@ -2163,12 +2199,12 @@ private struct UnifiedCaptureGuideContent: View {
             }
             .foregroundStyle(selected ? Color.primary : Color.primary.opacity(0.78))
             .frame(width: 116, height: 48)
-            .background(selected ? Color.accentColor.opacity(0.16)
+            .background(selected ? Brand.accent.opacity(0.16)
                         : Color.primary.opacity(hovered ? 0.08 : 0.035),
                         in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(Color.accentColor.opacity(selected ? 0.48 : 0), lineWidth: 1)
+                    .strokeBorder(Brand.accent.opacity(selected ? 0.48 : 0), lineWidth: 1)
             }
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
