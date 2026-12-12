@@ -51,6 +51,7 @@ final class PermissionGuideOverlay {
         let model = PermissionGuideModel()
         let view = PermissionGuideCard(guide: guide, permissionName: permissionName,
                                        kind: kind, model: model,
+                                       onOpenSettings: { Self.openSettings(for: kind) },
                                        onStartOver: { Permissions.shared.startOver(kind) },
                                        onRelaunch: { appDelegate()?.relaunchApp() }) { [weak self] in
             self?.dismiss()
@@ -106,6 +107,15 @@ final class PermissionGuideOverlay {
             }
     }
 
+    /// The exact list for the permission, never the top of Privacy & Security.
+    static func openSettings(for kind: PermissionKind) {
+        if kind == .accessibility {
+            Permissions.shared.openAccessibilitySettings()
+        } else {
+            Permissions.shared.openScreenRecordingSettings()
+        }
+    }
+
     /// The success beat stays on screen for a moment, then the card leaves.
     private func scheduleDismiss() {
         dismissWork?.cancel()
@@ -139,6 +149,7 @@ private struct PermissionGuideCard: View {
     let permissionName: String
     let kind: PermissionKind
     @ObservedObject var model: PermissionGuideModel
+    let onOpenSettings: () -> Void
     let onStartOver: () -> Void
     let onRelaunch: () -> Void
     let onClose: () -> Void
@@ -148,7 +159,7 @@ private struct PermissionGuideCard: View {
             HStack(spacing: 7) {
                 Image(systemName: "hand.raised.fill")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Brand.accent)
                 Text(guide.title)
                     .font(.system(size: 13, weight: .semibold))
                 Text(permissionName)
@@ -168,7 +179,33 @@ private struct PermissionGuideCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 stepRow(1, guide.stepOpen)
                 stepRow(2, guide.stepToggle)
-                stepRow(3, guide.stepReturn)
+                stepRow(3, guide.stepConfirm)
+                stepRow(4, guide.stepReturn)
+            }
+
+            if !model.granted {
+                HStack(spacing: 10) {
+                    // The app itself, ready to drop on the list when macOS
+                    // has not added it there by itself.
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .frame(width: 34, height: 34)
+                        .onDrag { NSItemProvider(object: Bundle.main.bundleURL as NSURL) }
+                        .help(guide.dragHint)
+                        .accessibilityLabel(AppInfo.name)
+                    Text(guide.dragHint)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                }
+                Button(action: onOpenSettings) {
+                    Label(guide.openSettings, systemImage: "gearshape")
+                        .frame(maxWidth: .infinity)
+                }
+                .controlSize(.regular)
+                .buttonStyle(.borderedProminent)
+                .tint(Brand.accent)
             }
 
             HStack(spacing: 7) {
@@ -226,7 +263,7 @@ private struct PermissionGuideCard: View {
                 .font(.system(size: 10, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
                 .frame(width: 16, height: 16)
-                .background(Circle().fill(Color.accentColor))
+                .background(Circle().fill(Brand.accent))
             Text(text)
                 .font(.system(size: 12))
                 .fixedSize(horizontal: false, vertical: true)

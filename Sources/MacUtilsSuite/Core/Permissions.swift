@@ -264,6 +264,20 @@ final class Permissions: ObservableObject {
         refreshActivePermissions()
         if !accessibility {
             PermissionGuideOverlay.shared.show(for: .accessibility)
+            openListAfterPrompt(.accessibility)
+        }
+    }
+
+    /// Recent macOS shows its request as a notification that does not lead
+    /// anywhere, so the app opens the exact list itself. The request runs
+    /// first because it is what adds the app to that list, switched off;
+    /// the short wait lets the list show the new entry when it loads.
+    private func openListAfterPrompt(_ kind: PermissionKind) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            guard let self else { return }
+            let granted = kind == .accessibility ? self.accessibility : self.screenRecording
+            guard !granted else { return }
+            PermissionGuideOverlay.openSettings(for: kind)
         }
     }
 
@@ -293,6 +307,7 @@ final class Permissions: ObservableObject {
         refreshActivePermissions()
         if !screenRecording {
             PermissionGuideOverlay.shared.show(for: .screenRecording)
+            openListAfterPrompt(.screenRecording)
         }
     }
 
