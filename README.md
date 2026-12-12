@@ -185,11 +185,6 @@ Releases are signed but not notarized by Apple yet. Use **Open Anyway** once in 
 **Something does not work.**
 See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) or open an issue.
 
-## Coming next
-
-- **Scrolling screenshot** as its own install.
-- **CPU and GPU stacked** in one menu bar module, and more memory formats.
-
 ## Build from source
 
 ```sh
