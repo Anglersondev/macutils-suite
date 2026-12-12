@@ -69,6 +69,7 @@ struct OnboardingView: View {
             navigationBar
         }
         .frame(width: 540, height: 600)
+        .tint(Brand.accent)
         .onAppear {
             if !steps.indices.contains(index) { index = 0 }
             // Onboarding narrates the permission trip itself; the floating
@@ -174,13 +175,13 @@ private struct WelcomeStep: View {
                 // would overflow, and several names are in their own script.
                 .pickerStyle(.menu)
 
-                featureRow(icon: "bolt.fill",
+                featureRow(icon: "bolt.fill", color: SettingsPalette.energy,
                            title: l10n.s.obWelcomeBullet1Title,
                            text: l10n.s.obWelcomeBullet1Body)
-                featureRow(icon: "gauge.with.dots.needle.50percent",
+                featureRow(icon: "gauge.with.dots.needle.50percent", color: SettingsPalette.monitor,
                            title: l10n.s.obWelcomeBullet2Title,
                            text: l10n.s.obWelcomeBullet2Body)
-                featureRow(icon: "rectangle.on.rectangle",
+                featureRow(icon: "rectangle.on.rectangle", color: SettingsPalette.windows,
                            title: l10n.s.obWelcomeBullet3Title,
                            text: l10n.s.obWelcomeBullet3Body)
             }
@@ -188,11 +189,12 @@ private struct WelcomeStep: View {
         }
     }
 
-    private func featureRow(icon: String, title: String, text: String) -> some View {
+    /// One colored tile per idea, the way System Settings marks its panes.
+    private func featureRow(icon: String, color: Color, title: String, text: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             ZStack {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(Brand.gradient)
+                    .fill(color.gradient)
                     .frame(width: 30, height: 30)
                 Image(systemName: icon)
                     .font(.system(size: 13, weight: .semibold))
