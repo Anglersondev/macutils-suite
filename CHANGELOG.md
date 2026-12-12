@@ -4,9 +4,28 @@
 
 ### Added
 
+- Visual Window Organizer. Drag a miniature to move its window, or drag the selected corner to resize. The organizer includes partially visible windows, shows the Accessibility control when needed, and loads previews only for the chosen display.
+- Temporary native screenshots. Copy the image or selected text and close the preview to discard the capture, or choose Save on the thumbnail or in the full-screen preview to keep a file.
+
+- Open a native screenshot thumbnail full screen and select words directly on the image with Live Text. Copy the selection with Command-C or use Copy Text to copy the whole image’s text when nothing is selected.
+
 - MacUtils Suite: an all-in-one menu bar toolkit for Apple silicon Macs. System monitor, fan control, window management, clipboard history, mouse and keyboard tools, screenshots, screen recording and more, each installable on its own.
-- Key remapping: turn any key into another key or shortcut. Press the key, then press what it should become.
+- A visual keyboard for key remapping. Click a source and a destination, or record a key or shortcut on your physical keyboard.
+- Mouse tracking speed and button mappings are together in Mouse settings.
+- Choose who snaps windows when you drag to an edge: MacUtils Suite, macOS, or neither. The Settings actions now arrange the previous app’s window.
+- Stack any pinned monitor readings in multiple pairs, with a live preview of each menu bar column.
+- Keep Awake can simulate pointer activity during a session to help prevent idle locking.
 - Mouse button shortcuts recognise side buttons that a mouse sends as keys or media commands.
 - CPU temperature shows the average of the CPU sensors by default, uses the hottest sensor for alerts, and lets you choose.
 - A list of every temperature sensor, opened on demand.
 - Background processes explained in plain language in the process list.
+
+### Changed
+
+- Settings opens in a compact window with fixed search and consistent page widths. Essentials has a larger heading, tools align beneath each category, and search and navigation use the same selection highlight.
+- Settings search recognizes tracking speed and keeps the old pointer jiggle search term.
+
+### Fixed
+
+- Copy from the native screenshot panel now puts an image on the clipboard for image paste targets.
+- The Keep Awake glyph fits inside its menu bar canvas.

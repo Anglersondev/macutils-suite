@@ -135,12 +135,12 @@ func renderMenuBarIcon(scale: Int) -> Data? {
 
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = ctx
-    // Height-limited target spanning the full canvas width: drawMark keeps the
-    // aspect ratio and centers, landing the mark at 24.6×12.5 pt. Coordinates
-    // are bottom-up, so dropping it lowers y.
+    // Give the mark a transparent margin even when its aspect ratio makes
+    // width the limiting dimension. Downsampling can then keep the end caps.
     let ink = menuBarGlyphHeight * CGFloat(scale)
     let y = (CGFloat(height) - ink) / 2 - menuBarGlyphDrop * CGFloat(scale)
-    drawMark(into: CGRect(x: 0, y: y, width: CGFloat(width), height: ink))
+    let margin = CGFloat(2 * scale)
+    drawMark(into: CGRect(x: margin, y: y, width: CGFloat(width) - 2 * margin, height: ink))
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])
 }

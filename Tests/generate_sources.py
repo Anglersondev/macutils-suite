@@ -2099,11 +2099,18 @@ def main():
     battery_body, next_case, _ = rest.partition("            case .batteryTime:\n")
     if not switch or not battery_case or not next_case:
         raise ValueError("Expected the battery branch in blockSegments")
+    prefix = (prefix.split("        let stacks = ", 1)[0]
+              + "        let enabled = Set(metrics)\n        for metric in metrics {\n")
     for line in ["        let usesBars = appearance == .bars\n",
                  "        var renderedCPU = false\n", "        var renderedGPU = false\n"]:
         if line not in prefix:
             raise ValueError("Expected the unrelated activity state in blockSegments")
         prefix = prefix.replace(line, "")
+    battery_attributed = declaration(renderer, "    static func attributed(")
+    start = battery_attributed.index("            case let .stackedMetricBlock(")
+    end = battery_attributed.index("            case let .batteryBlock(", start)
+    battery_attributed = (battery_attributed[:start] + "            case .stackedMetricBlock: preconditionFailure()\n"
+                          + battery_attributed[end:])
     battery_segments = (prefix + switch + battery_case + battery_body
                         + "            }\n        }\n        return blockJoined(groups, style: style)\n    }\n#sourceLocation()\n")
     battery_warning = declaration(renderer, "    private static func batteryWarning(")
@@ -2122,9 +2129,10 @@ def main():
           + "}\nextension MenuBarBatteryWarningTests.Renderer {\n"
           + (battery_segments + battery_warning).replace("private static", "static")
               .replace("UserDefaults.standard", "ReviewDefaults.current!")
+          + battery_attributed
           + "".join(declaration(renderer, prefix).replace("private static", "static")
                     .replace("UserDefaults.standard", "ReviewDefaults.current!") for prefix in [
-                        "    static func attributed(", "    private static func metricBlockAttachment(",
+                        "    private static func metricBlockAttachment(",
                         "    private static func metricBlockImage(", "    private static func batteryBlockAttachment(",
                         "    private static func batteryBlockImage(", "    private static func blockImageCost(",
                         "    private static func dynamicTextAttributes(", "    static func nsColor(for warning:",
@@ -2227,7 +2235,7 @@ def main():
           + "}\n}\n")
     settings_card = "Sources/MacUtilsSuite/UI/Settings/SettingsCard.swift"
     text_inset = next(line for line in (ROOT / settings_card).read_text().splitlines()
-                      if line.startswith("let settingsRowTextInset:"))
+                      if line.startswith("let settingsRowTextInset "))
     # The Features page's wording and route live outside the tests, so the
     # row's copy speaks the feature's name and goes nowhere.
     feature_row = declaration(settings_card, "struct SettingsFeatureSwitchRow")
@@ -2235,7 +2243,9 @@ def main():
         if call not in feature_row:
             raise ValueError(f"Expected {call!r} in SettingsFeatureSwitchRow")
         feature_row = feature_row.replace(call, stand_in)
-    write("NotchSettingsChoice.swift", "import SwiftUI\n" + text_inset + "\n\nextension NotchSettingsChoiceTests {\n"
+    write("NotchSettingsChoice.swift", "import SwiftUI\n"
+          + declaration(settings_card, "enum SettingsLayout")
+          + text_inset + "\n\nextension NotchSettingsChoiceTests {\n"
           + "struct MenuBarGlyph: View { var body: some View { EmptyView() } }\n"
           + "final class FeatureRuntime: ObservableObject {\nstatic let shared = FeatureRuntime()\nvar installed = true\n"
           + "func isAvailable(_ feature: AppFeature) -> Bool { installed }\n}\n"

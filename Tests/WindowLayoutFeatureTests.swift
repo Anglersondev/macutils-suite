@@ -21,6 +21,20 @@ enum WindowLayoutFeatureTests {
         WindowEdgeSnapRestoreTests.run(suite)
         WindowGestureApplyRuntimeTests.run(suite)
         WindowGestureTargetRuntimeTests.run(suite)
+        let displays = [CGRect(x: -1000, y: -120, width: 1000, height: 800),
+                        CGRect(x: 0, y: 0, width: 1400, height: 900)]
+        suite.expect(WindowLayoutGeometry.organizerDisplay(for: CGRect(x: -1300, y: 40, width: 350, height: 200), in: displays) == 0,
+                     "organizer includes a window whose center is offscreen")
+        suite.expect(WindowLayoutGeometry.organizerDisplay(for: CGRect(x: -100, y: 40, width: 450, height: 200), in: displays) == 1,
+                     "organizer assigns a spanning window to the display with more visible area")
+        suite.expect(WindowLayoutGeometry.organizerDisplay(for: CGRect(x: 1400, y: 40, width: 150, height: 200), in: displays) == nil,
+                     "organizer excludes a window touching only the display boundary")
+        let original = CGRect(x: -660, y: -80, width: 400, height: 320)
+        let movement = CGSize(width: 30, height: 20)
+        suite.expect(WindowLayoutGeometry.organizerFrame(from: original, translation: movement, scale: 0.25, area: displays[0], resizing: false)
+                     == original.offsetBy(dx: 120, dy: 80), "miniature movement uses display coordinates")
+        suite.expect(WindowLayoutGeometry.organizerFrame(from: original, translation: movement, scale: 0.25, area: displays[0], resizing: true)
+                     == CGRect(x: -660, y: -80, width: 520, height: 400), "miniature resizing preserves the top left")
         let leftButton: [CGEventType] = [.leftMouseDown, .leftMouseDragged, .leftMouseUp]
         let rightButton: [CGEventType] = [.rightMouseDown, .rightMouseDragged, .rightMouseUp]
         let pointerCases: [(demand: WindowLayoutPointerDemand, events: [CGEventType])] = [
@@ -826,6 +840,35 @@ enum WindowLayoutFeatureTests {
                 && !WindowEdgeSnapSupport.displaysSpan(false)
                 && WindowEdgeSnapSupport.displaysSpan(true),
                "an unwritten spans-displays preference keeps Apple's Separate Spaces default")
+
+        let nativeDomain = "dev.anglerson.macutilssuite.tests.window-tiling-native"
+        let appDomain = "dev.anglerson.macutilssuite.tests.window-tiling-app"
+        if let native = UserDefaults(suiteName: nativeDomain),
+           let app = UserDefaults(suiteName: appDomain) {
+            native.removePersistentDomain(forName: nativeDomain)
+            app.removePersistentDomain(forName: appDomain)
+            defer {
+                native.removePersistentDomain(forName: nativeDomain)
+                app.removePersistentDomain(forName: appDomain)
+            }
+            let keys = ["EnableTilingByEdgeDrag", "EnableTopTilingByEdgeDrag", "EnableTilingOptionAccelerator"]
+            native.set(false, forKey: keys[1])
+            native.set(true, forKey: keys[2])
+            suite.expect(WindowEdgeSnapSupport.updateNativeTiling(enabled: false, keys: keys,
+                          nativeDefaults: native, appDefaults: app)
+                         && keys.allSatisfy { native.object(forKey: $0) != nil && !native.bool(forKey: $0) },
+                         "MacUtils or Off disables native edge and Option tiling together")
+            suite.expect(WindowEdgeSnapSupport.updateNativeTiling(enabled: false, keys: keys,
+                          nativeDefaults: native, appDefaults: app)
+                         && WindowEdgeSnapSupport.updateNativeTiling(enabled: true, keys: keys,
+                            nativeDefaults: native, appDefaults: app)
+                         && native.object(forKey: keys[0]) == nil
+                         && native.object(forKey: keys[1]) != nil && !native.bool(forKey: keys[1])
+                         && native.bool(forKey: keys[2]),
+                         "returning to macOS restores unset and customized settings after repeated disable")
+        } else {
+            suite.expect(false, "window tiling tests opened isolated preferences")
+        }
 
         let dragFrame = CGRect(x: 100, y: 100, width: 800, height: 500)
         suite.expect(WindowEdgeSnapSupport.classify(

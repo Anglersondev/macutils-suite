@@ -55,9 +55,8 @@ struct SwitcherSettings: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: SettingsLayout.groupSpacing) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(l10n.s.tabSwitcher).font(.title2.bold())
                     Text(pages.switcherDescription)
                         .font(.callout)
                         .foregroundStyle(.secondary)
@@ -87,9 +86,8 @@ struct SwitcherSettings: View {
                     }
                 }
             }
-            .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
-            .padding(22)
+            .padding(SettingsLayout.pageInset)
         }
         .toggleStyle(.switch)
         .observesSecureInput(isActive: switcherReplacesSystemShortcuts)

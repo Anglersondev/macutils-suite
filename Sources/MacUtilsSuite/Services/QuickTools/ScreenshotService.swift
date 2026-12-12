@@ -674,8 +674,13 @@ final class ScreenshotService: ObservableObject {
     }
 
     /// Opens a picture from the shelf through the same size choice as the clipboard.
-    func editImage(at url: URL) {
-        importImage({ ScreenshotImageImport(url: url) }, from: .file) { capture in
+    func editImage(at url: URL, temporary: SystemCaptureTemporaryFile? = nil) {
+        importImage({
+            if let temporary {
+                return (try? Data(contentsOf: temporary.url)).flatMap(ScreenshotImageImport.init(data:))
+            }
+            return ScreenshotImageImport(url: url)
+        }, from: .file) { capture in
             NotchService.shared.perform {
                 ScreenshotService.shared.openEditor(with: capture)
             }

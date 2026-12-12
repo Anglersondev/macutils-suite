@@ -66,8 +66,6 @@ struct SettingsView: View {
     @State private var directoryCache = SettingsDirectoryCache()
     @State private var collapsedSectionIDs: Set<Int> = []
     @State private var navigationFromSidebar = false
-    /// The row just picked in the sidebar, until the router has taken it.
-    @State private var sidebarPick: SettingsSidebarItem.ID?
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @FocusState private var sidebarSearchFocused: Bool
 
@@ -105,29 +103,9 @@ struct SettingsView: View {
         return directoryCache.items
     }
 
-    private var sidebarSelection: Binding<SettingsSidebarItem.ID?> {
-        Binding(
-            get: {
-                sidebarPick ?? SettingsSidebarSupport.selection(
-                    for: router.destination, in: sidebarItems,
-                    preferredID: router.sidebarFeature.map { .feature($0) })
-            },
-            // The list sets its selection during a view update, where the
-            // router must not publish, so the pick is routed once it ends.
-            set: { selectedID in
-                guard let selectedID,
-                      sidebarItems.contains(where: { $0.id == selectedID }) else { return }
-                sidebarPick = selectedID
-            }
-        )
-    }
-
-    private func routeSidebarPick(_ selectedID: SettingsSidebarItem.ID?) {
-        guard let selectedID else { return }
-        sidebarPick = nil
-        guard let item = sidebarItems.first(where: { $0.id == selectedID }) else { return }
+    private func routeSidebarPick(_ item: SettingsSidebarItem) {
         let feature: AppFeature?
-        if case .feature(let selectedFeature) = selectedID {
+        if case .feature(let selectedFeature) = item.id {
             feature = selectedFeature
         } else {
             feature = nil
@@ -152,7 +130,8 @@ struct SettingsView: View {
 
         NavigationSplitView(columnVisibility: $columnVisibility) {
             sidebar(searchResults: searchResults)
-                .navigationSplitViewColumnWidth(min: 198, ideal: 210, max: 240)
+                .navigationSplitViewColumnWidth(min: 205, ideal: 232,
+                                                max: SettingsLayout.sidebarMaxWidth)
         } detail: {
             // NavigationSplitView's detail slot sometimes queries its content
             // for an unconstrained ideal size (settling the divider, or on a
@@ -164,9 +143,16 @@ struct SettingsView: View {
             // real space it was actually given for normal layout, and ~zero
             // when asked for an unconstrained ideal size, breaking the chain.
             GeometryReader { geometry in
-                detail
-                    .settingsSectionFocus(for: router.page)
-                    .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
+                VStack(spacing: 0) {
+                    workspaceHeader
+                    Divider()
+                    detail
+                        .settingsSectionFocus(for: router.page)
+                        .frame(maxWidth: detailWidth, maxHeight: .infinity, alignment: .top)
+                        .frame(maxWidth: .infinity)
+                }
+                .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
+                .background(SettingsSurface.workspace)
             }
         }
         .navigationSplitViewStyle(.balanced)
@@ -201,9 +187,19 @@ struct SettingsView: View {
                 }
                 .disabled(!router.canGoForward(isPageVisible: isPageVisible))
                 .help(strings.forward)
+
+                Button {
+                    columnVisibility = .all
+                    DispatchQueue.main.async { sidebarSearchFocused = true }
+                } label: {
+                    Label(l10n.s.settingsSearchPlaceholder, systemImage: "magnifyingglass")
+                }
+                .keyboardShortcut("f", modifiers: .command)
+                .help(l10n.s.settingsSearchPlaceholder)
             }
         }
-        .frame(minWidth: 772, maxWidth: .infinity, minHeight: 528, maxHeight: .infinity)
+        .frame(minWidth: SettingsWindowSupport.minContentWidth, maxWidth: .infinity,
+               minHeight: SettingsWindowSupport.minContentHeight, maxHeight: .infinity)
         .onAppear {
             ensureVisiblePage()
             expandSelectedSection()
@@ -227,39 +223,74 @@ struct SettingsView: View {
         }
     }
 
-    /// macOS 27 backs the pinned sidebar search field with a hard top scroll
-    /// edge, so rows fade out cleanly under it. On macOS 26 that effect does
-    /// not render inside split-view sidebars and the pinned field has no
-    /// backing of its own, so rows slid legibly across the placeholder
-    /// (issues #183, #254); there the field lives on a fixed header above the
-    /// list, where rows can never reach it. Earlier systems keep the classic
-    /// opaque sidebar chrome.
-    @ViewBuilder
     private func sidebar(searchResults: SearchResultsSnapshot) -> some View {
-#if compiler(>=6.2)
-        if #available(macOS 27, *) {
-            sidebarList(searchResults: searchResults)
-                .searchable(text: $searchQuery,
-                            placement: .sidebar,
-                            prompt: l10n.s.settingsSearchPlaceholder)
-                .scrollEdgeEffectStyle(.hard, for: .top)
-        } else if #available(macOS 26, *) {
-            VStack(spacing: 0) {
-                SidebarSearchField(query: $searchQuery, isFocused: $sidebarSearchFocused)
-                sidebarList(searchResults: searchResults)
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                BrandMark(width: 18, tint: .white)
+                    .frame(width: 26, height: 26)
+                    .background(SettingsSurface.selection, in: RoundedRectangle(cornerRadius: 7))
+                    .accessibilityHidden(true)
+                Text(AppInfo.name)
+                    .font(.system(size: 15, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
             }
-        } else {
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 13)
+            .padding(.top, 7)
+            .padding(.bottom, 6)
+
+            SidebarSearchField(query: $searchQuery, isFocused: $sidebarSearchFocused)
             sidebarList(searchResults: searchResults)
-                .searchable(text: $searchQuery,
-                            placement: .sidebar,
-                            prompt: l10n.s.settingsSearchPlaceholder)
+
+            Divider()
+                .padding(.horizontal, 12)
+            if let about = sidebarItems.first(where: { $0.id == .page(.about) }) {
+                HStack {
+                    Text(AppInfo.version)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button {
+                        routeSidebarPick(about)
+                    } label: {
+                        Image(systemName: about.icon)
+                            .frame(width: 26, height: 26)
+                    }
+                    .buttonStyle(.plain)
+                    .help(about.title)
+                    .accessibilityLabel(about.title)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 4)
+            }
         }
-#else
-        sidebarList(searchResults: searchResults)
-            .searchable(text: $searchQuery,
-                        placement: .sidebar,
-                        prompt: l10n.s.settingsSearchPlaceholder)
-#endif
+        .background(SettingsSurface.sidebar)
+    }
+
+    @ViewBuilder
+    private var workspaceHeader: some View {
+        if let selected = selectedSidebarItem,
+           let item = sidebarItems.first(where: { $0.id == selected }) {
+            HStack(spacing: 8) {
+                Image(systemName: item.icon)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(sidebarColor(for: item.destination.page))
+                    .accessibilityHidden(true)
+                Text(item.title)
+                    .font(.system(size: 18, weight: .semibold))
+                    .lineLimit(2)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .padding(.horizontal, SettingsLayout.pageInset)
+            .padding(.vertical, 8)
+            .frame(maxWidth: detailWidth, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var detailWidth: CGFloat {
+        // The island editor has room for a separate live preview in a wider window.
+        router.page == .notch ? .infinity : SettingsLayout.detailWidth
     }
 
     private var hasSearchQuery: Bool {
@@ -281,15 +312,24 @@ struct SettingsView: View {
     @ViewBuilder
     private func sidebarList(searchResults: SearchResultsSnapshot) -> some View {
         ScrollViewReader { proxy in
-            List(selection: sidebarSelection) {
-                if hasSearchQuery {
-                    searchResultRows(searchResults)
-                } else {
-                    normalSidebarRows
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 2) {
+                    if hasSearchQuery {
+                        if searchResults.groups.isEmpty {
+                            Text(FeatureStrings.clipboard(l10n.language).noResults)
+                                .font(.system(size: 13))
+                                .foregroundStyle(.secondary)
+                                .padding(10)
+                        } else {
+                            searchResultRows(searchResults)
+                        }
+                    } else {
+                        normalSidebarRows
+                    }
                 }
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
             }
-            .listStyle(.sidebar)
-            .onChange(of: sidebarPick) { _, selectedID in routeSidebarPick(selectedID) }
             .onChange(of: activeSearchIndex) { _, index in
                 guard let index, searchResults.items.indices.contains(index) else { return }
                 let id = searchResults.items[index].id
@@ -348,43 +388,87 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var normalSidebarRows: some View {
-        let sections = sidebarSections
-        let items = directoryCache.items
-        let selectedID = SettingsSidebarSupport.selection(for: router.destination, in: items,
-                                                          preferredID: router.sidebarFeature.map { .feature($0) })
-        ForEach(sections) { section in
-            Section {
-                if !collapsedSectionIDs.contains(section.id) {
-                    ForEach(section.items) { item in
-                        HStack(spacing: 9) {
-                            Image(systemName: item.icon)
-                                .foregroundStyle(selectedID == item.id
-                                    ? AnyShapeStyle(.primary) : AnyShapeStyle(.tint))
-                                .frame(width: 18)
-                            Text(item.title)
-                        }
-                        .tag(item.id)
-                        .id(item.id)
-                        .help(item.title)
-                    }
-                }
-            } header: {
+        let selected = selectedSidebarItem
+        ForEach(sidebarSections) { section in
+            let essential = section.id == 0
+            let expanded = !collapsedSectionIDs.contains(section.id)
+            VStack(alignment: .leading, spacing: 1) {
                 Button {
                     if !collapsedSectionIDs.insert(section.id).inserted {
                         collapsedSectionIDs.remove(section.id)
                     }
                 } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: collapsedSectionIDs.contains(section.id)
-                            ? "chevron.right" : "chevron.down")
-                            .font(.system(size: 9, weight: .semibold))
-                            .frame(width: 12)
+                    HStack(spacing: 8) {
                         Text(section.title)
+                            .font(.system(size: essential ? 16 : 13, weight: essential ? .bold : .semibold))
+                            .foregroundStyle(essential ? Color.primary : SettingsSurface.groupHeading)
+                        Spacer(minLength: 6)
+                        Image(systemName: expanded ? "chevron.down" : "chevron.forward")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
                     }
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, essential ? 6 : 5)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(.isHeader)
+
+                if expanded {
+                    ForEach(section.items) { item in
+                        sidebarRow(item, selected: selected == item.id)
+                    }
+                }
             }
+            .padding(.top, essential ? 0 : 7)
+        }
+    }
+
+    private func sidebarRow(_ item: SettingsSidebarItem, selected: Bool) -> some View {
+        let iconSize: CGFloat = 20
+        let tint = sidebarColor(for: item.destination.page)
+        return Button {
+            routeSidebarPick(item)
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: item.icon)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.white)
+                    .frame(width: iconSize, height: iconSize)
+                    .background(selected ? Color.white.opacity(0.19) : tint,
+                                in: RoundedRectangle(cornerRadius: 5))
+                    .accessibilityHidden(true)
+                Text(item.title)
+                    .font(.system(size: 13, weight: selected ? .semibold : .regular))
+                    .foregroundStyle(selected ? Color.white : Color.primary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(.leading, 14)
+            .padding(.trailing, 7)
+            .padding(.vertical, 3)
+            .frame(minHeight: 30)
+            .background(selected ? SettingsSurface.selection : .clear,
+                        in: RoundedRectangle(cornerRadius: 7))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .id(item.id)
+        .help(item.title)
+    }
+
+    private func sidebarColor(for page: SettingsPage) -> Color {
+        switch page {
+        case .monitor, .energy: return Color(red: 0.00, green: 0.46, blue: 0.48)
+        case .mouse, .shortcuts, .switcher, .dock, .keyRemap, .superKey:
+            return Color(red: 0.33, green: 0.25, blue: 0.75)
+        case .screenshot, .quickTools, .media: return Color(red: 0.52, green: 0.23, blue: 0.68)
+        case .clipboard, .cutPaste, .shelf: return Color(red: 0.66, green: 0.32, blue: 0.04)
+        default: return Color(red: 0.02, green: 0.40, blue: 0.77)
         }
     }
 
@@ -511,7 +595,7 @@ struct SettingsView: View {
                           Self.isNavigationKey(event),
                           let editor = window.firstResponder as? NSTextView,
                           editor.isFieldEditor,
-                          (customSearchFocused || Self.isSidebarSearchEditor(editor, near: view)),
+                          customSearchFocused,
                           !editor.hasMarkedText() else { return event }
                     return handleKey(event.keyCode) ? nil : event
                 }
@@ -527,14 +611,6 @@ struct SettingsView: View {
                 let blockedModifiers: NSEvent.ModifierFlags = [.command, .control, .option, .shift]
                 guard event.modifierFlags.intersection(blockedModifiers).isEmpty else { return false }
                 return [UInt16(126), 125, 36, 76].contains(event.keyCode)
-            }
-
-            private static func isSidebarSearchEditor(_ editor: NSTextView,
-                                                      near monitorView: NSView) -> Bool {
-                guard let searchField = editor.delegate as? NSSearchField else { return false }
-                let searchMidX = searchField.convert(searchField.bounds, to: nil).midX
-                let sidebarFrame = monitorView.convert(monitorView.bounds, to: nil)
-                return sidebarFrame.minX...sidebarFrame.maxX ~= searchMidX
             }
         }
     }
@@ -807,15 +883,11 @@ struct ReleaseNotesSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(l10n.s.obWhatsNewTitle)
-                    .font(.title2.bold())
-                Text(versionLine)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 24)
+            Text(versionLine)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, SettingsLayout.pageInset)
+                .padding(.top, SettingsLayout.pageInset)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -828,8 +900,8 @@ struct ReleaseNotesSettings: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 24)
-                .padding(.bottom, 24)
+                .padding(.horizontal, SettingsLayout.pageInset)
+                .padding(.bottom, SettingsLayout.pageInset)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -1223,10 +1295,7 @@ extension View {
     }
 }
 
-/// Search field for the macOS 26 sidebar, styled after the system pill.
-/// It sits on a fixed header outside the List, so scrolling rows can never
-/// cross it (issues #183, #254). Esc and the clear button empty the query,
-/// matching the system field.
+/// Search stays above the scrolling sidebar on every supported macOS.
 private struct SidebarSearchField: View {
     @ObservedObject private var l10n = L10n.shared
     @Binding var query: String
@@ -1251,25 +1320,41 @@ private struct SidebarSearchField: View {
                 .accessibilityLabel(l10n.s.urlCleanerClearButton)
             }
         }
-        .padding(.vertical, 5)
-        .padding(.horizontal, 7)
-        .background(.quaternary.opacity(0.5), in: Capsule())
-        .padding(.horizontal, 10)
-        .padding(.top, 8)
+        .font(.system(size: 13, weight: .medium))
+        .padding(.vertical, 6)
+        .padding(.horizontal, 9)
+        .background(SettingsSurface.field, in: RoundedRectangle(cornerRadius: 8))
+        .padding(.horizontal, 9)
         .padding(.bottom, 4)
     }
 }
 
 private extension View {
     func searchResultRowStyle(isSelected: Bool) -> some View {
-        frame(maxWidth: .infinity, alignment: .leading)
+        padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
+            .foregroundStyle(isSelected ? Color.white : Color.primary)
+            .background(isSelected ? SettingsSurface.selection : .clear,
+                        in: RoundedRectangle(cornerRadius: 7))
             .contentShape(Rectangle())
-            .padding(.vertical, 4)
-            .padding(.horizontal, 6)
-            .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
-            .background {
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(isSelected ? Color.accentColor.opacity(0.18) : .clear)
-            }
+    }
+}
+
+
+private enum SettingsSurface {
+    static let sidebar = adaptive(light: 0xF3F3F6, dark: 0x25262E)
+    static let field = adaptive(light: 0xE6E6EC, dark: 0x373841)
+    static let workspace = Color(nsColor: .windowBackgroundColor)
+    static let groupHeading = adaptive(light: 0x505969, dark: 0xBBC2D4)
+    static let selection = adaptive(light: 0x275AC6, dark: 0x285ABD)
+
+    private static func adaptive(light: UInt32, dark: UInt32) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let hex = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
+            return NSColor(srgbRed: CGFloat((hex >> 16) & 255) / 255,
+                           green: CGFloat((hex >> 8) & 255) / 255,
+                           blue: CGFloat(hex & 255) / 255, alpha: 1)
+        })
     }
 }

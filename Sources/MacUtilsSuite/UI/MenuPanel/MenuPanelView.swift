@@ -507,48 +507,40 @@ struct MenuPanelView: View {
 }
 
 private struct MenuPanelHeader: View {
-    @Environment(\.colorScheme) private var colorScheme
     @ObservedObject private var l10n = L10n.shared
 
     var body: some View {
-        ZStack {
-            BrandMark(width: 48, tint: markTint)
-                .frame(height: 28)
-                .accessibilityHidden(true)
+        HStack(spacing: 9) {
+            SuiteBrandBadge()
+            Text("MacUtils Suite")
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
 
             if AppInfo.isBeta {
-                HStack {
-                    Text(l10n.s.betaBadgeLabel.uppercased())
-                        .font(.system(size: 9, weight: .bold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.orange.opacity(0.18))
-                        .foregroundStyle(.orange)
-                        .clipShape(Capsule())
+                Text(l10n.s.betaBadgeLabel.uppercased())
+                    .font(.system(size: 9, weight: .bold))
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.orange.opacity(0.18))
+                    .foregroundStyle(.orange)
+                    .clipShape(Capsule())
 
-                    Spacer()
-
-                    Button {
-                        appDelegate()?.openFeedbackWindow()
-                    } label: {
-                        Image(systemName: "bubble.left.and.text.bubble.right")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(.secondary)
-                            .padding(4)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .help(FeatureStrings.feedback(l10n.language).openButton)
+                Button {
+                    appDelegate()?.openFeedbackWindow()
+                } label: {
+                    Image(systemName: "bubble.left.and.text.bubble.right")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .padding(4)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .help(FeatureStrings.feedback(l10n.language).openButton)
             }
         }
-        .frame(height: 28)
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity)
-    }
-
-    private var markTint: Color {
-        colorScheme == .light ? Color(white: 0.03) : .white
     }
 }
 

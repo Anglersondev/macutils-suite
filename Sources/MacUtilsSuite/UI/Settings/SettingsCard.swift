@@ -4,9 +4,23 @@
 
 import SwiftUI
 
-/// One rounded group of related controls on a redesigned Settings page, with
-/// an optional heading. The same card the Dynamic Island page draws, so the
-/// pages read as one design.
+enum SettingsLayout {
+    static let detailWidth: CGFloat = 740
+    static let pageInset: CGFloat = 16
+    static let cardInset: CGFloat = 11
+    static let sidebarMaxWidth: CGFloat = 280
+    static let notchColumnGap: CGFloat = 16
+    static let notchMinOptionsWidth: CGFloat = 260
+
+    static func notchSectionListWidth(for availableWidth: CGFloat) -> CGFloat {
+        min(196, max(0, availableWidth - notchColumnGap - notchMinOptionsWidth))
+    }
+    static let groupSpacing: CGFloat = 14
+    static let rowIconSize: CGFloat = 22
+    static let rowSpacing: CGFloat = 9
+}
+
+/// A group of related controls with an optional heading.
 struct SettingsCard<Content: View>: View {
     let title: String?
     let content: Content
@@ -17,20 +31,26 @@ struct SettingsCard<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 13) {
+        VStack(alignment: .leading, spacing: 9) {
             if let title {
-                Text(title).font(.headline)
+                Text(title).font(.headline).accessibilityAddTraits(.isHeader)
             }
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(SettingsLayout.cardInset)
+        .background(Color(nsColor: .controlBackgroundColor),
+                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(.primary.opacity(0.10))
+                .allowsHitTesting(false)
+        }
     }
 }
 
 /// Where a row's text column starts, so follow-up controls can line up with it.
-let settingsRowTextInset: CGFloat = 26 + 12
+let settingsRowTextInset = SettingsLayout.rowIconSize + SettingsLayout.rowSpacing
 
 /// Icon, title, one line of explanation and the control on the right. A nil
 /// symbol shows the app's own menu bar glyph, for rows about that icon.
@@ -51,7 +71,7 @@ struct SettingsRow<Accessory: View>: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: SettingsLayout.rowSpacing) {
             iconTile
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
@@ -84,17 +104,17 @@ struct SettingsRow<Accessory: View>: View {
             Image(systemName: symbol)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Color.accentColor)
-                .frame(width: 26, height: 26)
+                .frame(width: SettingsLayout.rowIconSize, height: SettingsLayout.rowIconSize)
                 .background(Color.accentColor.opacity(0.12),
-                            in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: 5, style: .continuous))
         } else {
             // The menu bar draws the glyph white on a dark bar; the badge keeps
             // that pairing so it reads as the same icon in both appearances.
             MenuBarGlyph()
                 .frame(width: 17, height: 13)
-                .frame(width: 26, height: 26)
+                .frame(width: SettingsLayout.rowIconSize, height: SettingsLayout.rowIconSize)
                 .background(Color.black.opacity(0.82),
-                            in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: 5, style: .continuous))
         }
     }
 }

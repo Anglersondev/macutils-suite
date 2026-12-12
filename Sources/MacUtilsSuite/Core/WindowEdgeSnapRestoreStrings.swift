@@ -26,3 +26,47 @@ struct WindowEdgeSnapRestoreStrings {
         }
     }
 }
+
+
+struct WindowTilingSourceStrings {
+    let title: String
+    let off: String
+
+    static func quickActionsTip(_ language: AppLanguage) -> String {
+        switch language {
+        case .enUS: return "Switch to the window you want to arrange, then return here and choose a position."
+        case .ptBR: return "Passe pela janela que quer organizar, volte aqui e escolha uma posição."
+        case .tr: return "Düzenlemek istediğiniz pencereye geçin, sonra buraya dönüp bir konum seçin."
+        case .ru: return "Откройте нужное окно, затем вернитесь сюда и выберите положение."
+        case .es: return "Ve a la ventana que quieres organizar, vuelve aquí y elige una posición."
+        case .sk: return "Prejdite na okno, ktoré chcete usporiadať, potom sa sem vráťte a vyberte polohu."
+        case .de: return "Wechsle zum gewünschten Fenster, kehre hierher zurück und wähle eine Position."
+        case .fr: return "Passez à la fenêtre à organiser, revenez ici et choisissez une position."
+        case .it: return "Passa alla finestra da organizzare, poi torna qui e scegli una posizione."
+        case .ja: return "整列したいウインドウに切り替えてから、ここに戻って配置を選びます。"
+        case .ko: return "정렬할 윈도우로 전환한 다음 여기로 돌아와 위치를 선택하세요."
+        case .uk: return "Перейдіть до потрібного вікна, потім поверніться сюди й виберіть положення."
+        case .zhHans: return "先切换到要排列的窗口，再回到这里选择位置。"
+        case .zhTW, .zhHK: return "先切換到要排列的視窗，再回到這裡選擇位置。"
+        }
+    }
+
+    static func localized(_ language: AppLanguage) -> Self {
+        switch language {
+        case .enUS: return Self(title: "Snap when dragging", off: "Off")
+        case .ptBR: return Self(title: "Encaixe ao arrastar", off: "Desligado")
+        case .tr: return Self(title: "Sürüklerken yerleştir", off: "Kapalı")
+        case .ru: return Self(title: "Привязка при перетаскивании", off: "Выкл.")
+        case .es: return Self(title: "Ajuste al arrastrar", off: "Desactivado")
+        case .sk: return Self(title: "Prichytiť pri ťahaní", off: "Vypnuté")
+        case .de: return Self(title: "Beim Ziehen einrasten", off: "Aus")
+        case .fr: return Self(title: "Ancrage par glisser", off: "Désactivé")
+        case .it: return Self(title: "Affianca trascinando", off: "Disattivo")
+        case .ja: return Self(title: "ドラッグで整列", off: "オフ")
+        case .ko: return Self(title: "드래그하여 맞추기", off: "끔")
+        case .uk: return Self(title: "Прив’язування перетягуванням", off: "Вимкнено")
+        case .zhHans: return Self(title: "拖移时贴靠", off: "关闭")
+        case .zhTW, .zhHK: return Self(title: "拖移時貼齊", off: "關閉")
+        }
+    }
+}

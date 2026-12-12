@@ -30,7 +30,6 @@ struct WindowLayoutSettings: View {
     @AppStorage(DefaultsKey.windowLayoutMarginPercent) private var marginPercent = WindowLayoutMargin.defaultPercent
     @AppStorage(DefaultsKey.windowLayoutSideRepeatCyclesThirds) private var sideRepeatCyclesThirds = false
     @State private var directionalError: String?
-    @State private var systemTilingEnabled = WindowEdgeSnapSupport.isSystemTilingEnabled
     // Same preference the Switcher page exposes next to Dock Preview; it is
     // mirrored here because it is a window-juggling behavior people look for
     // on this page too.
@@ -51,6 +50,33 @@ struct WindowLayoutSettings: View {
                     Label(text.permissionCaption, systemImage: "hand.raised")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                }
+
+                Section {
+                    Button {
+                        WindowOrganizerController.shared.open()
+                    } label: {
+                        Label(WindowOrganizerStrings.localized(l10n.language).title, systemImage: "rectangle.3.group")
+                    }
+                    Text(WindowTilingSourceStrings.quickActionsTip(l10n.language))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        ForEach([WindowLayoutAction.leftHalf, .rightHalf, .maximize], id: \.self) { action in
+                            Button {
+                                service.apply(action, allowOwnWindow: false)
+                            } label: {
+                                Label(title(for: action), systemImage: symbol(for: action))
+                            }
+                            .disabled(!permissions.accessibility)
+                            .help(action.savedShortcut?.displayString ?? title(for: action))
+                        }
+                    }
+                    if let message = resultMessage {
+                        Text(message)
+                            .font(.caption)
+                            .foregroundStyle(resultColor)
+                    }
                 }
             }
 
@@ -79,10 +105,7 @@ struct WindowLayoutSettings: View {
 
             if AppFeature.windowLayout.isAvailable {
                 Section(text.gestureSection) {
-                    Toggle(text.edgeSnapEnable, isOn: $edgeSnapEnabled)
-                        .onChange(of: edgeSnapEnabled) { _, _ in
-                            WindowLayoutService.shared.syncWithPreferences()
-                        }
+                    WindowTilingSourcePicker()
                     Text(text.edgeSnapCaption)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -101,20 +124,6 @@ struct WindowLayoutSettings: View {
                     Text(WindowEdgeSnapRestoreStrings.localized(l10n.language).caption)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    if systemTilingEnabled {
-                        Label(text.edgeSnapSystemConflict, systemImage: "exclamationmark.triangle.fill")
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                        if edgeSnapEnabled {
-                            Text(text.edgeSnapWaitingForSystem)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Button(text.edgeSnapOpenSystemSettings) {
-                            NSWorkspace.shared.open(WindowEdgeSnapSupport.desktopAndDockSettingsURL)
-                        }
-                        .controlSize(.small)
-                    }
                     Toggle(text.gestureEnable, isOn: $gestureEnabled)
                         .onChange(of: gestureEnabled) { _, _ in
                             WindowLayoutService.shared.syncWithPreferences()
@@ -250,11 +259,6 @@ struct WindowLayoutSettings: View {
             }
         }
         .formStyle(.grouped)
-        .onAppear { refreshSystemTilingState() }
-        .onReceive(NotificationCenter.default.publisher(
-            for: NSApplication.didBecomeActiveNotification)) { _ in
-            refreshSystemTilingState()
-        }
     }
 
     private var windowMaximizerSection: some View {
@@ -338,11 +342,6 @@ struct WindowLayoutSettings: View {
                 .foregroundStyle(.secondary)
                 .frame(width: 44, alignment: .trailing)
         }
-    }
-
-    private func refreshSystemTilingState() {
-        systemTilingEnabled = WindowEdgeSnapSupport.isSystemTilingEnabled
-        WindowLayoutService.shared.syncWithPreferences()
     }
 
     private static let halfActions: [WindowLayoutAction] = [
@@ -469,7 +468,7 @@ private struct WindowLayoutActionRow: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Button {
-                    WindowLayoutService.shared.apply(action)
+                    WindowLayoutService.shared.apply(action, allowOwnWindow: false)
                 } label: {
                     Label(title, systemImage: symbol)
                 }
@@ -582,6 +581,50 @@ private struct WindowLayoutActionRow: View {
             errorText = nil
             if clearTakeOver { SystemShortcutTakeover.setTakeOver(action.shortcutKey, false) }
         }
+        WindowLayoutService.shared.syncWithPreferences()
+    }
+}
+
+
+struct WindowTilingSourcePicker: View {
+    @ObservedObject private var l10n = L10n.shared
+    @AppStorage(DefaultsKey.windowEdgeSnapEnabled) private var edgeSnapEnabled = false
+    @State private var nativeTiling = WindowEdgeSnapSupport.isSystemTilingEnabled
+    @State private var writeFailed = false
+
+    private var strings: WindowTilingSourceStrings { .localized(l10n.language) }
+    private var layout: WindowLayoutFeatureStrings { FeatureStrings.windowLayout(l10n.language) }
+
+    private var selection: Binding<WindowEdgeSnapSupport.TilingSource> {
+        Binding {
+            nativeTiling ? .macOS : edgeSnapEnabled ? .macUtils : .off
+        } set: { source in
+            writeFailed = !WindowEdgeSnapSupport.chooseTilingSource(source)
+            refresh()
+        }
+    }
+
+    var body: some View {
+        Picker(strings.title, selection: selection) {
+            Text("MacUtils Suite").tag(WindowEdgeSnapSupport.TilingSource.macUtils)
+            if WindowEdgeSnapSupport.allowsSystemTiling {
+                Text("macOS").tag(WindowEdgeSnapSupport.TilingSource.macOS)
+            }
+            Text(strings.off).tag(WindowEdgeSnapSupport.TilingSource.off)
+        }
+        .pickerStyle(.menu)
+        .onAppear(perform: refresh)
+        .onReceive(NotificationCenter.default.publisher(
+            for: NSApplication.didBecomeActiveNotification)) { _ in refresh() }
+        if writeFailed {
+            Button(layout.edgeSnapOpenSystemSettings) {
+                NSWorkspace.shared.open(WindowEdgeSnapSupport.desktopAndDockSettingsURL)
+            }
+        }
+    }
+
+    private func refresh() {
+        nativeTiling = WindowEdgeSnapSupport.isSystemTilingEnabled
         WindowLayoutService.shared.syncWithPreferences()
     }
 }

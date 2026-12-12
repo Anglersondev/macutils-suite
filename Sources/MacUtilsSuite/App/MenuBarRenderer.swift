@@ -132,6 +132,27 @@ enum MenuBarMetric: String, CaseIterable, Identifiable {
     }
 }
 
+struct MenuBarMetricPair: Equatable {
+    var top: MenuBarMetric
+    var bottom: MenuBarMetric
+
+    var metrics: [MenuBarMetric] { [top, bottom] }
+    var id: String { "\(top.rawValue)+\(bottom.rawValue)" }
+
+    static func decode(_ stored: String) -> [Self] {
+        stored.split(separator: ";").compactMap { group in
+            let rows = group.split(separator: "+")
+            guard rows.count == 2, let top = MenuBarMetric(rawValue: String(rows[0])),
+                  let bottom = MenuBarMetric(rawValue: String(rows[1])), top != bottom else { return nil }
+            return Self(top: top, bottom: bottom)
+        }
+    }
+
+    static func encode(_ groups: [Self]) -> String {
+        groups.map(\.id).joined(separator: ";")
+    }
+}
+
 enum MenuBarPreset: String, CaseIterable {
     case readable, dense
 
@@ -203,6 +224,7 @@ enum MenuBarSegment {
     case usageBarBlock(label: String, fraction: Double?, style: MenuBarBlockStyle, pressure: MemoryPressure?)
     case networkBlock(down: String, up: String, style: MenuBarBlockStyle)
     case diskActivityBlock(read: String, write: String, style: MenuBarBlockStyle)
+    case stackedMetricBlock(top: String, bottom: String, width: CGFloat, style: MenuBarBlockStyle)
     case batteryBlock(percent: Int, isCharging: Bool, externalConnected: Bool,
                       warning: BatteryWarning = .none, style: MenuBarBlockStyle)
     case dot(MemoryPressure)
@@ -339,20 +361,89 @@ enum MenuBarRenderer {
         return columns > 0 ? columns + statusTextGapColumns : 0
     }
 
+    static func stackMetric(top: Bool, saved: String, metrics: [MenuBarMetric]) -> MenuBarMetric {
+        if let selected = MenuBarMetric(rawValue: saved) { return selected }
+        let temperature: MenuBarMetric = top ? .cpuTemperature : .gpuTemperature
+        if metrics.contains(temperature) { return temperature }
+        return top ? .cpu : .gpu
+    }
+
+    static func stackedMetricPairs(in metrics: [MenuBarMetric]) -> [MenuBarMetricPair] {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: DefaultsKey.menuBarStackProcessors) else { return [] }
+
+        let top = stackMetric(top: true, saved: defaults.string(forKey: DefaultsKey.menuBarStackTop) ?? "",
+                              metrics: metrics)
+        let bottom = stackMetric(top: false, saved: defaults.string(forKey: DefaultsKey.menuBarStackBottom) ?? "",
+                                 metrics: metrics)
+        let primary = MenuBarMetricPair(top: top, bottom: bottom)
+        let others = MenuBarMetricPair.decode(defaults.string(forKey: DefaultsKey.menuBarExtraStacks) ?? "")
+        var available = Set(metrics)
+        return ([primary] + others).filter { group in
+            guard group.top != group.bottom, available.contains(group.top),
+                  available.contains(group.bottom) else { return false }
+            available.subtract(group.metrics)
+            return true
+        }
+    }
+
+    private static func compactStackLine(for metric: MenuBarMetric, snapshot: SystemSnapshot,
+                                         style: MenuBarBlockStyle) -> (text: String, minimum: String)? {
+        let segments = blockSegments(for: snapshot, metrics: [metric], style: style,
+                                     appearance: .values, allowMetricStack: false)
+        guard let segment = segments.first else { return nil }
+        switch segment {
+        case let .metricBlock(label, value, minimum, _, pressure, _):
+            if !value.isEmpty { return ("\(label) \(value)", "\(label) \(minimum)") }
+            if pressure != nil { return ("\(label) ●", "\(label) ●") }
+            return nil
+        case let .batteryBlock(percent, charging, external, _, _):
+            let prefix = charging ? "⚡" : external ? "⌁" : ""
+            return ("BAT \(prefix)\(percent)%", "BAT ⚡100%")
+        case let .networkBlock(down, up, _):
+            let uploadFirst = UserDefaults.standard.bool(forKey: DefaultsKey.menuBarNetworkUploadFirst)
+            let text = uploadFirst ? "↑\(up) ↓\(down)" : "↓\(down) ↑\(up)"
+            return (text, "↓8888M ↑8888M")
+        case let .diskActivityBlock(read, write, _):
+            return ("R\(read) W\(write)", "R8888M W8888M")
+        default:
+            return nil
+        }
+    }
+
+    private static func stackedBlock(for snapshot: SystemSnapshot, metrics: [MenuBarMetric],
+                                     style: MenuBarBlockStyle) -> MenuBarSegment? {
+        guard metrics.count == 2,
+              let top = compactStackLine(for: metrics[0], snapshot: snapshot, style: style),
+              let bottom = compactStackLine(for: metrics[1], snapshot: snapshot, style: style) else { return nil }
+        let width = rateBlockWidth(candidates: [top.text, bottom.text, top.minimum, bottom.minimum], style: style)
+        return .stackedMetricBlock(top: top.text, bottom: bottom.text, width: width, style: style)
+    }
+
     private static func blockSegments(for snapshot: SystemSnapshot,
                                       metrics: [MenuBarMetric],
-                                      style: MenuBarBlockStyle) -> [MenuBarSegment] {
+                                      style: MenuBarBlockStyle,
+                                      appearance: MenuBarMetricAppearance = .current,
+                                      allowMetricStack: Bool = true) -> [MenuBarSegment] {
         var groups: [[MenuBarSegment]] = []
-        let appearance = MenuBarMetricAppearance.current
         let usesBars = appearance == .bars
         let combineTemperatures = appearance.allowsCombinedTemperatures
             && UserDefaults.standard.bool(forKey: DefaultsKey.menuBarCombineTemperatures)
-        let enabled = Set(metrics)
         var renderedCPU = false
         var renderedGPU = false
         var renderedBattery = false
+        let stacks = allowMetricStack ? stackedMetricPairs(in: metrics) : []
+        let visibleStacks = stacks.compactMap { pair -> (MenuBarMetricPair, MenuBarSegment)? in
+            stackedBlock(for: snapshot, metrics: pair.metrics, style: style).map { (pair, $0) }
+        }
+        let enabled = Set(metrics).subtracting(visibleStacks.flatMap { $0.0.metrics })
+        var emittedStacks = Set<MenuBarMetric>()
 
         for metric in metrics {
+            if let (pair, segment) = visibleStacks.first(where: { $0.0.metrics.contains(metric) }) {
+                if emittedStacks.insert(pair.top).inserted { groups.append([segment]) }
+                continue
+            }
             switch metric {
             case .cpu, .cpuTemperature:
                 if combineTemperatures {
@@ -720,8 +811,12 @@ enum MenuBarRenderer {
                            allowStacked: Bool = true,
                            linePrefix: String = "") -> NSAttributedString {
         let result = NSMutableAttributedString()
-        let stacked = usesStackedLayout(for: snapshot, metrics: metrics, allowStacked: allowStacked)
-        for segment in segments(for: snapshot, metrics: metrics, allowStacked: allowStacked) {
+        let content = segments(for: snapshot, metrics: metrics, allowStacked: allowStacked)
+        let stacked = content.contains {
+            if case .text("\n") = $0 { return true }
+            return false
+        }
+        for segment in content {
             switch segment {
             case let .text(string):
                 let rendered = string == "\n" && !linePrefix.isEmpty ? "\n" + linePrefix : string
@@ -746,6 +841,12 @@ enum MenuBarRenderer {
                 result.append(networkBlockAttachment(down: down, up: up, style: style))
             case let .diskActivityBlock(read, write, style):
                 result.append(diskActivityBlockAttachment(read: read, write: write, style: style))
+            case let .stackedMetricBlock(top, bottom, width, style):
+                let cacheKey = "stack|\(top)|\(bottom)|\(width)|\(style)" as NSString
+                let image = blockImageCache.object(forKey: cacheKey)
+                    ?? stackedRatesImage(lines: [top, bottom], reservedLines: [top],
+                                         cacheKey: cacheKey, style: style, width: width)
+                result.append(stackedRatesAttachment(image, style: style))
             case let .batteryBlock(percent, isCharging, externalConnected, warning, style):
                 result.append(batteryBlockAttachment(percent: percent,
                                                      isCharging: isCharging,
@@ -831,20 +932,17 @@ enum MenuBarRenderer {
     }
 
     private static func networkBlockAttachment(down: String, up: String, style: MenuBarBlockStyle) -> NSAttributedString {
-        let image = networkBlockImage(down: down, up: up, style: style)
-        let attachment = NSTextAttachment()
-        attachment.image = image
-        attachment.bounds = NSRect(x: 0,
-                                   y: (style == .readable ? -6.1 : -5.5) + legacyBlockAttachmentNudge,
-                                   width: image.size.width,
-                                   height: image.size.height)
-        return NSAttributedString(attachment: attachment)
+        stackedRatesAttachment(networkBlockImage(down: down, up: up, style: style), style: style)
     }
 
     private static func diskActivityBlockAttachment(read: String,
                                                     write: String,
                                                     style: MenuBarBlockStyle) -> NSAttributedString {
-        let image = diskActivityBlockImage(read: read, write: write, style: style)
+        stackedRatesAttachment(diskActivityBlockImage(read: read, write: write, style: style), style: style)
+    }
+
+    private static func stackedRatesAttachment(_ image: NSImage,
+                                               style: MenuBarBlockStyle) -> NSAttributedString {
         let attachment = NSTextAttachment()
         attachment.image = image
         attachment.bounds = NSRect(x: 0,
@@ -1052,12 +1150,13 @@ enum MenuBarRenderer {
     private static func stackedRatesImage(lines: [String],
                                           reservedLines: [String],
                                           cacheKey: NSString,
-                                          style: MenuBarBlockStyle) -> NSImage {
+                                          style: MenuBarBlockStyle,
+                                          width: CGFloat? = nil) -> NSImage {
         let font = NSFont.monospacedSystemFont(ofSize: networkBlockFontSize(style: style),
                                                weight: .semibold)
         let lineHeight = networkBlockLineHeight(style: style)
         let height: CGFloat = style == .readable ? 22 : 20
-        let imageSize = NSSize(width: rateBlockWidth(style: style), height: height)
+        let imageSize = NSSize(width: width ?? rateBlockWidth(style: style), height: height)
         let image = NSImage(size: imageSize, flipped: false) { rect in
             NSColor.clear.setFill()
             rect.fill()

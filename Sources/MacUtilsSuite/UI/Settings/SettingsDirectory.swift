@@ -82,7 +82,7 @@ struct SettingsDirectoryItem: Identifiable {
 enum SettingsDirectory {
     /// Shared pages whose tools cover the page without a separate overview row.
     private static let toolOnlyPages: Set<SettingsPage> = [
-        .energy, .mouse, .switcher, .dock, .clipboard, .cutPaste, .quickTools, .screenshot,
+        .energy, .switcher, .dock, .clipboard, .cutPaste, .quickTools, .screenshot,
     ]
 
     /// Keep the directory's destinations, but show the most useful groups
@@ -422,12 +422,14 @@ enum SettingsDirectory {
                                         (.fanControl, [FeatureStrings.fanControl(language).menuBarTitle]),
                                        ], terms: [
                                         .init([s.monitorCombineTemperatures], when: !state.bars),
+                                        .init([barStyle.stackProcessors]),
                                         .init([barStyle.customize, barStyle.normalColor, barStyle.mediumColor, barStyle.highColor,
                                                barStyle.mediumFrom, barStyle.highFrom], when: state.bars),
                                        ]),
             ]),
             (categories.windowsControls, [
                 SettingsDirectoryItem(page: .mouse, title: s.tabMouse, icon: "computermouse",
+                                       keywords: [s.mouseTrackingSpeed],
                                        featureKeywords: [
                                         // The scrolling card shows while either of its features is on.
                                         (.scrollInverter, [s.invertMouseScroll, s.invertVerticalScroll,
@@ -505,6 +507,7 @@ enum SettingsDirectory {
                                       featureKeywords: [
                                         (.windowLayout, [s.dockClickCycleWindows,
                                                          FeatureStrings.windowLayout(language).edgeSnapEnable,
+                                                         WindowTilingSourceStrings.localized(language).title,
                                                          WindowEdgeSnapRestoreStrings.localized(language).title,
                                                          FeatureStrings.windowLayout(language).gestureEnable,
                                                          FeatureStrings.windowLayout(language).gestureResize,
@@ -655,6 +658,7 @@ enum SettingsDirectory {
                                       icon: "keyboard.badge.ellipsis",
                                       keywords: [KeyRemapStrings.localized(language).enableLabel,
                                                  KeyRemapStrings.localized(language).addButton,
+                                                 KeyRemapStrings.localized(language).visualKeyboard,
                                                  KeyRemapStrings.localized(language).openKeyboardSettings]),
                 SettingsDirectoryItem(page: .textSnippets,
                                       title: FeatureStrings.snippets(language).pageTitle,

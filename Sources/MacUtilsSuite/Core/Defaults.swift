@@ -36,6 +36,7 @@ enum DefaultsKey {
     static let displayResolutionShowAll = "displayResolutionShowAll"
     static let systemCapturesHideThumbnail = "systemCapturesHideThumbnail"
     static let systemCapturesDismissAfter = "systemCapturesDismissAfter"
+    static let systemCapturesTemporaryImages = "systemCapturesTemporaryImages"
     /// What the floating thumbnail held before the first change (machine state).
     static let systemCapturesThumbnailOriginal = "systemCapturesThumbnailOriginal"
     static let brightnessUpdatePromptState = "brightnessUpdatePromptState"
@@ -468,6 +469,10 @@ enum DefaultsKey {
     static let menuBarHideIconWithMetrics = "menuBarHideIconWithMetrics" // glyph hides while metrics render in the main item
     static let menuBarIconSymbol = "menuBarIconSymbol" // system symbol name drawn instead of the glyph; empty keeps the glyph
     static let menuBarMetricOrder = "menuBarMetricOrder" // comma-separated MenuBarMetric raw values
+    static let menuBarStackProcessors = "menuBarStackProcessors"
+    static let menuBarStackTop = "menuBarStackTop"
+    static let menuBarStackBottom = "menuBarStackBottom"
+    static let menuBarExtraStacks = "menuBarExtraStacks"
     static let menuBarCombineTemperatures = "menuBarCombineTemperatures" // usage/charge + temperature in one block when possible
     static let menuBarSeparateMetrics = "menuBarSeparateMetrics" // one status item per active metric
     static let menuBarNetworkUploadFirst = "menuBarNetworkUploadFirst" // network menu bar block shows upload above download
@@ -842,6 +847,7 @@ enum DefaultsKey {
     static let windowDirectionalShortcut = "windowDirectionalShortcut"
     static let pointerDisplayEnabled = "pointerDisplayEnabled"
     static let pointerDisplayShortcut = "pointerDisplayShortcut"
+    static let windowEdgeSnapNativePreferences = "windowEdgeSnapNativePreferences"
     static let windowEdgeSnapEnabled = "windowEdgeSnapEnabled"
     static let windowEdgeSnapDisabledZones = "windowEdgeSnapDisabledZones" // comma-separated visual zone ids
     static let windowEdgeSnapZoneActions = "windowEdgeSnapZoneActions" // zone=action entries, + between split areas
@@ -1316,6 +1322,7 @@ enum Defaults {
         DefaultsKey.displayResolutionShowAll: false,
         DefaultsKey.systemCapturesHideThumbnail: true,
         DefaultsKey.systemCapturesDismissAfter: 8,
+        DefaultsKey.systemCapturesTemporaryImages: true,
         DefaultsKey.notchLiquidGlassEnabled: false,
         DefaultsKey.clamshellPreferred: false,
         DefaultsKey.dimScreenOnLidClose: false,
@@ -1807,6 +1814,7 @@ enum Defaults {
         DefaultsKey.windowLayoutMarginPercent: 5.0,
         DefaultsKey.windowLayoutSideRepeatCyclesThirds: false,
         DefaultsKey.menuBarMetricOrder: defaultMenuBarMetricOrder.joined(separator: ","),
+        DefaultsKey.menuBarStackProcessors: false,
         DefaultsKey.menuBarCombineTemperatures: true,
         DefaultsKey.menuBarSeparateMetrics: false,
         DefaultsKey.menuBarNetworkUploadFirst: false,

@@ -16,7 +16,6 @@ struct PanelWindowLayoutView: View {
     @AppStorage(DefaultsKey.windowGestureModifiers) private var gestureModifiers = WindowGestureSupport.defaultModifierStorageValue
     @AppStorage(DefaultsKey.windowLayoutHiddenActions) private var hiddenActionsRaw = ""
     @State private var editingActions = false
-    @State private var systemTilingEnabled = WindowEdgeSnapSupport.isSystemTilingEnabled
 
     var onClose: () -> Void
 
@@ -61,11 +60,6 @@ struct PanelWindowLayoutView: View {
         }
         .onAppear {
             PanelInteractionState.shared.viewKeepsPopoverOpen = true
-            refreshSystemTilingState()
-        }
-        .onReceive(NotificationCenter.default.publisher(
-            for: NSApplication.didBecomeActiveNotification)) { _ in
-            refreshSystemTilingState()
         }
         .onDisappear { PanelInteractionState.shared.viewKeepsPopoverOpen = false }
     }
@@ -113,13 +107,13 @@ struct PanelWindowLayoutView: View {
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Toggle(text.edgeSnapEnable, isOn: $edgeSnapEnabled)
-                .toggleStyle(.checkbox)
+            Button {
+                WindowOrganizerController.shared.open()
+            } label: {
+                Label(WindowOrganizerStrings.localized(l10n.language).title, systemImage: "rectangle.3.group")
+            }
+            WindowTilingSourcePicker()
                 .controlSize(.small)
-                .font(.system(size: 10.5, weight: .medium))
-                .onChange(of: edgeSnapEnabled) { _, _ in
-                    WindowLayoutService.shared.syncWithPreferences()
-                }
             Text(text.edgeSnapCaption)
                 .font(.system(size: 9.5))
                 .foregroundStyle(.tertiary)
@@ -134,23 +128,6 @@ struct PanelWindowLayoutView: View {
                         WindowLayoutService.shared.syncWithPreferences()
                     }
                     .transition(.opacity.combined(with: .move(edge: .top)))
-            }
-            if systemTilingEnabled {
-                Label(text.edgeSnapSystemConflict, systemImage: "exclamationmark.triangle.fill")
-                    .font(.system(size: 9.5))
-                    .foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
-                if edgeSnapEnabled {
-                    Text(text.edgeSnapWaitingForSystem)
-                        .font(.system(size: 9.5))
-                        .foregroundStyle(.tertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Button(text.edgeSnapOpenSystemSettings) {
-                    NSWorkspace.shared.open(WindowEdgeSnapSupport.desktopAndDockSettingsURL)
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.mini)
             }
             Divider()
             Text(text.caption)
@@ -209,10 +186,7 @@ struct PanelWindowLayoutView: View {
         .panelCard()
     }
 
-    private func refreshSystemTilingState() {
-        systemTilingEnabled = WindowEdgeSnapSupport.isSystemTilingEnabled
-        WindowLayoutService.shared.syncWithPreferences()
-    }
+
 
     @ViewBuilder
     private func actionGroup(title groupTitle: String, actions: [WindowLayoutAction]) -> some View {

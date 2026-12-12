@@ -8,6 +8,7 @@ struct SystemCaptureSettingsSection: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var service = SystemCaptureService.shared
     @AppStorage(DefaultsKey.systemCapturesHideThumbnail) private var hideThumbnail = true
+    @AppStorage(DefaultsKey.systemCapturesTemporaryImages) private var temporaryImages = true
     @AppStorage(DefaultsKey.systemCapturesDismissAfter) private var dismissAfter = 8
 
     private var strings: SystemCaptureStrings { SystemCaptureStrings.localized(l10n.language) }
@@ -28,6 +29,7 @@ struct SystemCaptureSettingsSection: View {
                         .disabled(service.folder == nil)
                 }
             }
+            Toggle(SystemCaptureStrings.temporaryImages(l10n.language), isOn: $temporaryImages)
             Toggle(strings.hideThumbnail, isOn: $hideThumbnail)
                 .onChange(of: hideThumbnail) { _, _ in service.syncWithPreferences() }
             Text(strings.hideThumbnailCaption)

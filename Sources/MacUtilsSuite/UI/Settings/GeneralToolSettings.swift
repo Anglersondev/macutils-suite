@@ -15,7 +15,7 @@ struct GeneralToolSettings: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: SettingsLayout.groupSpacing) {
                 switch anchor {
                 case .panelConfiguration:
                     SettingsCard(title: l10n.s.menuBarSection) {
@@ -61,9 +61,8 @@ struct GeneralToolSettings: View {
                     EmptyView()
                 }
             }
-            .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
-            .padding(22)
+            .padding(SettingsLayout.pageInset)
         }
     }
 }

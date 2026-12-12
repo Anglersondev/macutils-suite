@@ -1311,7 +1311,11 @@ final class KeepAwakeManager: ObservableObject {
             return
         }
 
-        guard Self.postMouseMove(to: target) else { return }
+        // Manual locking still wins, even when the session is configured to
+        // keep power assertions active while the screen is locked.
+        guard !KeepAwakeAutomationSupport.isScreenLocked(
+            sessionDictionary: CGSessionCopyCurrentDictionary() as? [String: Any]
+        ), Self.postMouseMove(to: target) else { return }
 
         pendingMouseReturn?.cancel()
         let returnMove = DispatchWorkItem { [weak self] in

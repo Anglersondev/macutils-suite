@@ -365,6 +365,39 @@ enum WindowLayoutSideRepeat {
 }
 
 enum WindowLayoutGeometry {
+    /// A partially visible window can have its center outside every display.
+    static func organizerDisplay(for window: CGRect, in displays: [CGRect]) -> Int? {
+        var best: Int?
+        var largest: CGFloat = 0
+        for (index, display) in displays.enumerated() {
+            let overlap = window.intersection(display)
+            guard !overlap.isEmpty else { continue }
+            let area = overlap.width * overlap.height
+            if area > largest {
+                largest = area
+                best = index
+            }
+        }
+        return best
+    }
+
+    static func organizerFrame(from original: CGRect, translation: CGSize, scale: CGFloat,
+                               area: CGRect, resizing: Bool) -> CGRect {
+        guard scale > 0 else { return original }
+        let delta = CGPoint(x: translation.width / scale, y: translation.height / scale)
+        if resizing {
+            var rect = WindowGestureSupport.resizedFrame(from: original, pointerStart: .zero,
+                                                        pointerNow: delta, edges: [.right, .bottom],
+                                                        minimumSize: CGSize(width: 120, height: 81))
+            rect.size.width = min(rect.width, max(120, area.maxX - original.minX))
+            rect.size.height = min(rect.height, max(81, area.maxY - original.minY))
+            return rect
+        }
+        let x = min(max(original.minX + delta.x, area.minX), max(area.minX, area.maxX - original.width))
+        let y = min(max(original.minY + delta.y, area.minY), max(area.minY, area.maxY - original.height))
+        return CGRect(origin: CGPoint(x: x, y: y), size: original.size)
+    }
+
     enum DisplayDirection {
         case left, right, up, down
     }

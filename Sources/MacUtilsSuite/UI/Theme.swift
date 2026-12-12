@@ -226,6 +226,15 @@ func appDelegate() -> AppDelegate? {
 
 /// The official mark (Resources/Brand/logo.png, trimmed at build time),
 /// tintable for light or dark surfaces.
+struct SuiteBrandBadge: View {
+    var body: some View {
+        BrandMark(width: 18, tint: .white)
+            .frame(width: 29, height: 29)
+            .background(.blue, in: RoundedRectangle(cornerRadius: 8))
+            .accessibilityHidden(true)
+    }
+}
+
 struct BrandMark: View {
     var width: CGFloat
     var tint: Color = .white

@@ -27,6 +27,10 @@ struct MenuBarMetricsPreview: View {
     @AppStorage(DefaultsKey.menuBarConnectedDevices) private var connectedDevices = false
     @AppStorage(DefaultsKey.menuBarMetricOrder) private var metricOrder = ""
     @AppStorage(DefaultsKey.menuBarCombineTemperatures) private var combineTemperatures = true
+    @AppStorage(DefaultsKey.menuBarStackProcessors) private var stackProcessors = false
+    @AppStorage(DefaultsKey.menuBarStackTop) private var stackTop = ""
+    @AppStorage(DefaultsKey.menuBarStackBottom) private var stackBottom = ""
+    @AppStorage(DefaultsKey.menuBarExtraStacks) private var extraStacks = ""
     @AppStorage(DefaultsKey.menuBarMetricAppearance) private var metricAppearance = "values"
     @AppStorage(DefaultsKey.menuBarUsageBarNormalColor) private var usageBarNormalColor = "#64D2FF"
     @AppStorage(DefaultsKey.menuBarUsageBarElevatedColor) private var usageBarElevatedColor = "#FFD60A"
@@ -46,6 +50,10 @@ struct MenuBarMetricsPreview: View {
     var body: some View {
         let _ = metricOrder
         let _ = combineTemperatures
+        let _ = stackProcessors
+        let _ = stackTop
+        let _ = stackBottom
+        let _ = extraStacks
         let _ = metricAppearance
         let _ = usageBarNormalColor
         let _ = usageBarElevatedColor
@@ -202,6 +210,15 @@ struct MenuBarMetricsPreview: View {
             .frame(width: MenuBarRenderer.rateBlockWidth(style: style),
                    height: style == .readable ? 22 : 20,
                    alignment: .center)
+        case let .stackedMetricBlock(top, bottom, width, style):
+            VStack(alignment: .trailing, spacing: -0.6) {
+                Text(top).lineLimit(1)
+                Text(bottom).lineLimit(1)
+            }
+            .font(.system(size: MenuBarRenderer.networkBlockFontSize(style: style),
+                          weight: .semibold, design: .monospaced))
+            .foregroundStyle(.white)
+            .frame(width: width, height: style == .readable ? 22 : 20)
         case let .batteryBlock(percent, isCharging, externalConnected, warning, style):
             HStack(spacing: style == .readable ? 5 : 4) {
                 Image(systemName: BatteryPowerSupport.menuBarSymbol(percent: percent,

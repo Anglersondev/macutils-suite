@@ -762,14 +762,16 @@ final class StatusItemController {
     /// How the enabled metrics split into separate items. Static so the
     /// Settings preview draws the same split the bar does.
     static func metricStatusGroups(for metrics: [MenuBarMetric], strings: Strings) -> [MetricStatusGroup] {
-        guard MenuBarMetricAppearance.current.allowsCombinedTemperatures,
-              UserDefaults.standard.bool(forKey: DefaultsKey.menuBarCombineTemperatures) else {
+        let stacks = MenuBarRenderer.stackedMetricPairs(in: metrics)
+        let combineTemperatures = MenuBarMetricAppearance.current.allowsCombinedTemperatures
+            && UserDefaults.standard.bool(forKey: DefaultsKey.menuBarCombineTemperatures)
+        guard combineTemperatures || !stacks.isEmpty else {
             return metrics.map {
                 MetricStatusGroup(id: $0.rawValue, metrics: [$0], focusMetric: $0, title: $0.title(strings))
             }
         }
 
-        let enabled = Set(metrics)
+        let enabled = Set(metrics).subtracting(stacks.flatMap(\.metrics))
         var emittedIDs = Set<String>()
         var groups: [MetricStatusGroup] = []
 
@@ -790,24 +792,32 @@ final class StatusItemController {
         }
 
         for metric in metrics {
-            switch metric {
-            case .cpu, .cpuTemperature:
+            if let pair = stacks.first(where: { $0.metrics.contains(metric) }) {
+                let id = "stack-\(pair.id)"
+                if emittedIDs.insert(id).inserted {
+                    let title = pair.metrics.map { $0.title(strings) }.joined(separator: " / ")
+                    groups.append(MetricStatusGroup(id: id, metrics: pair.metrics,
+                                                    focusMetric: pair.top, title: title))
+                }
+                continue
+            }
+            switch (combineTemperatures, metric) {
+            case (true, .cpu), (true, .cpuTemperature):
                 appendComponentGroup(id: "cpu",
                                      primary: .cpu,
                                      temperature: .cpuTemperature,
                                      primaryTitle: strings.monitorShowCPU)
-            case .gpu, .gpuTemperature:
+            case (true, .gpu), (true, .gpuTemperature):
                 appendComponentGroup(id: "gpu",
                                      primary: .gpu,
                                      temperature: .gpuTemperature,
                                      primaryTitle: strings.monitorShowGPU)
-            case .battery, .batteryTemperature:
+            case (true, .battery), (true, .batteryTemperature):
                 appendComponentGroup(id: "battery",
                                      primary: .battery,
                                      temperature: .batteryTemperature,
                                      primaryTitle: strings.batteryLabel)
-            case .memory, .network, .diskUsage, .diskActivity, .batteryTime, .peripheralBattery, .power,
-                 .fanSpeed, .connectedDevices:
+            default:
                 let id = metric.rawValue
                 guard emittedIDs.insert(id).inserted else { continue }
                 groups.append(MetricStatusGroup(id: id,

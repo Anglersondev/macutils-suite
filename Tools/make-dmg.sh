@@ -141,13 +141,17 @@ SIGNER="$(codesign -dvv "$APP" 2>&1 | sed -n 's/^Authority=//p')"
 SIGNER="${SIGNER%%$'\n'*}"
 if [[ -n "$SIGNER" ]]; then
     echo "▸ Signing the disk image as $SIGNER…"
-    # The local signing keychain is locked after every reboot.
-    security unlock-keychain -p anglerson-signing \
-        "$HOME/Library/Keychains/anglerson-signing.keychain-db" 2>/dev/null || true
+    keychain_args=()
+    if [[ "$SIGNER" == "MacUtils Suite Local Signing" ]]; then
+        keychain_args=(--keychain "$HOME/Library/Keychains/macutils-suite-local.keychain-db")
+    elif [[ "$SIGNER" == "Anglerson Local Signing" ]]; then
+        security unlock-keychain -p anglerson-signing \
+            "$HOME/Library/Keychains/anglerson-signing.keychain-db" 2>/dev/null || true
+    fi
     if [[ "$SIGNER" == "Developer ID Application"* ]]; then
         codesign --force --timestamp --sign "$SIGNER" "$OUT"
     else
-        codesign --force --sign "$SIGNER" "$OUT"
+        codesign --force "${keychain_args[@]}" --sign "$SIGNER" "$OUT"
     fi
     codesign --verify --strict "$OUT"
 else

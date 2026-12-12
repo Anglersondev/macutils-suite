@@ -631,11 +631,87 @@ enum WindowEdgeSnapSupport {
     private static let movementThreshold: CGFloat = 2
     private static let sizeTolerance: CGFloat = 2
 
+    enum TilingSource: Hashable {
+        case macUtils, macOS, off
+    }
+
+    private static let nativeDomain = "com.apple.WindowManager"
+    private static let nativeDragKeys = ["EnableTilingByEdgeDrag", "EnableTopTilingByEdgeDrag"]
+    private static let optionTilingKey = "EnableTilingOptionAccelerator"
+
+    static var allowsSystemTiling: Bool {
+        if #available(macOS 15.0, *) {
+            return !displaysSpan(spacesPreference("spans-displays"))
+        }
+        return false
+    }
+
+    /// Change the native preference only in response to the explicit picker.
+    /// A failed write leaves the previous choice available.
+    static func chooseTilingSource(_ source: TilingSource) -> Bool {
+        if #available(macOS 15.0, *),
+           let nativeDefaults = UserDefaults(suiteName: nativeDomain) {
+            guard source != .macOS || allowsSystemTiling else { return false }
+            let keys = nativeDragKeys + [optionTilingKey]
+            guard updateNativeTiling(enabled: source == .macOS, keys: keys,
+                                     nativeDefaults: nativeDefaults, appDefaults: .standard) else { return false }
+        } else if source == .macOS {
+            return false
+        }
+        UserDefaults.standard.set(source == .macUtils, forKey: DefaultsKey.windowEdgeSnapEnabled)
+        return true
+    }
+
+    @discardableResult
+    static func updateNativeTiling(enabled: Bool, keys: [String],
+                                   nativeDefaults: UserDefaults, appDefaults: UserDefaults) -> Bool {
+        let backupKey = DefaultsKey.windowEdgeSnapNativePreferences
+        let snapshot = keys.reduce(into: [String: String]()) { settings, key in
+            settings[key] = nativeDefaults.object(forKey: key) == nil
+                ? "default" : nativeDefaults.bool(forKey: key) ? "on" : "off"
+        }
+        let previous = appDefaults.dictionary(forKey: backupKey) as? [String: String]
+        let target = enabled
+            ? previous ?? Dictionary(uniqueKeysWithValues: keys.map { ($0, "on") })
+            : Dictionary(uniqueKeysWithValues: keys.map { ($0, "off") })
+
+        func apply(_ settings: [String: String]) {
+            for key in keys {
+                switch settings[key] {
+                case "on": nativeDefaults.set(true, forKey: key)
+                case "off": nativeDefaults.set(false, forKey: key)
+                default: nativeDefaults.removeObject(forKey: key)
+                }
+            }
+        }
+
+        apply(target)
+        guard nativeDefaults.synchronize(), keys.allSatisfy({ key in
+            switch target[key] {
+            case "on": return nativeDefaults.object(forKey: key) != nil && nativeDefaults.bool(forKey: key)
+            case "off": return nativeDefaults.object(forKey: key) != nil && !nativeDefaults.bool(forKey: key)
+            default: return nativeDefaults.object(forKey: key) == nil
+            }
+        }) else {
+            apply(snapshot)
+            nativeDefaults.synchronize()
+            return false
+        }
+        if enabled {
+            appDefaults.removeObject(forKey: backupKey)
+        } else if previous == nil, systemTilingEnabled(valueFor: { key in
+            snapshot[key].flatMap { $0 == "default" ? nil : $0 == "on" }
+        }) {
+            appDefaults.set(snapshot, forKey: backupKey)
+        }
+        return true
+    }
+
     static var isSystemTilingEnabled: Bool { systemTilingEnabledForDrag() }
 
     static func systemTilingEnabledForDrag(optionHeld: Bool = false) -> Bool {
         guard #available(macOS 15.0, *),
-              let defaults = UserDefaults(suiteName: "com.apple.WindowManager") else { return false }
+              let defaults = UserDefaults(suiteName: nativeDomain) else { return false }
         return systemTilingEnabled(
             valueFor: { key in
                 guard defaults.object(forKey: key) != nil else { return nil }
@@ -657,9 +733,9 @@ enum WindowEdgeSnapSupport {
                                     displaysSpan: Bool = false,
                                     optionHeld: Bool = false) -> Bool {
         if displaysSpan { return false }
-        let edgeDrag = valueFor("EnableTilingByEdgeDrag") ?? true
-        let topDrag = valueFor("EnableTopTilingByEdgeDrag") ?? true
-        return edgeDrag || topDrag || (optionHeld && (valueFor("EnableTilingOptionAccelerator") ?? true))
+        let edgeDrag = valueFor(nativeDragKeys[0]) ?? true
+        let topDrag = valueFor(nativeDragKeys[1]) ?? true
+        return edgeDrag || topDrag || (optionHeld && (valueFor(optionTilingKey) ?? true))
     }
 
     /// Separate Spaces off is the only configuration where displays span.

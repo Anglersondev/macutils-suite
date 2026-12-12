@@ -25,8 +25,7 @@ struct GeneralSettings: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Text(l10n.s.tabGeneral).font(.title2.bold())
+            VStack(alignment: .leading, spacing: SettingsLayout.groupSpacing) {
                 basicsCard
                 appearanceCard
                 if AppFeature.keepAwake.isAvailable {
@@ -34,9 +33,8 @@ struct GeneralSettings: View {
                 }
                 feedbackCard
             }
-            .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
-            .padding(22)
+            .padding(SettingsLayout.pageInset)
         }
         .onAppear { refreshLaunchAtLogin() }
         .onReceive(NotificationCenter.default.publisher(

@@ -45,6 +45,11 @@ if identity_can_sign; then
     exit 0
 fi
 
+if [[ -e "$KC" ]]; then
+    print -u2 "Existing signing keychain unavailable. Unlock it in Keychain Access and retry."
+    exit 1
+fi
+
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -64,7 +69,6 @@ openssl pkcs12 -export -inkey "$WORK/key.pem" -in "$WORK/cert.pem" \
     exit 1
 }
 
-security delete-keychain "$KC" 2>/dev/null || true
 security create-keychain -p "$KCPASS" "$KC"
 security set-keychain-settings "$KC"            # no auto-lock
 security unlock-keychain -p "$KCPASS" "$KC"

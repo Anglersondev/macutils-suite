@@ -2,36 +2,45 @@
 // Copyright (C) 2026 Anglerson
 
 import AppKit
-import AVFoundation
+import ImageIO
 import QuickLookThumbnailing
 import SwiftUI
 import UniformTypeIdentifiers
 import Vision
+import VisionKit
 
 /// The panel shown after a macOS screenshot or recording: a thumbnail that
 /// drags as the file, and the actions people reach for next. It never takes
 /// the keyboard unless clicked, and closes on its own unless the pointer is
 /// over it.
-final class SystemCaptureOverlayController {
+final class SystemCaptureOverlayController: NSObject, NSWindowDelegate {
     private let url: URL
+    private let temporary: SystemCaptureTemporaryFile?
     private let isVideo: Bool
+    private let onExpand: (SystemCaptureOverlayController) -> Void
     private let onClose: (SystemCaptureOverlayController) -> Void
     private let model = SystemCaptureOverlayModel()
     private var panel: SystemCaptureOverlayPanel?
+    private var expandedWindow: NSWindow?
+    private var savePanel: NSSavePanel?
     private var dismissWork: DispatchWorkItem?
     private var pointerInside = false
     private var closed = false
 
     private static let size = CGSize(width: 300, height: 232)
 
-    init(url: URL, onClose: @escaping (SystemCaptureOverlayController) -> Void) {
+    init(url: URL, temporary: SystemCaptureTemporaryFile?,
+         onExpand: @escaping (SystemCaptureOverlayController) -> Void,
+         onClose: @escaping (SystemCaptureOverlayController) -> Void) {
         self.url = url
+        self.temporary = temporary
         self.isVideo = UTType(filenameExtension: url.pathExtension)?.conforms(to: .movie) == true
+        self.onExpand = onExpand
         self.onClose = onClose
     }
 
     func show() {
-        let view = SystemCaptureOverlayView(url: url, isVideo: isVideo, model: model,
+        let view = SystemCaptureOverlayView(url: url, isVideo: isVideo, temporary: temporary, model: model,
                                             perform: { [weak self] action in self?.perform(action) },
                                             hover: { [weak self] inside in self?.hoverChanged(inside) })
         let panel = SystemCaptureOverlayPanel(contentRect: CGRect(origin: .zero, size: Self.size),
@@ -64,6 +73,12 @@ final class SystemCaptureOverlayController {
         dismissWork = nil
         panel?.orderOut(nil)
         panel = nil
+        if let window = expandedWindow {
+            expandedWindow = nil
+            window.delegate = nil
+            window.close()
+            WindowActivationPolicy.release()
+        }
         onClose(self)
     }
 
@@ -89,7 +104,7 @@ final class SystemCaptureOverlayController {
     private func scheduleDismiss() {
         dismissWork?.cancel()
         let seconds = UserDefaults.standard.integer(forKey: DefaultsKey.systemCapturesDismissAfter)
-        guard seconds > 0, !pointerInside else { return }
+        guard expandedWindow == nil, savePanel == nil, seconds > 0, !pointerInside, !model.working else { return }
         let work = DispatchWorkItem { [weak self] in self?.close() }
         dismissWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(seconds), execute: work)
@@ -99,65 +114,203 @@ final class SystemCaptureOverlayController {
 
     private func perform(_ action: SystemCaptureAction) {
         switch action {
+        case .expand:
+            expand()
         case .copy:
             copyToPasteboard()
-            model.flash(.copy)
         case .copyText:
             copyText()
+        case .save:
+            save()
         case .edit:
             edit()
-            close()
         case .pin:
             pin()
             close()
         case .airDrop:
-            NSSharingService(named: .sendViaAirDrop)?.perform(withItems: [url])
+            if temporary != nil, let image = NSImage(contentsOf: url) {
+                NSSharingService(named: .sendViaAirDrop)?.perform(withItems: [image])
+            } else if temporary == nil {
+                NSSharingService(named: .sendViaAirDrop)?.perform(withItems: [url])
+            }
         case .showInFinder:
             NSWorkspace.shared.activateFileViewerSelecting([url])
             close()
         case .delete:
-            NSWorkspace.shared.recycle([url]) { _, _ in }
+            if temporary == nil { NSWorkspace.shared.recycle([url]) { _, _ in } }
             close()
         case .close:
             close()
         }
     }
 
-    /// One pasteboard item: the picture itself for apps that paste images,
-    /// and the file for Finder and mail.
+    private func expand() {
+        guard !closed, !isVideo, expandedWindow == nil else { return }
+        let screen = panel?.screen ?? NSScreen.main
+        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 700)
+        let window = SystemCapturePreviewWindow(contentRect: visible.insetBy(dx: 26, dy: 26),
+                                                styleMask: [.titled, .closable, .resizable],
+                                                backing: .buffered, defer: false, screen: screen)
+        window.copySelection = { [weak self] in self?.copySelectedText() ?? false }
+        window.title = url.lastPathComponent
+        window.setFrame(visible.insetBy(dx: 26, dy: 26), display: false)
+        window.collectionBehavior = .fullScreenPrimary
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false
+        window.delegate = self
+        let host = NSHostingController(rootView: SystemCaptureExpandedView(
+            model: model, imageName: url.lastPathComponent,
+            perform: { [weak self] in self?.perform($0) }))
+        host.sizingOptions = []
+        window.contentViewController = host
+        expandedWindow = window
+        dismissWork?.cancel()
+        dismissWork = nil
+        panel?.orderOut(nil)
+        panel = nil
+        onExpand(self)
+        WindowActivationPolicy.retain()
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+
+        let pixels = Int(max(visible.width, visible.height) * (screen?.backingScaleFactor ?? 2))
+        model.loadExpandedImage(for: url, maximumPixelSize: pixels)
+        DispatchQueue.main.async { [weak self, weak window] in
+            guard let window, self?.expandedWindow === window else { return }
+            window.toggleFullScreen(nil)
+        }
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow, expandedWindow === window else { return }
+        expandedWindow = nil
+        WindowActivationPolicy.release()
+        close()
+    }
+
     private func copyToPasteboard() {
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        let item = NSPasteboardItem()
-        if !isVideo, let data = try? Data(contentsOf: url) {
-            let type = UTType(filenameExtension: url.pathExtension)
-            item.setData(data, forType: type == .png ? .png : NSPasteboard.PasteboardType(type?.identifier ?? "public.data"))
-            if type != .png, let tiff = NSImage(data: data)?.tiffRepresentation {
-                item.setData(tiff, forType: .tiff)
+        if isVideo {
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            if pasteboard.writeObjects([url as NSURL]) {
+                model.flash(.copy)
+            } else {
+                NSSound.beep()
+            }
+            return
+        }
+
+        // Browsers treat a file URL as an attachment even when the item also
+        // contains image data. Publish image representations only.
+        guard !model.working else { return }
+        let source = url
+        let changeCount = NSPasteboard.general.changeCount
+        setWorking(true)
+        // Copy owns the file through decoding even if the person closes the
+        // preview before the pasteboard representations are ready.
+        DispatchQueue.global(qos: .userInitiated).async {
+            let payload = ScreenshotImageImport(url: source)?.decode().map {
+                ScreenshotEditorController.clipboardPayload(
+                    from: ScreenshotRenderer.Export(image: $0.image, scale: $0.scale))
+            }
+            DispatchQueue.main.async {
+                if !self.closed { self.setWorking(false) }
+                guard NSPasteboard.general.changeCount == changeCount else { return }
+                if let payload, ScreenshotEditorController.copyClipboardPayload(payload) {
+                    if !self.closed { self.model.flash(.copy) }
+                } else {
+                    NSSound.beep()
+                }
             }
         }
-        item.setString(url.absoluteString, forType: .fileURL)
-        pasteboard.writeObjects([item])
+    }
+
+    @discardableResult
+    private func copySelectedText() -> Bool {
+        guard !model.selectedText.isEmpty else { return false }
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        guard pasteboard.setString(model.selectedText, forType: .string) else { return false }
+        model.flash(.copyText)
+        return true
     }
 
     private func copyText() {
+        guard !model.working, !copySelectedText() else { return }
         let url = self.url
-        model.working = true
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+        let changeCount = NSPasteboard.general.changeCount
+        setWorking(true)
+        DispatchQueue.global(qos: .userInitiated).async {
             let text = Self.recognizeText(at: url)
             DispatchQueue.main.async {
-                guard let self else { return }
-                self.model.working = false
+                if !self.closed { self.setWorking(false) }
+                guard NSPasteboard.general.changeCount == changeCount else { return }
                 if let text, !text.isEmpty {
                     let pasteboard = NSPasteboard.general
                     pasteboard.clearContents()
                     pasteboard.setString(text, forType: .string)
-                    self.model.flash(.copyText)
-                } else {
+                    if !self.closed { self.model.flash(.copyText) }
+                } else if self.expandedWindow != nil {
+                    self.model.noText = true
+                } else if !self.closed {
                     QuickToolHUD.show(icon: "text.viewfinder", message: L10n.shared.s.ocrNoText)
                 }
             }
         }
+    }
+
+    private func save() {
+        guard !closed, !isVideo, !model.working, savePanel == nil else { return }
+        dismissWork?.cancel()
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = url.lastPathComponent
+        if let type = UTType(filenameExtension: url.pathExtension) { panel.allowedContentTypes = [type] }
+        panel.directoryURL = (temporary?.originalURL ?? url).deletingLastPathComponent()
+        savePanel = panel
+        let standalone = expandedWindow == nil
+        let finished: (NSApplication.ModalResponse) -> Void = { response in
+            self.savePanel = nil
+            if standalone { WindowActivationPolicy.release() }
+            guard response == .OK, let destination = panel.url else {
+                if !self.closed { self.scheduleDismiss() }
+                return
+            }
+            if !self.closed { self.setWorking(true) }
+            DispatchQueue.global(qos: .userInitiated).async {
+                let saved: Bool
+                do {
+                    if destination.standardizedFileURL != self.url.standardizedFileURL {
+                        // Writing the encoded bytes leaves the native capture
+                        // marker behind. Save As cannot trigger another preview.
+                        let data = try Data(contentsOf: self.url, options: .mappedIfSafe)
+                        try data.write(to: destination, options: .atomic)
+                    }
+                    saved = true
+                } catch {
+                    saved = false
+                }
+                DispatchQueue.main.async {
+                    if !self.closed {
+                        self.setWorking(false)
+                        if saved { self.model.flash(.save) }
+                    }
+                    if !saved { NSApp.presentError(CocoaError(.fileWriteUnknown)) }
+                }
+            }
+        }
+        if let window = expandedWindow {
+            panel.beginSheetModal(for: window, completionHandler: finished)
+        } else {
+            WindowActivationPolicy.retain()
+            NSApp.activate(ignoringOtherApps: true)
+            panel.begin(completionHandler: finished)
+        }
+    }
+
+    private func setWorking(_ working: Bool) {
+        model.working = working
+        if working { model.noText = false }
+        scheduleDismiss()
     }
 
     private static func recognizeText(at url: URL) -> String? {
@@ -190,10 +343,13 @@ final class SystemCaptureOverlayController {
             } else {
                 Self.open(url, with: "com.apple.QuickTimePlayerX")
             }
+            close()
         } else if AppFeature.screenshot.isAvailable {
-            ScreenshotService.shared.editImage(at: url)
-        } else {
+            ScreenshotService.shared.editImage(at: url, temporary: temporary)
+            close()
+        } else if temporary == nil {
             Self.open(url, with: "com.apple.Preview")
+            close()
         }
     }
 
@@ -212,11 +368,15 @@ final class SystemCaptureOverlayController {
 }
 
 enum SystemCaptureAction: Hashable {
-    case copy, copyText, edit, pin, airDrop, showInFinder, delete, close
+    case expand, copy, copyText, save, edit, pin, airDrop, showInFinder, delete, close
 }
 
 final class SystemCaptureOverlayModel: ObservableObject {
     @Published var thumbnail: NSImage?
+    @Published var expandedImage: NSImage?
+    var selectedText = ""
+    @Published var imageLoadFailed = false
+    @Published var noText = false
     @Published var working = false
     /// The action that just finished, shown as a check for a moment.
     @Published var done: SystemCaptureAction?
@@ -227,6 +387,27 @@ final class SystemCaptureOverlayModel: ObservableObject {
         QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { [weak self] representation, _ in
             guard let image = representation?.nsImage else { return }
             DispatchQueue.main.async { self?.thumbnail = image }
+        }
+    }
+
+    func loadExpandedImage(for url: URL, maximumPixelSize: Int) {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let options = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: max(1, maximumPixelSize),
+            ] as CFDictionary
+            let image = CGImageSourceCreateWithURL(url as CFURL, nil).flatMap {
+                CGImageSourceCreateThumbnailAtIndex($0, CGImageSourceGetPrimaryImageIndex($0), options)
+            }
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if let image {
+                    self.expandedImage = NSImage(cgImage: image, size: .zero)
+                } else {
+                    self.imageLoadFailed = true
+                }
+            }
         }
     }
 
@@ -245,6 +426,7 @@ private final class SystemCaptureOverlayPanel: OverlayPanel {
 private struct SystemCaptureOverlayView: View {
     let url: URL
     let isVideo: Bool
+    let temporary: SystemCaptureTemporaryFile?
     @ObservedObject var model: SystemCaptureOverlayModel
     let perform: (SystemCaptureAction) -> Void
     let hover: (Bool) -> Void
@@ -255,7 +437,17 @@ private struct SystemCaptureOverlayView: View {
     var body: some View {
         VStack(spacing: 10) {
             ZStack(alignment: .topTrailing) {
-                thumbnail
+                if isVideo {
+                    thumbnail
+                        .onDrag { dragProvider() }
+                        .help(strings.dragHint)
+                } else {
+                    Button { perform(.expand) } label: { thumbnail }
+                        .buttonStyle(.plain)
+                        .help(SystemCaptureStrings.preview(l10n.language))
+                        .accessibilityLabel(SystemCaptureStrings.preview(l10n.language))
+                        .onDrag { dragProvider() }
+                }
                 Button { perform(.close) } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 9, weight: .bold))
@@ -272,14 +464,20 @@ private struct SystemCaptureOverlayView: View {
                 if !isVideo {
                     action(.copyText, symbol: "text.viewfinder", title: strings.copyText)
                 }
-                action(.edit, symbol: isVideo ? "scissors" : "pencil.tip.crop.circle",
-                       title: isVideo ? strings.editVideo : strings.edit)
+                if temporary == nil || AppFeature.screenshot.isAvailable {
+                    action(.edit, symbol: isVideo ? "scissors" : "pencil.tip.crop.circle",
+                           title: isVideo ? strings.editVideo : strings.edit)
+                }
                 if !isVideo {
                     action(.pin, symbol: "pin", title: strings.pin)
                 }
                 action(.airDrop, symbol: "dot.radiowaves.left.and.right", title: strings.airDrop)
-                action(.showInFinder, symbol: "folder", title: strings.showInFinder)
-                action(.delete, symbol: "trash", title: strings.delete)
+                if temporary == nil { action(.showInFinder, symbol: "folder", title: strings.showInFinder) }
+                if temporary != nil {
+                    action(.save, symbol: "square.and.arrow.down", title: FeatureStrings.screenshot(l10n.language).saveButton)
+                } else {
+                    action(.delete, symbol: "trash", title: strings.delete)
+                }
             }
         }
         .padding(10)
@@ -287,6 +485,20 @@ private struct SystemCaptureOverlayView: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.white.opacity(0.08)))
         .onHover(perform: hover)
+    }
+
+    private func dragProvider() -> NSItemProvider {
+        guard let temporary, let type = UTType(filenameExtension: url.pathExtension) else {
+            return NSItemProvider(contentsOf: url) ?? NSItemProvider()
+        }
+        let provider = NSItemProvider()
+        provider.suggestedName = url.deletingPathExtension().lastPathComponent
+        provider.registerDataRepresentation(forTypeIdentifier: type.identifier, visibility: .all) { completion in
+            do { completion(try Data(contentsOf: temporary.url), nil) }
+            catch { completion(nil, error) }
+            return nil
+        }
+        return provider
     }
 
     private var thumbnail: some View {
@@ -311,9 +523,6 @@ private struct SystemCaptureOverlayView: View {
                     .accessibilityHidden(true)
             }
         }
-        .onDrag { NSItemProvider(contentsOf: url) ?? NSItemProvider() }
-        .help(strings.dragHint)
-        .accessibilityLabel(url.lastPathComponent)
     }
 
     private func action(_ kind: SystemCaptureAction, symbol: String, title: String) -> some View {
@@ -332,8 +541,171 @@ private struct SystemCaptureOverlayView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .help(model.done == kind ? strings.copied : title)
+        .help(model.done == kind && (kind == .copy || kind == .copyText) ? strings.copied : title)
         .accessibilityLabel(title)
         .disabled(kind == .copyText && model.working)
+    }
+}
+
+
+private struct SystemCaptureExpandedView: View {
+    @ObservedObject var model: SystemCaptureOverlayModel
+    let imageName: String
+    let perform: (SystemCaptureAction) -> Void
+    @ObservedObject private var l10n = L10n.shared
+
+    var body: some View {
+        let strings = SystemCaptureStrings.localized(l10n.language)
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Text(imageName)
+                    .font(.headline)
+                    .lineLimit(1)
+                Spacer()
+                if model.noText {
+                    Text(l10n.s.ocrNoText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Button {
+                    perform(.copy)
+                } label: {
+                    Label(model.done == .copy ? strings.copied : strings.copy,
+                          systemImage: model.done == .copy ? "checkmark" : "doc.on.doc")
+                }
+                .disabled(model.working)
+                Button {
+                    perform(.copyText)
+                } label: {
+                    Label(model.done == .copyText ? strings.copied : strings.copyText,
+                          systemImage: model.done == .copyText ? "checkmark" : "text.viewfinder")
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(model.working)
+                if model.working {
+                    ProgressView().controlSize(.small)
+                }
+                Button {
+                    perform(.save)
+                } label: {
+                    Label(FeatureStrings.screenshot(l10n.language).saveButton,
+                          systemImage: model.done == .save ? "checkmark" : "square.and.arrow.down")
+                }
+                .keyboardShortcut("s", modifiers: .command)
+                .disabled(model.working || model.expandedImage == nil)
+                Button(strings.close) { perform(.close) }
+                    .keyboardShortcut(.cancelAction)
+            }
+            .padding(14)
+            .background(Color(nsColor: .windowBackgroundColor))
+
+            ZStack {
+                Color(white: 0.07)
+                if let image = model.expandedImage {
+                    SystemCaptureLiveText(image: image) { model.selectedText = $0 }
+                        .padding(16)
+                        .accessibilityLabel(imageName)
+                } else if let thumbnail = model.thumbnail {
+                    Image(nsImage: thumbnail)
+                        .resizable()
+                        .scaledToFit()
+                        .padding(16)
+                        .accessibilityLabel(imageName)
+                } else if !model.imageLoadFailed {
+                    ProgressView()
+                        .environment(\.colorScheme, .dark)
+                } else {
+                    Image(systemName: "photo.badge.exclamationmark")
+                        .foregroundStyle(.white)
+                        .font(.largeTitle)
+                        .accessibilityLabel(imageName)
+                }
+            }
+        }
+    }
+}
+
+private final class SystemCapturePreviewWindow: NSWindow {
+    var copySelection: (() -> Bool)?
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        if modifiers == .command, event.charactersIgnoringModifiers?.lowercased() == "c",
+           copySelection?() == true {
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+}
+
+private struct SystemCaptureLiveText: NSViewRepresentable {
+    let image: NSImage
+    let selectionChanged: (String) -> Void
+
+    func makeNSView(context: Context) -> SystemCaptureLiveTextView {
+        let view = SystemCaptureLiveTextView(frame: .zero)
+        view.selectionChanged = selectionChanged
+        return view
+    }
+
+    func updateNSView(_ view: SystemCaptureLiveTextView, context: Context) {
+        view.show(image)
+    }
+
+    static func dismantleNSView(_ view: SystemCaptureLiveTextView, coordinator: ()) {
+        view.stopAnalysis()
+    }
+}
+
+private final class SystemCaptureLiveTextView: NSImageView, ImageAnalysisOverlayViewDelegate {
+    private let overlay = ImageAnalysisOverlayView(frame: .zero)
+    private var analysisTask: Task<Void, Never>?
+    var selectionChanged: ((String) -> Void)?
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        imageScaling = .scaleProportionallyUpOrDown
+        overlay.trackingImageView = self
+        overlay.preferredInteractionTypes = .textSelection
+        overlay.delegate = self
+        overlay.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(overlay)
+        NSLayoutConstraint.activate([
+            overlay.leadingAnchor.constraint(equalTo: leadingAnchor),
+            overlay.trailingAnchor.constraint(equalTo: trailingAnchor),
+            overlay.topAnchor.constraint(equalTo: topAnchor),
+            overlay.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override var intrinsicContentSize: NSSize {
+        NSSize(width: NSView.noIntrinsicMetric, height: NSView.noIntrinsicMetric)
+    }
+
+    func show(_ newImage: NSImage) {
+        guard image !== newImage else { return }
+        stopAnalysis()
+        image = newImage
+        overlay.analysis = nil
+        guard ImageAnalyzer.isSupported else { return }
+        analysisTask = Task { [weak self] in
+            let configuration = ImageAnalyzer.Configuration(.text)
+            let analysis = try? await ImageAnalyzer().analyze(newImage, orientation: .up,
+                                                              configuration: configuration)
+            guard !Task.isCancelled, let self else { return }
+            self.overlay.analysis = analysis
+            self.analysisTask = nil
+        }
+    }
+
+    func stopAnalysis() {
+        analysisTask?.cancel()
+        analysisTask = nil
+    }
+
+    func textSelectionDidChange(_ overlayView: ImageAnalysisOverlayView) {
+        selectionChanged?(overlayView.selectedText)
     }
 }

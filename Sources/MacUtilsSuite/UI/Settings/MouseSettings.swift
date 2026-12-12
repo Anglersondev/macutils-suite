@@ -3,6 +3,7 @@
 // Modifications Copyright (C) 2026 Anglerson
 
 import SwiftUI
+import IOKit.hidsystem
 
 /// The Mouse & Trackpad page: a legend of every mouse feature and whether it
 /// is on, each one a click away from its card, then one card per feature.
@@ -51,6 +52,9 @@ struct MouseSettings: View {
     @AppStorage(DefaultsKey.mouseClickDebounceWindowMs) private var mouseClickDebounceWindow =
         Defaults.defaultMouseClickDebounceWindowMs
     @State private var smoothScrollMoreOptionsExpanded = false
+    @State private var pointerSpeed: Double?
+    @State private var savedPointerSpeed: Double?
+    @State private var pointerSpeedFailed = false
 
     private var mouseClickDebounceText: MouseClickDebounceStrings {
         FeatureStrings.mouseClickDebounce(l10n.language)
@@ -60,13 +64,20 @@ struct MouseSettings: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: SettingsLayout.groupSpacing) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(l10n.s.tabMouse).font(.title2.bold())
                     Text(FeatureStrings.settingsPages(l10n.language).mouseDescription)
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+                pointerSpeedCard
+                if AppFeature.mouseAcceleration.isAvailable {
+                    accelerationCard
+                        .settingsSectionAnchor(.mouseAcceleration, cornerRadius: 16)
+                }
+                if AppFeature.mouseButtonShortcuts.isAvailable {
+                    MouseButtonShortcutsSection()
                 }
                 if !legendFeatures.isEmpty {
                     legendCard
@@ -95,16 +106,9 @@ struct MouseSettings: View {
                     scrollSpeedCard
                         .settingsSectionAnchor(.scrollSpeed, cornerRadius: 16)
                 }
-                if AppFeature.mouseAcceleration.isAvailable {
-                    accelerationCard
-                        .settingsSectionAnchor(.mouseAcceleration, cornerRadius: 16)
-                }
                 if AppFeature.mouseNavigation.isAvailable {
                     navigationCard
                         .settingsSectionAnchor(.mouseNavigation, cornerRadius: 16)
-                }
-                if AppFeature.mouseButtonShortcuts.isAvailable {
-                    MouseButtonShortcutsSection()
                 }
                 if AppFeature.mouseClickDebounce.isAvailable {
                     clickDebounceCard
@@ -120,14 +124,82 @@ struct MouseSettings: View {
                     }
                 }
             }
-            .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
-            .padding(22)
+            .padding(SettingsLayout.pageInset)
         }
         .toggleStyle(.switch)
         .onAppear {
             MiddleClickService.shared.refreshDragGestureConflict()
+            readPointerSpeed()
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            readPointerSpeed()
+        }
+        .onChange(of: mouseAccelerationDisabled) { _, _ in readPointerSpeed() }
+    }
+
+    private var pointerSpeedCard: some View {
+        SettingsCard(title: l10n.s.mouseTrackingSpeed) {
+            if let pointerSpeed, !mouseAccelerationDisabled {
+                Slider(value: Binding(get: { self.pointerSpeed ?? pointerSpeed },
+                                      set: { self.pointerSpeed = $0 }),
+                       in: 0...3, step: 0.0625) {
+                    Text(l10n.s.mouseTrackingSpeed)
+                } minimumValueLabel: {
+                    Image(systemName: "tortoise")
+                } maximumValueLabel: {
+                    Image(systemName: "hare")
+                }
+                Button(l10n.s.mouseTrackingApply) {
+                    setPointerSpeed(pointerSpeed)
+                }
+                .disabled(pointerSpeed == savedPointerSpeed)
+            }
+            if pointerSpeedFailed {
+                Text(l10n.s.mouseTrackingError)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Button(l10n.s.mouseTrackingSystemSettings) {
+                guard let url = URL(string: "x-apple.systempreferences:com.apple.Mouse-Settings.extension") else { return }
+                NSWorkspace.shared.open(url)
+            }
+        }
+    }
+
+    private func readPointerSpeed() {
+        let handle = NXOpenEventStatus()
+        guard handle != 0 else {
+            pointerSpeed = nil
+            savedPointerSpeed = nil
+            return
+        }
+        defer { NXCloseEventStatus(handle) }
+        var speed = 0.0
+        let readable = IOHIDGetMouseAcceleration(handle, &speed) == KERN_SUCCESS
+            && (0...3).contains(speed)
+        pointerSpeed = readable ? speed : nil
+        savedPointerSpeed = pointerSpeed
+    }
+
+    private func setPointerSpeed(_ speed: Double) {
+        let handle = NXOpenEventStatus()
+        guard handle != 0 else {
+            pointerSpeedFailed = true
+            return
+        }
+        defer { NXCloseEventStatus(handle) }
+        var applied = 0.0
+        guard IOHIDSetMouseAcceleration(handle, speed) == KERN_SUCCESS,
+              IOHIDGetMouseAcceleration(handle, &applied) == KERN_SUCCESS,
+              abs(applied - speed) < 0.001 else {
+            pointerSpeedFailed = true
+            return
+        }
+        FinderPreferences.write(applied, key: "com.apple.mouse.scaling",
+                                domain: FinderPreferences.globalDomain)
+        savedPointerSpeed = applied
+        pointerSpeedFailed = false
     }
 
     // MARK: - Overview

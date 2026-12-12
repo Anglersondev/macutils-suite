@@ -557,6 +557,12 @@ enum WindowEnumerator {
                     snapshot: snapshot).items
     }
 
+    static func listWindowsForOrganizer(snapshot: Snapshot) -> [SwitcherItem] {
+        listWindows(appRules: [:], groupByApp: false, preservingGroupedWindows: false,
+                    marksHiddenSpaces: false, snapshot: snapshot, windowsOnly: true,
+                    isCancelled: { Task.isCancelled }).items
+    }
+
     private static func listWindows(appRules: [String: SwitcherAppRule],
                                     groupByApp: Bool,
                                     preservingGroupedWindows: Bool,

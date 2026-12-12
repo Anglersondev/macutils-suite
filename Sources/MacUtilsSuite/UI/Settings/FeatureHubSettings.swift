@@ -77,11 +77,10 @@ struct FeatureHubSettings: View {
         // eagerly so scrolling cannot re-estimate distant cards and re-anchor
         // the viewport in the lazy layout loop reported in #2311 and #2642.
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: SettingsLayout.groupSpacing) {
                 // Keep the header's identity stable when the notice changes.
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(hub.pageTitle).font(.title2.bold())
                         Text(tab == .features ? hub.intro : hub.permissionsIntro)
                             .font(.callout)
                             .foregroundStyle(.secondary)
@@ -127,9 +126,8 @@ struct FeatureHubSettings: View {
                     }
                 }
             }
-            .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
-            .padding(22)
+            .padding(SettingsLayout.pageInset)
         }
         // Include the scroll view's document height in this transaction;
         // animating that height would constrain an immediate notice adjustment

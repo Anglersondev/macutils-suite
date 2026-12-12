@@ -2,11 +2,11 @@
 // Copyright (C) 2026 Anglerson
 
 import AppKit
+import Carbon.HIToolbox
 import SwiftUI
 
-/// Settings > Key remapping: one row per rule, each made by pressing the key
-/// to change and then the key or shortcut it should become. No codes, no
-/// lists to pick from.
+/// Rules share the same storage whether they are recorded on the hardware
+/// keyboard or picked on screen.
 struct KeyRemapSettings: View {
     /// A row on screen. It becomes a saved rule once both sides are set, so
     /// backing out of a half-made row leaves nothing behind.
@@ -22,14 +22,16 @@ struct KeyRemapSettings: View {
     @AppStorage(DefaultsKey.keyRemapEnabled) private var enabled = false
     @State private var rows: [Row] = KeyRemapSettings.savedRows()
     @State private var note: String?
+    @State private var visualSource: GlobalShortcut?
 
     private var text: KeyRemapStrings { .localized(l10n.language) }
 
     var body: some View {
         Form {
-            Section(text.pageTitle) {
+            Section {
                 Toggle(text.enableLabel, isOn: $enabled)
                     .onChange(of: enabled) { _, value in
+                        if !value { visualSource = nil }
                         KeyRemapService.shared.syncWithPreferences()
                         guard value, !permissions.accessibility else { return }
                         permissions.requestAccessibility()
@@ -44,6 +46,23 @@ struct KeyRemapSettings: View {
                         .foregroundStyle(.green)
                 }
             }
+
+            Section(text.visualKeyboard) {
+                HStack {
+                    Text(visualSource.map { "\($0.displayString)  →  \(text.newPlaceholder)" }
+                         ?? text.originalPlaceholder)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    if visualSource != nil {
+                        Button(l10n.s.mediaCancel) { visualSource = nil }
+                            .controlSize(.small)
+                    }
+                }
+                KeyRemapVisualKeyboard(source: visualSource,
+                                       mapped: Set(rows.compactMap { $0.target == nil ? nil : $0.source }),
+                                       pick: pickVisualKey)
+            }
+            .disabled(!enabled)
 
             Section {
                 if rows.isEmpty {
@@ -130,6 +149,22 @@ struct KeyRemapSettings: View {
 
     // MARK: - Editing
 
+    private func pickVisualKey(_ key: GlobalShortcut) {
+        guard let source = visualSource else {
+            visualSource = key
+            note = nil
+            return
+        }
+        guard key != source else { return }
+        visualSource = nil
+        if let existing = rows.first(where: { $0.source == source }) {
+            set(key, for: existing.id, isSource: false)
+        } else {
+            rows.append(Row(source: source, target: key))
+            persist()
+        }
+    }
+
     private func set(_ shortcut: GlobalShortcut, for id: UUID, isSource: Bool) {
         guard let index = rows.firstIndex(where: { $0.id == id }) else { return }
         note = nil
@@ -163,5 +198,84 @@ struct KeyRemapSettings: View {
     private static func savedRows() -> [Row] {
         let raw = UserDefaults.standard.dictionary(forKey: DefaultsKey.keyRemapRules) as? [String: String]
         return KeyRemapSupport.decode(raw).map { Row(source: $0.source, target: $0.target) }
+    }
+}
+
+
+private struct KeyRemapVisualKeyboard: View {
+    private struct Cap: Identifiable {
+        let shortcut: GlobalShortcut
+        let label: String
+        var id: Int64 { shortcut.keyCode }
+    }
+
+    let source: GlobalShortcut?
+    let mapped: Set<GlobalShortcut>
+    let pick: (GlobalShortcut) -> Void
+    @State private var rows = Self.localizedRows()
+
+    var body: some View {
+        VStack(spacing: 4) {
+            ForEach(rows.indices, id: \.self) { index in
+                HStack(spacing: 4) {
+                    ForEach(rows[index]) { key in
+                        let selected = source == key.shortcut
+                        let hasRule = mapped.contains(key.shortcut)
+                        Button { pick(key.shortcut) } label: {
+                            Text(key.label)
+                                .font(.caption.weight(.medium))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                                .frame(minWidth: key.id == Int64(kVK_Space) ? 80 : nil,
+                                       maxWidth: .infinity, minHeight: 30)
+                                .foregroundStyle(selected ? Color.white
+                                                 : hasRule ? Color.accentColor : Color.primary)
+                                .background(selected ? Color.accentColor
+                                            : hasRule ? Color.accentColor.opacity(0.13)
+                                            : Color(nsColor: .controlBackgroundColor),
+                                            in: RoundedRectangle(cornerRadius: 5))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 5)
+                                        .strokeBorder(.primary.opacity(0.13))
+                                }
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(selected)
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                    }
+                }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: GlobalShortcut.keyboardLayoutDidChange)) { _ in
+            rows = Self.localizedRows()
+        }
+    }
+
+    private static func localizedRows() -> [[Cap]] {
+        let codes = [
+            [kVK_Escape, kVK_F1, kVK_F2, kVK_F3, kVK_F4, kVK_F5, kVK_F6,
+             kVK_F7, kVK_F8, kVK_F9, kVK_F10, kVK_F11, kVK_F12],
+            [kVK_ANSI_Grave, kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5,
+             kVK_ANSI_6, kVK_ANSI_7, kVK_ANSI_8, kVK_ANSI_9, kVK_ANSI_0, kVK_ANSI_Minus,
+             kVK_ANSI_Equal, kVK_Delete],
+            [kVK_Tab, kVK_ANSI_Q, kVK_ANSI_W, kVK_ANSI_E, kVK_ANSI_R, kVK_ANSI_T,
+             kVK_ANSI_Y, kVK_ANSI_U, kVK_ANSI_I, kVK_ANSI_O, kVK_ANSI_P,
+             kVK_ANSI_LeftBracket, kVK_ANSI_RightBracket, kVK_ANSI_Backslash],
+            [kVK_ANSI_A, kVK_ANSI_S, kVK_ANSI_D, kVK_ANSI_F, kVK_ANSI_G, kVK_ANSI_H,
+             kVK_ANSI_J, kVK_ANSI_K, kVK_ANSI_L, kVK_ANSI_Semicolon, kVK_ANSI_Quote, kVK_Return],
+            [kVK_ISO_Section, kVK_ANSI_Z, kVK_ANSI_X, kVK_ANSI_C, kVK_ANSI_V, kVK_ANSI_B,
+             kVK_ANSI_N, kVK_ANSI_M, kVK_ANSI_Comma, kVK_ANSI_Period, kVK_ANSI_Slash,
+             kVK_JIS_Underscore, kVK_JIS_Yen],
+            [kVK_Space, kVK_Home, kVK_End, kVK_PageUp, kVK_PageDown, kVK_ForwardDelete,
+             kVK_LeftArrow, kVK_UpArrow, kVK_DownArrow, kVK_RightArrow],
+        ]
+        return codes.map { row in
+            row.compactMap { code in
+                let shortcut = GlobalShortcut(keyCode: Int64(code), modifiers: [])
+                guard shortcut.hasPrintableKey, let label = shortcut.keyCaps.last else { return nil }
+                return Cap(shortcut: shortcut, label: label)
+            }
+        }
     }
 }

@@ -4,6 +4,7 @@
 import AppKit
 import Combine
 import Darwin
+import UniformTypeIdentifiers
 
 /// Mac screenshots, supercharged. macOS keeps doing the capturing with the
 /// user's own ⌘⇧3, ⌘⇧4 and ⌘⇧5; this only watches the folder those save to
@@ -19,6 +20,7 @@ final class SystemCaptureService: ObservableObject {
     private static let locationKey = "location"
     /// Written by screencapture on every screenshot and recording it saves.
     private static let captureAttribute = "com.apple.metadata:kMDItemIsScreenCapture"
+    private static let nativeCaptureAttribute = "com.apple.metadata:kMDItemScreenCaptureType"
     private static let absent = "__absent__"
 
     @Published private(set) var folder: URL?
@@ -30,6 +32,7 @@ final class SystemCaptureService: ObservableObject {
     private var armedAt = Date()
     private var scanWork: DispatchWorkItem?
     private var overlay: SystemCaptureOverlayController?
+    private var expandedPreview: SystemCaptureOverlayController?
 
     private init() {}
 
@@ -44,6 +47,7 @@ final class SystemCaptureService: ObservableObject {
             stopWatching()
             overlay?.close()
             overlay = nil
+            expandedPreview?.close()
         }
     }
 
@@ -134,21 +138,33 @@ final class SystemCaptureService: ObservableObject {
     private func scan() {
         guard let folder = DispatchQueue.main.sync(execute: { self.folder }) else { return }
         let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
-        var newest: (url: URL, date: Date)?
+        var newest: (url: URL, temporary: SystemCaptureTemporaryFile?, date: Date)?
+        let temporaryImages = UserDefaults.standard.bool(forKey: DefaultsKey.systemCapturesTemporaryImages)
         for name in names where !known.contains(name) && !name.hasPrefix(".") {
             known.insert(name)
             let url = folder.appendingPathComponent(name)
             guard Self.isScreenCapture(url) else { continue }
-            let values = try? url.resourceValues(forKeys: [.creationDateKey, .isRegularFileKey])
-            guard values?.isRegularFile == true else { continue }
-            let created = values?.creationDate ?? Date()
-            guard created >= armedAt.addingTimeInterval(-2) else { continue }
-            if newest == nil || created > newest!.date { newest = (url, created) }
+            let values = try? url.resourceValues(forKeys: [.creationDateKey, .isRegularFileKey, .isSymbolicLinkKey])
+            guard values?.isRegularFile == true, values?.isSymbolicLink == false,
+                  let created = values?.creationDate, created >= armedAt.addingTimeInterval(-2) else { continue }
+
+            // App exports use the generic screenshot marker too. The extra
+            // native type keeps explicit saves and imported images outside this lifecycle.
+            let temporary: SystemCaptureTemporaryFile?
+            if temporaryImages,
+               UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true,
+               getxattr(url.path, Self.nativeCaptureAttribute, nil, 0, 0, XATTR_NOFOLLOW) > 0 {
+                temporary = try? SystemCaptureTemporaryFile(moving: url)
+            } else {
+                temporary = nil
+            }
+            if newest == nil || created > newest!.date { newest = (temporary?.url ?? url, temporary, created) }
         }
-        // Names that left the folder may come back as new captures later.
-        known.formIntersection(names)
-        guard let capture = newest?.url else { return }
-        DispatchQueue.main.async { [weak self] in self?.present(capture) }
+        // Use the names that actually remain, so a subsequent capture can
+        // immediately reuse the name of one just moved into temporary storage.
+        known.formIntersection((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? names)
+        guard let capture = newest else { return }
+        DispatchQueue.main.async { [weak self] in self?.present(capture.url, temporary: capture.temporary) }
     }
 
     private static func isScreenCapture(_ url: URL) -> Bool {
@@ -157,13 +173,46 @@ final class SystemCaptureService: ObservableObject {
 
     // MARK: Panel
 
-    private func present(_ url: URL) {
+    private func present(_ url: URL, temporary: SystemCaptureTemporaryFile?) {
         guard AppFeature.systemCaptures.isAvailable else { return }
         overlay?.close()
-        let controller = SystemCaptureOverlayController(url: url) { [weak self] closed in
+        let controller = SystemCaptureOverlayController(url: url, temporary: temporary, onExpand: { [weak self] expanded in
+            guard let self, self.overlay === expanded else { return }
+            self.overlay = nil
+            self.expandedPreview?.close()
+            self.expandedPreview = expanded
+        }, onClose: { [weak self] closed in
             if self?.overlay === closed { self?.overlay = nil }
-        }
+            if self?.expandedPreview === closed { self?.expandedPreview = nil }
+        })
         overlay = controller
         controller.show()
+    }
+}
+
+/// Owns a single captured image in a private directory until the preview and
+/// any in-flight operation using its bytes have both released it.
+final class SystemCaptureTemporaryFile {
+    let originalURL: URL
+    let url: URL
+
+    init(moving source: URL) throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("MacUtilsCapture-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false,
+                                                attributes: [.posixPermissions: 0o700])
+        let destination = directory.appendingPathComponent(source.lastPathComponent)
+        do {
+            try FileManager.default.moveItem(at: source, to: destination)
+        } catch {
+            try? FileManager.default.removeItem(at: directory)
+            throw error
+        }
+        originalURL = source
+        url = destination
+    }
+
+    deinit {
+        try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
     }
 }

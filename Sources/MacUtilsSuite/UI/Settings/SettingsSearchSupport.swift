@@ -435,7 +435,8 @@ enum SettingsSearchSupport {
         "storage": "disk", "drive": "disk", "ssd": "disk",
         "ram": "memory",
         "warn": "alert", "warning": "alert", "notify": "alert", "notification": "alert",
-        "jiggle": "pointer slightly", "interval": "update every",
+        "jiggle": "prevent idle lock", "interval": "update every",
+        "sensitivity": "tracking speed", "sensibilidade": "velocidade do cursor",
     ]
 
     /// The command bar ranks its own catalog, including English aliases.
@@ -504,24 +505,24 @@ enum SettingsSearchSupport {
 /// restored as is. Kept pure so the unit harness pins the rules.
 enum SettingsWindowSupport {
     /// The layout's design size; the window can only grow from here.
-    static let minContentWidth: Double = 772
-    static let minContentHeight: Double = 528
-    /// Tall default so every sidebar entry is visible on regular screens.
-    static let preferredContentHeight: Double = 838
+    static let minContentWidth: Double = 700
+    static let minContentHeight: Double = 450
+    static let preferredContentWidth: Double = 704
+    static let preferredContentHeight: Double = 458
 
     static func isValidContentSize(width: Double, height: Double) -> Bool {
         width >= minContentWidth && height >= minContentHeight
     }
 
     /// A saved size wins when it is at least the minimum (0 means unset);
-    /// otherwise the tall default, capped to the screen's available height.
+    /// otherwise the compact default, capped to the screen's available height.
     static func initialContentSize(savedWidth: Double, savedHeight: Double,
                                    availableHeight: Double) -> (width: Double, height: Double) {
         if isValidContentSize(width: savedWidth, height: savedHeight) {
             return (savedWidth, savedHeight)
         }
         let height = min(preferredContentHeight, max(availableHeight, minContentHeight))
-        return (minContentWidth, height)
+        return (preferredContentWidth, height)
     }
 
     /// Keep both full presentations intact. Small displays use a movable cascade

@@ -43,9 +43,8 @@ struct EnergySettings: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: SettingsLayout.groupSpacing) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(pageTitle).font(.title2.bold())
                     Text(pageDescription)
                         .font(.callout)
                         .foregroundStyle(.secondary)
@@ -77,9 +76,8 @@ struct EnergySettings: View {
                         .settingsSectionAnchor(.displayResolution, cornerRadius: 16)
                 }
             }
-            .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
-            .padding(22)
+            .padding(SettingsLayout.pageInset)
         }
         // Shared subviews draw plain toggles; outside a Form those would be
         // checkboxes, so the whole page asks for switches.
@@ -105,18 +103,6 @@ struct EnergySettings: View {
         if focus == nil || focus == .brightness {
             // Displays may have changed since launch (docked, clamshell).
             BrightnessService.shared.refresh()
-        }
-    }
-
-    private var pageTitle: String {
-        switch focus {
-        case .keepAwake: return l10n.s.keepAwakeTitle
-        case .brightness: return FeatureStrings.brightness(l10n.language).pageTitle
-        case .extraBrightness: return l10n.s.extraBrightnessName
-        case .bluetoothSleep: return FeatureStrings.bluetoothSleep(l10n.language).pageTitle
-        case .nightShift: return NightShiftStrings.localized(l10n.language).title
-        case .displayResolution: return DisplayResolutionStrings.localized(l10n.language).title
-        default: return l10n.s.tabEnergy
         }
     }
 

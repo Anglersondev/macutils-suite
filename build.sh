@@ -66,6 +66,12 @@ NOW_PLAYING_ADAPTER="libMacUtilsSuiteNowPlaying.dylib"
 TARGET="arm64-apple-macosx14.0"
 ENTITLEMENTS="Resources/MacUtilsSuite.entitlements"
 LEGACY_IDENTITY="Anglerson Local Signing"
+LOCAL_KEYCHAIN="$HOME/Library/Keychains/macutils-suite-local.keychain-db"
+LOCAL_SIGN_ARGS=()
+if [[ -f "$LOCAL_KEYCHAIN" ]]; then
+    LEGACY_IDENTITY="MacUtils Suite Local Signing"
+    LOCAL_SIGN_ARGS=(--keychain "$LOCAL_KEYCHAIN")
+fi
 
 developer_id_identity() {
     security find-identity -v -p codesigning 2>/dev/null \
@@ -81,11 +87,13 @@ legacy_identity_installed() {
     local probe signed=1
     # A locked keychain still lists its identities but cannot sign with them,
     # and this one is locked after every reboot; unlock it before asking.
-    security unlock-keychain -p anglerson-signing \
-        "$HOME/Library/Keychains/anglerson-signing.keychain-db" 2>/dev/null || true
+    if (( ! ${#LOCAL_SIGN_ARGS} )); then
+        security unlock-keychain -p anglerson-signing \
+            "$HOME/Library/Keychains/anglerson-signing.keychain-db" 2>/dev/null || true
+    fi
     probe="$(mktemp)"
     cp /bin/echo "$probe"
-    /usr/bin/codesign --force --strip-disallowed-xattrs --sign "$LEGACY_IDENTITY" "$probe" \
+    /usr/bin/codesign --force --strip-disallowed-xattrs "${LOCAL_SIGN_ARGS[@]}" --sign "$LEGACY_IDENTITY" "$probe" \
         >/dev/null 2>&1 && signed=0
     rm -f "$probe"
     return $signed
@@ -102,6 +110,10 @@ legacy_identity_installed() {
 # this off CI, where neither ci.yml nor release.yml passes --install.
 if (( DEV || INSTALL )) && [[ -z "$(developer_id_identity)" ]] \
     && ! legacy_identity_installed; then
+    if (( ${#LOCAL_SIGN_ARGS} )); then
+        print -u2 "Unlock $LOCAL_KEYCHAIN in Keychain Access and retry."
+        exit 1
+    fi
     echo "▸ No signing identity installed; creating the stable local one…"
     if ! ./Tools/setup-signing.sh; then
         echo "  ⚠ Tools/setup-signing.sh failed; signing ad-hoc instead." >&2
@@ -156,6 +168,7 @@ sign_finder_new_file_extension() {
     [[ -d "$extension" ]] || return 0
     local options=(--force --strip-disallowed-xattrs
         --entitlements "$extension/Contents/Resources/Signing.entitlements" --sign "$identity")
+    if [[ "$identity" == "$LEGACY_IDENTITY" ]]; then options+=("${LOCAL_SIGN_ARGS[@]}"); fi
     if [[ "${3:-0}" == "1" ]]; then
         codesign_with_timestamp_retry "${options[@]}" --options runtime --timestamp "$extension"
     else
@@ -184,10 +197,10 @@ finalize_installed_bundle_after_child() {
     elif legacy_identity_installed; then
         sign_finder_new_file_extension "$bundle" "$LEGACY_IDENTITY"
         [[ -f "$helper" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
-            --identifier "$FAN_HELPER_ID" --sign "$LEGACY_IDENTITY" "$helper"
+            --identifier "$FAN_HELPER_ID" "${LOCAL_SIGN_ARGS[@]}" --sign "$LEGACY_IDENTITY" "$helper"
         [[ -f "$adapter" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
-            --identifier "$NOW_PLAYING_ADAPTER_ID" --sign "$LEGACY_IDENTITY" "$adapter"
-        /usr/bin/codesign --force --strip-disallowed-xattrs --sign "$LEGACY_IDENTITY" "$bundle"
+            --identifier "$NOW_PLAYING_ADAPTER_ID" "${LOCAL_SIGN_ARGS[@]}" --sign "$LEGACY_IDENTITY" "$adapter"
+        /usr/bin/codesign --force --strip-disallowed-xattrs "${LOCAL_SIGN_ARGS[@]}" --sign "$LEGACY_IDENTITY" "$bundle"
     else
         sign_finder_new_file_extension "$bundle" -
         [[ -f "$helper" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
@@ -869,7 +882,7 @@ codesign_app() {
             --entitlements "$target/Contents/Resources/Signing.entitlements" --sign "$DEVID" "$target"
     elif legacy_identity_installed; then
         sign_finder_new_file_extension "$target" "$LEGACY_IDENTITY"
-        codesign --force --strip-disallowed-xattrs --sign "$LEGACY_IDENTITY" "$target"
+        codesign --force --strip-disallowed-xattrs "${LOCAL_SIGN_ARGS[@]}" --sign "$LEGACY_IDENTITY" "$target"
     else
         sign_finder_new_file_extension "$target" -
         codesign --force --strip-disallowed-xattrs --sign - "$target"
@@ -883,7 +896,7 @@ codesign_fan_helper() {
             --identifier "$FAN_HELPER_ID" --sign "$DEVID" "$target"
     elif legacy_identity_installed; then
         codesign --force --strip-disallowed-xattrs --identifier "$FAN_HELPER_ID" \
-            --sign "$LEGACY_IDENTITY" "$target"
+            "${LOCAL_SIGN_ARGS[@]}" --sign "$LEGACY_IDENTITY" "$target"
     else
         codesign --force --strip-disallowed-xattrs --identifier "$FAN_HELPER_ID" --sign - "$target"
     fi
@@ -896,7 +909,7 @@ codesign_now_playing_adapter() {
             --identifier "$NOW_PLAYING_ADAPTER_ID" --sign "$DEVID" "$target"
     elif legacy_identity_installed; then
         codesign --force --strip-disallowed-xattrs --identifier "$NOW_PLAYING_ADAPTER_ID" \
-            --sign "$LEGACY_IDENTITY" "$target"
+            "${LOCAL_SIGN_ARGS[@]}" --sign "$LEGACY_IDENTITY" "$target"
     else
         codesign --force --strip-disallowed-xattrs --identifier "$NOW_PLAYING_ADAPTER_ID" --sign - "$target"
     fi

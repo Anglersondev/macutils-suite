@@ -47,11 +47,49 @@ struct SystemCaptureStrings {
         }
     }
 
+    static func temporaryImages(_ language: AppLanguage) -> String {
+        switch language {
+        case .enUS: return "Keep screenshots only when you save them"
+        case .ptBR: return "Guardar prints só quando clicar em Salvar"
+        case .tr: return "Ekran görüntülerini yalnızca kaydedince sakla"
+        case .ru: return "Хранить снимки экрана только после сохранения"
+        case .es: return "Conservar capturas solo cuando se guarden"
+        case .sk: return "Ponechať snímky obrazovky len po uložení"
+        case .de: return "Screenshots nur beim Speichern behalten"
+        case .fr: return "Conserver les captures uniquement après enregistrement"
+        case .it: return "Conserva le istantanee solo quando le salvi"
+        case .ja: return "保存したスクリーンショットだけを残す"
+        case .ko: return "저장한 스크린샷만 보관"
+        case .uk: return "Зберігати знімки екрана лише після натискання «Зберегти»"
+        case .zhHans: return "仅保留手动保存的截屏"
+        case .zhTW, .zhHK: return "僅保留手動儲存的截圖"
+        }
+    }
+
+    static func preview(_ language: AppLanguage) -> String {
+        switch language {
+        case .enUS: return "Open full-screen preview"
+        case .ptBR: return "Abrir prévia em tela cheia"
+        case .tr: return "Tam ekran önizlemeyi aç"
+        case .ru: return "Открыть полноэкранный просмотр"
+        case .es: return "Abrir vista previa a pantalla completa"
+        case .sk: return "Otvoriť náhľad na celej obrazovke"
+        case .de: return "Vorschau im Vollbild öffnen"
+        case .fr: return "Ouvrir l’aperçu en plein écran"
+        case .it: return "Apri anteprima a schermo intero"
+        case .ja: return "フルスクリーンでプレビューを開く"
+        case .ko: return "전체 화면 미리보기 열기"
+        case .uk: return "Відкрити повноекранний перегляд"
+        case .zhHans: return "打开全屏预览"
+        case .zhTW, .zhHK: return "開啟全螢幕預覽"
+        }
+    }
+
     static let enUS = SystemCaptureStrings(
         title: "Mac screenshots, supercharged",
         hubDescription: "Keep taking screenshots with ⌘⇧3, ⌘⇧4 and ⌘⇧5. After each one, a panel offers copy, text, edit, pin, AirDrop and delete.",
-        howTo: "Capture as always with ⌘⇧3, ⌘⇧4 or ⌘⇧5. The panel appears as soon as the file is saved.",
-        folder: "Captures are saved in",
+        howTo: "Capture as always with ⌘⇧3, ⌘⇧4 or ⌘⇧5. Open the thumbnail to select text, copy the image, or save a file.",
+        folder: "macOS capture folder",
         openFolder: "Show folder",
         hideThumbnail: "Hide the macOS floating thumbnail",
         hideThumbnailCaption: "The thumbnail holds the file back for a few seconds. It comes back when you turn this off or remove the feature.",
@@ -74,8 +112,8 @@ struct SystemCaptureStrings {
     static let ptBR = SystemCaptureStrings(
         title: "Prints do Mac turbinados",
         hubDescription: "Continue tirando prints com ⌘⇧3, ⌘⇧4 e ⌘⇧5. Depois de cada um, um painel oferece copiar, texto, editar, fixar, AirDrop e apagar.",
-        howTo: "Capture como sempre com ⌘⇧3, ⌘⇧4 ou ⌘⇧5. O painel aparece assim que o arquivo é salvo.",
-        folder: "As capturas ficam em",
+        howTo: "Capture como sempre com ⌘⇧3, ⌘⇧4 ou ⌘⇧5. Abra a miniatura para selecionar texto, copiar a imagem ou salvar um arquivo.",
+        folder: "Pasta de capturas do macOS",
         openFolder: "Mostrar pasta",
         hideThumbnail: "Esconder a miniatura flutuante do macOS",
         hideThumbnailCaption: "A miniatura segura o arquivo por alguns segundos. Ela volta quando você desliga isto ou remove o recurso.",

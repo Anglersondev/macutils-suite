@@ -16,6 +16,10 @@ struct MonitorSettings: View {
     @ObservedObject private var features = FeatureRuntime.shared
 
     @AppStorage(DefaultsKey.menuBarCombineTemperatures) private var combineTemperatures = true
+    @AppStorage(DefaultsKey.menuBarStackProcessors) private var stackProcessors = false
+    @AppStorage(DefaultsKey.menuBarStackTop) private var stackTop = ""
+    @AppStorage(DefaultsKey.menuBarStackBottom) private var stackBottom = ""
+    @AppStorage(DefaultsKey.menuBarExtraStacks) private var extraStackStorage = ""
     @AppStorage(DefaultsKey.menuBarSeparateMetrics) private var separateMetrics = false
     @AppStorage(DefaultsKey.menuBarMetricSpacing) private var metricSpacing = "standard"
     @AppStorage(DefaultsKey.menuBarMetricAppearance) private var metricAppearance = "values"
@@ -30,6 +34,7 @@ struct MonitorSettings: View {
     /// List is the default; the tiles stay one click away.
     @AppStorage(DefaultsKey.monitorMenuBarLayout) private var menuBarLayout = FeatureHubLayout.list.rawValue
     @State private var confirmingHideIcon = false
+    @State private var stackPickerMetrics: [MenuBarMetric] = []
 
     var body: some View {
         // A plain stack, not a lazy one: a lazy stack estimates the rows it
@@ -45,15 +50,13 @@ struct MonitorSettings: View {
                     .foregroundStyle(.secondary)
                 MenuBarMetricsPreview()
             }
-            .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, 22)
+            .padding(.horizontal, SettingsLayout.pageInset)
             .padding(.vertical, 10)
             Divider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: SettingsLayout.groupSpacing) {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(l10n.s.tabMonitor).font(.title2.bold())
                         Text(FeatureStrings.settingsPages(l10n.language).monitorDescription)
                             .font(.callout)
                             .foregroundStyle(.secondary)
@@ -72,9 +75,8 @@ struct MonitorSettings: View {
                     readingsCard
                     alertsCard.settingsSectionAnchor(.monitorAlerts, cornerRadius: 16)
                 }
-                .frame(maxWidth: 760)
                 .frame(maxWidth: .infinity)
-                .padding(22)
+                .padding(SettingsLayout.pageInset)
             }
         }
         .toggleStyle(.switch)
@@ -170,6 +172,12 @@ struct MonitorSettings: View {
                     Toggle(l10n.s.monitorCombineTemperatures, isOn: $combineTemperatures).labelsHidden()
                 }
             }
+            SettingsRow(symbol: "rectangle.split.1x2", title: appearanceStrings.stackProcessors) {
+                Toggle(appearanceStrings.stackProcessors, isOn: $stackProcessors).labelsHidden()
+            }
+            if stackProcessors {
+                stackGroupSettings
+            }
             Divider()
             SettingsRow(symbol: "arrow.left.and.right", title: l10n.s.menuBarSpacingLabel) {
                 Picker(l10n.s.menuBarSpacingLabel, selection: $metricSpacing) {
@@ -199,6 +207,90 @@ struct MonitorSettings: View {
                 Toggle(l10n.s.monitorSeparateMenuBarMetrics, isOn: $separateMetrics).labelsHidden()
             }
         }
+    }
+
+    private var primaryStack: MenuBarMetricPair {
+        MenuBarMetricPair(
+            top: MenuBarRenderer.stackMetric(top: true, saved: stackTop, metrics: stackPickerMetrics),
+            bottom: MenuBarRenderer.stackMetric(top: false, saved: stackBottom, metrics: stackPickerMetrics))
+    }
+
+    private var extraStacks: [MenuBarMetricPair] { MenuBarMetricPair.decode(extraStackStorage) }
+
+    private var stackGroupSettings: some View {
+        let extras = extraStacks
+        let occupied = Set(primaryStack.metrics + extras.flatMap(\.metrics))
+        let unused = stackPickerMetrics.filter { !occupied.contains($0) }
+        return VStack(alignment: .leading, spacing: 10) {
+            stackGroup(primaryStack, excluding: Set(extras.flatMap(\.metrics))) { updated in
+                stackTop = updated.top.rawValue
+                stackBottom = updated.bottom.rawValue
+            }
+            ForEach(extras.indices, id: \.self) { index in
+                let other = extras.enumerated().filter { $0.offset != index }.flatMap { $0.element.metrics }
+                Divider()
+                stackGroup(extras[index], excluding: Set(primaryStack.metrics + other)) { updated in
+                    var groups = extraStacks
+                    guard groups.indices.contains(index) else { return }
+                    groups[index] = updated
+                    extraStackStorage = MenuBarMetricPair.encode(groups)
+                }
+                Button(role: .destructive) {
+                    var groups = extraStacks
+                    guard groups.indices.contains(index) else { return }
+                    groups.remove(at: index)
+                    extraStackStorage = MenuBarMetricPair.encode(groups)
+                } label: {
+                    Label(appearanceStrings.removeStack, systemImage: "minus.circle")
+                }
+                .buttonStyle(.borderless)
+            }
+            Button {
+                guard unused.count >= 2 else { return }
+                extraStackStorage = MenuBarMetricPair.encode(extras + [
+                    MenuBarMetricPair(top: unused[0], bottom: unused[1])
+                ])
+            } label: {
+                Label(appearanceStrings.addStack, systemImage: "plus.circle")
+            }
+            .disabled(unused.count < 2)
+            .buttonStyle(.borderless)
+        }
+        .onAppear(perform: refreshStackPickerMetrics)
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in
+            refreshStackPickerMetrics()
+        }
+    }
+
+    private func refreshStackPickerMetrics() {
+        let updated = MenuBarMetric.enabled(in: .standard)
+        if updated != stackPickerMetrics { stackPickerMetrics = updated }
+    }
+
+    private func stackGroup(_ group: MenuBarMetricPair, excluding occupied: Set<MenuBarMetric>,
+                            update: @escaping (MenuBarMetricPair) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            stackMetricPicker(top: true, selected: group.top, excluding: occupied) { metric in
+                update(MenuBarMetricPair(top: metric, bottom: metric == group.bottom ? group.top : group.bottom))
+            }
+            stackMetricPicker(top: false, selected: group.bottom, excluding: occupied) { metric in
+                update(MenuBarMetricPair(top: metric == group.top ? group.bottom : group.top, bottom: metric))
+            }
+        }
+    }
+
+    private func stackMetricPicker(top: Bool, selected: MenuBarMetric, excluding occupied: Set<MenuBarMetric>,
+                                   update: @escaping (MenuBarMetric) -> Void) -> some View {
+        let selection = Binding(get: { selected }, set: update)
+        return Picker(top ? appearanceStrings.stackTop : appearanceStrings.stackBottom, selection: selection) {
+            ForEach(stackPickerMetrics.filter { !occupied.contains($0) || $0 == selected }) { metric in
+                Text(metric.title(l10n.s)).tag(metric)
+            }
+            if !stackPickerMetrics.contains(selected) {
+                Text(selected.title(l10n.s)).tag(selected).disabled(true)
+            }
+        }
+        .pickerStyle(.menu)
     }
 
     private var readingsCard: some View {

@@ -23,6 +23,12 @@ Install only what you use.
 
 </div>
 
+## What's new in 1.0
+
+- Open **Window Layout → Visual Window Organizer**. Drag a miniature to move its window, or drag its highlighted lower-right corner to resize. The organizer uses Accessibility. Screen Recording enables thumbnail images.
+- In **Mac Screenshots**, enable temporary captures to copy and close a native screenshot. Choose **Save** on the thumbnail or in the expanded preview to keep the file. In the preview you can select words directly on the image and copy them with ⌘C.
+- In **Monitor**, stack pairs of readings in the menu bar, including battery and memory. Mouse settings bring tracking speed and button mappings together. Keyboard remapping includes a visual keyboard.
+
 ## Why MacUtils Suite
 
 Most Macs end up with ten small menu bar apps: one for the CPU temperature, one for window snapping, one for the clipboard, one for the mouse, one to keep the screen on. Each one is another process, another updater, another icon.
@@ -199,6 +205,8 @@ You need the Xcode Command Line Tools. There are no third-party dependencies.
 - **Leve e nativo.** Feito em Swift, sem Electron. Fica entre 25 e 50 MB de memória num M4 Pro.
 - **Privado.** Sem conta, sem anúncios, sem rastreamento. Nada sai do seu Mac.
 - **Em português**, e em mais 14 idiomas.
+
+Em **Layout de janelas → Organizar janelas visualmente**, arraste a miniatura para mover a janela ou puxe o canto inferior direito para redimensionar. Em **Prints do Mac turbinados**, ative os prints temporários para copiar e fechar. O botão **Salvar** fica na miniatura e na prévia em tela cheia. Para copiar parte do texto, selecione as palavras na imagem e pressione ⌘C.
 
 **Como instalar:** baixe o `.dmg` em [Releases](https://github.com/Anglersondev/macutils-suite/releases/latest), arraste para Aplicativos e abra. Na primeira vez, confirme em **Ajustes do Sistema › Privacidade e Segurança › Abrir Mesmo Assim**. Requer Mac com Apple silicon (M1 ou mais novo) e macOS 14 ou mais novo.
 

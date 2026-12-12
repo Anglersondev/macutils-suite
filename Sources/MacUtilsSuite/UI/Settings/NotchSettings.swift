@@ -154,12 +154,9 @@ struct NotchSettings: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: SettingsLayout.groupSpacing) {
             HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(text.title).font(.title2.bold())
-                    Text(text.description).font(.callout).foregroundStyle(.secondary)
-                }
+                Text(text.description).font(.callout).foregroundStyle(.secondary)
                 Spacer(minLength: 12)
                 Toggle(text.enable, isOn: $enabled).labelsHidden().toggleStyle(.switch)
                     .disabled(!AppFeature.notch.isAvailable).accessibilityLabel(text.enable)
@@ -182,7 +179,7 @@ struct NotchSettings: View {
                 pageScroll
             }
         }
-        .padding(.horizontal, 22).padding(.top, 22)
+        .padding(.horizontal, SettingsLayout.pageInset).padding(.top, SettingsLayout.pageInset)
         .onChange(of: configuration) { _, _ in sync() }
         .onChange(of: accessData) { _, _ in NotchService.shared.syncWithPreferences() }
         .onChange(of: browserCovers) { _, _ in NotchMusicService.shared.syncBrowserCovers() }
@@ -338,10 +335,11 @@ struct NotchSettings: View {
     /// options, so they keep the height of the window either way.
     private func contentEditor(in size: CGSize) -> some View {
         let wide = size.width >= 940
-        let listWidth: CGFloat = wide ? 216 : 196
-        let previewWidth = wide ? min(560, ((size.width - listWidth - 32) * 0.5).rounded()) : 0
-        let detailWidth = max(0, size.width - listWidth - 16 - (wide ? previewWidth + 16 : 0))
-        return HStack(alignment: .top, spacing: 16) {
+        let gap = SettingsLayout.notchColumnGap
+        let listWidth = wide ? 216 : SettingsLayout.notchSectionListWidth(for: size.width)
+        let previewWidth = wide ? min(560, ((size.width - listWidth - 2 * gap) * 0.5).rounded()) : 0
+        let detailWidth = max(0, size.width - listWidth - gap - (wide ? previewWidth + gap : 0))
+        return HStack(alignment: .top, spacing: gap) {
             sectionList
                 .frame(width: listWidth, height: size.height, alignment: .top)
             ScrollView {

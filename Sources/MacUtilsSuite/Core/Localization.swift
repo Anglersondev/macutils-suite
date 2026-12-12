@@ -1338,6 +1338,10 @@ struct Strings {
     let switcherCurrentDisplayOnlyCaption: String
     let smoothScrollResponseLabel: String
     let smoothScrollCoastLabel: String
+    let mouseTrackingSpeed: String
+    let mouseTrackingApply: String
+    let mouseTrackingError: String
+    let mouseTrackingSystemSettings: String
     let mouseAccelerationName: String
     let mouseAccelerationCaption: String
     let linearScrollName: String
@@ -1412,8 +1416,8 @@ extension Strings {
         keepAwakeUntilLabel: "Até",
         keepAwakeUntilStart: "Iniciar",
         keepAwakeOptions: "Opções",
-        keepAwakeMouseJiggle: "Mover cursor levemente",
-        keepAwakeMouseJiggleCaption: "Durante uma sessão, move o cursor um pouco no intervalo escolhido.",
+        keepAwakeMouseJiggle: "Evitar bloqueio por inatividade",
+        keepAwakeMouseJiggleCaption: "Durante a sessão, move o cursor levemente no intervalo escolhido para sinalizar atividade ao macOS.",
         keepAwakeMouseJiggleInterval: "Intervalo",
         keepAwakeActiveIconLabel: "Ícone ativo",
         keepAwakeActiveIconMacUtilsSuite: "MacUtils Suite",
@@ -2486,6 +2490,10 @@ extension Strings {
         switcherCurrentDisplayOnlyCaption: "Mostra apenas as janelas da tela sob o cursor. Se essa tela não tiver janelas, o alternador não abre.",
         smoothScrollResponseLabel: "Resposta",
         smoothScrollCoastLabel: "Inércia",
+        mouseTrackingSpeed: "Velocidade do cursor",
+        mouseTrackingApply: "Aplicar",
+        mouseTrackingError: "O macOS não aplicou a alteração.",
+        mouseTrackingSystemSettings: "Abrir ajustes do mouse no macOS",
         mouseAccelerationName: "Desativar aceleração do mouse",
         mouseAccelerationCaption: "Remove a aceleração do cursor para os mouses conectados. A configuração anterior volta ao desligar esta opção ou sair do MacUtils Suite.",
         linearScrollName: "Rolagem linear",
@@ -2561,8 +2569,8 @@ extension Strings {
         keepAwakeUntilLabel: "Until",
         keepAwakeUntilStart: "Start",
         keepAwakeOptions: "Options",
-        keepAwakeMouseJiggle: "Move pointer slightly",
-        keepAwakeMouseJiggleCaption: "During a session, moves the pointer a little at the chosen interval.",
+        keepAwakeMouseJiggle: "Prevent idle lock",
+        keepAwakeMouseJiggleCaption: "During the session, briefly moves the pointer at the chosen interval to signal activity to macOS.",
         keepAwakeMouseJiggleInterval: "Interval",
         keepAwakeActiveIconLabel: "Active icon",
         keepAwakeActiveIconMacUtilsSuite: "MacUtils Suite",
@@ -3635,6 +3643,10 @@ extension Strings {
         switcherCurrentDisplayOnlyCaption: "Lists only windows on the display under the pointer. If that display has no windows, the switcher does not open.",
         smoothScrollResponseLabel: "Response",
         smoothScrollCoastLabel: "Coast",
+        mouseTrackingSpeed: "Tracking speed",
+        mouseTrackingApply: "Apply",
+        mouseTrackingError: "macOS could not apply the change.",
+        mouseTrackingSystemSettings: "Open macOS Mouse Settings",
         mouseAccelerationName: "Disable mouse acceleration",
         mouseAccelerationCaption: "Removes pointer acceleration for connected mice. Your previous setting returns when this is turned off or MacUtils Suite quits.",
         linearScrollName: "Linear scrolling",

@@ -253,11 +253,11 @@ final class WindowLayoutService: ObservableObject {
     }
 
     @discardableResult
-    func apply(_ action: WindowLayoutAction) -> WindowLayoutResult {
+    func apply(_ action: WindowLayoutAction, allowOwnWindow: Bool = true) -> WindowLayoutResult {
         guard AXIsProcessTrusted() else {
             return finish(.failure(.missingAccessibility))
         }
-        guard let target = focusedTarget(for: action) else {
+        guard let target = focusedTarget(for: action, allowOwnWindow: allowOwnWindow) else {
             return finish(.failure(.noWindow))
         }
         pruneWindowState(keeping: target.key)
@@ -356,10 +356,63 @@ final class WindowLayoutService: ObservableObject {
                               sideRepeatCyclesThirds: sideRepeatCyclesThirds)
     }
 
-    /// Applies a pointer-selected snap target to one exact external window.
-    /// Dock Preview resolves the target from the drop location; the frame still
-    /// goes through the same settling and recovery path as every Window Layout
-    /// placement instead of maintaining a second AX mutation algorithm.
+    /// Visible work area in the same top-left coordinates as the window list.
+    func organizerBounds(on screen: NSScreen) -> CGRect {
+        let frame = axFrame(fromAppKit: screen.windowLayoutVisibleFrame)
+        return CGRect(origin: frame.origin, size: frame.size)
+    }
+
+    @discardableResult
+    func organize(_ item: SwitcherItem, in requested: CGRect, on displayID: CGDirectDisplayID,
+                  resizing: Bool) -> WindowLayoutResult {
+        guard AppFeature.windowLayout.isAvailable, AXIsProcessTrusted() else {
+            return finish(.failure(.missingAccessibility))
+        }
+        guard let screen = NSScreen.screens.first(where: { $0.displayID == displayID }),
+              let windowID = item.windowID,
+              let app = NSRunningApplication(processIdentifier: item.pid),
+              let owner = NSRunningApplication(processIdentifier: item.windowOwnerPID),
+              !owner.isTerminated, owner.processIdentifier != ProcessInfo.processInfo.processIdentifier,
+              !app.isTerminated, app.activationPolicy == .regular,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier,
+              !WindowLayoutIgnoredApps.shared.contains(bundleID: app.bundleIdentifier,
+                                                        executablePath: app.executableURL?.path),
+              let ids = onScreenWindowIDs(), ids.contains(windowID),
+              let element = AXWindowResolver.publishedElement(for: windowID,
+                     in: AXUIElementCreateApplication(owner.processIdentifier),
+                     deadline: ProcessInfo.processInfo.systemUptime + 0.2),
+              let target = target(from: element, app: owner, onScreenWindowIDs: ids,
+                                  capability: resizing ? .frame : .position)
+        else { return finish(.failure(.noWindow)) }
+
+        AXUIElementSetMessagingTimeout(element, 0.2)
+        pruneWindowState(keeping: target.key)
+        cancelSettle(for: windowID)
+        assistiveModeSuspensions.removeValue(forKey: windowID)?.resume()
+        let suspension = EnhancedUserInterfaceSuspension.suspend(forAppOf: element)
+        defer { suspension?.resume() }
+
+        let area = organizerBounds(on: screen)
+        let original = target.frame
+        if resizing, !setSize(requested.size, on: element) {
+            return finish(.failure(.failed))
+        }
+        let acceptedSize = frame(of: element)?.size ?? (resizing ? requested.size : original.size)
+        let origin = CGPoint(x: min(max(requested.minX, area.minX),
+                                    max(area.minX, area.maxX - acceptedSize.width)),
+                             y: min(max(requested.minY, area.minY),
+                                    max(area.minY, area.maxY - acceptedSize.height)))
+        guard setPosition(origin, on: element) else {
+            if resizing { applyFrame(original, on: element) }
+            return finish(.failure(.failed))
+        }
+        frameHistory.record(original, for: target.key)
+        lastActions.removeValue(forKey: target.key)
+        settledFrames.removeValue(forKey: target.key)
+        restoreFrames.removeValue(forKey: target.key)
+        return finish(.success(restored: false))
+    }
+
     @discardableResult
     private func finish(_ result: WindowLayoutResult) -> WindowLayoutResult {
         resultGeneration += 1
@@ -440,11 +493,12 @@ final class WindowLayoutService: ObservableObject {
             || target.frame.isClose(to: settled.requested, tolerance: frameTolerance)
     }
 
-    private func focusedTarget(for action: WindowLayoutAction) -> WindowLayoutTarget? {
+    private func focusedTarget(for action: WindowLayoutAction,
+                               allowOwnWindow: Bool = true) -> WindowLayoutTarget? {
         let ownBundleID = Bundle.main.bundleIdentifier
         let ownPID = ProcessInfo.processInfo.processIdentifier
         let ownKeyWindow = NSApp.keyWindow
-        let hasFocusedResizableOwnWindow = NSApp.isActive
+        let hasFocusedResizableOwnWindow = allowOwnWindow && NSApp.isActive
             && ownKeyWindow?.styleMask.contains(.resizable) == true
             && !(ownKeyWindow is NSPanel)
         let frontmost = hasFocusedResizableOwnWindow

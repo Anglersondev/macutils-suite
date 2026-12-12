@@ -19,6 +19,7 @@ struct KeyRemapStrings {
     let modifiersNote: String
     let openKeyboardSettings: String
     let removeButton: String
+    let visualKeyboard: String
 
     static func localized(_ language: AppLanguage) -> KeyRemapStrings {
         switch language {
@@ -54,7 +55,8 @@ struct KeyRemapStrings {
         pausedNote: "Remapping pauses while this window is in front, so a rule can always be fixed.",
         modifiersNote: "To swap ⌘, ⌥, ⌃ or Caps Lock, macOS already has it: System Settings › Keyboard › Keyboard Shortcuts › Modifier Keys.",
         openKeyboardSettings: "Open Keyboard Settings",
-        removeButton: "Remove"
+        removeButton: "Remove",
+        visualKeyboard: "On-screen keyboard"
     )
 
     static let ptBR = KeyRemapStrings(
@@ -71,7 +73,8 @@ struct KeyRemapStrings {
         pausedNote: "O remapeamento pausa enquanto esta janela está na frente, então sempre dá para corrigir uma regra.",
         modifiersNote: "Para trocar ⌘, ⌥, ⌃ ou Caps Lock, o macOS já faz isso: Ajustes do Sistema › Teclado › Atalhos de Teclado › Teclas Modificadoras.",
         openKeyboardSettings: "Abrir Ajustes do Teclado",
-        removeButton: "Remover"
+        removeButton: "Remover",
+        visualKeyboard: "Teclado visual"
     )
 
     static let tr = KeyRemapStrings(
@@ -88,7 +91,8 @@ struct KeyRemapStrings {
         pausedNote: "Bu pencere öndeyken eşleme duraklar; böylece bir kural her zaman düzeltilebilir.",
         modifiersNote: "⌘, ⌥, ⌃ veya Caps Lock’u değiştirmek için macOS’in kendi ayarı var: Sistem Ayarları › Klavye › Klavye Kestirmeleri › Niteleyici Tuşlar.",
         openKeyboardSettings: "Klavye Ayarlarını Aç",
-        removeButton: "Kaldır"
+        removeButton: "Kaldır",
+        visualKeyboard: "Ekran klavyesi"
     )
 
     static let ru = KeyRemapStrings(
@@ -105,7 +109,8 @@ struct KeyRemapStrings {
         pausedNote: "Пока это окно на переднем плане, переназначение приостановлено, чтобы правило всегда можно было исправить.",
         modifiersNote: "Чтобы поменять ⌘, ⌥, ⌃ или Caps Lock, в macOS уже есть настройка: «Системные настройки» › «Клавиатура» › «Сочетания клавиш» › «Клавиши модификации».",
         openKeyboardSettings: "Открыть настройки клавиатуры",
-        removeButton: "Удалить"
+        removeButton: "Удалить",
+        visualKeyboard: "Экранная клавиатура"
     )
 
     static let es = KeyRemapStrings(
@@ -122,7 +127,8 @@ struct KeyRemapStrings {
         pausedNote: "La reasignación se pausa mientras esta ventana está delante, así siempre puedes corregir una regla.",
         modifiersNote: "Para intercambiar ⌘, ⌥, ⌃ o Bloq Mayús, macOS ya lo ofrece: Ajustes del Sistema › Teclado › Funciones rápidas de teclado › Teclas modificadoras.",
         openKeyboardSettings: "Abrir Ajustes de Teclado",
-        removeButton: "Eliminar"
+        removeButton: "Eliminar",
+        visualKeyboard: "Teclado en pantalla"
     )
 
     static let sk = KeyRemapStrings(
@@ -139,7 +145,8 @@ struct KeyRemapStrings {
         pausedNote: "Kým je toto okno vpredu, premapovanie je pozastavené, takže pravidlo sa dá vždy opraviť.",
         modifiersNote: "Na výmenu ⌘, ⌥, ⌃ alebo Caps Locku má macOS vlastné nastavenie: Systémové nastavenia › Klávesnica › Klávesové skratky › Modifikačné klávesy.",
         openKeyboardSettings: "Otvoriť nastavenia klávesnice",
-        removeButton: "Odstrániť"
+        removeButton: "Odstrániť",
+        visualKeyboard: "Klávesnica na obrazovke"
     )
 
     static let de = KeyRemapStrings(
@@ -156,7 +163,8 @@ struct KeyRemapStrings {
         pausedNote: "Solange dieses Fenster vorne ist, pausiert die Neubelegung, damit sich eine Regel immer korrigieren lässt.",
         modifiersNote: "Um ⌘, ⌥, ⌃ oder die Feststelltaste zu tauschen, bietet macOS das selbst: Systemeinstellungen › Tastatur › Tastaturkurzbefehle › Sondertasten.",
         openKeyboardSettings: "Tastatureinstellungen öffnen",
-        removeButton: "Entfernen"
+        removeButton: "Entfernen",
+        visualKeyboard: "Bildschirmtastatur"
     )
 
     static let fr = KeyRemapStrings(
@@ -173,7 +181,8 @@ struct KeyRemapStrings {
         pausedNote: "La réaffectation est en pause tant que cette fenêtre est au premier plan, pour qu’une règle puisse toujours être corrigée.",
         modifiersNote: "Pour échanger ⌘, ⌥, ⌃ ou Verr. Maj, macOS le propose déjà : Réglages Système › Clavier › Raccourcis clavier › Touches de modification.",
         openKeyboardSettings: "Ouvrir les réglages du clavier",
-        removeButton: "Supprimer"
+        removeButton: "Supprimer",
+        visualKeyboard: "Clavier à l’écran"
     )
 
     static let it = KeyRemapStrings(
@@ -190,7 +199,8 @@ struct KeyRemapStrings {
         pausedNote: "La rimappatura si ferma mentre questa finestra è in primo piano, così una regola si può sempre correggere.",
         modifiersNote: "Per scambiare ⌘, ⌥, ⌃ o Bloc Maiusc, macOS lo offre già: Impostazioni di Sistema › Tastiera › Abbreviazioni da tastiera › Tasti modificatori.",
         openKeyboardSettings: "Apri Impostazioni Tastiera",
-        removeButton: "Rimuovi"
+        removeButton: "Rimuovi",
+        visualKeyboard: "Tastiera su schermo"
     )
 
     static let ja = KeyRemapStrings(
@@ -207,7 +217,8 @@ struct KeyRemapStrings {
         pausedNote: "このウインドウが前面にある間はリマップが一時停止するので、ルールはいつでも修正できます。",
         modifiersNote: "⌘、⌥、⌃、Caps Lock を入れ替えるには macOS の機能を使えます：システム設定 › キーボード › キーボードショートカット › 修飾キー。",
         openKeyboardSettings: "キーボード設定を開く",
-        removeButton: "削除"
+        removeButton: "削除",
+        visualKeyboard: "オンスクリーンキーボード"
     )
 
     static let ko = KeyRemapStrings(
@@ -224,7 +235,8 @@ struct KeyRemapStrings {
         pausedNote: "이 윈도우가 앞에 있는 동안에는 재지정이 일시 정지되어 규칙을 언제든 고칠 수 있습니다.",
         modifiersNote: "⌘, ⌥, ⌃ 또는 Caps Lock을 바꾸려면 macOS 기능을 사용하세요: 시스템 설정 › 키보드 › 키보드 단축키 › 보조 키.",
         openKeyboardSettings: "키보드 설정 열기",
-        removeButton: "제거"
+        removeButton: "제거",
+        visualKeyboard: "화면 키보드"
     )
 
     static let uk = KeyRemapStrings(
@@ -241,7 +253,8 @@ struct KeyRemapStrings {
         pausedNote: "Поки це вікно попереду, перепризначення призупинено, тож правило завжди можна виправити.",
         modifiersNote: "Щоб поміняти ⌘, ⌥, ⌃ або Caps Lock, у macOS уже є параметр: «Системні параметри» › «Клавіатура» › «Клавіатурні скорочення» › «Клавіші-модифікатори».",
         openKeyboardSettings: "Відкрити параметри клавіатури",
-        removeButton: "Вилучити"
+        removeButton: "Вилучити",
+        visualKeyboard: "Екранна клавіатура"
     )
 
     static let zhHans = KeyRemapStrings(
@@ -258,7 +271,8 @@ struct KeyRemapStrings {
         pausedNote: "此窗口位于最前时重映射会暂停，因此随时可以修正规则。",
         modifiersNote: "要交换 ⌘、⌥、⌃ 或大写锁定键，macOS 已自带此功能：“系统设置”›“键盘”›“键盘快捷键”›“修饰键”。",
         openKeyboardSettings: "打开键盘设置",
-        removeButton: "移除"
+        removeButton: "移除",
+        visualKeyboard: "屏幕键盘"
     )
 
     static let zhTW = KeyRemapStrings(
@@ -275,7 +289,8 @@ struct KeyRemapStrings {
         pausedNote: "此視窗位於最前方時會暫停重新對應，因此隨時可以修正規則。",
         modifiersNote: "若要交換 ⌘、⌥、⌃ 或大寫鎖定鍵，macOS 已內建此功能：「系統設定」›「鍵盤」›「鍵盤快速鍵」›「變更鍵」。",
         openKeyboardSettings: "打開鍵盤設定",
-        removeButton: "移除"
+        removeButton: "移除",
+        visualKeyboard: "螢幕鍵盤"
     )
 
     static let zhHK = KeyRemapStrings(
@@ -292,6 +307,7 @@ struct KeyRemapStrings {
         pausedNote: "此視窗位於最前方時會暫停重新對應，因此隨時可以修正規則。",
         modifiersNote: "如要交換 ⌘、⌥、⌃ 或大楷鎖定鍵，macOS 已內置此功能：「系統設定」›「鍵盤」›「鍵盤快捷鍵」›「變更鍵」。",
         openKeyboardSettings: "開啟鍵盤設定",
-        removeButton: "移除"
+        removeButton: "移除",
+        visualKeyboard: "螢幕鍵盤"
     )
 }

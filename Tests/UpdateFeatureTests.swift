@@ -817,15 +817,15 @@ enum UpdateFeatureTests {
 
         let freshSize = SettingsWindowSupport.initialContentSize(savedWidth: 0, savedHeight: 0,
                                                                  availableHeight: 1200)
-        suite.expect(freshSize.width == 772 && freshSize.height == 838,
-               "settings window opens at the tall default when nothing is saved")
+        suite.expect(freshSize.width == 704 && freshSize.height == 458,
+               "settings window opens at the compact default when nothing is saved")
         let clampedSize = SettingsWindowSupport.initialContentSize(savedWidth: 0, savedHeight: 0,
-                                                                   availableHeight: 700)
-        suite.expect(clampedSize.height == 700,
-               "the tall default shrinks to what the screen fits")
+                                                                   availableHeight: 454)
+        suite.expect(clampedSize.height == 454,
+               "the compact default shrinks to what the screen fits")
         let tinyScreen = SettingsWindowSupport.initialContentSize(savedWidth: 0, savedHeight: 0,
                                                                   availableHeight: 400)
-        suite.expect(tinyScreen.height == 528,
+        suite.expect(tinyScreen.height == 450,
                "the default never goes below the design height")
         let savedSize = SettingsWindowSupport.initialContentSize(savedWidth: 900, savedHeight: 950,
                                                                  availableHeight: 700)
@@ -833,11 +833,11 @@ enum UpdateFeatureTests {
                "a user-chosen size is restored as is")
         let bogusSaved = SettingsWindowSupport.initialContentSize(savedWidth: 300, savedHeight: 200,
                                                                   availableHeight: 1200)
-        suite.expect(bogusSaved.width == 772 && bogusSaved.height == 838,
+        suite.expect(bogusSaved.width == 704 && bogusSaved.height == 458,
                "a saved size below the minimum falls back to the default")
         suite.expect(!SettingsWindowSupport.isValidContentSize(width: 300, height: 200),
                "sub-minimum sizes are rejected by isValidContentSize")
-        suite.expect(SettingsWindowSupport.isValidContentSize(width: 772, height: 528),
+        suite.expect(SettingsWindowSupport.isValidContentSize(width: 700, height: 450),
                "exact minimum size is valid")
         suite.expect(SettingsWindowSupport.isValidContentSize(width: 1000, height: 800),
                "larger size is valid")
