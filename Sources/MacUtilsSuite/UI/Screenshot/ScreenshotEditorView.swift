@@ -652,7 +652,7 @@ struct ScreenshotEditorView: View {
                             in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .strokeBorder(Color.accentColor.opacity(0.7), lineWidth: 1)
+                        .strokeBorder(Brand.accent.opacity(0.7), lineWidth: 1)
                 )
                 .offset(x: (annotation.rect.minX + pad) * zoom - 6,
                         y: (annotation.rect.minY + pad) * zoom - 3)
@@ -704,9 +704,9 @@ struct ScreenshotEditorView: View {
                     .background(
                         RoundedRectangle(cornerRadius: 9, style: .continuous)
                             .fill(toolOptionsShown
-                                    ? Color.accentColor.opacity(0.22) : .clear)
+                                    ? Brand.accent.opacity(0.22) : .clear)
                     )
-                    .foregroundStyle(toolOptionsShown ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(toolOptionsShown ? Brand.accent : Color.secondary)
                     .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             }
             .buttonStyle(.borderless)
@@ -751,7 +751,7 @@ struct ScreenshotEditorView: View {
                     Text(shortcutLabel)
                         .font(.system(size: 8, weight: .bold, design: .rounded))
                         .fixedSize()
-                        .foregroundStyle(isActive ? Color.accentColor : Color.secondary)
+                        .foregroundStyle(isActive ? Brand.accent : Color.secondary)
                         .padding(2)
                         .opacity(isHovered || isActive ? 0.9 : 0.55)
                 }
@@ -759,10 +759,10 @@ struct ScreenshotEditorView: View {
             .background(
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .fill(isActive
-                            ? Color.accentColor.opacity(0.22)
+                            ? Brand.accent.opacity(0.22)
                             : isHovered ? Color.primary.opacity(0.08) : .clear)
             )
-            .foregroundStyle(isActive ? Color.accentColor : Color.primary.opacity(0.85))
+            .foregroundStyle(isActive ? Brand.accent : Color.primary.opacity(0.85))
             .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             .scaleEffect(isHovered && !isActive ? 1.06 : 1)
         }
@@ -794,9 +794,9 @@ struct ScreenshotEditorView: View {
                 .frame(width: 33, height: height)
                 .background(
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(holdsActive ? Color.accentColor.opacity(0.22) : .clear)
+                        .fill(holdsActive ? Brand.accent.opacity(0.22) : .clear)
                 )
-                .foregroundStyle(holdsActive ? Color.accentColor : Color.secondary)
+                .foregroundStyle(holdsActive ? Brand.accent : Color.secondary)
                 .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         }
         // A borderless menu draws its label as a small pop-up button; a
@@ -820,7 +820,7 @@ struct ScreenshotEditorView: View {
                 .frame(width: 24, height: 24)
         }
         .buttonStyle(.borderless)
-        .tint(.accentColor)
+        .tint(Brand.accent)
         .screenshotSafeHelp(l10n.s.qrResultTitle)
         .accessibilityLabel(l10n.s.qrResultTitle)
     }
@@ -1344,12 +1344,12 @@ struct ScreenshotEditorView: View {
             model.stroke = stroke
         } label: {
             Capsule()
-                .fill(selected ? Color.accentColor : Color.primary.opacity(0.6))
+                .fill(selected ? Brand.accent : Color.primary.opacity(0.6))
                 .frame(width: 15, height: height)
                 .frame(width: 25, height: 24)
                 .background(
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(selected ? Color.accentColor.opacity(0.18) : .clear)
+                        .fill(selected ? Brand.accent.opacity(0.18) : .clear)
                 )
         }
         .buttonStyle(.borderless)
@@ -1432,9 +1432,9 @@ struct ScreenshotEditorView: View {
             .frame(height: 24)
             .background(
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(model.blurTextOnly ? Color.accentColor.opacity(0.20) : .clear)
+                    .fill(model.blurTextOnly ? Brand.accent.opacity(0.20) : .clear)
             )
-            .foregroundStyle(model.blurTextOnly ? Color.accentColor : Color.primary.opacity(0.65))
+            .foregroundStyle(model.blurTextOnly ? Brand.accent : Color.primary.opacity(0.65))
             .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
         .buttonStyle(.borderless)
@@ -1537,10 +1537,10 @@ struct ScreenshotEditorView: View {
                 .background(
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .fill(model.annotationShadowsEnabled
-                                ? Color.accentColor.opacity(0.20) : .clear)
+                                ? Brand.accent.opacity(0.20) : .clear)
                 )
                 .foregroundStyle(model.annotationShadowsEnabled
-                                    ? Color.accentColor : Color.primary.opacity(0.65))
+                                    ? Brand.accent : Color.primary.opacity(0.65))
                 .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
         .buttonStyle(.borderless)
@@ -1605,10 +1605,10 @@ struct ScreenshotEditorView: View {
         return HStack(spacing: 6) {
             Image(systemName: "signature")
                 .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(active ? Color.accentColor : Color.primary.opacity(0.85))
+                .foregroundStyle(active ? Brand.accent : Color.primary.opacity(0.85))
             Text(strings.watermarkLabel)
                 .font(.system(size: 11.5, weight: .medium))
-                .foregroundStyle(active ? Color.accentColor : Color.secondary)
+                .foregroundStyle(active ? Brand.accent : Color.secondary)
         }
         .padding(.horizontal, 7)
         .frame(height: 24)
@@ -1687,7 +1687,7 @@ struct ScreenshotEditorView: View {
         Button(action: action) {
             label()
                 .frame(width: 30, height: 20)
-                .background(active ? Color.accentColor : .clear,
+                .background(active ? Brand.accent : .clear,
                             in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .foregroundStyle(active ? Color.white : Color.primary.opacity(0.85))
                 .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))

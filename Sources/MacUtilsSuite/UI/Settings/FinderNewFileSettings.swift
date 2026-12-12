@@ -197,7 +197,7 @@ private struct FinderNewFileToolbarGuide: View {
             Divider().frame(height: 16)
             Label(strings.title, systemImage: "doc.badge.plus")
                 .fontWeight(.semibold)
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Brand.accent)
             Image(systemName: "chevron.right.2")
         }
         .font(.callout)

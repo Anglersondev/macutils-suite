@@ -51,7 +51,7 @@ struct ShelfView: View {
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(isDropTargeted ? Color.accentColor : Color.white.opacity(0.12),
+                .strokeBorder(isDropTargeted ? Brand.accent : Color.white.opacity(0.12),
                               lineWidth: isDropTargeted ? 2 : 1)
         )
         .overlay(alignment: .topLeading) {
@@ -120,19 +120,19 @@ struct ShelfView: View {
                 .frame(width: 30, height: 30)
                 .background(
                     Circle().fill(shelf.isPinned
-                                  ? Color.accentColor.opacity(pinButtonHovered ? 0.30 : 0.20)
+                                  ? Brand.accent.opacity(pinButtonHovered ? 0.30 : 0.20)
                                   : Color.white.opacity(pinButtonHovered ? 0.18 : 0.11))
                 )
                 .overlay(
                     Circle().strokeBorder(shelf.isPinned
-                                          ? Color.accentColor.opacity(0.65)
+                                          ? Brand.accent.opacity(0.65)
                                           : Color.white.opacity(pinButtonHovered ? 0.75 : 0.32),
                                           lineWidth: 1)
                 )
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(shelf.isPinned ? Color.accentColor : Color.secondary)
+        .foregroundStyle(shelf.isPinned ? Brand.accent : Color.secondary)
         .onHover { pinButtonHovered = $0 }
         .help(shelf.isPinned ? l10n.s.shelfUnpin : l10n.s.shelfPin)
         .accessibilityLabel(shelf.isPinned ? l10n.s.shelfUnpin : l10n.s.shelfPin)
@@ -178,11 +178,11 @@ struct ShelfView: View {
         let enabled = shelf.hasFilesForActions
         let hovered = shareButtonHovered && enabled
         return Button(action: shareAction) {
-            footerButtonFace(systemImage: "square.and.arrow.up", tint: .accentColor, hovered: hovered)
+            footerButtonFace(systemImage: "square.and.arrow.up", tint: Brand.accent, hovered: hovered)
                 .background(ShelfSharePickerAnchor(anchor: shareAnchor))
         }
         .buttonStyle(.plain)
-        .foregroundStyle(hovered ? Color.accentColor : Color.secondary)
+        .foregroundStyle(hovered ? Brand.accent : Color.secondary)
         .opacity(enabled ? 1 : 0.4)
         .onHover { shareButtonHovered = $0 }
         .disabled(!enabled)

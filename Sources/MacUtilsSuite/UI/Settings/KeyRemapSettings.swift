@@ -229,9 +229,9 @@ private struct KeyRemapVisualKeyboard: View {
                                 .frame(minWidth: key.id == Int64(kVK_Space) ? 80 : nil,
                                        maxWidth: .infinity, minHeight: 30)
                                 .foregroundStyle(selected ? Color.white
-                                                 : hasRule ? Color.accentColor : Color.primary)
-                                .background(selected ? Color.accentColor
-                                            : hasRule ? Color.accentColor.opacity(0.13)
+                                                 : hasRule ? Brand.accent : Color.primary)
+                                .background(selected ? Brand.accent
+                                            : hasRule ? Brand.accent.opacity(0.13)
                                             : Color(nsColor: .controlBackgroundColor),
                                             in: RoundedRectangle(cornerRadius: 5))
                                 .overlay {
