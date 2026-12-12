@@ -2245,6 +2245,10 @@ def main():
         feature_row = feature_row.replace(call, stand_in)
     write("NotchSettingsChoice.swift", "import SwiftUI\n"
           + declaration(settings_card, "enum SettingsLayout")
+          # Rows take their icon color from the page and badges from the brand.
+          + declaration(settings_card, "private struct SettingsTintKey")
+          + declaration(settings_card, "extension EnvironmentValues")
+          + declaration("Sources/MacUtilsSuite/UI/Theme.swift", "enum Brand")
           + text_inset + "\n\nextension NotchSettingsChoiceTests {\n"
           + "struct MenuBarGlyph: View { var body: some View { EmptyView() } }\n"
           + "final class FeatureRuntime: ObservableObject {\nstatic let shared = FeatureRuntime()\nvar installed = true\n"

@@ -652,6 +652,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Services/Metrics/TemperatureSensorSelector.swift
         Sources/MacUtilsSuite/Services/Metrics/SustainedAlertGate.swift
         Sources/MacUtilsSuite/Services/WindowLayout/WindowLayoutSupport.swift
+        Sources/MacUtilsSuite/Services/WindowLayout/WindowOrganizerLayouts.swift
         Sources/MacUtilsSuite/Services/WindowLayout/WindowStageManagerSupport.swift
         Sources/MacUtilsSuite/Core/WindowStageManagerStrings.swift
         Sources/MacUtilsSuite/Core/WindowEdgeSnapRestoreStrings.swift

@@ -1187,8 +1187,7 @@ private final class ScreenshotOverlayView: NSView {
 
     override func layout() {
         super.layout()
-        let width = min(screenCaptureOptions == nil ? 680 : 620,
-                        max(280, bounds.width - 32))
+        let width = min(guideWidth, max(280, bounds.width - 32))
         let height: CGFloat = screenCaptureOptions != nil
             ? (screenCaptureOptions?.showsCaptureMenu == false ? 82 : 146)
             : 72
@@ -1207,6 +1206,16 @@ private final class ScreenshotOverlayView: NSView {
                                       y: topInset,
                                       width: fullScreenWidth,
                                       height: fullScreenHeight)
+    }
+
+    /// Wide enough for every capture mode, the macOS button and the esc key,
+    /// so none of them is clipped or loses its clicks at the edges.
+    private var guideWidth: CGFloat {
+        guard let options = screenCaptureOptions else { return 680 }
+        guard options.showsCaptureMenu else { return 620 }
+        let modes = CGFloat(options.availableTools.count) * 118 + 6
+        let system: CGFloat = options.onOpenSystemCapture != nil ? 94 : 0
+        return max(620, modes + system + 72)
     }
 
     /// An explicit location covers pointer warps, whose new position may not
