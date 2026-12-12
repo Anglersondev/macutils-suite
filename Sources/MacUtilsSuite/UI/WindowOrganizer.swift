@@ -179,9 +179,9 @@ private struct WindowOrganizerView: View {
                 Button {
                     arrange(arrangement)
                 } label: {
-                    Label(title(of: arrangement), systemImage: arrangement.systemImage)
+                    Label(arrangementTitle(arrangement), systemImage: arrangement.systemImage)
                 }
-                .help(help(of: arrangement))
+                .help(arrangementHelp(arrangement))
             }
             .disabled(entries.isEmpty || !permissions.accessibility)
             if !undoMoves.isEmpty {
@@ -430,7 +430,7 @@ private struct WindowOrganizerView: View {
 
     // MARK: - Arrange, layouts, undo
 
-    private func title(of arrangement: WindowOrganizerArrangement) -> String {
+    private func arrangementTitle(_ arrangement: WindowOrganizerArrangement) -> String {
         switch arrangement {
         case .grid: return strings.grid
         case .columns: return strings.columns
@@ -438,7 +438,7 @@ private struct WindowOrganizerView: View {
         }
     }
 
-    private func help(of arrangement: WindowOrganizerArrangement) -> String {
+    private func arrangementHelp(_ arrangement: WindowOrganizerArrangement) -> String {
         switch arrangement {
         case .grid: return strings.gridHelp
         case .columns: return strings.columnsHelp
