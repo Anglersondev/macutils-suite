@@ -21,6 +21,7 @@ enum WindowLayoutFeatureTests {
         WindowEdgeSnapRestoreTests.run(suite)
         WindowGestureApplyRuntimeTests.run(suite)
         WindowGestureTargetRuntimeTests.run(suite)
+        WindowOrganizerLayoutTests.run(suite)
         let displays = [CGRect(x: -1000, y: -120, width: 1000, height: 800),
                         CGRect(x: 0, y: 0, width: 1400, height: 900)]
         suite.expect(WindowLayoutGeometry.organizerDisplay(for: CGRect(x: -1300, y: 40, width: 350, height: 200), in: displays) == 0,
