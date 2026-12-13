@@ -422,6 +422,14 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Core/DisplayResolutionStrings.swift
         Sources/MacUtilsSuite/Core/SystemCaptureStrings.swift
         Sources/MacUtilsSuite/Core/MenuBarControlsStrings.swift
+        Sources/MacUtilsSuite/Core/WindowOverviewStrings.swift
+        Sources/MacUtilsSuite/Core/FocusModesStrings.swift
+        Sources/MacUtilsSuite/Core/PresentationModeStrings.swift
+        Sources/MacUtilsSuite/Core/ScreenTranslateStrings.swift
+        Sources/MacUtilsSuite/Core/FloatingWindowStrings.swift
+        Sources/MacUtilsSuite/Core/ShortcutCheatsheetStrings.swift
+        Sources/MacUtilsSuite/Core/ScreenRulerStrings.swift
+        Sources/MacUtilsSuite/Core/BreaksStrings.swift
         Sources/MacUtilsSuite/Core/MenuBarHiderStrings.swift
         Sources/MacUtilsSuite/Core/FinderNewFileSupport.swift
         Sources/FinderNewFileExtension/FinderNewFileExtension.swift
@@ -653,6 +661,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Services/Metrics/SustainedAlertGate.swift
         Sources/MacUtilsSuite/Services/WindowLayout/WindowLayoutSupport.swift
         Sources/MacUtilsSuite/Services/WindowLayout/WindowOrganizerLayouts.swift
+        Sources/MacUtilsSuite/Services/ExtraTools/ExtraToolsSupport.swift
         Sources/MacUtilsSuite/Services/WindowLayout/WindowStageManagerSupport.swift
         Sources/MacUtilsSuite/Core/WindowStageManagerStrings.swift
         Sources/MacUtilsSuite/Core/WindowEdgeSnapRestoreStrings.swift
@@ -713,8 +722,11 @@ write_swift_output_file_map "$APP_OUTPUT_FILE_MAP" "$APP_OBJECT_DIR" "${APP_SOUR
 # each file's compiler parses the whole module again: a clean release took a
 # quarter of an hour. Batches share that work and run on every core, and the
 # optimization stays per file, as before.
+# Translate from screen uses the on-device translation that macOS 15 brought;
+# a weak link keeps the app opening on macOS 14, where the tool says so instead.
+WEAK_FRAMEWORK_FLAGS=(-Xlinker -weak_framework -Xlinker Translation)
 swiftc "${APP_OPTIMIZATION_FLAGS[@]}" -incremental -enable-batch-mode -j "$(sysctl -n hw.logicalcpu)" \
-    -output-file-map "$APP_OUTPUT_FILE_MAP" \
+    -output-file-map "$APP_OUTPUT_FILE_MAP" "${WEAK_FRAMEWORK_FLAGS[@]}" \
     -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" "${VM_STATISTICS_COMPAT_FLAGS[@]}" "${HID_EVENT_SYSTEM_FLAGS[@]}" \
     "${CORE_AUDIO_TAP_FLAGS[@]}" "${GIF_CODEC_FLAGS[@]}" \
     "${BUILD_VARIANT_FLAGS[@]}" \

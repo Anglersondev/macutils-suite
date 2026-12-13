@@ -575,6 +575,55 @@ enum DefaultsKey {
     static let windowLayoutMarginPercent = "windowLayoutMarginPercent" // per-edge percentage for margin maximize
     static let windowLayoutSideRepeatCyclesThirds = "windowLayoutSideRepeatCyclesThirds" // repeated Left/Right cycles half, 2/3, 1/3 on the same display
     static let windowOrganizerLayouts = "windowOrganizerLayouts" // Data: [SavedWindowLayout] JSON; window places on this Mac's displays, never exported
+    // Window grid
+    static let windowOverviewShortcutEnabled = "windowOverviewShortcutEnabled"
+    static let windowOverviewShortcut = "windowOverviewShortcut"
+    static let windowOverviewGroupByApp = "windowOverviewGroupByApp"
+    static let windowOverviewAllDisplays = "windowOverviewAllDisplays"
+    static let panelUtilityWindowOverview = "panelUtilityWindowOverview"
+    // Modes
+    static let focusModesProfiles = "focusModesProfiles" // Data: [FocusModeProfile] JSON
+    static let focusModesActiveID = "focusModesActiveID" // String: the mode on right now; live state, never exported
+    static let panelUtilityFocusModes = "panelUtilityFocusModes"
+    // Presentation mode
+    static let presentationModeShortcutEnabled = "presentationModeShortcutEnabled"
+    static let presentationModeShortcut = "presentationModeShortcut"
+    static let presentationHideDesktopIcons = "presentationHideDesktopIcons"
+    static let presentationHideDock = "presentationHideDock"
+    static let presentationHideOtherApps = "presentationHideOtherApps"
+    static let presentationKeepDisplayAwake = "presentationKeepDisplayAwake"
+    static let presentationFocusShortcutStart = "presentationFocusShortcutStart"
+    static let presentationFocusShortcutEnd = "presentationFocusShortcutEnd"
+    static let presentationRestoreDockAutohide = "presentationRestoreDockAutohide" // Bool marker; live state, never exported
+    static let panelUtilityPresentationMode = "panelUtilityPresentationMode"
+    // Translate from screen
+    static let screenTranslateShortcutEnabled = "screenTranslateShortcutEnabled"
+    static let screenTranslateShortcut = "screenTranslateShortcut"
+    static let screenTranslateTarget = "screenTranslateTarget" // String: a language id; empty follows the app
+    static let panelUtilityScreenTranslate = "panelUtilityScreenTranslate"
+    // Floating window
+    static let floatingWindowShortcutEnabled = "floatingWindowShortcutEnabled"
+    static let floatingWindowShortcut = "floatingWindowShortcut"
+    static let floatingWindowFrameRate = "floatingWindowFrameRate"
+    static let panelUtilityFloatingWindow = "panelUtilityFloatingWindow"
+    // Shortcut cheat sheet
+    static let shortcutCheatsheetHoldEnabled = "shortcutCheatsheetHoldEnabled"
+    static let shortcutCheatsheetHoldDelay = "shortcutCheatsheetHoldDelay"
+    static let shortcutCheatsheetShortcutEnabled = "shortcutCheatsheetShortcutEnabled"
+    static let shortcutCheatsheetShortcut = "shortcutCheatsheetShortcut"
+    static let panelUtilityShortcutCheatsheet = "panelUtilityShortcutCheatsheet"
+    // Screen ruler
+    static let screenRulerShortcutEnabled = "screenRulerShortcutEnabled"
+    static let screenRulerShortcut = "screenRulerShortcut"
+    static let screenRulerUnit = "screenRulerUnit"
+    static let panelUtilityScreenRuler = "panelUtilityScreenRuler"
+    // Breaks
+    static let breaksEnabled = "breaksEnabled"
+    static let breaksInterval = "breaksInterval" // Int: minutes of use between breaks
+    static let breaksLength = "breaksLength" // Int: seconds
+    static let breaksStyle = "breaksStyle"
+    static let breaksPausedUntil = "breaksPausedUntil" // Double: reference date; live state, never exported
+    static let panelUtilityBreaks = "panelUtilityBreaks"
     static let windowLayoutIgnoredApps = "windowLayoutIgnoredApps" // apps that temporarily disable window layout while focused
     static let panelCollapsedSections = "panelCollapsedSections"
     static let panelCollapsedResetVersion = "panelCollapsedResetVersion"
@@ -2157,6 +2206,43 @@ enum Defaults {
         DefaultsKey.windowLayoutShortcutBottomCenterSixth: WindowLayoutAction.clearedShortcutStorageValue,
         DefaultsKey.windowLayoutShortcutBottomRightSixth: WindowLayoutAction.clearedShortcutStorageValue,
         DefaultsKey.windowLayoutShortcutFullScreen: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowOverviewShortcutEnabled: true,
+        DefaultsKey.windowOverviewShortcut: GlobalShortcut.windowOverviewDefault.storageValue,
+        DefaultsKey.windowOverviewGroupByApp: true,
+        DefaultsKey.windowOverviewAllDisplays: true,
+        DefaultsKey.panelUtilityWindowOverview: true,
+        DefaultsKey.panelUtilityFocusModes: true,
+        DefaultsKey.presentationModeShortcutEnabled: true,
+        DefaultsKey.presentationModeShortcut: GlobalShortcut.presentationModeDefault.storageValue,
+        DefaultsKey.presentationHideDesktopIcons: true,
+        DefaultsKey.presentationHideDock: true,
+        DefaultsKey.presentationHideOtherApps: false,
+        DefaultsKey.presentationKeepDisplayAwake: true,
+        DefaultsKey.presentationFocusShortcutStart: "",
+        DefaultsKey.presentationFocusShortcutEnd: "",
+        DefaultsKey.panelUtilityPresentationMode: true,
+        DefaultsKey.screenTranslateShortcutEnabled: true,
+        DefaultsKey.screenTranslateShortcut: GlobalShortcut.screenTranslateDefault.storageValue,
+        DefaultsKey.screenTranslateTarget: "",
+        DefaultsKey.panelUtilityScreenTranslate: true,
+        DefaultsKey.floatingWindowShortcutEnabled: true,
+        DefaultsKey.floatingWindowShortcut: GlobalShortcut.floatingWindowDefault.storageValue,
+        DefaultsKey.floatingWindowFrameRate: 20,
+        DefaultsKey.panelUtilityFloatingWindow: true,
+        DefaultsKey.shortcutCheatsheetHoldEnabled: true,
+        DefaultsKey.shortcutCheatsheetHoldDelay: 1.0,
+        DefaultsKey.shortcutCheatsheetShortcutEnabled: true,
+        DefaultsKey.shortcutCheatsheetShortcut: GlobalShortcut.shortcutCheatsheetDefault.storageValue,
+        DefaultsKey.panelUtilityShortcutCheatsheet: true,
+        DefaultsKey.screenRulerShortcutEnabled: true,
+        DefaultsKey.screenRulerShortcut: GlobalShortcut.screenRulerDefault.storageValue,
+        DefaultsKey.screenRulerUnit: "points",
+        DefaultsKey.panelUtilityScreenRuler: true,
+        DefaultsKey.breaksEnabled: false,
+        DefaultsKey.breaksInterval: 50,
+        DefaultsKey.breaksLength: 300,
+        DefaultsKey.breaksStyle: "card",
+        DefaultsKey.panelUtilityBreaks: true,
     ]
 
     static func register() {

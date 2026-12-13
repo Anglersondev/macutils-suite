@@ -552,7 +552,8 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
     // are migrated once without disturbing the rest of the user's layout.
     case screenshot, quickLauncher, appUpdates, cleaner, homebrew, media, clipboard, windowLayout,
          uninstaller, cleanURL, cleaning, screenOCR, colorPicker, cameraPreview, scratchpad,
-         commandBar, screenRecorder, portManager
+         commandBar, screenRecorder, portManager, windowOverview, focusModes, presentationMode,
+         screenTranslate, floatingWindow, shortcutCheatsheet, screenRuler, breaks
 
     var id: String { rawValue }
 
@@ -578,6 +579,14 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
         case .scratchpad: return .scratchpad
         case .commandBar: return .commandBar
         case .portManager: return .portManager
+        case .windowOverview: return .windowOverview
+        case .focusModes: return .focusModes
+        case .presentationMode: return .presentationMode
+        case .screenTranslate: return .screenTranslate
+        case .floatingWindow: return .floatingWindow
+        case .shortcutCheatsheet: return .shortcutCheatsheet
+        case .screenRuler: return .screenRuler
+        case .breaks: return .breaks
         }
     }
 }
@@ -615,6 +624,14 @@ struct UtilitiesSection: View {
     @AppStorage(DefaultsKey.panelUtilityCommandBar) private var showCommandBar = true
     @AppStorage(DefaultsKey.panelUtilityScreenRecorder) private var showScreenRecorder = true
     @AppStorage(DefaultsKey.panelUtilityPortManager) private var showPortManager = true
+    @AppStorage(DefaultsKey.panelUtilityWindowOverview) private var showWindowOverview = true
+    @AppStorage(DefaultsKey.panelUtilityFocusModes) private var showFocusModes = true
+    @AppStorage(DefaultsKey.panelUtilityPresentationMode) private var showPresentationMode = true
+    @AppStorage(DefaultsKey.panelUtilityScreenTranslate) private var showScreenTranslate = true
+    @AppStorage(DefaultsKey.panelUtilityFloatingWindow) private var showFloatingWindow = true
+    @AppStorage(DefaultsKey.panelUtilityShortcutCheatsheet) private var showShortcutCheatsheet = true
+    @AppStorage(DefaultsKey.panelUtilityScreenRuler) private var showScreenRuler = true
+    @AppStorage(DefaultsKey.panelUtilityBreaks) private var showBreaks = true
     @ObservedObject private var recorder = ScreenRecorderService.shared
     @AppStorage(DefaultsKey.clipboardHistoryEnabled) private var clipboardEnabled = false
     @AppStorage(DefaultsKey.panelUtilityOrder) private var utilityOrderRaw = ""
@@ -779,6 +796,14 @@ struct UtilitiesSection: View {
         case .screenshot: return showScreenshot
         case .screenRecorder: return showScreenRecorder
         case .portManager: return showPortManager
+        case .windowOverview: return showWindowOverview
+        case .focusModes: return showFocusModes
+        case .presentationMode: return showPresentationMode
+        case .screenTranslate: return showScreenTranslate
+        case .floatingWindow: return showFloatingWindow
+        case .shortcutCheatsheet: return showShortcutCheatsheet
+        case .screenRuler: return showScreenRuler
+        case .breaks: return showBreaks
         }
     }
 
@@ -1023,6 +1048,99 @@ struct UtilitiesSection: View {
                                 showsDragHandle: true,
                                 visibility: $showPortManager,
                                 action: { showPortManagerPanel = true })
+        case .windowOverview:
+            UtilityActionButton(title: WindowOverviewStrings.localized(l10n.language).title,
+                                caption: WindowOverviewStrings.localized(l10n.language).panelCaption,
+                                systemImage: AppFeature.windowOverview.symbolName,
+                                isEditing: editing,
+                                showsDragHandle: true,
+                                visibility: $showWindowOverview,
+                                shortcutHint: shortcutHint(.windowOverview),
+                                action: {
+                                    appDelegate()?.closePopover()
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                                        WindowOverviewService.shared.show()
+                                    }
+                                })
+        case .focusModes:
+            FocusModesPanelTile(language: l10n.language, isEditing: editing, visibility: $showFocusModes)
+        case .presentationMode:
+            PresentationModePanelTile(language: l10n.language, isEditing: editing,
+                                      visibility: $showPresentationMode,
+                                      shortcutHint: shortcutHint(.presentationMode))
+        case .screenTranslate:
+            UtilityActionButton(title: ScreenTranslateStrings.localized(l10n.language).title,
+                                caption: permissions.screenRecording
+                                    ? ScreenTranslateStrings.localized(l10n.language).panelCaption
+                                    : "\(l10n.s.permissionRequired): \(l10n.s.permissionScreenRecording)",
+                                systemImage: AppFeature.screenTranslate.symbolName,
+                                isEditing: editing,
+                                showsDragHandle: true,
+                                visibility: $showScreenTranslate,
+                                needsAttention: !permissions.screenRecording,
+                                permissionButtonTitle: l10n.s.permissionRequest,
+                                permissionAction: permissions.screenRecording ? nil : grantScreenRecordingPermission,
+                                shortcutHint: shortcutHint(.screenTranslate),
+                                action: {
+                                    appDelegate()?.closePopover()
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                                        ScreenTranslateService.shared.start()
+                                    }
+                                })
+        case .floatingWindow:
+            UtilityActionButton(title: FloatingWindowStrings.localized(l10n.language).title,
+                                caption: permissions.screenRecording
+                                    ? FloatingWindowStrings.localized(l10n.language).panelCaption
+                                    : "\(l10n.s.permissionRequired): \(l10n.s.permissionScreenRecording)",
+                                systemImage: AppFeature.floatingWindow.symbolName,
+                                isEditing: editing,
+                                showsDragHandle: true,
+                                visibility: $showFloatingWindow,
+                                needsAttention: !permissions.screenRecording,
+                                permissionButtonTitle: l10n.s.permissionRequest,
+                                permissionAction: permissions.screenRecording ? nil : grantScreenRecordingPermission,
+                                shortcutHint: shortcutHint(.floatingWindow),
+                                action: {
+                                    appDelegate()?.closePopover()
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                                        FloatingWindowService.shared.start()
+                                    }
+                                })
+        case .shortcutCheatsheet:
+            UtilityActionButton(title: ShortcutCheatsheetStrings.localized(l10n.language).title,
+                                caption: permissions.accessibility
+                                    ? ShortcutCheatsheetStrings.localized(l10n.language).panelCaption
+                                    : "\(l10n.s.permissionRequired): \(l10n.s.permissionAccessibility)",
+                                systemImage: AppFeature.shortcutCheatsheet.symbolName,
+                                isEditing: editing,
+                                showsDragHandle: true,
+                                visibility: $showShortcutCheatsheet,
+                                needsAttention: !permissions.accessibility,
+                                permissionButtonTitle: l10n.s.permissionRequest,
+                                permissionAction: permissions.accessibility ? nil : grantAccessibility,
+                                shortcutHint: shortcutHint(.shortcutCheatsheet),
+                                action: {
+                                    appDelegate()?.closePopover()
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                                        ShortcutCheatsheetService.shared.show()
+                                    }
+                                })
+        case .screenRuler:
+            UtilityActionButton(title: ScreenRulerStrings.localized(l10n.language).title,
+                                caption: ScreenRulerStrings.localized(l10n.language).panelCaption,
+                                systemImage: AppFeature.screenRuler.symbolName,
+                                isEditing: editing,
+                                showsDragHandle: true,
+                                visibility: $showScreenRuler,
+                                shortcutHint: shortcutHint(.screenRuler),
+                                action: {
+                                    appDelegate()?.closePopover()
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                                        ScreenRulerService.shared.show()
+                                    }
+                                })
+        case .breaks:
+            BreaksPanelTile(language: l10n.language, isEditing: editing, visibility: $showBreaks)
         }
     }
 
@@ -1100,6 +1218,14 @@ struct UtilitiesSection: View {
         showQuickLauncher = true
         showCommandBar = true
         showPortManager = true
+        showWindowOverview = true
+        showFocusModes = true
+        showPresentationMode = true
+        showScreenTranslate = true
+        showFloatingWindow = true
+        showShortcutCheatsheet = true
+        showScreenRuler = true
+        showBreaks = true
     }
 
     private func grantAccessibility() {
@@ -2062,6 +2188,94 @@ struct QuickControlsSection: View {
     private func grantScreenRecording() {
         Permissions.shared.requestScreenRecording()
         Permissions.shared.openScreenRecordingSettings()
+    }
+}
+
+// Tiles whose caption follows a service's live state. Each one observes its
+// service only while the tile is on screen, so a feature that is not
+// installed (or a tile that is hidden) never builds the service.
+
+private struct PresentationModePanelTile: View {
+    let language: AppLanguage
+    let isEditing: Bool
+    let visibility: Binding<Bool>
+    let shortcutHint: String?
+    @ObservedObject private var service = PresentationModeService.shared
+
+    var body: some View {
+        let strings = PresentationModeStrings.localized(language)
+        UtilityActionButton(title: service.isActive ? strings.stop : strings.title,
+                            caption: service.isActive ? strings.panelCaptionActive : strings.panelCaption,
+                            systemImage: AppFeature.presentationMode.symbolName,
+                            isEditing: isEditing,
+                            showsDragHandle: true,
+                            visibility: visibility,
+                            captionStaysVisible: service.isActive,
+                            shortcutHint: shortcutHint,
+                            action: {
+                                appDelegate()?.closePopover()
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                                    PresentationModeService.shared.toggle()
+                                }
+                            })
+    }
+}
+
+private struct FocusModesPanelTile: View {
+    let language: AppLanguage
+    let isEditing: Bool
+    let visibility: Binding<Bool>
+    @ObservedObject private var service = FocusModesService.shared
+
+    var body: some View {
+        let strings = FocusModesStrings.localized(language)
+        let active = service.activeProfile
+        UtilityActionButton(title: strings.title,
+                            caption: active.map { String(format: strings.activeFormat, $0.name) }
+                                ?? strings.panelCaption,
+                            systemImage: active?.symbol ?? AppFeature.focusModes.symbolName,
+                            isEditing: isEditing,
+                            showsDragHandle: true,
+                            visibility: visibility,
+                            captionStaysVisible: active != nil,
+                            action: {
+                                appDelegate()?.closePopover()
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                                    FocusModesService.shared.showMenu()
+                                }
+                            })
+    }
+}
+
+private struct BreaksPanelTile: View {
+    let language: AppLanguage
+    let isEditing: Bool
+    let visibility: Binding<Bool>
+    @ObservedObject private var service = BreaksService.shared
+    @AppStorage(DefaultsKey.breaksEnabled) private var enabled = false
+
+    var body: some View {
+        UtilityActionButton(title: BreaksStrings.localized(language).title,
+                            caption: caption,
+                            systemImage: AppFeature.breaks.symbolName,
+                            isEditing: isEditing,
+                            showsDragHandle: true,
+                            visibility: visibility,
+                            captionStaysVisible: enabled,
+                            action: {
+                                appDelegate()?.closePopover()
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                                    BreaksService.shared.showMenu()
+                                }
+                            })
+    }
+
+    private var caption: String {
+        let strings = BreaksStrings.localized(language)
+        guard enabled else { return strings.enable }
+        if service.isPaused { return strings.panelPaused }
+        let minutes = String(format: strings.minutes, service.minutesLeft)
+        return String(format: strings.panelCaption, minutes)
     }
 }
 

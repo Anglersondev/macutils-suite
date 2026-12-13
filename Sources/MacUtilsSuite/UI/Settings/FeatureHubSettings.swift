@@ -1423,6 +1423,7 @@ extension AppFeature {
         case .displayResolution: return DisplayResolutionStrings.localized(language).title
         case .menuBarHider: return MenuBarHiderStrings.localized(language).title
         case .menuBarControls: return MenuBarControlsStrings.localized(language).title
+        case .windowOverview: return WindowOverviewStrings.localized(language).title
         case .quickLauncher: return s.launcherName
         case .quickToggles: return FeatureStrings.quickToggles(language).pageTitle
         case .quitApps: return s.quitAppsName
@@ -1455,6 +1456,13 @@ extension AppFeature {
         case .uninstaller: return s.uninstallerName
         case .killProcess: return FeatureStrings.killProcess(language).pageTitle
         case .portManager: return FeatureStrings.portManager(language).title
+        case .focusModes: return FocusModesStrings.localized(language).title
+        case .presentationMode: return PresentationModeStrings.localized(language).title
+        case .screenTranslate: return ScreenTranslateStrings.localized(language).title
+        case .floatingWindow: return FloatingWindowStrings.localized(language).title
+        case .shortcutCheatsheet: return ShortcutCheatsheetStrings.localized(language).title
+        case .screenRuler: return ScreenRulerStrings.localized(language).title
+        case .breaks: return BreaksStrings.localized(language).title
         case .homebrew: return s.homebrewName
         case .appUpdates: return FeatureStrings.appUpdates(language).pageTitle
         case .monitorCPU: return s.monitorShowCPU
@@ -1518,6 +1526,7 @@ extension AppFeature {
         case .displayResolution: return DisplayResolutionStrings.localized(L10n.shared.language).hubDescription
         case .menuBarHider: return MenuBarHiderStrings.localized(L10n.shared.language).hubDescription
         case .menuBarControls: return MenuBarControlsStrings.localized(L10n.shared.language).hubDescription
+        case .windowOverview: return WindowOverviewStrings.localized(L10n.shared.language).hubDescription
         case .quickLauncher: return hub.descQuickLauncher
         case .quickToggles: return FeatureStrings.quickToggles(L10n.shared.language).hubDescription
         case .quitApps: return L10n.shared.s.quitAppsCaption
@@ -1556,6 +1565,13 @@ extension AppFeature {
         case .uninstaller: return hub.descUninstaller
         case .killProcess: return FeatureStrings.killProcess(L10n.shared.language).hubDescription
         case .portManager: return FeatureStrings.portManager(L10n.shared.language).hubDescription
+        case .focusModes: return FocusModesStrings.localized(L10n.shared.language).hubDescription
+        case .presentationMode: return PresentationModeStrings.localized(L10n.shared.language).hubDescription
+        case .screenTranslate: return ScreenTranslateStrings.localized(L10n.shared.language).hubDescription
+        case .floatingWindow: return FloatingWindowStrings.localized(L10n.shared.language).hubDescription
+        case .shortcutCheatsheet: return ShortcutCheatsheetStrings.localized(L10n.shared.language).hubDescription
+        case .screenRuler: return ScreenRulerStrings.localized(L10n.shared.language).hubDescription
+        case .breaks: return BreaksStrings.localized(L10n.shared.language).hubDescription
         case .homebrew: return hub.descHomebrew
         case .appUpdates: return FeatureStrings.appUpdates(L10n.shared.language).hubDescription
         case .monitorCPU: return hub.descMonitorCPU

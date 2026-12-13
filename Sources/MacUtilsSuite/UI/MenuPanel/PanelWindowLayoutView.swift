@@ -107,10 +107,22 @@ struct PanelWindowLayoutView: View {
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Button {
-                WindowOrganizerController.shared.open()
-            } label: {
-                Label(WindowOrganizerStrings.localized(l10n.language).title, systemImage: "rectangle.3.group")
+            HStack(spacing: 8) {
+                Button {
+                    WindowOrganizerController.shared.open()
+                } label: {
+                    Label(WindowOrganizerStrings.localized(l10n.language).title, systemImage: "rectangle.3.group")
+                }
+                if AppFeature.windowOverview.isAvailable {
+                    Button {
+                        appDelegate()?.closePopover()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                            WindowOverviewService.shared.show()
+                        }
+                    } label: {
+                        Label(WindowOverviewStrings.localized(l10n.language).open, systemImage: "square.grid.3x3")
+                    }
+                }
             }
             WindowTilingSourcePicker()
                 .controlSize(.small)

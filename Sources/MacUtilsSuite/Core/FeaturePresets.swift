@@ -154,8 +154,16 @@ extension AppFeature {
              .bluetoothSleep, .keepAwake, .quickLauncher, .quickToggles, .quitApps, .colorPicker,
              .screenOCR, .cleaningMode, .mediaTools, .cleaner, .uninstaller, .homebrew, .screenshot,
              .cameraPreview, .scratchpad, .commandBar, .screenRecorder, .wallpaper, .fanControl,
-             .diskImageInstaller, .killProcess, .portManager, .finderTweaks, .nightShift, .displayResolution, .menuBarHider, .menuBarControls, .systemCaptures:
+             .diskImageInstaller, .killProcess, .portManager, .finderTweaks, .nightShift, .displayResolution, .menuBarHider, .menuBarControls, .systemCaptures,
+             .windowOverview, .focusModes, .presentationMode, .screenTranslate, .floatingWindow, .screenRuler:
             return .idle
+        case .shortcutCheatsheet:
+            // Holding Command is watched by one modifier-key monitor.
+            return UserDefaults.standard.bool(forKey: DefaultsKey.shortcutCheatsheetHoldEnabled)
+                ? .keyboard : .idle
+        case .breaks:
+            // One coarse timer, only while the reminders are on.
+            return UserDefaults.standard.bool(forKey: DefaultsKey.breaksEnabled) ? .periodic : .idle
         case .appUpdates:
             // The list is on demand; only a background schedule keeps a timer.
             return AppUpdatesSupport.CheckFrequency.sanitized(

@@ -5,6 +5,8 @@
 ### Added
 
 - Visual Window Organizer. Drag a miniature to move its window, or drag the selected corner to resize. The organizer includes partially visible windows, shows the Accessibility control when needed, and loads previews only for the chosen display.
+- Window grid: every open window as an equal-size tile, grouped by app. Arrow keys and Return pick one; Esc closes it.
+- Seven optional tools, each off until installed in Features: focus modes, presentation mode, translate from screen, floating window, shortcut cheat sheet, screen ruler and break reminders.
 - Temporary native screenshots. Copy the image or selected text and close the preview to discard the capture, or choose Save on the thumbnail or in the full-screen preview to keep a file.
 
 - Open a native screenshot thumbnail full screen and select words directly on the image with Live Text. Copy the selection with Command-C or use Copy Text to copy the whole image’s text when nothing is selected.

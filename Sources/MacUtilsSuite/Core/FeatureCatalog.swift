@@ -15,7 +15,8 @@ import Foundation
 /// primary control when no enable choice was saved before.
 enum AppFeature: String, CaseIterable {
     // Windows and Dock
-    case switcher, dockPreview, dockClick, windowMaximizer, windowLayout, autoQuit, spacesOrder, menuBarHider, menuBarControls
+    case switcher, dockPreview, dockClick, windowMaximizer, windowLayout, autoQuit, spacesOrder, menuBarHider, menuBarControls,
+         windowOverview
     // Mouse and keyboard
     case scrollInverter, scrollHorizontal, scrollZoom, focusFollowsMouse, smoothScroll, linearScroll, scrollSpeed, mouseAcceleration, mouseNavigation, mouseButtonShortcuts, middleClick,
          mouseClickDebounce, keyboardDebounce, textSnippets, superKey, keyRemap, quitWindowProtection
@@ -29,7 +30,8 @@ enum AppFeature: String, CaseIterable {
     // Tools
     case quickLauncher, quickToggles, quitApps, colorPicker, screenOCR, cleaningMode, mediaTools,
          cleaner, uninstaller, homebrew, appUpdates, screenshot, systemCaptures, cameraPreview, radialMenu, scratchpad,
-         commandBar, screenRecorder, wallpaper, killProcess, portManager
+         commandBar, screenRecorder, wallpaper, killProcess, portManager,
+         focusModes, presentationMode, screenTranslate, floatingWindow, shortcutCheatsheet, screenRuler, breaks
     // Dynamic Island, then its extensions
     case notch, notchCalendar, notchNotifications, notchGestures, notchTimer, notchAccessories, notchLyrics,
          notchQueue, notchLiveEqualizer, notchDownloads, notchAgents, notchWatch, notchMascot
@@ -84,7 +86,11 @@ extension AppFeature {
         // Watch asks when an area is chosen and checks on every reading. The
         // companion uses no permission at all.
         case .screenOCR, .cleaningMode, .screenshot, .commandBar, .screenRecorder, .wallpaper, .notchWatch,
-             .notchMascot, .finderNewFile, .systemCaptures, .menuBarControls:
+             .notchMascot, .finderNewFile, .systemCaptures, .menuBarControls,
+             // One-shot tools that ask when they run, and the break timer,
+             // which reads no permission at all.
+             .windowOverview, .focusModes, .presentationMode, .screenTranslate, .floatingWindow,
+             .screenRuler, .breaks:
             return false
         // Only the fixed window size needs Accessibility while it runs.
         case .finderTweaks:
@@ -106,7 +112,7 @@ extension AppFeature {
     var group: FeatureGroup {
         switch self {
         case .switcher, .dockPreview, .dockClick, .windowMaximizer, .windowLayout, .autoQuit, .spacesOrder,
-             .menuBarHider, .menuBarControls:
+             .menuBarHider, .menuBarControls, .windowOverview:
             return .windowsDock
         case .scrollInverter, .scrollHorizontal, .scrollZoom, .focusFollowsMouse, .smoothScroll, .linearScroll, .scrollSpeed, .mouseAcceleration, .mouseNavigation, .mouseButtonShortcuts, .middleClick,
              .keyboardDebounce, .textSnippets, .superKey, .keyRemap, .quitWindowProtection, .mouseClickDebounce:
@@ -120,7 +126,9 @@ extension AppFeature {
             return .energyDisplay
         case .quickLauncher, .quickToggles, .quitApps, .colorPicker, .screenOCR, .cleaningMode, .mediaTools,
              .cleaner, .uninstaller, .homebrew, .appUpdates, .screenshot, .systemCaptures, .cameraPreview, .radialMenu,
-             .scratchpad, .commandBar, .screenRecorder, .wallpaper, .killProcess, .portManager:
+             .scratchpad, .commandBar, .screenRecorder, .wallpaper, .killProcess, .portManager,
+             .focusModes, .presentationMode, .screenTranslate, .floatingWindow, .shortcutCheatsheet, .screenRuler,
+             .breaks:
             return .tools
         case .notch, .notchCalendar, .notchNotifications, .notchGestures, .notchTimer, .notchAccessories,
              .notchLyrics, .notchQueue, .notchLiveEqualizer, .notchDownloads, .notchAgents, .notchWatch,
@@ -183,6 +191,14 @@ extension AppFeature {
         case .displayResolution: return "aspectratio"
         case .menuBarHider: return "menubar.arrow.up.rectangle"
         case .menuBarControls: return "menubar.rectangle"
+        case .windowOverview: return "square.grid.3x3"
+        case .focusModes: return "switch.2"
+        case .presentationMode: return "rectangle.on.rectangle.angled"
+        case .screenTranslate: return "character.bubble"
+        case .floatingWindow: return "pip"
+        case .shortcutCheatsheet: return "command.square"
+        case .screenRuler: return "ruler"
+        case .breaks: return "figure.walk"
         case .quickLauncher: return "wand.and.rays"
         case .quickToggles: return "togglepower"
         case .quitApps: return "xmark.app"
@@ -316,6 +332,14 @@ extension AppFeature {
         case .menuBarControls: return []
         // Installing is the switch: the folder watch runs while installed.
         case .systemCaptures: return []
+        // The reminder timer is the one new tool that runs on its own.
+        case .breaks: return [DefaultsKey.breaksEnabled]
+        // On demand: each runs only when asked from the panel or a shortcut.
+        // The cheat sheet's hold-Command watch has its own option, on by
+        // default, and its shortcut needs the same permission either way.
+        case .windowOverview, .focusModes, .presentationMode, .screenTranslate, .floatingWindow,
+             .shortcutCheatsheet, .screenRuler:
+            return []
         case .windowLayout, .diskImageInstaller, .mixer, .micMute, .keepAwake,
              .quickLauncher, .quickToggles, .quitApps, .colorPicker, .screenOCR, .cleaningMode, .mediaTools,
              .cleaner, .uninstaller, .homebrew, .appUpdates, .screenshot, .cameraPreview, .scratchpad,
@@ -386,8 +410,19 @@ extension AppFeature {
              .autoQuit, .quitWindowProtection, .cleaningMode, .pastePlain, .radialMenu,
              // The bar reads other apps' menus and windows and types at the
              // caret, all of it through Accessibility.
-             .commandBar:
+             .commandBar,
+             // The cheat sheet reads the menus of the app in front.
+             .shortcutCheatsheet:
             return [.accessibility]
+        // Window titles and positions come through Accessibility, the
+        // miniatures through the screen capture the switcher uses.
+        case .windowOverview: return [.accessibility, .screenRecording]
+        // Reading the selected area and showing it live both capture the screen.
+        case .screenTranslate, .floatingWindow: return [.screenRecording]
+        // Modes and presentation open, hide and quit apps the ordinary way;
+        // the ruler only draws; the break timer reads idle time, which needs
+        // no permission.
+        case .focusModes, .presentationMode, .screenRuler, .breaks: return []
         case .finderCutPaste: return [.accessibility, .automationFinder]
         case .finderRename: return [.accessibility]
         // Finder extension approval is handled in its settings section; file
@@ -524,7 +559,9 @@ extension AppFeature {
             return true
         case .focusFollowsMouse, .scrollHorizontal, .scrollZoom, .linearScroll, .scrollSpeed, .keyRemap, .diskImageInstaller, .audioPriority,
              .wallpaper, .killProcess, .portManager, .fanControl, .notchMascot, .spacesOrder, .quitApps, .finderNewFile,
-             .finderTweaks, .nightShift, .displayResolution, .menuBarHider, .menuBarControls, .systemCaptures:
+             .finderTweaks, .nightShift, .displayResolution, .menuBarHider, .menuBarControls, .systemCaptures,
+             .windowOverview, .focusModes, .presentationMode, .screenTranslate, .floatingWindow, .shortcutCheatsheet,
+             .screenRuler, .breaks:
             return false
         }
     }

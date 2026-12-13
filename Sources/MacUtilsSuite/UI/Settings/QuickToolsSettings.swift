@@ -341,6 +341,8 @@ struct QuickToolsSettings: View {
                 }
                 .settingsFormSectionAnchor(.cleaningMode)
             }
+
+            ExtraToolsSections()
         }
         .formStyle(.grouped)
     }

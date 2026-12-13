@@ -229,6 +229,12 @@ final class FeatureRuntime: ObservableObject {
         for feature in AppFeature.allCases where feature.isAvailable {
             Self.bindings[feature]?()
         }
+        // A Dock that presentation mode hid before a crash comes back even
+        // when the feature has been removed since; without the marker this
+        // builds nothing.
+        if !AppFeature.presentationMode.isAvailable {
+            PresentationModeService.syncWithPreferences()
+        }
     }
 
     /// Re-syncs a set of features (used by the permission sinks); skips
@@ -310,6 +316,14 @@ final class FeatureRuntime: ObservableObject {
         .menuBarHider: { MenuBarHiderService.syncWithPreferences() },
         .systemCaptures: { SystemCaptureService.shared.syncWithPreferences() },
         .menuBarControls: { MenuBarControlsService.shared.syncWithPreferences() },
+        .windowOverview: { WindowOverviewService.syncWithPreferences() },
+        .focusModes: { FocusModesService.syncWithPreferences() },
+        .presentationMode: { PresentationModeService.syncWithPreferences() },
+        .screenTranslate: { ScreenTranslateService.syncWithPreferences() },
+        .floatingWindow: { FloatingWindowService.syncWithPreferences() },
+        .shortcutCheatsheet: { ShortcutCheatsheetService.syncWithPreferences() },
+        .screenRuler: { ScreenRulerService.syncWithPreferences() },
+        .breaks: { BreaksService.syncWithPreferences() },
         .shelf: {
             ShelfService.shared.syncWithPreferences()
             NotchFileToolsService.shared.syncWithPreferences()

@@ -93,6 +93,10 @@ struct WindowLayoutSettings: View {
                 windowMaximizerSection
             }
 
+            if AppFeature.windowOverview.isAvailable {
+                WindowOverviewSettingsSection()
+            }
+
             if AppFeature.windowLayout.isAvailable || AppFeature.windowMaximizer.isAvailable {
                 Section {
                     Toggle(WindowStageManagerStrings.localized(l10n.language).title,

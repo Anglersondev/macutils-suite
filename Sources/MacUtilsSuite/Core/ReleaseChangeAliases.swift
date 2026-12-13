@@ -103,6 +103,7 @@ enum ReleaseChangeAliases {
         case .displayResolution: return ["screen resolution", "hidpi", "display resolution"]
         case .menuBarHider: return ["hide menu bar icons", "menu bar hider", "hidden icons"]
         case .menuBarControls: return ["menu bar controls", "controls in the menu bar"]
+        case .windowOverview: return ["window grid", "window overview", "grid view"]
         case .shelf: return [.exact("Shelf"), .island("shelf"), "drop zone", "docked shelf", "temporary shelf",
             "on the shelf", "shelf files"]
         case .urlCleaner: return ["clean url", "url cleaner", "url cleaning"]
@@ -149,6 +150,13 @@ enum ReleaseChangeAliases {
         case .wallpaper: return [.exact("Wallpaper"), "wallpaper gallery", "wallpapers"]
         case .killProcess: return ["kill process", "force kill", "process tree"]
         case .portManager: return ["port manager"]
+        case .focusModes: return ["focus modes"]
+        case .presentationMode: return ["presentation mode"]
+        case .screenTranslate: return ["translate from screen", "screen translate"]
+        case .floatingWindow: return ["floating window", "picture in picture"]
+        case .shortcutCheatsheet: return ["shortcut cheat sheet", "keyboard shortcuts sheet"]
+        case .screenRuler: return ["screen ruler"]
+        case .breaks: return ["break reminders"]
         case .notch: return ["dynamic island", "island", "islands", "notch", "volume keys", "volume key",
             "mute key", "volume feedback", "volume indicator", "volume notice", "new track indicator",
             "displays without a notch", "displays without a camera cutout"]

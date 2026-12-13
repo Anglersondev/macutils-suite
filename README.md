@@ -80,6 +80,7 @@ Every item below is a separate tool you can install, switch off or remove at any
 - **Green button maximizes** instead of entering full screen.
 - **Quit apps when their last window closes**, and a fixed order for Spaces.
 - **Hide menu bar icons** behind an arrow, with optional auto-hide, and **menu bar controls**: Keep awake, microphone, Night Shift, volume, brightness and quick toggles, each with its own icon.
+- **Window grid.** Every open window as an equal-size tile, grouped by app, in one sheet. Arrow keys and Return pick one, Esc closes. An optional install in Features.
 
 ### Mouse and keyboard
 
@@ -119,6 +120,14 @@ Every item below is a separate tool you can install, switch off or remove at any
 - **Command bar**, quick launcher, radial menu, quick toggles and a scratchpad.
 - **Cleaner** for caches and junk, and an **app uninstaller** that also removes leftovers.
 - **Homebrew** and app update manager, port manager, process killer, colour picker, camera preview, wallpaper and a cleaning mode that locks the keyboard and screen while you wipe them.
+- **Modes.** Work, Meeting or Game in one click: open and quit apps, hide the rest, restore a saved window layout and run a Shortcuts shortcut, such as a Focus.
+- **Presentation mode.** Hides desktop icons, the Dock and other apps and keeps the display on, then puts everything back.
+- **Translate from screen.** Select any area and read it in your language, translated on the Mac (macOS 15 or later).
+- **Floating window.** Pin a live copy of part of any window above everything else, picture-in-picture style.
+- **Shortcut cheat sheet.** Hold ⌘ for a moment to see every keyboard shortcut of the app in front.
+- **Screen ruler** in points or pixels, and **break reminders** that know when you already stepped away.
+
+Each of these is off until you install it in Features. Off, it is not loaded at all, so it costs no memory or CPU.
 
 ### Dynamic Island for the notch
 

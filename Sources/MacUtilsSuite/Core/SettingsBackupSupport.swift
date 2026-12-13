@@ -83,6 +83,8 @@ enum SettingsBackupSupport {
         DefaultsKey.radialMenuProfiles,
         DefaultsKey.commandBarLinks,
         DefaultsKey.commandBarRowShortcuts,
+        // Modes are the user's own setups: names, apps and shortcuts to run.
+        DefaultsKey.focusModesProfiles,
         DefaultsKey.language,
         DefaultsKey.appVolumes,
         DefaultsKey.appVolumesArePositions,
@@ -137,6 +139,9 @@ enum SettingsBackupSupport {
         DefaultsKey.notchAgentsCodexProfiles,
         DefaultsKey.notchAgentsClaudeProfile,
         DefaultsKey.dockPreviewRestoreAutohide,
+        DefaultsKey.presentationRestoreDockAutohide,
+        DefaultsKey.focusModesActiveID,
+        DefaultsKey.breaksPausedUntil,
         // The Space arrangement setting to put back, and a Dock restart still
         // owed, belong to this Mac's Dock.
         DefaultsKey.spacesOrderRestore,

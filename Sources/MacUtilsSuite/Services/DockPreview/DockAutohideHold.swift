@@ -5,11 +5,15 @@
 import Darwin
 import Foundation
 
-/// A temporary, opt-in change to the Dock preference, owned by one hover session.
+/// A temporary, opt-in change to the Dock preference, owned by one hover session
+/// (or by presentation mode, which holds the opposite value under its own marker).
 /// CoreDock has no public equivalent. Resolve it at runtime so its removal does
 /// not prevent the app (or the normal Dock preview) from working.
 final class DockAutohideHold {
     private let defaults: UserDefaults
+    private let markerKey: String
+    /// The autohide value written while holding; the other one is restored.
+    private let heldValue: Bool
     private let readAutohide: () -> Bool?
     private let writeAutohide: (Bool) -> Bool
     private(set) var isHolding = false
@@ -17,9 +21,13 @@ final class DockAutohideHold {
     static var isSupported: Bool { CoreDock.get != nil && CoreDock.set != nil }
 
     init(defaults: UserDefaults = .standard,
+         markerKey: String = DefaultsKey.dockPreviewRestoreAutohide,
+         heldValue: Bool = false,
          readAutohide: @escaping () -> Bool? = { CoreDock.read() },
          writeAutohide: @escaping (Bool) -> Bool = { CoreDock.write($0) }) {
         self.defaults = defaults
+        self.markerKey = markerKey
+        self.heldValue = heldValue
         self.readAutohide = readAutohide
         self.writeAutohide = writeAutohide
         // Recover even if the experimental toggle was disabled after a crash.
@@ -29,12 +37,12 @@ final class DockAutohideHold {
     @discardableResult
     func begin() -> Bool {
         if isHolding { return true }
-        guard !defaults.bool(forKey: DefaultsKey.dockPreviewRestoreAutohide),
-              readAutohide() == true else { return false }
+        guard !defaults.bool(forKey: markerKey),
+              readAutohide() == !heldValue else { return false }
         // Persist the restoration before touching the system preference.
-        defaults.set(true, forKey: DefaultsKey.dockPreviewRestoreAutohide)
+        defaults.set(true, forKey: markerKey)
         defaults.synchronize()
-        guard writeAutohide(false) else {
+        guard writeAutohide(heldValue) else {
             end()
             return false
         }
@@ -44,10 +52,10 @@ final class DockAutohideHold {
 
     func end() {
         isHolding = false
-        guard defaults.bool(forKey: DefaultsKey.dockPreviewRestoreAutohide) else { return }
+        guard defaults.bool(forKey: markerKey) else { return }
         // Keep the recovery marker if the API disappears or restoration fails.
-        guard writeAutohide(true) else { return }
-        defaults.removeObject(forKey: DefaultsKey.dockPreviewRestoreAutohide)
+        guard writeAutohide(!heldValue) else { return }
+        defaults.removeObject(forKey: markerKey)
         defaults.synchronize()
     }
 }

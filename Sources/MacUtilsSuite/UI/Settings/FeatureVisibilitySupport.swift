@@ -70,6 +70,14 @@ enum SettingsSectionAnchor: String, CaseIterable, Hashable {
     case windowMaximizer
     case menuBarHider
     case menuBarControls
+    case windowOverview
+    case focusModes
+    case presentationMode
+    case screenTranslate
+    case floatingWindow
+    case shortcutCheatsheet
+    case screenRuler
+    case breaks
 
     var page: SettingsPage {
         switch self {
@@ -85,14 +93,15 @@ enum SettingsSectionAnchor: String, CaseIterable, Hashable {
         case .finderCutPaste, .finderRename, .finderNewFile, .finderTweaks: return .cutPaste
         case .clipboardHistory, .pastePlain: return .clipboard
         case .quickLauncher, .quickToggles, .quitApps, .micMute, .cameraPreview, .wallpaper, .scratchpad,
-             .cleaningMode:
+             .cleaningMode, .focusModes, .presentationMode, .screenTranslate, .floatingWindow,
+             .shortcutCheatsheet, .screenRuler, .breaks:
             return .quickTools
         case .screenshot, .screenshotScrolling, .screenRecorder, .colorPicker, .screenOCR, .screenQR,
              .systemCaptures:
             return .screenshot
         case .keyboardBrightnessShortcuts: return .shortcuts
         case .fanControl, .monitorAlerts: return .monitor
-        case .windowMaximizer: return .windowLayout
+        case .windowMaximizer, .windowOverview: return .windowLayout
         }
     }
 }
@@ -345,6 +354,8 @@ extension AppFeature {
         case .quitWindowProtection: return FeatureSettingsDestination(.quitProtection)
         case .menuBarHider: return FeatureSettingsDestination(.general, sectionAnchor: .menuBarHider)
         case .menuBarControls: return FeatureSettingsDestination(.general, sectionAnchor: .menuBarControls)
+        case .windowOverview:
+            return FeatureSettingsDestination(.windowLayout, sectionAnchor: .windowOverview)
 
         case .scrollInverter, .scrollHorizontal:
             return FeatureSettingsDestination(.mouse, sectionAnchor: .scrollDirection)
@@ -430,6 +441,20 @@ extension AppFeature {
         case .uninstaller: return FeatureSettingsDestination(.uninstaller)
         case .killProcess: return FeatureSettingsDestination(.killProcess)
         case .portManager: return FeatureSettingsDestination(.portManager)
+        case .focusModes:
+            return FeatureSettingsDestination(.quickTools, sectionAnchor: .focusModes)
+        case .presentationMode:
+            return FeatureSettingsDestination(.quickTools, sectionAnchor: .presentationMode)
+        case .screenTranslate:
+            return FeatureSettingsDestination(.quickTools, sectionAnchor: .screenTranslate)
+        case .floatingWindow:
+            return FeatureSettingsDestination(.quickTools, sectionAnchor: .floatingWindow)
+        case .shortcutCheatsheet:
+            return FeatureSettingsDestination(.quickTools, sectionAnchor: .shortcutCheatsheet)
+        case .screenRuler:
+            return FeatureSettingsDestination(.quickTools, sectionAnchor: .screenRuler)
+        case .breaks:
+            return FeatureSettingsDestination(.quickTools, sectionAnchor: .breaks)
         case .homebrew: return FeatureSettingsDestination(.homebrew)
         case .appUpdates: return FeatureSettingsDestination(.appUpdates)
         case .screenshot:
@@ -485,7 +510,7 @@ enum FeatureVisibilitySupport {
                              .middleClick, .mouseClickDebounce]
         case .switcher: return [.switcher]
         case .dock: return [.dockPreview, .dockClick, .spacesOrder]
-        case .windowLayout: return [.windowLayout, .windowMaximizer]
+        case .windowLayout: return [.windowLayout, .windowMaximizer, .windowOverview]
         case .autoQuit: return [.autoQuit]
         case .quitProtection: return [.quitWindowProtection]
         case .clipboard: return [.clipboardHistory, .pastePlain, .finderCutPaste]
@@ -493,7 +518,9 @@ enum FeatureVisibilitySupport {
         case .shelf: return [.shelf]
         case .media: return [.mediaTools]
         case .quickTools: return [.quickLauncher, .quickToggles, .quitApps, .micMute,
-                                  .cameraPreview, .wallpaper, .scratchpad, .cleaningMode]
+                                  .cameraPreview, .wallpaper, .scratchpad, .cleaningMode,
+                                  .focusModes, .presentationMode, .screenTranslate, .floatingWindow,
+                                  .shortcutCheatsheet, .screenRuler, .breaks]
         case .urlCleaner: return [.urlCleaner]
         case .cleaner: return [.cleaner]
         case .homebrew: return [.homebrew]

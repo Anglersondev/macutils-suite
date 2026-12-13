@@ -240,6 +240,22 @@ struct GlobalShortcut: Equatable, Hashable {
     // I for island, on the same free control-option-command layer.
     static let notchDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_I),
                                              modifiers: [.control, .option, .command])
+    // The optional tools, each on a still free letter of the same layer:
+    // G for grid, A for apresentação, R for tRanslate, F for floating, the
+    // question-mark key for the shortcut sheet, and 6 for the ruler beside
+    // the capture keys 3, 4 and 5.
+    static let windowOverviewDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_G),
+                                                      modifiers: [.control, .option, .command])
+    static let presentationModeDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_A),
+                                                        modifiers: [.control, .option, .command])
+    static let screenTranslateDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_R),
+                                                       modifiers: [.control, .option, .command])
+    static let floatingWindowDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_F),
+                                                      modifiers: [.control, .option, .command])
+    static let shortcutCheatsheetDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_Slash),
+                                                          modifiers: [.control, .option, .command])
+    static let screenRulerDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_6),
+                                                   modifiers: [.control, .option, .command])
     // L for library (S already belongs to the sound output switcher), on the
     // same free control-option-command layer.
     static let snippetLibraryDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_L),
@@ -751,6 +767,12 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
     case keyboardBrightnessIncrease
     case pointerNextDisplay
     case notch
+    case windowOverview
+    case presentationMode
+    case screenTranslate
+    case floatingWindow
+    case shortcutCheatsheet
+    case screenRuler
 
     var id: String { storageKey }
 
@@ -792,6 +814,12 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .keyboardBrightnessIncrease: return DefaultsKey.keyboardBrightnessIncreaseShortcut
         case .pointerNextDisplay: return DefaultsKey.pointerDisplayShortcut
         case .notch: return DefaultsKey.notchShortcut
+        case .windowOverview: return DefaultsKey.windowOverviewShortcut
+        case .presentationMode: return DefaultsKey.presentationModeShortcut
+        case .screenTranslate: return DefaultsKey.screenTranslateShortcut
+        case .floatingWindow: return DefaultsKey.floatingWindowShortcut
+        case .shortcutCheatsheet: return DefaultsKey.shortcutCheatsheetShortcut
+        case .screenRuler: return DefaultsKey.screenRulerShortcut
         }
     }
 
@@ -833,6 +861,12 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .keyboardBrightnessIncrease: return .keyboardBrightnessIncreaseDefault
         case .pointerNextDisplay: return .pointerNextDisplayDefault
         case .notch: return .notchDefault
+        case .windowOverview: return .windowOverviewDefault
+        case .presentationMode: return .presentationModeDefault
+        case .screenTranslate: return .screenTranslateDefault
+        case .floatingWindow: return .floatingWindowDefault
+        case .shortcutCheatsheet: return .shortcutCheatsheetDefault
+        case .screenRuler: return .screenRulerDefault
         }
     }
 
@@ -923,6 +957,12 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
             return FeatureStrings.brightness(L10n.shared.language).keyboardBrightnessIncrease
         case .pointerNextDisplay: return PointerDisplayStrings.localized(L10n.shared.language).title
         case .notch: return FeatureStrings.notch(L10n.shared.language).title
+        case .windowOverview: return WindowOverviewStrings.localized(L10n.shared.language).title
+        case .presentationMode: return PresentationModeStrings.localized(L10n.shared.language).title
+        case .screenTranslate: return ScreenTranslateStrings.localized(L10n.shared.language).title
+        case .floatingWindow: return FloatingWindowStrings.localized(L10n.shared.language).title
+        case .shortcutCheatsheet: return ShortcutCheatsheetStrings.localized(L10n.shared.language).title
+        case .screenRuler: return ScreenRulerStrings.localized(L10n.shared.language).title
         }
     }
 
@@ -989,6 +1029,12 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
             return [DefaultsKey.keyboardBrightnessShortcutsEnabled]
         case .pointerNextDisplay: return [DefaultsKey.pointerDisplayEnabled]
         case .notch: return [DefaultsKey.notchEnabled, DefaultsKey.notchShortcutEnabled]
+        case .windowOverview: return [DefaultsKey.windowOverviewShortcutEnabled]
+        case .presentationMode: return [DefaultsKey.presentationModeShortcutEnabled]
+        case .screenTranslate: return [DefaultsKey.screenTranslateShortcutEnabled]
+        case .floatingWindow: return [DefaultsKey.floatingWindowShortcutEnabled]
+        case .shortcutCheatsheet: return [DefaultsKey.shortcutCheatsheetShortcutEnabled]
+        case .screenRuler: return [DefaultsKey.screenRulerShortcutEnabled]
         }
     }
 
@@ -1023,6 +1069,12 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .keyboardBrightnessDecrease, .keyboardBrightnessIncrease: return .brightness
         case .pointerNextDisplay: return .windowLayout
         case .notch: return .notch
+        case .windowOverview: return .windowOverview
+        case .presentationMode: return .presentationMode
+        case .screenTranslate: return .screenTranslate
+        case .floatingWindow: return .floatingWindow
+        case .shortcutCheatsheet: return .shortcutCheatsheet
+        case .screenRuler: return .screenRuler
         }
     }
 
