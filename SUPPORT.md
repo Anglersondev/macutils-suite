@@ -27,3 +27,7 @@ Please keep security vulnerabilities out of public issues. The [security policy]
 ## Supporting the project
 
 MacUtils Suite is free and it will stay that way. If it is useful to you, a ⭐ on the repository helps other people find it. Contributions of code, translations and bug reports are all welcome, and the [contributing guide](CONTRIBUTING.md) shows where to start.
+
+You can also support ongoing development with a voluntary donation. [Donate to Anglerson via PixGG](https://pixgg.com/Anglerson).
+
+PixGG offers Pix and international credit card payments. Check the available currencies and payment methods at checkout. [Payment terms](https://pixgg.com/termos-de-uso).

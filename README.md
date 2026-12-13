@@ -11,13 +11,15 @@ and remap your mouse and keyboard. Turn on each tool as you need it.
 
 [![Download MacUtils Suite](https://img.shields.io/badge/Download-MacUtils%20Suite-2f6fde?style=for-the-badge)](https://github.com/Anglersondev/macutils-suite/releases/latest)
 
+[Support development with a donation](https://pixgg.com/Anglerson)
+
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
 ![Apple silicon](https://img.shields.io/badge/Apple%20silicon-M1%20or%20newer-111)
 ![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-F05138?logo=swift&logoColor=white)
 ![License](https://img.shields.io/badge/license-GPL--3.0-2f6fde)
 ![Languages](https://img.shields.io/badge/languages-15-4a4a4a)
 
-[Download](#install) · [Features](#features) · [Screenshots](#screenshots) · [Permissions](#permissions-and-privacy) · [FAQ](#faq) · [Português](#em-português)
+[Download](#install) · [Features](#features) · [Screenshots](#screenshots) · [Permissions](#permissions-and-privacy) · [FAQ](#faq) · [Support](#support-development) · [Português](#em-português)
 
 <img src="docs/screenshots/01-features-list.png" width="860" alt="MacUtils Suite Settings, Features page, list of installable tools">
 
@@ -219,6 +221,12 @@ Em **Layout de janelas → Organizar janelas visualmente**, arraste a miniatura 
 Em **Ajustes → Monitor → Temperatura da CPU**, escolha **Média** ou **Mais quente**. O detalhe da CPU mostra as duas leituras.
 
 **Como instalar:** baixe o `.dmg` em [Releases](https://github.com/Anglersondev/macutils-suite/releases/latest), arraste para Aplicativos e abra. Na primeira vez, confirme em **Ajustes do Sistema › Privacidade e Segurança › Abrir Mesmo Assim**. Requer Mac com Apple silicon (M1 ou mais novo) e macOS 14 ou mais novo.
+
+## Support development
+
+If MacUtils Suite is useful to you, you can support its development with a voluntary donation. [Donate to Anglerson via PixGG](https://pixgg.com/Anglerson).
+
+International supporters can check the available currencies and payment methods at checkout. PixGG offers international credit card payments. [Payment terms](https://pixgg.com/termos-de-uso).
 
 ## Contributing
 
