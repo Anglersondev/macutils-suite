@@ -223,8 +223,21 @@ Em **Layout de janelas → Organizar janelas visualmente**, arraste a miniatura 
 
 Bug reports, translations and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [SUPPORT.md](SUPPORT.md).
 
+## Credits
+
+MacUtils Suite stands on the work of these open source projects. Thank you.
+
+| Project | Author | Used for | License |
+|---|---|---|---|
+| [Vorssaint Utils](https://github.com/vorssaint/vorssaint-utils) | Vorssaint | The base of the app's features | GPL-3.0 |
+| [Stats](https://github.com/exelban/stats) | Serhiy Mytrovtsiy | Sensor names for temperatures and fans | MIT |
+| Performance Monitor | inequitas | Plain-language process descriptions | MIT |
+| [cgif](https://github.com/dloebl/cgif) | Daniel Löbl | GIF export in the screen recorder | MIT |
+
+Full license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## License
 
-GPL-3.0-or-later. See [LICENSE](LICENSE). MacUtils Suite builds on Vorssaint Utils by Vorssaint and includes other open source work credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+GPL-3.0-or-later. See [LICENSE](LICENSE).
 
 <sub>Keywords: macOS menu bar app, Mac system monitor, CPU temperature Mac, Apple silicon utilities, window manager for Mac, window snapping, Alt-Tab for Mac, mouse button remapping Mac, reverse mouse scroll, smooth scrolling Mac, clipboard manager Mac, screenshot OCR Mac, keep Mac awake, per-app volume Mac, Finder cut and paste, Dynamic Island Mac notch.</sub>
