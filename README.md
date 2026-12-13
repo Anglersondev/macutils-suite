@@ -4,10 +4,11 @@
 
 # MacUtils Suite — System Monitor & Window Manager for Mac
 
-**A free, open-source menu bar app for Apple silicon Macs.**<br>
-See CPU usage and temperature, memory, GPU load and battery in your menu bar.
-Snap and organize windows, capture screenshots with OCR, keep clipboard history,
-and remap your mouse and keyboard. Turn on each tool as you need it.
+**Monitor your Mac, organize your workspace and keep everyday tools one click away.**<br>
+MacUtils Suite is a free, open-source toolkit for Apple silicon Macs, developed by Anglerson.
+Choose from **96 individually installable modules** for system monitoring, window layouts,
+Finder, screenshots, clipboard history, mouse and keyboard controls, sound and more.
+Its native Swift, SwiftUI and AppKit interface brings these tools together in the menu bar.
 
 [![Download MacUtils Suite](https://img.shields.io/badge/Download-MacUtils%20Suite-2f6fde?style=for-the-badge)](https://github.com/Anglersondev/macutils-suite/releases/latest)
 
@@ -34,14 +35,16 @@ and remap your mouse and keyboard. Turn on each tool as you need it.
 
 ## Why MacUtils Suite
 
-Most Macs end up with ten small menu bar apps: one for the CPU temperature, one for window snapping, one for the clipboard, one for the mouse, one to keep the screen on. Each one is another process, another updater, another icon.
+MacUtils Suite combines open-source foundations with Anglerson’s redesigned interface, expanded window organizer and optional workflow tools. Its feature catalog lets you build a setup around the way you use your Mac.
 
-MacUtils Suite puts all of those jobs in **one native app** and lets you **install each tool separately**. A tool you did not install runs no code, asks for no permission and uses no memory. Start with a ready-made pack or pick tools one by one, and remove any of them later with one click.
-
-- **Light.** Swift, SwiftUI and AppKit. No Electron, no web views, no background agents you did not ask for. Measured on an M4 Pro: 25 to 50 MB of memory and under 2% of one core with the monitor on.
-- **Plain language.** Settings read like instructions, not like a developer console. `mds_stores` reads as "Spotlight indexing".
-- **Private.** No account, ads or analytics. The system monitor and window manager run locally.
-- **Free and open source.** GPL-3.0. Build it yourself in one command.
+- **Native and modular.** Built with Swift, SwiftUI and AppKit. Uninstalled modules stay unloaded at launch, and the monitor samples readings according to visible metrics and enabled alerts. Remove a module and restart to release its loaded components.
+- **A redesigned interface.** Teal tile branding, colored categories, expandable navigation, grouped controls and consistent highlights carry through Settings, panels, capture tools and onboarding.
+- **A workspace you can restore.** Drag window thumbnails to move and resize them, arrange a display in a grid, columns or a cascade, undo changes and save layouts across displays.
+- **Finder tools built in.** Create files from the context menu, cut and paste, rename with Return, set new-window sizes and choose tabs, bars, folder ordering and view preferences.
+- **Capture, extract and keep things in view.** Annotate screenshots, recognize text, translate a selected area, record the screen or keep part of another window floating above your work.
+- **Everyday workflow tools.** Set up Work, Meeting or Game modes, prepare a presentation, reveal app shortcuts, measure the screen and schedule break reminders.
+- **Clear system readings.** Compare average and hottest CPU temperatures, inspect individual sensors and see background processes described in plain language.
+- **Free and open source.** GPL-3.0-or-later, with source code, build instructions and credited upstream projects.
 - **15 languages.** English, Português (Brasil), Español, Deutsch, Français, Italiano, Türkçe, Русский, Українська, Slovenčina, 日本語, 한국어, 简体中文, 繁體中文 (台灣), 繁體中文 (香港).
 
 ## Screenshots
@@ -115,7 +118,7 @@ Every item below is a separate tool you can install, switch off or remove at any
 
 ### Tools
 
-- **Screenshots** with annotation, scrolling capture, **text recognition (OCR)** and QR codes. Native macOS captures can be temporary. Copy the image or select text in the full-screen preview, then close to discard, or click Save to keep the file.
+- **Screenshots** with annotation, scrolling capture, **text recognition (OCR)** and QR codes. Native macOS captures can be temporary. Copy the image or select text in the preview window, then close to discard, or click Save to keep the file.
 - **Mac screenshots, supercharged.** Keep using ⌘⇧3, ⌘⇧4 and ⌘⇧5. After each capture a small panel lets you drag, copy, copy the text, edit, pin, AirDrop or delete it. Recordings get trim, GIF and export.
 - **Screen recorder** with GIF and video export, and **media tools** to compress videos, images and GIFs.
 - **Command bar**, quick launcher, radial menu, quick toggles and a scratchpad.
@@ -128,7 +131,7 @@ Every item below is a separate tool you can install, switch off or remove at any
 - **Shortcut cheat sheet.** Hold ⌘ for a moment to see every keyboard shortcut of the app in front.
 - **Screen ruler** in points or pixels, and **break reminders** that know when you already stepped away.
 
-Each of these is off until you install it in Features. Off, it is not loaded at all, so it costs no memory or CPU.
+The new optional tools start uninstalled. Install them individually in Features. Removing a tool stops its service, and restarting releases any components already loaded during the session.
 
 ### Dynamic Island for the notch
 
@@ -181,10 +184,10 @@ Nothing leaves your Mac. Details in [docs/PERMISSIONS.md](docs/PERMISSIONS.md) a
 ## FAQ
 
 **Does installing more tools make the app heavier?**
-A little, and only for what you install. Each tool loads when you install it and unloads when you remove it. The monitor samples only the readings you show in the menu bar, an open panel or an alert.
+Resource use depends on the modules and settings you enable. Uninstalled modules stay unloaded at launch. Removing a module stops its service, and restarting releases any components already loaded during the session. The monitor samples the readings needed by the menu bar, open panels and enabled alerts.
 
 **Will it slow down my Mac?**
-No. With the monitor refreshing every 2 seconds the app stays under 2% of one core and around 25 to 50 MB of memory on an M4 Pro.
+The app uses native controls, on-demand tools and selective sensor sampling to limit background work. CPU and memory usage vary with the tools you enable, the sampling interval and your hardware. Screen recording, live window previews and media conversion do more work while active.
 
 **Why does macOS say the app is from an unidentified developer?**
 Releases are signed but not notarized by Apple yet. Use **Open Anyway** once in Privacy & Security, or build it yourself from source.
@@ -212,7 +215,7 @@ You need the Xcode Command Line Tools. There are no third-party dependencies.
 **MacUtils Suite** é um monitor do sistema e gerenciador de janelas gratuito para Mac com Apple silicon. Acompanhe o uso e a temperatura da CPU, a memória, a GPU e a bateria na barra de menus. O app também inclui encaixe de janelas, histórico da área de transferência, captura de tela com OCR, remapeamento de mouse e teclado e controle de volume por app.
 
 - **Instale só o que usar.** Cada recurso é instalado à parte. O que você não instalou não roda, não pede permissão e não gasta memória.
-- **Leve e nativo.** Feito em Swift, sem Electron. Fica entre 25 e 50 MB de memória num M4 Pro.
+- **Nativo e modular.** Feito em Swift, SwiftUI e AppKit. Os módulos desinstalados ficam sem carregar na abertura, e o monitor coleta as leituras necessárias para os recursos em uso.
 - **Privado.** Sem conta, anúncios ou rastreamento. O monitor e o gerenciador de janelas funcionam localmente.
 - **Em português**, e em mais 14 idiomas.
 
