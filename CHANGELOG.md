@@ -24,6 +24,7 @@
 
 ### Changed
 
+- Blue app branding across Settings, panels, icons, onboarding and the installer, with matching accents for light and dark appearances.
 - Settings opens in a compact window with fixed search and consistent page widths. Essentials has a larger heading, tools align beneath each category, and search and navigation use the same selection highlight.
 - Settings search recognizes tracking speed and keeps the old pointer jiggle search term.
 - CPU temperature readings identify the selected average or hottest mode. The CPU detail shows both readings together.

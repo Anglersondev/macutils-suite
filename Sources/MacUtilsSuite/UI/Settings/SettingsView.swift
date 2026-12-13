@@ -1458,7 +1458,7 @@ enum SettingsPalette {
     static let input = rgb(0x5856D6)
     static let files = rgb(0xC77A0A)
     static let sound = rgb(0xD9467A)
-    static let monitor = rgb(0x1E9E5A)
+    static let monitor = rgb(0x2877D6)
     static let energy = rgb(0xD49A00)
     static let island = rgb(0x3F46C9)
     static let apps = rgb(0x2D7FD0)

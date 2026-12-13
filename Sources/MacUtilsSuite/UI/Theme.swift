@@ -17,21 +17,21 @@ enum Theme {
     )
 }
 
-/// MacUtils Suite's own identity: the teal four-tile mark ("Ladrilhos").
+/// MacUtils Suite's own identity: the blue four-tile mark ("Ladrilhos").
 /// Everything is drawn as vectors, so no bitmap is loaded for it.
 enum Brand {
     /// The app's accent: switches, sidebar selection and primary buttons.
     static let accent = Color(nsColor: NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            ? NSColor(srgbRed: 0.13, green: 0.66, blue: 0.58, alpha: 1)
-            : NSColor(srgbRed: 0.055, green: 0.486, blue: 0.439, alpha: 1)
+            ? NSColor(srgbRed: 0.3765, green: 0.6471, blue: 0.9804, alpha: 1)
+            : NSColor(srgbRed: 0.1451, green: 0.3882, blue: 0.9216, alpha: 1)
     })
-    static let mint = Color(red: 0.651, green: 0.918, blue: 0.875)
+    static let highlight = Color(red: 0.7490, green: 0.8588, blue: 0.9961)
     /// The app icon's body, top to bottom.
     static let gradient = LinearGradient(
-        colors: [Color(red: 0.110, green: 0.690, blue: 0.608),
-                 Color(red: 0.059, green: 0.518, blue: 0.459),
-                 Color(red: 0.039, green: 0.380, blue: 0.341)],
+        colors: [Color(red: 0.2314, green: 0.5098, blue: 0.9647),
+                 Color(red: 0.1451, green: 0.3882, blue: 0.9216),
+                 Color(red: 0.1176, green: 0.2510, blue: 0.6863)],
         startPoint: .top,
         endPoint: .bottom
     )
@@ -41,7 +41,7 @@ enum Brand {
 struct BrandTiles: View {
     var size: CGFloat
     var primary: Color = .white
-    var secondary: Color = Brand.mint
+    var secondary: Color = Brand.highlight
 
     var body: some View {
         let gap = size * 0.0926
@@ -330,7 +330,7 @@ struct DiscordMark: View {
     }
 }
 
-/// The app icon in miniature: the four tiles on the teal squircle. The app's
+/// The app icon in miniature: the four tiles on the blue squircle. The app's
 /// face in the sidebar, the About page and onboarding.
 struct BrandBadge: View {
     var size: CGFloat

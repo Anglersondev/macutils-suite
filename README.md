@@ -38,7 +38,7 @@ Its native Swift, SwiftUI and AppKit interface brings these tools together in th
 MacUtils Suite combines open-source foundations with Anglerson’s redesigned interface, expanded window organizer and optional workflow tools. Its feature catalog lets you build a setup around the way you use your Mac.
 
 - **Native and modular.** Built with Swift, SwiftUI and AppKit. Uninstalled modules stay unloaded at launch, and the monitor samples readings according to visible metrics and enabled alerts. Remove a module and restart to release its loaded components.
-- **A redesigned interface.** Teal tile branding, colored categories, expandable navigation, grouped controls and consistent highlights carry through Settings, panels, capture tools and onboarding.
+- **A redesigned interface.** Blue tile branding, colored categories, expandable navigation, grouped controls and consistent highlights carry through Settings, panels, capture tools and onboarding.
 - **A workspace you can restore.** Drag window thumbnails to move and resize them, arrange a display in a grid, columns or a cascade, undo changes and save layouts across displays.
 - **Finder tools built in.** Create files from the context menu, cut and paste, rename with Return, set new-window sizes and choose tabs, bars, folder ordering and view preferences.
 - **Capture, extract and keep things in view.** Annotate screenshots, recognize text, translate a selected area, record the screen or keep part of another window floating above your work.
@@ -49,7 +49,7 @@ MacUtils Suite combines open-source foundations with Anglerson’s redesigned in
 
 ## Screenshots
 
-The interface below is shown in English. MacUtils Suite also supports Portuguese (Brazil) and 13 other languages.
+The screenshots below show the blue interface in English, in light and dark appearances. MacUtils Suite also supports Portuguese (Brazil) and 13 other languages.
 
 | Features | Monitor |
 | --- | --- |
@@ -60,6 +60,11 @@ The interface below is shown in English. MacUtils Suite also supports Portuguese
 | --- | --- |
 | ![English mouse settings showing tracking speed and button mappings](docs/screenshots/06-mouse-buttons.png) | ![English Features page in cards view](docs/screenshots/02-features-cards.png) |
 | Adjust tracking speed and map mouse buttons. | Browse optional tools as cards. |
+
+| Window layout | Dark appearance |
+| --- | --- |
+| ![English window layout settings with blue accents](docs/screenshots/07-window-layout.png) | ![English Features cards with the blue dark appearance](docs/screenshots/08-features-dark.png) |
+| Configure window placement, snapping and shortcuts. | The blue accent adapts to dark windows and panels. |
 
 ## Features
 

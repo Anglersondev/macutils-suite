@@ -3,8 +3,8 @@
 // Modifications Copyright (C) 2026 Anglerson
 
 // Renders the installer (DMG) window background in the MacUtils Suite look:
-// a light mint page, the four-tile badge beside the name, a soft card under
-// each icon, three teal chevrons pointing to Applications, and a short note
+// a light blue page, the four-tile badge beside the name, a soft card under
+// each icon, three blue chevrons pointing to Applications, and a short note
 // for the first launch. Finder places the two icons on top of this image, at
 // (150, 200) and (450, 200) in a 600×400 window, 128 points each.
 // Usage: swift Tools/MakeDMGBackground.swift <output.png>
@@ -51,7 +51,7 @@ func drawBadge(in rect: CGRect) {
     NSGraphicsContext.saveGraphicsState()
     body.addClip()
     // Flipped, so 90° runs from the top edge down.
-    NSGradient(colors: [color(0x1CB09B), color(0x0F8475), color(0x0A6157)])?.draw(in: rect, angle: 90)
+    NSGradient(colors: [color(0x3B82F6), color(0x2563EB), color(0x1E40AF)])?.draw(in: rect, angle: 90)
     NSGraphicsContext.restoreGraphicsState()
     let edge = NSBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5),
                             xRadius: side * 0.225, yRadius: side * 0.225)
@@ -71,7 +71,7 @@ func drawBadge(in rect: CGRect) {
                  xRadius: radius, yRadius: radius).fill()
     NSBezierPath(roundedRect: CGRect(x: far, y: bottom, width: cell, height: cell),
                  xRadius: radius, yRadius: radius).fill()
-    color(0xA6EADF).setFill()
+    color(0xBFDBFE).setFill()
     NSBezierPath(ovalIn: CGRect(x: far, y: top, width: cell, height: cell)).fill()
     NSBezierPath(roundedRect: CGRect(x: near, y: bottom, width: cell, height: cell),
                  xRadius: radius, yRadius: radius).fill()
@@ -79,14 +79,14 @@ func drawBadge(in rect: CGRect) {
 
 let full = NSRect(x: 0, y: 0, width: widthPt, height: heightPt)
 
-// Page: near white at the top, a breath of mint at the bottom.
-NSGradient(colors: [color(0xFBFDFC), color(0xEAF3F1)])?.draw(in: full, angle: 90)
+// Page: near white at the top, a breath of blue at the bottom.
+NSGradient(colors: [color(0xFBFCFF), color(0xEAF1FF)])?.draw(in: full, angle: 90)
 
 // Badge and name, centered as one group.
 let title = "MacUtils Suite"
 let titleAttributes: [NSAttributedString.Key: Any] = [
     .font: NSFont.systemFont(ofSize: 22, weight: .bold),
-    .foregroundColor: color(0x12312C),
+    .foregroundColor: color(0x172B52),
 ]
 let titleSize = title.size(withAttributes: titleAttributes)
 let badgeSide: CGFloat = 30
@@ -99,7 +99,7 @@ title.draw(at: NSPoint(x: groupX + badgeSide + 10, y: titleTop), withAttributes:
 
 drawCentered("Arraste o app para Aplicativos  ·  Drag the app to Applications", top: 80, attributes: [
     .font: NSFont.systemFont(ofSize: 12.5, weight: .regular),
-    .foregroundColor: color(0x55706B),
+    .foregroundColor: color(0x536987),
 ])
 
 // A soft card under each icon and its name.
@@ -108,7 +108,7 @@ for centerX in [CGFloat(150), 450] {
     let path = NSBezierPath(roundedRect: card, xRadius: 30, yRadius: 30)
     NSGraphicsContext.saveGraphicsState()
     let shadow = NSShadow()
-    shadow.shadowColor = color(0x0A3A34, 0.08)
+    shadow.shadowColor = color(0x163B75, 0.08)
     shadow.shadowBlurRadius = 18
     // Shadow offsets ignore the flip: negative height falls below the card.
     shadow.shadowOffset = NSSize(width: 0, height: -6)
@@ -117,7 +117,7 @@ for centerX in [CGFloat(150), 450] {
     path.fill()
     NSGraphicsContext.restoreGraphicsState()
     path.lineWidth = 1
-    color(0x0E7C70, 0.10).setStroke()
+    color(0x2563EB, 0.10).setStroke()
     path.stroke()
 }
 
@@ -131,7 +131,7 @@ for (centerX, alpha) in [(CGFloat(272), CGFloat(0.30)), (300, 0.6), (328, 1.0)] 
     chevron.move(to: NSPoint(x: centerX - 7, y: arrowY - 13))
     chevron.line(to: NSPoint(x: centerX + 7, y: arrowY))
     chevron.line(to: NSPoint(x: centerX - 7, y: arrowY + 13))
-    color(0x0E7C70, alpha).setStroke()
+    color(0x2563EB, alpha).setStroke()
     chevron.stroke()
 }
 
@@ -139,7 +139,7 @@ for (centerX, alpha) in [(CGFloat(272), CGFloat(0.30)), (300, 0.6), (328, 1.0)] 
 // Gatekeeper; this says where the button to continue lives.
 let noteAttributes: [NSAttributedString.Key: Any] = [
     .font: NSFont.systemFont(ofSize: 10.5, weight: .regular),
-    .foregroundColor: color(0x6B807C),
+    .foregroundColor: color(0x65758F),
 ]
 drawCentered("Primeira vez? Se o macOS bloquear, abra Ajustes do Sistema > Privacidade e Segurança > Abrir Mesmo Assim.",
              top: 341, attributes: noteAttributes)
