@@ -625,6 +625,14 @@ enum MetricsFeatureTests {
         expectEqual(MetricFormat.temperatureCompact(49.6, unit: .fahrenheit), "121°", "compact fahrenheit rounds")
         expectEqual(MetricFormat.temperatureUnitSuffix(.celsius), "°C", "celsius suffix is explicit")
         expectEqual(MetricFormat.temperatureUnitSuffix(.fahrenheit), "°F", "fahrenheit suffix is explicit")
+        suite.expect(CPUTemperatureMode.average.value(average: 72, peak: 100) == 72
+            && CPUTemperatureMode.hottest.value(average: 72, peak: 100) == 100,
+            "each CPU temperature mode displays its own reading")
+        suite.expect(CPUTemperatureMode.average.value(average: nil, peak: 100) == nil
+            && CPUTemperatureMode.hottest.value(average: 72, peak: nil) == nil,
+            "a missing CPU reading is never displayed under the other mode's label")
+        expectEqual(CPUTemperatureMode.hottest.detailTitle(.ptBR), "Temperatura da CPU · Mais quente",
+                    "Portuguese CPU temperature label names the reading")
         let alertStrings = FeatureStrings.monitorAlerts(.enUS)
         expectEqual(String(format: alertStrings.cpuTemperatureBodyFormat,
                            MetricFormat.temperature(90, unit: .fahrenheit)),

@@ -317,15 +317,16 @@ struct SystemSection: View {
                 }
                 HStack(spacing: 8) {
                     if cpuAvailable {
-                        temperatureCell(icon: "cpu", label: l10n.s.cpuLabel,
-                                        value: monitor.snapshot.cpuTemperature)
+                        temperatureCell(icon: "cpu",
+                                        label: "\(l10n.s.cpuLabel) · \(CPUTemperatureMode.current.title(l10n.language))",
+                                        value: monitor.snapshot.displayedCPUTemperature)
                     }
                     if gpuAvailable {
                         temperatureCell(icon: "memorychip", label: l10n.s.gpuLabel,
                                         value: monitor.snapshot.gpuTemperature)
                     }
                 }
-                if monitor.snapshot.cpuTemperature == nil,
+                if monitor.snapshot.displayedCPUTemperature == nil,
                    monitor.snapshot.gpuTemperature == nil {
                     Text(l10n.s.monitorUnavailable)
                         .font(.system(size: 10))

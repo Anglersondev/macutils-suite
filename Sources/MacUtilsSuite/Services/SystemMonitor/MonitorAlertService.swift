@@ -147,7 +147,7 @@ final class MonitorAlertService {
                                                   range: 70...105)
         // The hottest core is what throttles the chip, so alerts judge the peak
         // even when the menu bar shows the steadier average.
-        let reading = snapshot.cpuTemperaturePeak ?? snapshot.cpuTemperature
+        let reading = snapshot.cpuTemperaturePeak ?? snapshot.cpuTemperatureAverage
         guard cpuTemperatureGate.shouldAlert(reading: reading,
                                              threshold: Double(threshold),
                                              readAt: snapshot.cpuTemperatureReadAt),

@@ -3,6 +3,7 @@
 
 import AppKit
 import CoreMedia
+import IOSurface
 import ScreenCaptureKit
 import SwiftUI
 
@@ -311,7 +312,7 @@ private final class FloatingSurfaceView: NSView {
         CATransaction.commit()
     }
 
-    func show(_ surface: IOSurface) {
+    func show(_ surface: IOSurfaceRef) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         frameLayer.contents = surface

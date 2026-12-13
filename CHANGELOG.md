@@ -26,8 +26,10 @@
 
 - Settings opens in a compact window with fixed search and consistent page widths. Essentials has a larger heading, tools align beneath each category, and search and navigation use the same selection highlight.
 - Settings search recognizes tracking speed and keeps the old pointer jiggle search term.
+- CPU temperature readings identify the selected average or hottest mode. The CPU detail shows both readings together.
 
 ### Fixed
 
 - Copy from the native screenshot panel now puts an image on the clipboard for image paste targets.
 - The Keep Awake glyph fits inside its menu bar canvas.
+- Switching CPU temperature mode selects the corresponding reading immediately. The temperature alert uses the timestamp of the sensor it evaluates.

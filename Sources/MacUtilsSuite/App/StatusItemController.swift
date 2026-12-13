@@ -556,6 +556,14 @@ final class StatusItemController {
         let snapshot = SystemMonitor.shared.snapshot
         let metrics = MenuBarMetric.enabled(in: defaults)
         let separateMetrics = defaults.bool(forKey: DefaultsKey.menuBarSeparateMetrics)
+        let cpuTemperatureTooltip: String?
+        if metrics.contains(.cpuTemperature), let temperature = snapshot.displayedCPUTemperature {
+            let unit = TemperatureUnit(rawValue: defaults.string(forKey: DefaultsKey.temperatureUnit) ?? "") ?? .celsius
+            cpuTemperatureTooltip = "\(CPUTemperatureMode.current.detailTitle(L10n.shared.language)) "
+                + MetricFormat.temperature(temperature, unit: unit)
+        } else {
+            cpuTemperatureTooltip = nil
+        }
 
         syncTitleTimer(keepAwakeActive: manager.isActive,
                        showsCountdown: defaults.bool(forKey: DefaultsKey.showCountdown),
@@ -581,7 +589,8 @@ final class StatusItemController {
         }
         var metricHitRuns: [CombinedMetricHitRun] = []
         if separateMetrics {
-            refreshMetricStatusItems(metrics: metrics, snapshot: snapshot, strings: strings)
+            refreshMetricStatusItems(metrics: metrics, snapshot: snapshot, strings: strings,
+                                     cpuTemperatureTooltip: cpuTemperatureTooltip)
         } else {
             removeMetricStatusItems(except: Set<String>())
             renderedMetricItemCount = 0
@@ -691,6 +700,9 @@ final class StatusItemController {
         } else {
             toolTip = strings.statusIdleTooltip
         }
+        if !separateMetrics, let cpuTemperatureTooltip {
+            toolTip += "\n" + cpuTemperatureTooltip
+        }
         if UserDefaults.standard.bool(forKey: DefaultsKey.micMuteMenuBarIndicator), let warning = MicMuteService.shared.warning {
             toolTip += "\n" + warning.message
         }
@@ -706,7 +718,8 @@ final class StatusItemController {
 
     private func refreshMetricStatusItems(metrics: [MenuBarMetric],
                                           snapshot: SystemSnapshot,
-                                          strings: Strings) {
+                                          strings: Strings,
+                                          cpuTemperatureTooltip: String?) {
         let groups = Self.metricStatusGroups(for: metrics, strings: strings)
         let wanted = Set(groups.map(\.id))
         removeMetricStatusItems(except: wanted)
@@ -753,8 +766,12 @@ final class StatusItemController {
             if button.imagePosition != .noImage {
                 button.imagePosition = .noImage
             }
-            if button.toolTip != group.title {
-                button.toolTip = group.title
+            var toolTip = group.title
+            if group.metrics.contains(.cpuTemperature), let cpuTemperatureTooltip {
+                toolTip = group.metrics.count == 1 ? cpuTemperatureTooltip : toolTip + "\n" + cpuTemperatureTooltip
+            }
+            if button.toolTip != toolTip {
+                button.toolTip = toolTip
             }
         }
     }

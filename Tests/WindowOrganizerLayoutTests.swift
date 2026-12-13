@@ -62,12 +62,13 @@ enum WindowOrganizerLayoutTests {
     }
 
     private static func storage(_ suite: TestSuite) {
-        guard let defaults = UserDefaults(suiteName: "WindowOrganizerLayoutTests") else {
+        let suiteName = "dev.anglerson.macutilssuite.tests.WindowOrganizerLayout"
+        guard let defaults = UserDefaults(suiteName: suiteName) else {
             suite.expect(false, "a scratch defaults domain opens")
             return
         }
-        defaults.removePersistentDomain(forName: "WindowOrganizerLayoutTests")
-        defer { defaults.removePersistentDomain(forName: "WindowOrganizerLayoutTests") }
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
         suite.expect(WindowOrganizerLayouts.load(from: defaults).isEmpty, "no layouts until one is saved")
         let layout = SavedWindowLayout(id: UUID(), name: "Work", windows: [
             .init(bundleID: "com.apple.Safari", title: "Docs", frame: CGRect(x: 10, y: 40, width: 900, height: 700)),

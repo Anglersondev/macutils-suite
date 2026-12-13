@@ -431,8 +431,10 @@ struct MetricDetailView: View {
         case .cpu:
             return [
                 row(l10n.s.usageSection, snapshot.cpuUsage.map(MetricFormat.percent) ?? l10n.s.networkMeasuring),
-                row(l10n.s.temperatures, CPUTemperatureMode.detail(snapshot, language: l10n.language,
-                                                                     format: formatTemperature) ?? l10n.s.monitorUnavailable),
+                row(CPUTemperatureMode.average.detailTitle(l10n.language),
+                    snapshot.cpuTemperatureAverage.map(formatTemperature) ?? l10n.s.monitorUnavailable),
+                row(CPUTemperatureMode.hottest.detailTitle(l10n.language),
+                    snapshot.cpuTemperaturePeak.map(formatTemperature) ?? l10n.s.monitorUnavailable),
                 row(l10n.s.systemUptime, SystemSection.uptimeString()),
             ]
         case .gpu:
@@ -582,7 +584,8 @@ struct MetricDetailView: View {
         let snapshot = monitor.snapshot
         switch kind {
         case .cpu:
-            return snapshot.cpuTemperature.map(formatTemperature) ?? l10n.s.temperatures
+            guard let temperature = snapshot.displayedCPUTemperature else { return l10n.s.temperatures }
+            return "\(CPUTemperatureMode.current.title(l10n.language)) · \(formatTemperature(temperature))"
         case .gpu:
             return snapshot.gpuTemperature.map(formatTemperature) ?? l10n.s.temperatures
         case .memory:

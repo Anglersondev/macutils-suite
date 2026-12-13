@@ -195,10 +195,10 @@ final class WindowOverviewModel: ObservableObject {
         let own = getpid()
         let bounds = displayBounds
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let windows = WindowEnumerator.listWindowsForOrganizer(snapshot: snapshot).filter {
-                $0.isOnScreen && !$0.isAppHidden && !$0.isMinimized && $0.windowID != nil
-                    && $0.windowOwnerPID != own && $0.frame.width > 60 && $0.frame.height > 60
-                    && (bounds.map { area in area.intersects($0.frame) } ?? true)
+            let windows = WindowEnumerator.listWindowsForOrganizer(snapshot: snapshot).filter { window in
+                window.isOnScreen && !window.isAppHidden && !window.isMinimized && window.windowID != nil
+                    && window.windowOwnerPID != own && window.frame.width > 60 && window.frame.height > 60
+                    && (bounds.map { $0.intersects(window.frame) } ?? true)
             }
             DispatchQueue.main.async {
                 guard let self, self.generation == generation else { return }

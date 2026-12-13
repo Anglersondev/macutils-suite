@@ -13,11 +13,6 @@ struct PermissionGuideStrings {
     let stepOpen: String
     let stepToggle: String
     let stepReturn: String
-    /// Recent macOS asks for one or more confirmations before the switch
-    /// sticks; saying so up front keeps people from stopping at the first.
-    let stepConfirm: String
-    let openSettings: String
-    let dragHint: String
     let waiting: String
     let granted: String
     let closeHelp: String
@@ -27,6 +22,11 @@ struct PermissionGuideStrings {
     let staleHint: String
     let startOver: String
     let relaunch: String
+    /// Recent macOS asks for one or more confirmations before the switch
+    /// sticks; saying so up front keeps people from stopping at the first.
+    let stepConfirm: String
+    let openSettings: String
+    let dragHint: String
 }
 
 extension FeatureStrings {

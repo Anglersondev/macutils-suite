@@ -407,6 +407,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Core/MediaImageStrings.swift
         Sources/MacUtilsSuite/Core/QuickToggleStrings.swift
         Sources/MacUtilsSuite/Core/ScreenshotStrings.swift
+        Sources/MacUtilsSuite/Core/CaptureMenuStrings.swift
         Sources/MacUtilsSuite/Core/RecentCaptureStrings.swift
         Sources/MacUtilsSuite/Core/RecorderStrings.swift
         Sources/MacUtilsSuite/Core/RecorderShareStrings.swift
@@ -617,6 +618,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Core/KeyRemapStrings.swift
         Sources/MacUtilsSuite/Core/MouseHIDStrings.swift
         Sources/MacUtilsSuite/Core/MonitorExtraStrings.swift
+        Sources/MacUtilsSuite/Core/CPUTemperatureMode.swift
         Sources/MacUtilsSuite/Core/InputSourceSelection.swift
         Sources/MacUtilsSuite/Services/SessionActivity.swift
         Sources/MacUtilsSuite/Services/SessionActivitySupport.swift

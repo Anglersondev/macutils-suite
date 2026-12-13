@@ -8,6 +8,7 @@ enum SettingsLayout {
     static let detailWidth: CGFloat = 740
     static let pageInset: CGFloat = 16
     static let cardInset: CGFloat = 11
+    static let cardHorizontalInset = cardInset + 2
     static let sidebarMaxWidth: CGFloat = 280
     static let notchColumnGap: CGFloat = 16
     static let notchMinOptionsWidth: CGFloat = 260
@@ -58,7 +59,7 @@ struct SettingsCard<Content: View>: View {
                 content
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, SettingsLayout.cardInset + 2)
+            .padding(.horizontal, SettingsLayout.cardHorizontalInset)
             .padding(.vertical, SettingsLayout.cardInset)
             .background(Color(nsColor: .controlBackgroundColor),
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))

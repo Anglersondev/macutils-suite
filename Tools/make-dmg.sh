@@ -143,7 +143,12 @@ if [[ -n "$SIGNER" ]]; then
     echo "▸ Signing the disk image as $SIGNER…"
     keychain_args=()
     if [[ "$SIGNER" == "MacUtils Suite Local Signing" ]]; then
-        keychain_args=(--keychain "$HOME/Library/Keychains/macutils-suite-local.keychain-db")
+        local_keychain="$HOME/Library/Keychains/macutils-suite-local.keychain-db"
+        local_password="$(security find-generic-password -s 'MacUtils Suite local signing keychain' \
+            -a 'dev.anglerson.macutilssuite.signing' -w "$HOME/Library/Keychains/login.keychain-db")"
+        security unlock-keychain -p "$local_password" "$local_keychain"
+        unset local_password
+        keychain_args=(--keychain "$local_keychain")
     elif [[ "$SIGNER" == "Anglerson Local Signing" ]]; then
         security unlock-keychain -p anglerson-signing \
             "$HOME/Library/Keychains/anglerson-signing.keychain-db" 2>/dev/null || true

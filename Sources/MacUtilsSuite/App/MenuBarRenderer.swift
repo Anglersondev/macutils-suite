@@ -451,7 +451,8 @@ enum MenuBarRenderer {
                     renderedCPU = true
                     let usageFraction = enabled.contains(.cpu) ? snapshot.cpuUsage : nil
                     let usage = usageFraction.map(percent)
-                    let temperature = enabled.contains(.cpuTemperature) ? snapshot.cpuTemperature.map(temperatureCompact) : nil
+                    let temperature = enabled.contains(.cpuTemperature)
+                        ? snapshot.displayedCPUTemperature.map(temperatureCompact) : nil
                     if usesBars {
                         let group = usageAndTemperatureSegments(label: "CPU",
                                                                 fraction: usageFraction,
@@ -471,7 +472,7 @@ enum MenuBarRenderer {
                     break
                 }
                 guard metric == .cpu else {
-                    if let temperature = snapshot.cpuTemperature {
+                    if let temperature = snapshot.displayedCPUTemperature {
                         groups.append([.metricBlock(label: temperatureLabel("CPU"),
                                                     value: temperatureCompact(temperature),
                                                     minimumValue: "999°",
@@ -1268,7 +1269,8 @@ enum MenuBarRenderer {
         snapshot.memoryAppUsed = 100
         snapshot.memoryTotal = 100
         snapshot.memoryPressure = .normal
-        snapshot.cpuTemperature = 125
+        snapshot.cpuTemperatureAverage = 125
+        snapshot.cpuTemperaturePeak = 125
         snapshot.gpuTemperature = 125
         snapshot.batteryTemperature = 125
         snapshot.fanSpeeds = Array(repeating: 20_000, count: fanCount)

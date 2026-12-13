@@ -26,15 +26,14 @@ enum MemoryPressure {
 /// One refresh tick of the system monitor. Optionals stay nil when a reading
 /// is unavailable on the current hardware, and the UI hides those rows.
 struct SystemSnapshot {
-    /// The CPU temperature in the mode the user picked (average by default).
-    var cpuTemperature: Double?
+    var cpuTemperatureAverage: Double?
     /// The hottest CPU reading. Alerts judge this one, whatever the display mode.
     var cpuTemperaturePeak: Double?
-    /// When the CPU sensor behind `cpuTemperature` was last read, on the
-    /// system uptime clock. The value is carried between reads, so anything
-    /// judging how long the CPU has been hot has to tell repeats apart from
-    /// fresh readings.
+    /// Uptime of the last real sample used for the CPU temperature alert.
     var cpuTemperatureReadAt: TimeInterval?
+    var displayedCPUTemperature: Double? {
+        CPUTemperatureMode.current.value(average: cpuTemperatureAverage, peak: cpuTemperaturePeak)
+    }
     var gpuTemperature: Double?
     var batteryTemperature: Double?
     /// The uptime timestamp of the last real battery sensor read. Cached values
@@ -205,7 +204,7 @@ final class SystemMonitor: ObservableObject {
     private var lastGPUUsage: Double?
     private var missedGPUUsageSamples = 0
     private var memoryCache: CachedMemoryReading?
-    private var cpuTemperatureCache: CachedSensorReading?
+    private var cpuTemperatureAverageCache: CachedSensorReading?
     private var gpuTemperatureCache: CachedSensorReading?
     private var batteryTemperatureCache: CachedSensorReading?
     private var lastFanSpeeds: [Double] = []
@@ -908,10 +907,9 @@ final class SystemMonitor: ObservableObject {
             if plan.needCPUTemperature {
                 if take(plan.temperatureKind) {
                     let reading = self.cpuTemperatures()
-                    let mode = CPUTemperatureMode.current
-                    next.cpuTemperature = TemperatureSensorSelector.stabilizedTemperature(
-                        mode == .hottest ? reading.peak : reading.average,
-                        cache: &self.cpuTemperatureCache,
+                    next.cpuTemperatureAverage = TemperatureSensorSelector.stabilizedTemperature(
+                        reading.average,
+                        cache: &self.cpuTemperatureAverageCache,
                         now: now,
                         maxAge: temperatureBridge,
                         minimum: TemperatureSensorSelector.minimumChipTemperature)
@@ -922,12 +920,13 @@ final class SystemMonitor: ObservableObject {
                         maxAge: temperatureBridge,
                         minimum: TemperatureSensorSelector.minimumChipTemperature)
                 } else {
-                    next.cpuTemperature = self.cpuTemperatureCache?.value
+                    next.cpuTemperatureAverage = self.cpuTemperatureAverageCache?.value
                     next.cpuTemperaturePeak = self.cpuTemperaturePeakCache?.value
                 }
                 // The cache timestamp only moves on a real read, which is
                 // exactly what marks a value as fresh for the alert.
-                next.cpuTemperatureReadAt = self.cpuTemperatureCache?.updatedAt
+                next.cpuTemperatureReadAt = next.cpuTemperaturePeak != nil
+                    ? self.cpuTemperaturePeakCache?.updatedAt : self.cpuTemperatureAverageCache?.updatedAt
             }
             if plan.needGPUTemperature {
                 if take(plan.temperatureKind) {

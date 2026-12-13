@@ -2,17 +2,17 @@
 
 <img src="Resources/Brand/AppIcon-Default.png" width="128" height="128" alt="MacUtils Suite icon">
 
-# MacUtils Suite — macOS System Monitor, Window Manager and Menu Bar Utilities
+# MacUtils Suite — System Monitor & Window Manager for Mac
 
-**The all-in-one menu bar app for Apple silicon Macs.**<br>
-System monitor, window snapping, app switcher, mouse buttons, clipboard history, screenshots,<br>
-Finder tweaks, keep awake and 80+ more tools in one light, native app.
-Install only what you use.
+**A free, open-source menu bar app for Apple silicon Macs.**<br>
+See CPU usage and temperature, memory, GPU load and battery in your menu bar.
+Snap and organize windows, capture screenshots with OCR, keep clipboard history,
+and remap your mouse and keyboard. Turn on each tool as you need it.
 
 [![Download MacUtils Suite](https://img.shields.io/badge/Download-MacUtils%20Suite-2f6fde?style=for-the-badge)](https://github.com/Anglersondev/macutils-suite/releases/latest)
 
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
-![Apple silicon](https://img.shields.io/badge/Apple%20silicon-M1%E2%80%93M4-111)
+![Apple silicon](https://img.shields.io/badge/Apple%20silicon-M1%20or%20newer-111)
 ![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-F05138?logo=swift&logoColor=white)
 ![License](https://img.shields.io/badge/license-GPL--3.0-2f6fde)
 ![Languages](https://img.shields.io/badge/languages-15-4a4a4a)
@@ -25,8 +25,9 @@ Install only what you use.
 
 ## What's new in 1.0
 
-- Open **Window Layout → Visual Window Organizer**. Drag a miniature to move its window, or drag its highlighted lower-right corner to resize. The organizer uses Accessibility. Screen Recording enables thumbnail images.
-- In **Mac Screenshots**, enable temporary captures to copy and close a native screenshot. Choose **Save** on the thumbnail or in the expanded preview to keep the file. In the preview you can select words directly on the image and copy them with ⌘C.
+- Open **Window Layout → Visual Window Organizer** to move and resize windows by dragging their thumbnails. Arrange them in one step, undo the arrangement, or save a layout for later. The organizer uses Accessibility. Screen Recording enables thumbnail images.
+- Open the **Capture** menu to use MacUtils Suite or macOS capture controls in one place. Enable temporary captures to copy the image or select text in the preview. Choose **Save** to keep the file.
+- Install **Window Grid**, **Focus Modes**, **Presentation Mode**, **Translate from Screen**, **Floating Window**, **Shortcut Cheat Sheet**, **Screen Ruler** or **Break Reminders** individually in **Features**.
 - In **Monitor**, stack pairs of readings in the menu bar, including battery and memory. Mouse settings bring tracking speed and button mappings together. Keyboard remapping includes a visual keyboard.
 
 ## Why MacUtils Suite
@@ -37,7 +38,7 @@ MacUtils Suite puts all of those jobs in **one native app** and lets you **insta
 
 - **Light.** Swift, SwiftUI and AppKit. No Electron, no web views, no background agents you did not ask for. Measured on an M4 Pro: 25 to 50 MB of memory and under 2% of one core with the monitor on.
 - **Plain language.** Settings read like instructions, not like a developer console. `mds_stores` reads as "Spotlight indexing".
-- **Private.** No account, no ads, no analytics, no telemetry. The only network call is the update check against this repository's releases.
+- **Private.** No account, ads or analytics. The system monitor and window manager run locally.
 - **Free and open source.** GPL-3.0. Build it yourself in one command.
 - **15 languages.** English, Português (Brasil), Español, Deutsch, Français, Italiano, Türkçe, Русский, Українська, Slovenčina, 日本語, 한국어, 简体中文, 繁體中文 (台灣), 繁體中文 (香港).
 
@@ -65,7 +66,7 @@ Every item below is a separate tool you can install, switch off or remove at any
 
 - **CPU, GPU, memory, network, disk and power** in the menu bar and in a compact panel, with history graphs.
 - **Menu bar modules you arrange.** Add, remove and reorder readings as a list or as cards. Stack any two readings, including battery and memory, and choose their order. Hide the app icon when the readings are visible.
-- **CPU temperature done right.** The average of the CPU sensors by default, the hottest sensor for alerts, and a selector if you prefer the peak. Every temperature sensor is listed one click away.
+- **CPU temperatures.** The menu bar shows the CPU average by default. Choose the hottest reading in Monitor settings, or open the CPU detail to compare both. Temperature alerts use the peak when available. Open the sensor list to see individual readings.
 - **Memory** used, app memory and pressure, with a colored pressure dot in the menu bar.
 - **Alerts** when CPU load stays high, the CPU or battery runs hot, memory pressure climbs or the battery runs low.
 - **Fan control** (beta) with automatic curves, a maximum cooling button and a helper that always hands the fans back to macOS.
@@ -208,14 +209,16 @@ You need the Xcode Command Line Tools. There are no third-party dependencies.
 
 ## Em português
 
-**MacUtils Suite** é um app de barra de menus para Macs com Apple silicon que junta dezenas de utilitários num só lugar: monitor do sistema (CPU, GPU, memória, temperatura, rede, disco, bateria), encaixe de janelas, alternador de apps, botões do mouse com ações do sistema, histórico da área de transferência, capturas de tela com texto (OCR), extras do Finder, manter acordado, mixer de volume por app, Ilha Dinâmica no notch e muito mais.
+**MacUtils Suite** é um monitor do sistema e gerenciador de janelas gratuito para Mac com Apple silicon. Acompanhe o uso e a temperatura da CPU, a memória, a GPU e a bateria na barra de menus. O app também inclui encaixe de janelas, histórico da área de transferência, captura de tela com OCR, remapeamento de mouse e teclado e controle de volume por app.
 
 - **Instale só o que usar.** Cada recurso é instalado à parte. O que você não instalou não roda, não pede permissão e não gasta memória.
 - **Leve e nativo.** Feito em Swift, sem Electron. Fica entre 25 e 50 MB de memória num M4 Pro.
-- **Privado.** Sem conta, sem anúncios, sem rastreamento. Nada sai do seu Mac.
+- **Privado.** Sem conta, anúncios ou rastreamento. O monitor e o gerenciador de janelas funcionam localmente.
 - **Em português**, e em mais 14 idiomas.
 
 Em **Layout de janelas → Organizar janelas visualmente**, arraste a miniatura para mover a janela ou puxe o canto inferior direito para redimensionar. Em **Prints do Mac turbinados**, ative os prints temporários para copiar e fechar. O botão **Salvar** fica na miniatura e na prévia em tela cheia. Para copiar parte do texto, selecione as palavras na imagem e pressione ⌘C.
+
+Em **Ajustes → Monitor → Temperatura da CPU**, escolha **Média** ou **Mais quente**. O detalhe da CPU mostra as duas leituras.
 
 **Como instalar:** baixe o `.dmg` em [Releases](https://github.com/Anglersondev/macutils-suite/releases/latest), arraste para Aplicativos e abra. Na primeira vez, confirme em **Ajustes do Sistema › Privacidade e Segurança › Abrir Mesmo Assim**. Requer Mac com Apple silicon (M1 ou mais novo) e macOS 14 ou mais novo.
 
@@ -223,9 +226,11 @@ Em **Layout de janelas → Organizar janelas visualmente**, arraste a miniatura 
 
 Bug reports, translations and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [SUPPORT.md](SUPPORT.md).
 
-## Credits
+## License
 
-MacUtils Suite stands on the work of these open source projects. Thank you.
+GPL-3.0-or-later. See [LICENSE](LICENSE).
+
+### Credits
 
 | Project | Author | Used for | License |
 |---|---|---|---|
@@ -234,10 +239,4 @@ MacUtils Suite stands on the work of these open source projects. Thank you.
 | Performance Monitor | inequitas | Plain-language process descriptions | MIT |
 | [cgif](https://github.com/dloebl/cgif) | Daniel Löbl | GIF export in the screen recorder | MIT |
 
-Full license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-## License
-
-GPL-3.0-or-later. See [LICENSE](LICENSE).
-
-<sub>Keywords: macOS menu bar app, Mac system monitor, CPU temperature Mac, Apple silicon utilities, window manager for Mac, window snapping, Alt-Tab for Mac, mouse button remapping Mac, reverse mouse scroll, smooth scrolling Mac, clipboard manager Mac, screenshot OCR Mac, keep Mac awake, per-app volume Mac, Finder cut and paste, Dynamic Island Mac notch.</sub>
+Full license details are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

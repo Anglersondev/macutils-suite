@@ -141,7 +141,7 @@ enum ExtraToolsTests {
         suite.expect(presets.allSatisfy { FocusModesStore.symbols.contains($0.symbol) },
                      "the starting modes use offered icons")
 
-        let suiteName = "ExtraToolsTests.modes.\(UUID().uuidString)"
+        let suiteName = "dev.anglerson.macutilssuite.tests.ExtraTools.modes.\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: suiteName) else {
             suite.expect(false, "a scratch defaults domain opens")
             return
