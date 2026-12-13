@@ -51,12 +51,10 @@ The interface below is shown in English. MacUtils Suite also supports Portuguese
 | ![English settings showing the installable macOS utility modules](docs/screenshots/01-features-list.png) | ![English monitor settings with menu bar modules](docs/screenshots/05-monitor-settings.png) |
 | Choose tools individually and search by name. | Arrange CPU, GPU, memory, battery and other readings. |
 
-| Mouse and trackpad | Window layout |
+| Mouse and trackpad | Features in cards view |
 | --- | --- |
-| ![English mouse settings showing tracking speed and button mappings](docs/screenshots/06-mouse-buttons.png) | ![English window layout settings showing the Visual Window Organizer](docs/screenshots/07-window-layout.png) |
-| Adjust tracking speed and map mouse buttons. | Open the visual organizer and resize by dragging a miniature. |
-
-![English Features page in cards view](docs/screenshots/02-features-cards.png)
+| ![English mouse settings showing tracking speed and button mappings](docs/screenshots/06-mouse-buttons.png) | ![English Features page in cards view](docs/screenshots/02-features-cards.png) |
+| Adjust tracking speed and map mouse buttons. | Browse optional tools as cards. |
 
 ## Features
 
