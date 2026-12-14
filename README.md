@@ -28,6 +28,9 @@ Its native Swift, SwiftUI and AppKit interface brings these tools together in th
 
 ## What's new in 1.0
 
+- Keep Awake uses a blue active state in Dynamic Island.
+- Open the redesigned DMG and follow the blue arrow from MacUtils Suite to Applications.
+- Map standard media controls in **Key Remapping → Record special key**, including compatible Logitech keyboards. The Pebble K380s has its own **F4 → Mission Control** control and a separate **Use F4 without Fn** switch.
 - Start a Pomodoro in **Breaks** with configurable focus, short breaks, long breaks and rounds. Hide the floating countdown while the session keeps running.
 - Enable **Show × on thumbnails** in **Dock Preview** to close one window from its preview.
 - Switch between **Week** and **Month** directly in the Dynamic Island calendar.
@@ -86,6 +89,8 @@ The screenshots below show the blue interface in English, in light and dark appe
 | --- | --- |
 | ![Compact English break reminder with Take a break, In 5 min and Skip](docs/screenshots/14-break-reminder.png) | ![Floating focus timer with pause and dismiss controls](docs/screenshots/15-pomodoro-countdown.png) |
 | Preview the corner reminder or choose full screen in Breaks. | [See the Pomodoro settings](docs/screenshots/16-pomodoro-settings.png). |
+
+![Blue MacUtils Suite installer in Finder with the Applications shortcut](docs/screenshots/17-installer.png)
 
 ## Features
 

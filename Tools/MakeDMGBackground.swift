@@ -2,12 +2,9 @@
 // Copyright (C) 2026 Vorssaint
 // Modifications Copyright (C) 2026 Anglerson
 
-// Renders the installer (DMG) window background in the MacUtils Suite look:
-// a light blue page, the four-tile badge beside the name, a soft card under
-// each icon, three blue chevrons pointing to Applications, and a short note
-// for the first launch. Finder places the two icons on top of this image, at
-// (150, 200) and (450, 200) in a 600×400 window, 128 points each.
-// Usage: swift Tools/MakeDMGBackground.swift <output.png>
+// Renders the 600 × 400 Finder backdrop at 2×. Finder places the
+// drag-and-drop icons at x 150 and 450, y 200 in make-dmg.sh.
+// Usage: swift Tools/MakeDMGBackground.swift output.png [version]
 import AppKit
 
 // Window is 600×400 pt; render at 2× for Retina sharpness.
@@ -39,112 +36,70 @@ func color(_ hex: UInt32, _ alpha: CGFloat = 1) -> NSColor {
             alpha: alpha)
 }
 
-func drawCentered(_ text: String, top: CGFloat, attributes: [NSAttributedString.Key: Any]) {
-    let size = text.size(withAttributes: attributes)
-    text.draw(at: NSPoint(x: ((widthPt - size.width) / 2).rounded(), y: top), withAttributes: attributes)
+func label(_ text: String, at point: CGPoint, size: CGFloat,
+           weight: NSFont.Weight, ink: UInt32) {
+    text.draw(at: point, withAttributes: [
+        .font: NSFont.systemFont(ofSize: size, weight: weight),
+        .foregroundColor: color(ink),
+    ])
 }
 
-/// The app's badge: the brand squircle with its four tiles, all vectors.
-func drawBadge(in rect: CGRect) {
-    let side = rect.width
-    let body = NSBezierPath(roundedRect: rect, xRadius: side * 0.225, yRadius: side * 0.225)
-    NSGraphicsContext.saveGraphicsState()
-    body.addClip()
-    // Flipped, so 90° runs from the top edge down.
-    NSGradient(colors: [color(0x3B82F6), color(0x2563EB), color(0x1E40AF)])?.draw(in: rect, angle: 90)
-    NSGraphicsContext.restoreGraphicsState()
-    let edge = NSBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5),
-                            xRadius: side * 0.225, yRadius: side * 0.225)
-    edge.lineWidth = 1
-    color(0xFFFFFF, 0.22).setStroke()
-    edge.stroke()
-
-    let tiles = side * 0.53
-    let gap = tiles * 0.0926
-    let cell = (tiles - gap) / 2
-    let radius = cell * 0.28
-    let origin = CGPoint(x: rect.minX + (side - tiles) / 2, y: rect.minY + (side - tiles) / 2)
-    let near = origin.x, far = origin.x + cell + gap
-    let top = origin.y, bottom = origin.y + cell + gap
-    color(0xFFFFFF).setFill()
-    NSBezierPath(roundedRect: CGRect(x: near, y: top, width: cell, height: cell),
-                 xRadius: radius, yRadius: radius).fill()
-    NSBezierPath(roundedRect: CGRect(x: far, y: bottom, width: cell, height: cell),
-                 xRadius: radius, yRadius: radius).fill()
-    color(0xBFDBFE).setFill()
-    NSBezierPath(ovalIn: CGRect(x: far, y: top, width: cell, height: cell)).fill()
-    NSBezierPath(roundedRect: CGRect(x: near, y: bottom, width: cell, height: cell),
-                 xRadius: radius, yRadius: radius).fill()
-}
-
-let full = NSRect(x: 0, y: 0, width: widthPt, height: heightPt)
-
-// Page: near white at the top, a breath of blue at the bottom.
-NSGradient(colors: [color(0xFBFCFF), color(0xEAF1FF)])?.draw(in: full, angle: 90)
-
-// Badge and name, centered as one group.
-let title = "MacUtils Suite"
-let titleAttributes: [NSAttributedString.Key: Any] = [
-    .font: NSFont.systemFont(ofSize: 22, weight: .bold),
-    .foregroundColor: color(0x172B52),
-]
-let titleSize = title.size(withAttributes: titleAttributes)
-let badgeSide: CGFloat = 30
-let groupWidth = badgeSide + 10 + titleSize.width
-let groupX = ((widthPt - groupWidth) / 2).rounded()
-let titleTop: CGFloat = 37
-drawBadge(in: CGRect(x: groupX, y: (titleTop + (titleSize.height - badgeSide) / 2).rounded(),
-                     width: badgeSide, height: badgeSide))
-title.draw(at: NSPoint(x: groupX + badgeSide + 10, y: titleTop), withAttributes: titleAttributes)
-
-drawCentered("Arraste o app para Aplicativos  ·  Drag the app to Applications", top: 80, attributes: [
-    .font: NSFont.systemFont(ofSize: 12.5, weight: .regular),
-    .foregroundColor: color(0x536987),
-])
-
-// A soft card under each icon and its name.
-for centerX in [CGFloat(150), 450] {
-    let card = CGRect(x: centerX - 84, y: 126, width: 168, height: 182)
-    let path = NSBezierPath(roundedRect: card, xRadius: 30, yRadius: 30)
-    NSGraphicsContext.saveGraphicsState()
-    let shadow = NSShadow()
-    shadow.shadowColor = color(0x163B75, 0.08)
-    shadow.shadowBlurRadius = 18
-    // Shadow offsets ignore the flip: negative height falls below the card.
-    shadow.shadowOffset = NSSize(width: 0, height: -6)
-    shadow.set()
-    color(0xFFFFFF, 0.8).setFill()
-    path.fill()
-    NSGraphicsContext.restoreGraphicsState()
-    path.lineWidth = 1
-    color(0x2563EB, 0.10).setStroke()
+func line(from start: CGPoint, to end: CGPoint, ink: NSColor, width: CGFloat = 1) {
+    let path = NSBezierPath()
+    path.move(to: start)
+    path.line(to: end)
+    path.lineWidth = width
+    path.lineCapStyle = .round
+    ink.setStroke()
     path.stroke()
 }
 
-// Three chevrons, fading in toward Applications.
-let arrowY: CGFloat = 200
-for (centerX, alpha) in [(CGFloat(272), CGFloat(0.30)), (300, 0.6), (328, 1.0)] {
-    let chevron = NSBezierPath()
-    chevron.lineWidth = 5
-    chevron.lineCapStyle = .round
-    chevron.lineJoinStyle = .round
-    chevron.move(to: NSPoint(x: centerX - 7, y: arrowY - 13))
-    chevron.line(to: NSPoint(x: centerX + 7, y: arrowY))
-    chevron.line(to: NSPoint(x: centerX - 7, y: arrowY + 13))
-    color(0x2563EB, alpha).setStroke()
-    chevron.stroke()
-}
+let version = CommandLine.arguments.count > 2 ? CommandLine.arguments[2] : "1.0"
+let cobalt = color(0x174FE2)
+color(0xF4F7FE).setFill()
+NSBezierPath(rect: CGRect(x: 0, y: 0, width: widthPt, height: heightPt)).fill()
 
-// The first launch of an app from outside the App Store can stop at
-// Gatekeeper; this says where the button to continue lives.
-let noteAttributes: [NSAttributedString.Key: Any] = [
-    .font: NSFont.systemFont(ofSize: 10.5, weight: .regular),
-    .foregroundColor: color(0x65758F),
-]
-drawCentered("Primeira vez? Se o macOS bloquear, abra Ajustes do Sistema > Privacidade e Segurança > Abrir Mesmo Assim.",
-             top: 341, attributes: noteAttributes)
-drawCentered("First time? If macOS blocks it, open System Settings > Privacy & Security > Open Anyway.",
-             top: 357, attributes: noteAttributes)
+// The title and version share a single dark header, separate from Finder's icons.
+let header = CGRect(x: 0, y: 0, width: widthPt, height: 112)
+NSGradient(colors: [color(0x101E42), color(0x21448B)])?.draw(in: header, angle: 12)
+let rule = CGRect(x: 28, y: 23, width: 24, height: 3)
+color(0x7DB4FF).setFill()
+NSBezierPath(roundedRect: rule, xRadius: 1.5, yRadius: 1.5).fill()
+label("MacUtils Suite", at: CGPoint(x: 28, y: 32), size: 34, weight: .semibold, ink: 0xFFFFFF)
+label("Install on your Mac", at: CGPoint(x: 30, y: 79), size: 13, weight: .medium, ink: 0xDEEAFF)
+
+let versionLabel = "macOS  •  " + version
+let versionFont = NSFont.monospacedSystemFont(ofSize: 11, weight: .medium)
+let versionSize = versionLabel.size(withAttributes: [.font: versionFont])
+let versionFrame = CGRect(x: widthPt - 28 - versionSize.width - 24, y: 40,
+                          width: versionSize.width + 24, height: 26)
+color(0xD4E5FF, 0.13).setFill()
+NSBezierPath(roundedRect: versionFrame, xRadius: 13, yRadius: 13).fill()
+versionLabel.draw(at: CGPoint(x: versionFrame.minX + 12, y: versionFrame.minY + 6), withAttributes: [
+    .font: versionFont, .foregroundColor: color(0xDFEBFF),
+])
+
+// A continuous transfer lane connects the two real Finder icons.
+let lane = NSBezierPath(roundedRect: CGRect(x: 28, y: 133, width: 544, height: 176),
+                        xRadius: 20, yRadius: 20)
+color(0xFFFFFF).setFill()
+lane.fill()
+color(0xC8D8FA).setStroke()
+lane.stroke()
+
+let routeY: CGFloat = 201
+line(from: CGPoint(x: 221, y: routeY), to: CGPoint(x: 379, y: routeY), ink: color(0xC2D4FF), width: 2)
+cobalt.setFill()
+NSBezierPath(ovalIn: CGRect(x: 283, y: routeY - 17, width: 34, height: 34)).fill()
+let white = color(0xFFFFFF)
+line(from: CGPoint(x: 293, y: routeY), to: CGPoint(x: 307, y: routeY), ink: white, width: 2)
+line(from: CGPoint(x: 302, y: routeY - 5), to: CGPoint(x: 307, y: routeY), ink: white, width: 2)
+line(from: CGPoint(x: 302, y: routeY + 5), to: CGPoint(x: 307, y: routeY), ink: white, width: 2)
+
+label("Drag MacUtils Suite to Applications.", at: CGPoint(x: 30, y: 330),
+      size: 17, weight: .semibold, ink: 0x132859)
+label("Arraste o MacUtils Suite para Aplicativos.", at: CGPoint(x: 30, y: 357),
+      size: 12, weight: .regular, ink: 0x41577E)
 
 NSGraphicsContext.restoreGraphicsState()
 

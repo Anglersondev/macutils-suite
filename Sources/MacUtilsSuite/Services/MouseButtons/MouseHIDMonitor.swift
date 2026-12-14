@@ -106,7 +106,7 @@ final class MouseHIDMonitor {
 
     /// Media keys arrive as system-defined events of subtype 8, with the key
     /// and its state packed into data1.
-    private static func mediaKey(_ event: CGEvent) -> (code: Int, pressed: Bool, isRepeat: Bool)? {
+    static func mediaKey(_ event: CGEvent) -> (code: Int, pressed: Bool, isRepeat: Bool)? {
         guard let ns = NSEvent(cgEvent: event), ns.subtype.rawValue == 8 else { return nil }
         let state = (ns.data1 & 0xFF00) >> 8
         guard state == 0x0A || state == 0x0B else { return nil }

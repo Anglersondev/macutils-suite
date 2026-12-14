@@ -23,6 +23,16 @@ enum KeyRemapActionTests {
             f5.storageValue: f5.storageValue,
         ]).isEmpty, "ignores invalid actions and identity remaps")
 
+        let mediaRule = KeyRemapSupport.decode(["media:16": action.storageValue])
+        suite.expect(KeyRemapSupport.encode(mediaRule) == ["media:16": action.storageValue]
+                     && KeyRemapSupport.Table(rules: mediaRule).media[16] == action,
+                     "a system media control can be assigned and restored without changing regular shortcuts")
+        suite.expect(KeyRemapSource(storageValue: "media:-1") == nil
+                     && KeyRemapSource(storageValue: "media:256") == nil,
+                     "malformed media source codes are ignored")
+        suite.expect(KeyRemapRule(source: .media(16), target: .shortcut(f5)).needsPostAccess
+                     && !KeyRemapRule(source: .key(f4), target: .shortcut(f5)).needsPostAccess,
+                     "rewriting an existing press works without the post access a media-to-key rule requires")
         let table = KeyRemapSupport.Table(rules: rules)
         let pebbleReport = MouseHIDSupport.Usage(page: 7, usage: 0x44)
         let desktopKey = MouseHIDSupport.Signal.key(Int64(kVK_F11))

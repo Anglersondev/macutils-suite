@@ -28,6 +28,10 @@ final class KeyRemapService: ObservableObject {
     private var ownAppIsActive = false
     private var held = KeyRemapSupport.HeldKeys()
     private var pebbleHeld = KeyRemapSupport.HeldKeys()
+    private var mediaHeld = Set<Int>()
+    private var mediaCapture: ((Int) -> Void)?
+    private var learningCode: Int?
+    private static let mediaEventType: UInt32 = 14
     private let pebble = PebbleFunctionKey()
     private var tap: CFMachPort?
 
@@ -45,6 +49,7 @@ final class KeyRemapService: ObservableObject {
         observers.append(center.addObserver(forName: NSApplication.didResignActiveNotification,
                                             object: nil, queue: .main) { [weak self] _ in
             self?.setOwnAppActive(false)
+            self?.endMediaCapture()
         })
     }
 
@@ -54,18 +59,23 @@ final class KeyRemapService: ObservableObject {
         let rules = enabled
             ? KeyRemapSupport.decode(defaults.dictionary(forKey: DefaultsKey.keyRemapRules) as? [String: String])
             : []
-        let postBlocked = rules.contains { $0.target.requiresPostedEvents }
+        let postBlocked = rules.contains(where: \.needsPostAccess)
             && MouseHIDButtonService.keyPressesBlocked
         if actionsNeedPostAccess != postBlocked { actionsNeedPostAccess = postBlocked }
         let next = KeyRemapSupport.Table(rules: postBlocked
-            ? rules.filter { !$0.target.requiresPostedEvents }
+            ? rules.filter { !$0.needsPostAccess }
             : rules)
         let active = NSApp?.isActive ?? false
-        lock.withLock {
+        let learningMedia = lock.withLock {
             table = next
             ownAppIsActive = active
+            if !enabled || !SessionActivity.shared.isActive {
+                mediaCapture = nil
+                learningCode = nil
+            }
+            return mediaCapture != nil
         }
-        if SessionActivitySupport.tapShouldRun(featureWanted: !next.isEmpty,
+        if SessionActivitySupport.tapShouldRun(featureWanted: !next.isEmpty || learningMedia,
                                                accessibilityGranted: AXIsProcessTrusted(),
                                                sessionIsActive: SessionActivity.shared.isActive) {
             start()
@@ -80,7 +90,29 @@ final class KeyRemapService: ObservableObject {
         }
     }
 
+    @discardableResult
+    func beginMediaCapture(_ handler: @escaping (Int) -> Void) -> Bool {
+        guard AppFeature.keyRemap.isAvailable, SessionActivity.shared.isActive, AXIsProcessTrusted() else {
+            return false
+        }
+        lock.withLock { mediaCapture = handler; learningCode = nil }
+        syncWithPreferences()
+        if !isRunning { lock.withLock { mediaCapture = nil } }
+        return isRunning
+    }
+
+    func endMediaCapture() {
+        let wasLearning = lock.withLock {
+            guard mediaCapture != nil else { return false }
+            mediaCapture = nil
+            learningCode = nil
+            return true
+        }
+        if wasLearning { syncWithPreferences() }
+    }
+
     func suspend() {
+        lock.withLock { mediaCapture = nil; learningCode = nil }
         stop()
     }
 
@@ -96,6 +128,7 @@ final class KeyRemapService: ObservableObject {
         stop()
         let mask = (CGEventMask(1) << CGEventType.keyDown.rawValue)
             | (CGEventMask(1) << CGEventType.keyUp.rawValue)
+            | (CGEventMask(1) << Self.mediaEventType)
         guard let created = CGEvent.tapCreate(
             tap: .cghidEventTap,
             place: .headInsertEventTap,
@@ -125,6 +158,7 @@ final class KeyRemapService: ObservableObject {
             tap = nil
             held = KeyRemapSupport.HeldKeys()
             pebbleHeld = KeyRemapSupport.HeldKeys()
+            mediaHeld.removeAll()
             return port
         }
         if let current {
@@ -143,13 +177,13 @@ final class KeyRemapService: ObservableObject {
             let disabled = lock.withLock { tap }
             DispatchQueue.main.async { [weak self] in
                 guard let self, let disabled, self.tap === disabled else { return }
-                self.stop()
+                self.suspend()
             }
             return Unmanaged.passUnretained(event)
         }
         // Keys this app types (a mouse button's shortcut, a snippet) are
         // already what they are meant to be.
-        guard type == .keyDown || type == .keyUp, !OwnKeyEvent.isPosted(event) else {
+        guard !OwnKeyEvent.isPosted(event) else {
             return Unmanaged.passUnretained(event)
         }
         // A side button that a mouse sends as a key belongs to its shortcut,
@@ -157,6 +191,9 @@ final class KeyRemapService: ObservableObject {
         if MouseHIDButtonService.shared.swallows(type: type, event: event) {
             return nil
         }
+
+        if type.rawValue == Self.mediaEventType { return handleMedia(event) }
+        guard type == .keyDown || type == .keyUp else { return Unmanaged.passUnretained(event) }
 
         let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
         let modifiers = GlobalShortcutModifiers(cgFlags: event.flags)
@@ -188,13 +225,56 @@ final class KeyRemapService: ObservableObject {
             if match.firstPress, !action.isDoNothing {
                 // Return to WindowServer before running an action that may
                 // speak to it again, activate an app, or open a window.
-                DispatchQueue.main.async {
-                    MouseButtonActionRunner.perform(action) {
-                        MouseButtonActionRunner.post($0, userData: OwnKeyEvent.actionShortcutMarker)
-                    }
-                }
+                Self.perform(action)
             }
             return nil
+        }
+    }
+
+    private func handleMedia(_ event: CGEvent) -> Unmanaged<CGEvent>? {
+        guard let signal = MouseHIDMonitor.mediaKey(event), (0...255).contains(signal.code) else {
+            return Unmanaged.passUnretained(event)
+        }
+        let code = signal.code
+        let modifiers = GlobalShortcutModifiers(cgFlags: event.flags)
+        var learned: ((Int) -> Void)?
+        var action: MouseButtonAction?
+        let consumed = lock.withLock {
+            if let mediaCapture, ownAppIsActive, modifiers.isEmpty {
+                if signal.pressed, !signal.isRepeat, learningCode == nil { learningCode = code }
+                if learningCode == code {
+                    if !signal.pressed {
+                        learned = mediaCapture
+                        self.mediaCapture = nil
+                        learningCode = nil
+                    }
+                    return true
+                }
+            }
+            if !signal.pressed { return mediaHeld.remove(code) != nil }
+            if mediaHeld.contains(code) { return true }
+            guard !ownAppIsActive, modifiers.isEmpty, !signal.isRepeat,
+                  let target = table.media[code] else { return false }
+            mediaHeld.insert(code)
+            action = target
+            return true
+        }
+        if let learned {
+            DispatchQueue.main.async { [weak self] in
+                learned(code)
+                self?.syncWithPreferences()
+            }
+        } else if let action, !action.isDoNothing {
+            Self.perform(action)
+        }
+        return consumed ? nil : Unmanaged.passUnretained(event)
+    }
+
+    private static func perform(_ action: MouseButtonAction) {
+        DispatchQueue.main.async {
+            MouseButtonActionRunner.perform(action) {
+                MouseButtonActionRunner.post($0, userData: OwnKeyEvent.actionShortcutMarker)
+            }
         }
     }
 }

@@ -394,15 +394,15 @@ enum NotchTileAccent {
         switch self {
         case .selection: return .white
         case .alert: return .red
-        case .awake: return .yellow
+        case .awake: return Color(red: 0.14, green: 0.36, blue: 0.84)
         case .timer: return .orange
         }
     }
 
     var glyph: Color {
         switch self {
-        case .selection, .awake, .timer: return .black
-        case .alert: return .white
+        case .selection, .timer: return .black
+        case .alert, .awake: return .white
         }
     }
 }

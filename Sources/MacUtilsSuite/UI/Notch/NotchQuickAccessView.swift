@@ -138,6 +138,7 @@ struct NotchQuickAccessView: View {
         }
         let title = isBack ? l10n.s.obBack : button.label.isEmpty ? actionTitle : button.label
         let warning = action == .control(.microphone) ? microphone.warning?.message : nil
+        let awakeSelected = action == .control(.keepAwake) && selected
         return Button {
             service.activateQuickAction(action)
         } label: {
@@ -148,7 +149,8 @@ struct NotchQuickAccessView: View {
                 // the window server does not count as the window's own pixels:
                 // a faint fill keeps the whole circle from passing clicks to
                 // the app behind, not just the glyph.
-                .background(followsGlass ? Color.black.opacity(0.02) : Color.black, in: Circle())
+                .background(awakeSelected ? NotchTileAccent.awake.fill
+                            : followsGlass ? Color.black.opacity(0.02) : Color.black, in: Circle())
                 .overlay {
                     Circle().strokeBorder(.white.opacity(selected || contrast == .increased ? 0.6 : 0.16), lineWidth: 0.75)
                         .allowsHitTesting(false)

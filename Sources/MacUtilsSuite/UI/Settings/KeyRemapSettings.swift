@@ -12,7 +12,7 @@ struct KeyRemapSettings: View {
     /// backing out of a half-made row leaves nothing behind.
     private struct Row: Identifiable {
         let id = UUID()
-        var source: GlobalShortcut?
+        var source: KeyRemapSource?
         var target: MouseButtonAction?
     }
 
@@ -26,6 +26,7 @@ struct KeyRemapSettings: View {
     @State private var note: String?
     @State private var visualSource: GlobalShortcut?
     @State private var picker: PickerTarget?
+    @State private var recordingMedia = false
 
     private enum PickerTarget: Equatable {
         case visual
@@ -44,6 +45,7 @@ struct KeyRemapSettings: View {
                         if !value {
                             visualSource = nil
                             picker = nil
+                            endMediaCapture()
                         }
                         service.syncWithPreferences()
                         if value, !permissions.accessibility {
@@ -64,6 +66,36 @@ struct KeyRemapSettings: View {
                 }
             }
 
+            if enabled {
+                Section("Logitech Pebble K380s") {
+                    let portuguese = l10n.language == .ptBR
+                    let f4 = GlobalShortcut(keyCode: PebbleFunctionKey.destination, modifiers: [])
+                    Toggle(portuguese ? "Usar F4 sem Fn" : "Use F4 without Fn", isOn: $pebbleF4)
+                        .onChange(of: pebbleF4) { _, _ in service.syncWithPreferences() }
+                    if let target = rows.first(where: { $0.source == .key(f4) })?.target {
+                        Label("F4  →  " + target.title(actionText, language: l10n.language),
+                              systemImage: "keyboard")
+                            .font(.caption)
+                    }
+                    Button("F4  →  " + actionText.title(for: .missionControl)) {
+                        pebbleF4 = true
+                        assign(.system(.missionControl), to: f4)
+                    }
+                    Text(portuguese
+                         ? "A tecla da Mesa segue a regra de F4. Se o F11 enviar o mesmo sinal, ele também seguirá essa regra."
+                         : "The desktop key follows the F4 rule. F11 follows it too if the keyboard sends the same signal.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if pebbleF4, !pebbleInputGranted {
+                        Button(postAccessText.monitoringAllow) {
+                            MouseHIDButtonService.requestInputMonitoring()
+                            pebbleInputGranted = MouseHIDButtonService.inputMonitoringGranted
+                            service.syncWithPreferences()
+                        }
+                    }
+                }
+            }
+
             Section(text.visualKeyboard) {
                 HStack {
                     Text(visualSource.map { "\($0.displayString)  →  \(text.newPlaceholder)" }
@@ -71,8 +103,8 @@ struct KeyRemapSettings: View {
                         .foregroundStyle(.secondary)
                     Spacer()
                     if let source = visualSource {
-                        actionButton(for: .visual, source: source,
-                                     current: rows.first { $0.source == source }?.target) {
+                        actionButton(for: .visual, source: .key(source),
+                                     current: rows.first { $0.source == .key(source) }?.target) {
                             assign($0, to: source)
                         }
                         Button(l10n.s.mediaCancel) { visualSource = nil }
@@ -80,7 +112,7 @@ struct KeyRemapSettings: View {
                     }
                 }
                 KeyRemapVisualKeyboard(source: visualSource,
-                                       mapped: Set(rows.compactMap { $0.target == nil ? nil : $0.source }),
+                                       mapped: Set(rows.compactMap { $0.target == nil ? nil : $0.source?.key }),
                                        pick: pickVisualKey)
             }
             .disabled(!enabled)
@@ -106,6 +138,22 @@ struct KeyRemapSettings: View {
                 } label: {
                     Label(text.addButton, systemImage: "plus")
                 }
+                if recordingMedia {
+                    HStack {
+                        Label(l10n.s.shortcutPressKeys, systemImage: "keyboard")
+                            .foregroundStyle(Brand.accent)
+                        Spacer()
+                        Button(l10n.s.mediaCancel, action: endMediaCapture)
+                    }
+                } else {
+                    Button(action: beginMediaCapture) {
+                        Label(l10n.language == .ptBR ? "Gravar tecla especial…" : "Record special key…",
+                              systemImage: "waveform")
+                    }
+                    .help(l10n.language == .ptBR
+                          ? "Para teclas multimídia que o macOS recebe como controles do sistema."
+                          : "For media keys macOS receives as system controls.")
+                }
                 if !rows.isEmpty {
                     Text(text.pausedNote)
                         .font(.caption)
@@ -115,28 +163,6 @@ struct KeyRemapSettings: View {
             }
             .disabled(!enabled)
 
-            if enabled, rows.contains(where: {
-                $0.source == GlobalShortcut(keyCode: PebbleFunctionKey.destination, modifiers: [])
-                    && $0.target != nil
-            }) {
-                Section("Logitech Pebble K380s") {
-                    let portuguese = l10n.language == .ptBR
-                    Toggle(portuguese ? "Usar F4 sem Fn" : "Use F4 without Fn", isOn: $pebbleF4)
-                        .onChange(of: pebbleF4) { _, _ in service.syncWithPreferences() }
-                    Text(portuguese
-                         ? "Aplica a regra de F4 ao sinal de Mostrar Mesa desse teclado. Se o teclado enviar o mesmo sinal pela tecla F11, ela também usará essa regra."
-                         : "Apply the F4 rule to this keyboard’s Show Desktop signal. If F11 sends the same signal, it also uses this rule.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    if pebbleF4, !pebbleInputGranted {
-                        Button(postAccessText.monitoringAllow) {
-                            MouseHIDButtonService.requestInputMonitoring()
-                            pebbleInputGranted = MouseHIDButtonService.inputMonitoringGranted
-                            service.syncWithPreferences()
-                        }
-                    }
-                }
-            }
 
             Section {
                 Text(text.modifiersNote)
@@ -167,6 +193,13 @@ struct KeyRemapSettings: View {
             }
         }
         .formStyle(.grouped)
+        .onChange(of: service.isRunning) { _, running in
+            if !running { endMediaCapture() }
+        }
+        .onDisappear(perform: endMediaCapture)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+            endMediaCapture()
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             pebbleInputGranted = MouseHIDButtonService.inputMonitoringGranted
         }
@@ -175,15 +208,21 @@ struct KeyRemapSettings: View {
     private func ruleRow(_ row: Row) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 8) {
-                ShortcutRecorderButton(
-                    shortcut: row.source ?? GlobalShortcut.keepAwakeDefault,
-                    isEnabled: enabled,
-                    waitingTitle: l10n.s.shortcutPressKeys,
-                    requiresModifier: false,
-                    emptyTitle: row.source == nil ? text.originalPlaceholder : nil,
-                    invalidAction: { note = l10n.s.shortcutInvalid },
-                    captureAction: { setSource($0, for: row.id) })
-                    .frame(width: 150)
+                if case .media(let code) = row.source {
+                    Label(inputTitle(.media(code)), systemImage: "waveform")
+                        .font(.caption)
+                        .frame(width: 150)
+                } else {
+                    ShortcutRecorderButton(
+                        shortcut: row.source?.key ?? GlobalShortcut.keepAwakeDefault,
+                        isEnabled: enabled,
+                        waitingTitle: l10n.s.shortcutPressKeys,
+                        requiresModifier: false,
+                        emptyTitle: row.source == nil ? text.originalPlaceholder : nil,
+                        invalidAction: { note = l10n.s.shortcutInvalid },
+                        captureAction: { setSource(.key($0), for: row.id) })
+                        .frame(width: 150)
+                }
                 Image(systemName: "arrow.right")
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
@@ -209,10 +248,10 @@ struct KeyRemapSettings: View {
         }
     }
 
-    private func actionButton(for target: PickerTarget, source: GlobalShortcut?,
+    private func actionButton(for target: PickerTarget, source: KeyRemapSource?,
                               current: MouseButtonAction?,
                               choose: @escaping (MouseButtonAction) -> Void) -> some View {
-        let inputName = source?.displayString ?? text.originalPlaceholder
+        let inputName = source.map(inputTitle) ?? text.originalPlaceholder
         let label = current?.title(actionText, language: l10n.language) ?? actionText.chooseAction
         return Button {
             picker = target
@@ -249,6 +288,47 @@ struct KeyRemapSettings: View {
         }
     }
 
+    private func inputTitle(_ source: KeyRemapSource) -> String {
+        switch source {
+        case .key(let shortcut):
+            return shortcut.displayString
+        case .media(let code):
+            let action: MouseSystemAction?
+            switch code {
+            case 0: action = .volumeUp
+            case 1: action = .volumeDown
+            case 7: action = .mute
+            case 16: action = .playPause
+            case 17, 19: action = .nextTrack
+            case 18, 20: action = .previousTrack
+            default: action = nil
+            }
+            return action.map { actionText.title(for: $0) }
+                ?? (l10n.language == .ptBR ? "Tecla especial \(code)" : "Special key \(code)")
+        }
+    }
+
+    private func beginMediaCapture() {
+        note = nil
+        recordingMedia = service.beginMediaCapture { code in
+            guard recordingMedia else { return }
+            recordingMedia = false
+            let source = KeyRemapSource.media(code)
+            guard !rows.contains(where: { $0.source == source }) else {
+                note = text.duplicateNote
+                return
+            }
+            rows.append(Row(source: source))
+        }
+        if !recordingMedia { note = l10n.s.permissionRequired }
+    }
+
+    private func endMediaCapture() {
+        guard recordingMedia else { return }
+        service.endMediaCapture()
+        recordingMedia = false
+    }
+
     // MARK: - Editing
 
     private func pickVisualKey(_ key: GlobalShortcut) {
@@ -263,15 +343,15 @@ struct KeyRemapSettings: View {
 
     private func assign(_ action: MouseButtonAction, to source: GlobalShortcut) {
         visualSource = nil
-        if let existing = rows.first(where: { $0.source == source }) {
+        if let existing = rows.first(where: { $0.source == .key(source) }) {
             setAction(action, for: existing.id)
         } else {
-            rows.append(Row(source: source, target: action))
+            rows.append(Row(source: .key(source), target: action))
             persist()
         }
     }
 
-    private func setSource(_ shortcut: GlobalShortcut, for id: UUID) {
+    private func setSource(_ shortcut: KeyRemapSource, for id: UUID) {
         guard let index = rows.firstIndex(where: { $0.id == id }) else { return }
         note = nil
         guard !rows.contains(where: { $0.id != id && $0.source == shortcut }) else {

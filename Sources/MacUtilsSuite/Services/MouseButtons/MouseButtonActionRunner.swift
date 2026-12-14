@@ -249,7 +249,9 @@ enum MouseButtonActionRunner {
                                                  data1: (Int(type) << 16) | state,
                                                  data2: -1)
             else { return }
-            event.cgEvent?.post(tap: .cghidEventTap)
+            guard let cgEvent = event.cgEvent else { return }
+            cgEvent.setIntegerValueField(.eventSourceUserData, value: OwnKeyEvent.actionShortcutMarker)
+            cgEvent.post(tap: .cghidEventTap)
         }
     }
 
