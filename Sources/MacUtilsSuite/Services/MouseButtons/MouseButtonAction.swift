@@ -160,7 +160,7 @@ enum MouseButtonAction: Hashable {
 
     var requiresPostedEvents: Bool {
         guard case .system(let action) = self else { return false }
-        return action != .launchpad && action != .doNothing
+        return action != .missionControl && action != .launchpad && action != .doNothing
     }
 
     /// True for the one action that only stops a button from doing what it

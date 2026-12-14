@@ -109,10 +109,9 @@ enum MouseButtonActionRunner {
     private static func perform(_ action: MouseSystemAction, postShortcut: (GlobalShortcut) -> Void) {
         switch action {
         case .missionControl:
-            if let shortcut = SpaceWindowBridge.overviewShortcut(.missionControl) {
-                SpaceWindowBridge.pressSpaceShortcut(shortcut, userData: OwnKeyEvent.actionShortcutMarker)
-            } else {
-                DispatchQueue.main.async { openFirstApplication(["/System/Applications/Mission Control.app"]) }
+            // Opening Apple's launcher also works when macOS declines posted events for Dock.
+            DispatchQueue.main.async {
+                openFirstApplication(["/System/Applications/Mission Control.app"])
             }
         case .appWindows:
             pressRegistered(SpaceWindowBridge.overviewShortcut(.appExpose))

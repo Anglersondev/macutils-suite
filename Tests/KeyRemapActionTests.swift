@@ -10,6 +10,9 @@ enum KeyRemapActionTests {
         let f5 = GlobalShortcut(keyCode: Int64(kVK_F5), modifiers: [])
         let forwardDelete = GlobalShortcut(keyCode: Int64(kVK_ForwardDelete), modifiers: [])
         let action: MouseButtonAction = .system(.missionControl)
+        suite.expect(!KeyRemapRule(source: .key(f4), target: action).needsPostAccess
+                     && KeyRemapRule(source: .key(f4), target: .system(.screenshotArea)).needsPostAccess,
+                     "Mission Control opens the macOS launcher without requiring event-posting permission")
         let stored = [
             f4.storageValue: action.storageValue,
             f5.storageValue: forwardDelete.storageValue,
