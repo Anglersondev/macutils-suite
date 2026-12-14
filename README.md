@@ -32,14 +32,14 @@ Its native Swift, SwiftUI and AppKit interface brings these tools together in th
 - The active Keep Awake icon in the macOS menu bar defaults to blue. You can choose its color in Settings.
 - Keep Awake uses a blue active state in Dynamic Island.
 - Open the redesigned DMG and follow the blue arrow from MacUtils Suite to Applications.
-- Open **Key Remapping → Detect key**, press a key or a combination with or without Fn, and assign a shortcut, a macOS action or a MacUtils tool. Supports detected Logitech icon keys and standard media controls.
+- Open **Key Remapping → Detect key**, press a key or a combination with or without Fn, and assign a shortcut, a macOS action or a MacUtils tool. The settings page shows when rules are paused. Choose **Close and test** to try a saved mapping outside Settings.
 - Start a Pomodoro in **Breaks** with configurable focus, short breaks, long breaks and rounds. Hide the floating countdown while the session keeps running.
 - Enable **Show × on thumbnails** in **Dock Preview** to close one window from its preview.
 - Switch between **Week** and **Month** directly in the Dynamic Island calendar.
 - Settings makes better use of wide windows. Search scrolls to the requested section without flashing a colored overlay. Uninstall a module from the bottom of its own page, and close Settings to release the window and its previews after a short delay.
 - Search the Radial Menu action picker for MacUtils tools or macOS actions, including Mission Control and native screenshots.
 - Customize Dynamic Island with background color presets, a custom color, open-island transparency, and separate resting glass controls. The layout editor previews your open background as you change it.
-- On keyboards such as the Logitech Pebble Keys 2 K380s, record the Desktop key on its own for Mission Control, or press Fn + F8 to record the function key while keeping the emoji action. Input Monitoring lets the recorder see supported HID controls. Keys that send the same signal share a rule.
+- On the Logitech Pebble Keys 2 K380s, the physical Desktop/F4 key can report F11. Record the physical key you want to use, then assign **Mission Control** to the detected input. Record Fn + F8 if the keyboard sends a separate F8 signal. Inputs that send the same signal share a rule. Allow Input Monitoring to detect supported HID controls.
 - Open **Window Layout → Visual Window Organizer** to move and resize windows by dragging their thumbnails. Arrange them in one step, undo the arrangement, or save a layout for later. The organizer uses Accessibility. Screen Recording enables thumbnail images.
 - Open the **Capture** menu to use MacUtils Suite or macOS capture controls in one place. Enable temporary captures to copy the image or select text in the preview. Choose **Save** to keep the file.
 - Install **Window Grid**, **Focus Modes**, **Presentation Mode**, **Translate from Screen**, **Floating Window**, **Shortcut Cheat Sheet**, **Screen Ruler** or **Break Reminders** individually in **Features**.
@@ -80,7 +80,7 @@ The screenshots below show the blue interface in English, in light and dark appe
 
 | Keyboard actions | Saved keyboard rules |
 | --- | --- |
-| ![English key remapping selector with searchable system actions for F4](docs/screenshots/09-key-remap-actions.png) | ![English key remapping rules showing F4 for Mission Control and Forward Delete in both fields](docs/screenshots/10-key-remap-rules.png) |
+| ![English key remapping selector with searchable system actions for F11](docs/screenshots/09-key-remap-actions.png) | ![English key remapping showing F11 mapped to Mission Control and Close and test](docs/screenshots/10-key-remap-rules.png) |
 
 | Dynamic Island | Radial Menu |
 | --- | --- |
@@ -130,7 +130,7 @@ Every item below is a separate tool you can install, switch off or remove at any
 - **Reverse the mouse wheel** without touching the trackpad direction, **smooth scrolling**, linear scrolling, scroll speed, horizontal scroll and scroll to zoom.
 - **Pointer tools.** Acceleration off, back and forward on the side buttons, three finger middle click, focus follows mouse, per-app exceptions.
 - **DPI sensitivity estimate.** Enter your current and desired mouse DPI to see the ratio and preview an approximate macOS tracking speed before applying it.
-- **Key remapping.** Map a key or combination to another key, a shortcut or an action such as Mission Control. The action picker also offers window layouts, app tools, websites and apps. Fn–Delete can be recorded as Forward Delete on either side of a rule.
+- **Key remapping.** Map a key or combination to another key, a shortcut or an action such as Mission Control. The action picker also offers window layouts, app tools, websites and apps. Fn–Delete can be recorded as Forward Delete on either side of a rule. Changes take effect when Settings loses focus, without restarting the app.
 - **Super Key.** Caps Lock or a right modifier becomes a hyper key.
 - **Text snippets**, debounce for worn mouse switches and double key presses, and protection against quitting by accident with ⌘Q.
 
@@ -262,6 +262,8 @@ Em **Layout de janelas → Organizar janelas visualmente**, arraste a miniatura 
 
 Em **Ajustes → Monitor → Temperatura da CPU**, escolha **Média** ou **Mais quente**. O detalhe da CPU mostra as duas leituras.
 
+Em **Mouse e teclado → Remapear teclas**, use **Detectar** para gravar a tecla física e escolher uma ação. No Pebble K380s, o F4 sem Fn pode aparecer como F11. Use **Fechar e testar** para experimentar a regra fora dos Ajustes.
+
 **Como instalar:** baixe o `.dmg` em [Releases](https://github.com/Anglersondev/macutils-suite/releases/latest), arraste para Aplicativos e abra. Na primeira vez, confirme em **Ajustes do Sistema › Privacidade e Segurança › Abrir Mesmo Assim**. Requer Mac com Apple silicon (M1 ou mais novo) e macOS 14 ou mais novo.
 
 ## Support development
@@ -286,5 +288,6 @@ GPL-3.0-or-later. See [LICENSE](LICENSE).
 | [Stats](https://github.com/exelban/stats) | Serhiy Mytrovtsiy | Sensor names for temperatures and fans | MIT |
 | Performance Monitor | inequitas | Plain-language process descriptions | MIT |
 | [cgif](https://github.com/dloebl/cgif) | Daniel Löbl | GIF export in the screen recorder | MIT |
+| [Mac Input Mapper](https://github.com/Anglersondev/mac-input-mapper) | Anglerson | Reference for recording keyboard signals | MIT |
 
 Full license details are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

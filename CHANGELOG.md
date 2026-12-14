@@ -4,7 +4,7 @@
 
 ### Added
 
-- Detect standard keys, combinations, Logitech icon keys, and media controls in one recorder. The rule follows the signal macOS receives with or without Fn.
+- Detect standard keys, combinations, Logitech icon keys, and media controls in one recorder. The rule follows the signal macOS receives with or without Fn. **Close and test** closes Settings so the saved rule can run immediately.
 - Settings search scrolls to a result without tinting the section or its Features row.
 
 - Standalone Pomodoro in Breaks with configurable focus and break lengths, rounds, and a dismissible floating countdown.
@@ -59,7 +59,7 @@
 
 ### Fixed
 
-- Match the Logitech Pebble Keys 2 K380s desktop/F4 signal to a saved F4 rule when Input Monitoring is allowed.
+- Show when key remapping is paused while Settings has focus. A new press can also run its action after a missed key release.
 
 - Open Accessibility settings once when requesting keyboard access and stop the remapper if macOS disables its keyboard tap.
 - Copy from the native screenshot panel now puts an image on the clipboard for image paste targets.
