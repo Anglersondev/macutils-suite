@@ -17,7 +17,11 @@ enum UpdateIntroFlowTests {
         static var main = Queue()
         final class Queue {
             var jobs: [() -> Void] = []
+            var delayedJobs: [DispatchWorkItem] = []
             func async(execute action: @escaping () -> Void) { jobs.append(action) }
+            func asyncAfter(deadline: DispatchTime, execute action: DispatchWorkItem) {
+                delayedJobs.append(action)
+            }
             func drain() {
                 for _ in 0..<20 where !jobs.isEmpty { jobs.removeFirst()() }
             }
@@ -41,6 +45,8 @@ enum UpdateIntroFlowTests {
     }
     class Fixture {
         var settingsWindow: NSWindow?
+        var closedSettingsFrame: NSRect?
+        var settingsRelease: DispatchWorkItem?
         var settingsKeepsAppRegular = false
         var onboardingWindow: NSWindow?
         var supportIntroWindow: NSWindow?
@@ -249,6 +255,9 @@ enum UpdateIntroFlowTests {
         suite.expect(WindowActivationPolicy.retention.count == 1
                         && withSettings.settingsWindow?.level == .normal,
                      "closing Settings restores its level without removing the tour from Command Tab")
+        DispatchQueue.main.delayedJobs.first?.perform()
+        suite.expect(withSettings.settingsWindow == nil && withSettings.settingsRelease == nil,
+                     "the closed window is released after the reopen delay")
         withSettings.isTerminating = true
         close(withSettings.whatsNewWindow, withSettings)
         suite.expect(WindowActivationPolicy.retention.count == 0 && withSettings.supportIntroWindow == nil,

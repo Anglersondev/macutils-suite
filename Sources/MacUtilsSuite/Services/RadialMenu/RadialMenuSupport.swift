@@ -232,7 +232,7 @@ enum RadialMenuProfilePreset: String, CaseIterable, Identifiable {
 /// value. Submenus keep their actions in `children`.
 struct RadialMenuItem: Codable, Identifiable, Equatable {
     enum Kind: String, Codable, CaseIterable {
-        case app, file, url, shortcut, tool, quickToggle, windowLayout, media, submenu
+        case app, file, url, shortcut, tool, quickToggle, windowLayout, media, submenu, catalog
     }
 
     var id = UUID()
@@ -277,6 +277,7 @@ struct RadialMenuItem: Codable, Identifiable, Equatable {
             case .nowPlaying: return "music.note"
             default: return "playpause.fill"
             }
+        case .catalog: return "bolt.circle"
         case .submenu: return "ellipsis.circle"
         }
     }
@@ -703,6 +704,9 @@ enum RadialMenuSupport {
         case .quickToggle: return item.quickToggle != nil
         case .windowLayout: return item.windowLayoutAction != nil
         case .media: return item.mediaKey != nil
+        case .catalog: return item.payload.hasPrefix("system:")
+            ? MouseButtonAction(storageValue: item.payload) != nil
+            : item.payload.hasPrefix("command:") && (9...256).contains(item.payload.count)
         case .submenu: return true
         }
     }
@@ -803,6 +807,7 @@ enum RadialMenuSupport {
         items.contains { item in
             switch item.kind {
             case .shortcut, .windowLayout: return true
+            case .catalog: return MouseButtonAction(storageValue: item.payload)?.requiresPostedEvents == true
             case .media: return item.mediaKey?.auxKeyType != nil
             case .submenu: return needsAccessibility(item.children)
             default: return false

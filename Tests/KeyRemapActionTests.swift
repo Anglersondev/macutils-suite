@@ -24,6 +24,19 @@ enum KeyRemapActionTests {
         ]).isEmpty, "ignores invalid actions and identity remaps")
 
         let table = KeyRemapSupport.Table(rules: rules)
+        let pebbleReport = MouseHIDSupport.Usage(page: 7, usage: 0x44)
+        let desktopKey = MouseHIDSupport.Signal.key(Int64(kVK_F11))
+        var pebble = MouseHIDSupport.Correlation()
+        suite.expect(!pebble.consume(desktopKey, pressed: true, time: 100_000_000),
+                     "an F11 with no matching keyboard report passes through")
+        pebble.record(pebbleReport, pressed: true, time: 110_000_000)
+        suite.expect(pebble.consume(desktopKey, pressed: true, time: 111_000_000)
+                     && !pebble.consume(desktopKey, pressed: true, time: 112_000_000),
+                     "the Pebble desktop report matches and is used by one Quartz F11 press")
+        pebble.record(pebbleReport, pressed: false, time: 150_000_000)
+        suite.expect(pebble.consume(desktopKey, pressed: false, time: 151_000_000),
+                     "the matching release can close the held F4 rule")
+
         suite.expect(table.resolution(keyCode: f4.keyCode, modifiers: .command) == nil,
                      "a bare key action does not take over Command plus that key")
         suite.expect(table.resolution(keyCode: f5.keyCode, modifiers: .shift)

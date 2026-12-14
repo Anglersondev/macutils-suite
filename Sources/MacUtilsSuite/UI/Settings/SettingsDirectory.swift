@@ -263,6 +263,7 @@ enum SettingsDirectory {
         let previews = FeatureStrings.windowPreviewExclusions(language)
         let notch = FeatureStrings.notch(language)
         let notchEditor = FeatureStrings.notchEditor(language)
+        let notchAppearance = NotchAppearanceStrings.localized(language)
         let notchMusic = FeatureStrings.notchMusicExtras(language)
         let notchCalendar = FeatureStrings.notchCalendar(language)
         let notchAgents = FeatureStrings.notchAgents(language)
@@ -284,7 +285,8 @@ enum SettingsDirectory {
         let tintedBattery = batteryRest && state.on(DefaultsKey.notchLowBatteryTint)
         let islandTerms: [SettingsSearchTerms] = [
             .init([notchEditor.layout, notch.size, notch.translucentBackground, notch.showOutline], notch: .layout),
-            .init([notch.restingGlass], notch: .layout),
+            .init([FeatureStrings.appearance(language).label, notchAppearance.backgroundColor,
+                   notchAppearance.openTransparency, notch.restingGlass], notch: .layout),
             .init([notch.restingGlassTransparency, notch.restingGlassFrost], notch: .layout,
                   when: state.on(DefaultsKey.notchRestingGlass)),
             .init([notch.width, notch.maximumHeight], notch: .layout, when: state.customSize),

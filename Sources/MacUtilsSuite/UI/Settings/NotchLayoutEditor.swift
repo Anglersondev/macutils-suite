@@ -17,6 +17,9 @@ struct NotchLayoutEditor: View {
     @ObservedObject private var features = FeatureRuntime.shared
     @AppStorage(DefaultsKey.notchOutlineEnabled) private var outlineEnabled = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(DefaultsKey.notchOpenTint) private var openTint = "#000000"
+    @AppStorage(DefaultsKey.notchOpenTransparency) private var openTransparency = 0.0
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var addingSide: NotchQuickAccessSide?
     @State private var editingID: UUID?
     @State private var editingName = ""
@@ -34,7 +37,9 @@ struct NotchLayoutEditor: View {
                 let scale = scale(in: proxy.size)
                 let frame = islandFrame(in: proxy.size)
                 ZStack(alignment: .topLeading) {
-                    RoundedRectangle(cornerRadius: 22).fill(.quaternary.opacity(0.35))
+                    RoundedRectangle(cornerRadius: 18)
+                        .fill(.quaternary.opacity(0.35))
+                        .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(.quaternary) }
                     if draggingID != nil {
                         ForEach(NotchQuickAccessSide.allCases, id: \.self) { side in
                             let target = dropFrame(side, island: frame)
@@ -51,7 +56,12 @@ struct NotchLayoutEditor: View {
                     islandPreview
                         .background {
                             let shape = NotchShape.island(height: actualHeight, geometry: previewGeometry)
-                            shape.fill(.black)
+                            let rgb = ColorValue(text: openTint) ?? ColorValue(red: 0, green: 0, blue: 0)
+                            let color = Color(red: rgb.red * 0.42, green: rgb.green * 0.42, blue: rgb.blue * 0.42)
+                            let amount = reduceTransparency ? 0 : NotchRestingGlass.level(openTransparency, fallback: 0)
+                            shape.fill(LinearGradient(colors: [.black, color], startPoint: .top,
+                                                      endPoint: .bottom))
+                                .opacity(1 - 0.55 * amount)
                                 .overlay {
                                     // A capsule's outline goes all the way round.
                                     if outlineEnabled {
@@ -125,7 +135,7 @@ struct NotchLayoutEditor: View {
                 }
                 .coordinateSpace(name: "island.editor")
             }
-            .frame(height: Self.canvasHeight)
+            .frame(height: max(206, actualHeight * Self.previewScale + 68))
             .animation(reduceMotion ? nil : .smooth(duration: 0.2), value: layout)
             Text(editor.layoutHint).font(.callout).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -135,7 +145,6 @@ struct NotchLayoutEditor: View {
     /// The preview keeps the island's real proportions at half size, so the
     /// canvas fits the tallest custom island with its bottom drop zone below.
     private static let previewScale: CGFloat = 0.5
-    private static let canvasHeight: CGFloat = NotchSize.heightRange.upperBound * previewScale + 20 + 58 + 2
     private var layout: NotchSize { NotchSize(rawValue: size) ?? .spacious }
     /// The width the island opens the home page at, which the preview
     /// shows: a width set by hand, so the slider moves it, or under a preset

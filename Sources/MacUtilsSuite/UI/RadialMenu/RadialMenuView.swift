@@ -478,6 +478,10 @@ extension RadialMenuItem {
                 }
             case nil: return text.kindMedia
             }
+        case .catalog:
+            return MouseButtonAction(storageValue: payload)?.title(
+                .localized(L10n.shared.language), language: L10n.shared.language
+            ) ?? text.actionLabel
         case .submenu:
             return text.kindSubmenu
         }

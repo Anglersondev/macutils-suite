@@ -214,6 +214,20 @@ enum CommandBarCatalog {
         return entries
     }
 
+    /// Sources for a radial slice. Build only on demand, so the wheel does
+    /// not retain the command bar's closures or user content between uses.
+    static func radialEntries() -> [CommandBarEntry] {
+        let l10n = L10n.shared
+        return builtInEntries(l10n.s, language: l10n.language,
+                              bar: FeatureStrings.commandBar(l10n.language),
+                              automationDenied: false).filter {
+            !$0.isAnswer && $0.answerValue == nil && !$0.keepsBarOpen
+                && !$0.takesArgument && $0.confirmationPrompt == nil
+                && ($0.numericRange == nil || $0.numericIsOptional)
+                && $0.uninstallAppURL == nil
+        }
+    }
+
     private static func builtInEntries(_ s: Strings,
                                        language: AppLanguage,
                                        bar: CommandBarFeatureStrings,
@@ -354,6 +368,16 @@ enum CommandBarCatalog {
         }
 
         // Screen tools first: the beat lets the bar leave before capture.
+        if AppFeature.systemCaptures.isAvailable {
+            let captures = SystemCaptureStrings.localized(language)
+            entries.append(CommandBarEntry(
+                id: "action.superchargedMacScreenshots",
+                title: captures.title,
+                subtitle: area(.systemCaptures, under: captures.title),
+                keywords: "print screenshot capture macOS native screen recording",
+                icon: .symbol("camera.badge.ellipsis"),
+                run: { _ in afterBeat { ScreenCaptureService.openSystemCaptureBar() } }))
+        }
         if AppFeature.screenshot.isAvailable {
             let screenshot = FeatureStrings.screenshot(language)
             let autoScroll = UserDefaults.standard.bool(forKey: DefaultsKey.screenshotScrollingAutoScroll)

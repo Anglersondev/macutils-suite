@@ -681,7 +681,7 @@ private struct RadialItemRow: View {
         case .file: return text.kindFile
         case .url: return text.kindURL
         case .shortcut: return text.kindShortcut
-        case .tool: return text.kindTool
+        case .tool, .catalog: return text.kindTool
         case .quickToggle: return FeatureStrings.quickToggles(L10n.shared.language).pageTitle
         case .windowLayout: return FeatureStrings.windowLayout(L10n.shared.language).title
         case .media: return text.kindMedia
@@ -805,6 +805,7 @@ private struct RadialItemEditor: View {
     @ObservedObject private var l10n = L10n.shared
     @Environment(\.dismiss) private var dismiss
     @State private var shortcutMessage: ShortcutMessage?
+    @State private var showingActionLibrary = false
     @State private var isFetchingFavicon = false
     @State private var faviconStatus: FaviconFetchStatus?
 
@@ -854,8 +855,30 @@ private struct RadialItemEditor: View {
             Text(isNew ? text.addButton : item.displayName(text))
                 .font(.headline)
 
+            Button {
+                showingActionLibrary = true
+            } label: {
+                Label(L10n.shared.language == .ptBR ? "Buscar ferramentas e ações" : "Browse tools and actions",
+                      systemImage: "magnifyingglass")
+            }
+            .buttonStyle(.borderedProminent)
+            .popover(isPresented: $showingActionLibrary, arrowEdge: .bottom) {
+                RadialActionLibraryPicker { action in
+                    item.kind = .catalog
+                    item.payload = action.id
+                    item.name = action.title
+                    item.symbolName = action.symbol
+                    item.customIconData = nil
+                    item.children = []
+                    showingActionLibrary = false
+                }
+            }
+
             Form {
                 Picker(text.actionLabel, selection: kindBinding) {
+                    if item.kind == .catalog {
+                        Text(item.displayName(text)).tag(RadialMenuItem.Kind.catalog)
+                    }
                     Text(text.kindApp).tag(RadialMenuItem.Kind.app)
                     Text(text.kindFile).tag(RadialMenuItem.Kind.file)
                     Text(text.kindURL).tag(RadialMenuItem.Kind.url)
@@ -1078,7 +1101,7 @@ private struct RadialItemEditor: View {
                 Text(text.mediaNext).tag(RadialMenuMediaKey.nextTrack.rawValue)
                 Text(text.mediaNowPlaying).tag(RadialMenuMediaKey.nowPlaying.rawValue)
             }
-        case .submenu:
+        case .catalog, .submenu:
             EmptyView()
         }
     }

@@ -220,8 +220,8 @@ enum SettingsFeatureTests {
         suite.expect(pages(of: Strings.enUS.monitorIntervalLabel, query: "interval").contains(.monitor),
                      "searching \"interval\" offers the Monitor update interval")
         func verify(_ label: String, query: String? = nil, opens destination: FeatureSettingsDestination,
-                    commandID: String, shown: Bool = true, without missing: Set<AppFeature> = [],
-                    language: AppLanguage = .enUS) {
+                    commandID: String, shown: Bool = true, matchesCommand: Bool? = nil,
+                    without missing: Set<AppFeature> = [], language: AppLanguage = .enUS) {
             let strings = Strings.localized(language)
             let items = SettingsDirectory.searchItems(strings, language: language, state: state())
             let available = { (feature: AppFeature) in !missing.contains(feature) }
@@ -241,8 +241,10 @@ enum SettingsFeatureTests {
             let command = entries.first {
                 $0.id == commandID && CommandBarSearch.matches(title: $0.title, keywords: $0.keywords, query: query)
             }
-            suite.expect((command != nil) == shown, "command bar visibility for \(query) (shown: \(shown))")
-            if shown, let command {
+            let commandIsVisible = matchesCommand ?? shown
+            suite.expect((command != nil) == commandIsVisible,
+                         "command bar visibility for \(query) (shown: \(commandIsVisible))")
+            if commandIsVisible, let command {
                 SearchCommands.router.request(FeatureSettingsDestination(.about))
                 command.run(nil)
                 suite.expect(SearchCommands.router.destination == destination, "running \(command.id) opens \(destination)")
@@ -310,9 +312,14 @@ enum SettingsFeatureTests {
 
         for enabled in [false, true, false] {
             defaults.set(enabled, forKey: DefaultsKey.notchRestingGlass)
-            for label in [notch.restingGlassTransparency, notch.restingGlassFrost] {
-                verify(label, opens: FeatureSettingsDestination(notch: .layout), commandID: "settings.notch.layout", shown: enabled)
-            }
+            let layout = FeatureSettingsDestination(notch: .layout)
+            verify(NotchAppearanceStrings.localized(.enUS).openTransparency,
+                   opens: layout, commandID: "settings.notch.layout")
+            // The general word matches the always-available open-island slider
+            // in the Command Bar, even when the closed-island row is hidden.
+            verify(notch.restingGlassTransparency, opens: layout, commandID: "settings.notch.layout",
+                   shown: enabled, matchesCommand: true)
+            verify(notch.restingGlassFrost, opens: layout, commandID: "settings.notch.layout", shown: enabled)
         }
         let musicDestination = FeatureSettingsDestination(notch: .module(.music))
         verify(music.online, opens: musicDestination, commandID: "settings.feature.notchLyrics")

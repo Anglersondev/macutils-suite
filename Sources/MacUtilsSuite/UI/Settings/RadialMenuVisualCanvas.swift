@@ -32,7 +32,7 @@ struct RadialMenuVisualCanvas: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let canvasHeight: CGFloat = 330
+    private let canvasHeight: CGFloat = 304
     private let wheelDiameter: CGFloat = 250
     private let ringRadius: CGFloat = 92
     private let hubDiameter: CGFloat = 68
@@ -364,7 +364,7 @@ struct RadialMenuVisualCanvas: View {
         case .file: return text.kindFile
         case .url: return text.kindURL
         case .shortcut: return text.kindShortcut
-        case .tool: return text.kindTool
+        case .tool, .catalog: return text.kindTool
         case .quickToggle: return FeatureStrings.quickToggles(L10n.shared.language).pageTitle
         case .windowLayout: return FeatureStrings.windowLayout(L10n.shared.language).title
         case .media: return text.kindMedia

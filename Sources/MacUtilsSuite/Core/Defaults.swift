@@ -359,6 +359,7 @@ enum DefaultsKey {
     static let windowMaximizeEnabled = "windowMaximizeEnabled"
     static let windowMaximizeExcludedApps = "windowMaximizeExcludedApps" // [bundle id] whose green button stays native
     static let keyboardDebounceEnabled = "keyboardDebounceEnabled"
+    static let keyRemapPebbleF4 = "keyRemapPebbleF4"
     static let keyRemapEnabled = "keyRemapEnabled"
     static let keyRemapRules = "keyRemapRules" // [original shortcut: action storage value], including existing shortcut values
     static let keyboardDebounceWindowMs = "keyboardDebounceWindowMs"
@@ -978,6 +979,8 @@ enum DefaultsKey {
     static let notchCameraFitWidth = "notchCameraFitWidth"
     static let notchCameraFitHeight = "notchCameraFitHeight"
     static let notchHapticFeedback = "notchHapticFeedback"
+    static let notchOpenTint = "notchOpenTint"
+    static let notchOpenTransparency = "notchOpenTransparency"
     static let notchTranslucentBackground = "notchTranslucentBackground"
     // Glass in place of the closed island's solid black, with its tint and blur.
     static let notchRestingGlass = "notchRestingGlass"
@@ -1628,6 +1631,8 @@ enum Defaults {
         DefaultsKey.notchCameraFitWidth: 0.0,
         DefaultsKey.notchCameraFitHeight: 0.0,
         DefaultsKey.notchHapticFeedback: true,
+        DefaultsKey.notchOpenTint: "#000000",
+        DefaultsKey.notchOpenTransparency: 0.0,
         DefaultsKey.notchTranslucentBackground: false,
         DefaultsKey.notchRestingGlass: false,
         DefaultsKey.notchRestingGlassTint: NotchRestingGlass.defaultTint,
@@ -1759,6 +1764,7 @@ enum Defaults {
         DefaultsKey.windowMaximizeExcludedApps: [String](),
         DefaultsKey.keyboardDebounceEnabled: false,
         DefaultsKey.keyRemapEnabled: false,
+        DefaultsKey.keyRemapPebbleF4: true,
         DefaultsKey.keyboardDebounceWindowMs: defaultKeyboardDebounceWindowMs,
         DefaultsKey.keyboardDebounceKeyWindows: "",
         DefaultsKey.panelUtilityCleaning: true,

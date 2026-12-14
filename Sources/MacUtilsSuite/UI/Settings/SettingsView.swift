@@ -54,7 +54,7 @@ private final class SettingsDirectoryCache {
 /// Settings window with named tools in the sidebar. The detail keeps each
 /// tool's existing settings and section anchor.
 struct SettingsView: View {
-    @State private var mediaHost = MediaWorkspaceHost()
+    let mediaHost: MediaWorkspaceHost
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var router = SettingsRouter.shared
     @ObservedObject private var features = FeatureRuntime.shared
@@ -150,9 +150,13 @@ struct SettingsView: View {
                     Divider()
                     detail
                         .settingsSectionFocus(for: router.page)
-                        .frame(maxWidth: detailWidth, maxHeight: .infinity, alignment: .top)
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                         .environment(\.settingsTint, pageTint)
+                    if let feature = currentModule {
+                        Divider()
+                        FeatureUninstallFooter(feature: feature)
+                            .id(feature)
+                    }
                 }
                 .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
                 .background(SettingsSurface.workspace)
@@ -283,8 +287,7 @@ struct SettingsView: View {
             .padding(.horizontal, SettingsLayout.pageInset)
             .padding(.top, 12)
             .padding(.bottom, 10)
-            .frame(maxWidth: detailWidth, alignment: .leading)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -294,9 +297,20 @@ struct SettingsView: View {
         return summary.isEmpty ? nil : summary
     }
 
-    private var detailWidth: CGFloat {
-        // The island editor has room for a separate live preview in a wider window.
-        router.page == .notch ? .infinity : SettingsLayout.detailWidth
+    private var currentModule: AppFeature? {
+        _ = features.revision
+        if let sidebarFeature = router.sidebarFeature, sidebarFeature.isAvailable {
+            return sidebarFeature
+        }
+        if let selected = selectedSidebarItem, case .feature(let feature) = selected,
+           feature.isAvailable {
+            return feature
+        }
+        let matches = FeatureVisibilitySupport.features(for: router.page).filter {
+            $0.settingsDestination == router.destination && $0.isAvailable
+        }
+        // An overview shared by several tools is not a single module.
+        return matches.count == 1 ? matches.first : nil
     }
 
     private var hasSearchQuery: Bool {

@@ -28,6 +28,10 @@ Its native Swift, SwiftUI and AppKit interface brings these tools together in th
 
 ## What's new in 1.0
 
+- Settings makes better use of wide windows. Uninstall a module from the bottom of its own page, and close Settings to release the window and its previews after a short delay.
+- Search the Radial Menu action picker for MacUtils tools or macOS actions, including Mission Control and native screenshots.
+- Customize Dynamic Island with background color presets, a custom color, open-island transparency, and separate resting glass controls. The layout editor previews your open background as you change it.
+- Use the physical F4 key on a Logitech Pebble Keys 2 K380s with a saved F4 rule. The Logitech option in Key Remapping requires Input Monitoring.
 - Open **Window Layout → Visual Window Organizer** to move and resize windows by dragging their thumbnails. Arrange them in one step, undo the arrangement, or save a layout for later. The organizer uses Accessibility. Screen Recording enables thumbnail images.
 - Open the **Capture** menu to use MacUtils Suite or macOS capture controls in one place. Enable temporary captures to copy the image or select text in the preview. Choose **Save** to keep the file.
 - Install **Window Grid**, **Focus Modes**, **Presentation Mode**, **Translate from Screen**, **Floating Window**, **Shortcut Cheat Sheet**, **Screen Ruler** or **Break Reminders** individually in **Features**.
@@ -70,6 +74,11 @@ The screenshots below show the blue interface in English, in light and dark appe
 | --- | --- |
 | ![English key remapping selector with searchable system actions for F4](docs/screenshots/09-key-remap-actions.png) | ![English key remapping rules showing F4 for Mission Control and Forward Delete in both fields](docs/screenshots/10-key-remap-rules.png) |
 
+| Dynamic Island | Radial Menu |
+| --- | --- |
+| ![English Dynamic Island appearance controls showing blue and transparency presets](docs/screenshots/11-dynamic-island.png) | ![English Radial Menu editor with a native macOS screenshot action](docs/screenshots/12-radial-menu.png) |
+| Adjust the open island’s background and the glass it uses when closed. | [See the searchable action picker](docs/screenshots/13-radial-action-picker.png). |
+
 ## Features
 
 Every item below is a separate tool you can install, switch off or remove at any time in **Settings › Features**.
@@ -81,7 +90,7 @@ Every item below is a separate tool you can install, switch off or remove at any
 - **CPU temperatures.** The menu bar shows the CPU average by default. Choose the hottest reading in Monitor settings, or open the CPU detail to compare both. Temperature alerts use the peak when available. Open the sensor list to see individual readings.
 - **Memory** used, app memory and pressure, with a colored pressure dot in the menu bar.
 - **Alerts** when CPU load stays high, the CPU or battery runs hot, memory pressure climbs or the battery runs low.
-- **Fan control** (beta) with automatic curves, a maximum cooling button and a helper that always hands the fans back to macOS.
+- **Fan control** (beta) with fan speed readings, automatic curves and maximum cooling. Manual control and curves require the MacUtils Suite helper in macOS **System Settings → General → Login Items & Extensions → Background App Activity**. The helper returns control to macOS when it disconnects.
 - **Process list that explains itself.** Each system process has a line on what it does and whether a high reading is expected.
 - **Battery, power and charging**, battery of your mouse, keyboard and headphones, and connected devices.
 

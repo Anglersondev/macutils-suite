@@ -789,6 +789,56 @@ private struct PresetCard: View {
     }
 }
 
+/// The same removal operation used by the hub, available from a module's page.
+struct FeatureUninstallFooter: View {
+    let feature: AppFeature
+    @ObservedObject private var l10n = L10n.shared
+    @State private var confirmsRemoval = false
+
+    private var hub: FeatureHubStrings { FeatureStrings.hub(l10n.language) }
+    private var title: String { feature.hubTitle(l10n.s, hub: hub) }
+    private var extensions: [AppFeature] {
+        feature == .notch ? AppFeature.dynamicIslandExtensions.filter(\.isAvailable) : []
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Label(title, systemImage: feature.symbolName)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            Button(hub.uninstallButton) { confirmsRemoval = true }
+                .controlSize(.small)
+                .accessibilityLabel("\(hub.uninstallButton) \(title)")
+        }
+        .padding(.horizontal, SettingsLayout.pageInset)
+        .padding(.vertical, 8)
+        .alert(extensions.isEmpty ? "\(hub.uninstallButton) · \(title)" : hub.notchUninstallTitle,
+               isPresented: $confirmsRemoval) {
+            if extensions.isEmpty {
+                Button(hub.uninstallButton, role: .destructive) { uninstall([]) }
+            } else {
+                Button(hub.notchUninstallWithExtensions, role: .destructive) { uninstall(extensions) }
+                Button(hub.notchUninstallKeepExtensions) { uninstall([]) }
+            }
+            Button(hub.presetConfirmCancel, role: .cancel) {}
+        } message: {
+            if extensions.isEmpty {
+                Text(hub.footerNote)
+            } else {
+                Text(String(format: hub.notchUninstallMessageFormat,
+                            extensions.map { $0.hubTitle(l10n.s, hub: hub) }.joined(separator: ", ")))
+            }
+        }
+    }
+
+    private func uninstall(_ companions: [AppFeature]) {
+        FeatureRuntime.shared.setAvailable([feature] + companions, false)
+        SettingsRouter.shared.request(FeatureSettingsDestination(.features), targetFeature: feature)
+    }
+}
+
 // MARK: - Feature row
 
 /// Icon, name and one line about the feature; small icons for the

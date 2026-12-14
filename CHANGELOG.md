@@ -4,6 +4,10 @@
 
 ### Added
 
+- Search for MacUtils Suite tools and macOS actions in the Radial Menu editor, including supercharged Mac screenshots.
+- Choose the Dynamic Island background color and transparency with a live preview. Resting glass keeps its own controls.
+- Uninstall an optional module from the bottom of its settings page.
+
 - Estimate pointer sensitivity from current and desired DPI with a preview on the native tracking speed slider.
 - Key remapping now offers the same searchable actions as mouse button shortcuts, including Mission Control.
 - Record Fn–Delete (Forward Delete) as the source or destination of a remap.
@@ -28,6 +32,8 @@
 
 ### Changed
 
+- Settings adapts to the available width and releases its window and previews shortly after closing.
+
 - Wallpaper previews use a 12 MiB decoded thumbnail cache that releases images under memory pressure.
 - Blue app branding across Settings, panels, icons, onboarding and the installer, with matching accents for light and dark appearances.
 - Settings opens in a compact window with fixed search and consistent page widths. Essentials has a larger heading, tools align beneath each category, and search and navigation use the same selection highlight.
@@ -35,6 +41,8 @@
 - CPU temperature readings identify the selected average or hottest mode. The CPU detail shows both readings together.
 
 ### Fixed
+
+- Match the Logitech Pebble Keys 2 K380s desktop/F4 signal to a saved F4 rule when Input Monitoring is allowed.
 
 - Open Accessibility settings once when requesting keyboard access and stop the remapper if macOS disables its keyboard tap.
 - Copy from the native screenshot panel now puts an image on the clipboard for image paste targets.

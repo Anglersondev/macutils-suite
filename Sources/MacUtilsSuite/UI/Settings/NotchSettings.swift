@@ -95,6 +95,8 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchCapsuleFitHeight) private var capsuleFitHeight = 0.0
     @AppStorage(DefaultsKey.notchCapsuleFitDrop) private var capsuleFitDrop = 0.0
     @AppStorage(DefaultsKey.notchHapticFeedback) private var hapticFeedback = true
+    @AppStorage(DefaultsKey.notchOpenTint) private var openTint = "#000000"
+    @AppStorage(DefaultsKey.notchOpenTransparency) private var openTransparency = 0.0
     @AppStorage(DefaultsKey.notchTranslucentBackground) private var translucentBackground = false
     @AppStorage(DefaultsKey.notchLiquidGlassEnabled) private var liquidGlass = false
     @AppStorage(DefaultsKey.notchRestingGlass) private var restingGlass = false
@@ -228,11 +230,74 @@ struct NotchSettings: View {
         if AppFeature.brightness.isAvailable { BrightnessService.shared.syncWithPreferences() }
     }
 
+    private var appearanceCard: some View {
+        let styling = NotchAppearanceStrings.localized(l10n.language)
+        let palette = FeatureStrings.radialMenu(l10n.language)
+        let tint = Binding<Color> {
+            let color = ColorValue(text: openTint) ?? ColorValue(red: 0, green: 0, blue: 0)
+            return Color(red: color.red, green: color.green, blue: color.blue)
+        } set: { color in
+            guard let rgb = NSColor(color).usingColorSpace(.sRGB) else { return }
+            let channels = [rgb.redComponent, rgb.greenComponent, rgb.blueComponent]
+                .map { Int((min(max($0, 0), 1) * 255).rounded()) }
+            openTint = String(format: "#%02X%02X%02X", channels[0], channels[1], channels[2])
+        }
+        let colors = [
+            ("#000000", styling.black),
+            ("#334155", palette.colorGraphite),
+            ("#356CE8", palette.colorBlue),
+            ("#8652D9", palette.colorPurple),
+            ("#AC487C", palette.colorPink),
+        ]
+        return SettingsCard(title: FeatureStrings.appearance(l10n.language).label) {
+            HStack(spacing: 12) {
+                ColorPicker(styling.backgroundColor, selection: tint, supportsOpacity: false)
+                ForEach(colors, id: \.0) { preset in
+                    if let rgb = ColorValue(text: preset.0) {
+                        Button { openTint = preset.0 } label: {
+                            Circle()
+                                .fill(Color(red: rgb.red, green: rgb.green, blue: rgb.blue))
+                                .frame(width: 15, height: 15)
+                                .padding(3)
+                                .overlay {
+                                    Circle().strokeBorder(openTint == preset.0 ? Brand.accent : .clear, lineWidth: 1.5)
+                                }
+                        }
+                        .buttonStyle(.plain)
+                        .help(preset.1)
+                        .accessibilityLabel(preset.1)
+                        .accessibilityAddTraits(openTint == preset.0 ? .isSelected : [])
+                    }
+                }
+            }
+            restingGlassSlider(styling.openTransparency, hint: styling.transparencyHint,
+                               value: $openTransparency)
+            switchRow("drop.halffull", text.translucentBackground,
+                      caption: liquidGlassIsOn ? text.translucentBackgroundGlassHint : text.translucentBackgroundHint,
+                      isOn: liquidGlassIsOn ? .constant(true) : $translucentBackground)
+                .disabled(liquidGlassIsOn)
+            Divider()
+            switchRow("square.on.square.intersection.dashed", text.restingGlass,
+                      caption: text.restingGlassHint, isOn: $restingGlass)
+            if restingGlass {
+                restingGlassSlider(text.restingGlassTransparency, hint: text.restingGlassTransparencyHint,
+                                   value: Binding(
+                                    get: { 1 - NotchRestingGlass.level(restingGlassTint, fallback: NotchRestingGlass.defaultTint) },
+                                    set: { restingGlassTint = 1 - NotchRestingGlass.level($0, fallback: 1 - NotchRestingGlass.defaultTint) }))
+                restingGlassSlider(text.restingGlassFrost, hint: text.restingGlassFrostHint,
+                                   value: Binding(
+                                    get: { NotchRestingGlass.level(restingGlassFrost, fallback: NotchRestingGlass.defaultFrost) },
+                                    set: { restingGlassFrost = NotchRestingGlass.level($0, fallback: NotchRestingGlass.defaultFrost) }))
+            }
+        }
+    }
+
     private var layoutPage: some View {
         VStack(alignment: .leading, spacing: 20) {
             NotchLayoutEditor(configuration: access, size: $size, width: $customWidth, height: $customHeight) {
                 selectedModule = .controls; tab = .content
             }
+            appearanceCard
             SettingsCard(title: text.size) {
                 HStack(spacing: 10) {
                     choice(text.compact, symbol: "rectangle.compress.vertical", selected: size == NotchSize.compact.rawValue) { size = NotchSize.compact.rawValue }
@@ -246,26 +311,6 @@ struct NotchSettings: View {
                         dimensionSlider(text.maximumHeight, value: $customHeight, range: NotchSize.heightRange, fallback: NotchSize.defaultHeight)
                     }
                     Text(text.sizeHint).font(.caption).foregroundStyle(.secondary)
-                }
-                // Liquid Glass takes the open island's background when it is
-                // on and is already see-through, so the switch reads on and
-                // changes nothing then.
-                switchRow("drop.halffull", text.translucentBackground,
-                          caption: liquidGlassIsOn ? text.translucentBackgroundGlassHint : text.translucentBackgroundHint,
-                          isOn: liquidGlassIsOn ? .constant(true) : $translucentBackground)
-                    .disabled(liquidGlassIsOn)
-                switchRow("square.on.square.intersection.dashed", text.restingGlass,
-                          caption: text.restingGlassHint, isOn: $restingGlass)
-                if restingGlass {
-                    // Transparency reads as the opposite of the stored tint.
-                    restingGlassSlider(text.restingGlassTransparency, hint: text.restingGlassTransparencyHint,
-                                       value: Binding(
-                                           get: { 1 - NotchRestingGlass.level(restingGlassTint, fallback: NotchRestingGlass.defaultTint) },
-                                           set: { restingGlassTint = 1 - NotchRestingGlass.level($0, fallback: 1 - NotchRestingGlass.defaultTint) }))
-                    restingGlassSlider(text.restingGlassFrost, hint: text.restingGlassFrostHint,
-                                       value: Binding(
-                                           get: { NotchRestingGlass.level(restingGlassFrost, fallback: NotchRestingGlass.defaultFrost) },
-                                           set: { restingGlassFrost = NotchRestingGlass.level($0, fallback: NotchRestingGlass.defaultFrost) }))
                 }
             }
             // Only a display without a camera can float the island.

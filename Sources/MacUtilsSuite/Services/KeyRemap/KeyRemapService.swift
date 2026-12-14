@@ -27,6 +27,8 @@ final class KeyRemapService: ObservableObject {
     private var table = KeyRemapSupport.Table()
     private var ownAppIsActive = false
     private var held = KeyRemapSupport.HeldKeys()
+    private var pebbleHeld = KeyRemapSupport.HeldKeys()
+    private let pebble = PebbleFunctionKey()
     private var tap: CFMachPort?
 
     private var runLoopSource: CFRunLoopSource?
@@ -67,6 +69,12 @@ final class KeyRemapService: ObservableObject {
                                                accessibilityGranted: AXIsProcessTrusted(),
                                                sessionIsActive: SessionActivity.shared.isActive) {
             start()
+            let compatibleF4 = next.resolution(keyCode: PebbleFunctionKey.destination, modifiers: []) != nil
+            let usePebble = isRunning && compatibleF4
+                && defaults.bool(forKey: DefaultsKey.keyRemapPebbleF4)
+                && MouseHIDButtonService.inputMonitoringGranted
+            pebble.setEnabled(usePebble)
+            if !usePebble { lock.withLock { pebbleHeld = .init() } }
         } else {
             stop()
         }
@@ -111,10 +119,12 @@ final class KeyRemapService: ObservableObject {
     }
 
     private func stop() {
+        pebble.setEnabled(false)
         let current = lock.withLock { () -> CFMachPort? in
             let port = tap
             tap = nil
             held = KeyRemapSupport.HeldKeys()
+            pebbleHeld = KeyRemapSupport.HeldKeys()
             return port
         }
         if let current {
@@ -149,11 +159,23 @@ final class KeyRemapService: ObservableObject {
         }
 
         let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
-        let match = lock.withLock {
-            held.resolve(keyCode: keyCode, modifiers: GlobalShortcutModifiers(cgFlags: event.flags),
-                         isDown: type == .keyDown,
-                         isRepeat: event.getIntegerValueField(.keyboardEventAutorepeat) != 0,
-                         acceptingNewPresses: !ownAppIsActive, table: table)
+        let modifiers = GlobalShortcutModifiers(cgFlags: event.flags)
+        let down = type == .keyDown
+        let repeating = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
+        let fromPebble = keyCode == PebbleFunctionKey.source
+            && pebble.matches(event, down: down, repeat: repeating)
+        let match = lock.withLock { () -> (resolution: KeyRemapSupport.Resolution, firstPress: Bool)? in
+            if fromPebble {
+                if down, !repeating { pebbleHeld = .init() }
+                if let special = pebbleHeld.resolve(
+                    keyCode: PebbleFunctionKey.destination, modifiers: [],
+                    isDown: down, isRepeat: repeating,
+                    acceptingNewPresses: !ownAppIsActive && modifiers.isEmpty, table: table
+                ) { return special }
+            }
+            return held.resolve(keyCode: keyCode, modifiers: modifiers,
+                                isDown: down, isRepeat: repeating,
+                                acceptingNewPresses: !ownAppIsActive, table: table)
         }
         guard let match else { return Unmanaged.passUnretained(event) }
         switch match.resolution {

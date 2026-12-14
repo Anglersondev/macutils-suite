@@ -5,7 +5,6 @@
 import SwiftUI
 
 enum SettingsLayout {
-    static let detailWidth: CGFloat = 740
     static let pageInset: CGFloat = 16
     static let cardInset: CGFloat = 11
     static let cardHorizontalInset = cardInset + 2

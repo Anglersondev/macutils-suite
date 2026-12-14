@@ -19,6 +19,8 @@ struct KeyRemapSettings: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var permissions = Permissions.shared
     @ObservedObject private var service = KeyRemapService.shared
+    @AppStorage(DefaultsKey.keyRemapPebbleF4) private var pebbleF4 = true
+    @State private var pebbleInputGranted = MouseHIDButtonService.inputMonitoringGranted
     @AppStorage(DefaultsKey.keyRemapEnabled) private var enabled = false
     @State private var rows: [Row] = KeyRemapSettings.savedRows()
     @State private var note: String?
@@ -113,6 +115,29 @@ struct KeyRemapSettings: View {
             }
             .disabled(!enabled)
 
+            if enabled, rows.contains(where: {
+                $0.source == GlobalShortcut(keyCode: PebbleFunctionKey.destination, modifiers: [])
+                    && $0.target != nil
+            }) {
+                Section("Logitech Pebble K380s") {
+                    let portuguese = l10n.language == .ptBR
+                    Toggle(portuguese ? "Usar F4 sem Fn" : "Use F4 without Fn", isOn: $pebbleF4)
+                        .onChange(of: pebbleF4) { _, _ in service.syncWithPreferences() }
+                    Text(portuguese
+                         ? "Aplica a regra de F4 ao sinal de Mostrar Mesa desse teclado. Se o teclado enviar o mesmo sinal pela tecla F11, ela também usará essa regra."
+                         : "Apply the F4 rule to this keyboard’s Show Desktop signal. If F11 sends the same signal, it also uses this rule.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if pebbleF4, !pebbleInputGranted {
+                        Button(postAccessText.monitoringAllow) {
+                            MouseHIDButtonService.requestInputMonitoring()
+                            pebbleInputGranted = MouseHIDButtonService.inputMonitoringGranted
+                            service.syncWithPreferences()
+                        }
+                    }
+                }
+            }
+
             Section {
                 Text(text.modifiersNote)
                     .font(.caption)
@@ -142,6 +167,9 @@ struct KeyRemapSettings: View {
             }
         }
         .formStyle(.grouped)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            pebbleInputGranted = MouseHIDButtonService.inputMonitoringGranted
+        }
     }
 
     private func ruleRow(_ row: Row) -> some View {

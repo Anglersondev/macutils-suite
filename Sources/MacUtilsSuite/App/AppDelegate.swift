@@ -64,6 +64,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     private var terminationPreparationPending = false
     private var cancellables = Set<AnyCancellable>()
     private var settingsWindow: NSWindow?
+    private var closedSettingsFrame: NSRect?
+    private var settingsRelease: DispatchWorkItem?
+    private lazy var settingsMediaHost = MediaWorkspaceHost()
     private var settingsKeepsAppRegular = false
     private var feedbackWindow: NSWindow?
     private var onboardingWindow: NSWindow?
@@ -1995,9 +1998,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         let targetScreen = (popover.isShown
             ? popoverAnchor?.screen ?? popover.contentViewController?.view.window?.screen
             : nil) ?? NSScreen.withMouse
+        settingsRelease?.cancel()
+        settingsRelease = nil
         let createdWindow = settingsWindow == nil
         if settingsWindow == nil {
-            let host = NSHostingController(rootView: SettingsView())
+            let host = NSHostingController(rootView: SettingsView(mediaHost: settingsMediaHost))
             // Empty on purpose: any automatic option here (.intrinsicContentSize,
             // .maxSize, .preferredContentSize) lets SwiftUI's content - which
             // varies wildly page to page, from a short toggle list to Kill
@@ -2026,6 +2031,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
                 savedHeight: UserDefaults.standard.double(forKey: DefaultsKey.settingsWindowHeight),
                 availableHeight: Double(visible.height - 40))
             window.setContentSize(NSSize(width: size.width, height: size.height))
+            if let closedSettingsFrame,
+               (targetScreen?.visibleFrame ?? NSScreen.pointerVisibleFrame).intersects(closedSettingsFrame) {
+                window.setFrameOrigin(closedSettingsFrame.origin)
+            }
             window.isReleasedWhenClosed = false
             window.isRestorable = false
             window.hidesOnDeactivate = false
@@ -2035,7 +2044,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         }
         settingsWindow?.title = L10n.shared.s.settingsTitle
         if let window = settingsWindow {
-            positionSettingsWindow(window, force: createdWindow, on: targetScreen)
+            positionSettingsWindow(window, force: createdWindow && closedSettingsFrame == nil, on: targetScreen)
         }
         if !settingsKeepsAppRegular {
             settingsKeepsAppRegular = true
@@ -2871,13 +2880,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
                 settingsKeepsAppRegular = false
                 WindowActivationPolicy.release()
             }
-            // Whatever page was showing, its own onDisappear does not always
-            // run before the window finishes closing; stop the poll from
-            // here too rather than let it run until the app quits. The
-            // page's own demand is left alone, so it resumes on its own the
-            // moment the window reopens, on this page or any other.
             SecureInputMonitor.shared.setSettingsWindowOpen(false)
             SettingsWindowVisibility.shared.set(false)
+            closedSettingsFrame = window.frame
+            // Reuse the window on a quick reopen. Otherwise drop the view
+            // tree and its observers while keeping navigation and exports.
+            settingsRelease?.cancel()
+            let release = DispatchWorkItem { [weak self, weak window] in
+                guard let self, let window, self.settingsWindow === window,
+                      !window.isVisible else { return }
+                self.settingsRelease = nil
+                window.delegate = nil
+                window.contentViewController = nil
+                self.settingsWindow = nil
+            }
+            settingsRelease = release
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: release)
             return
         }
         if window === onboardingWindow {

@@ -1676,3 +1676,65 @@ extension NotchStrings {
     )
 
 }
+
+
+struct NotchAppearanceStrings {
+    let backgroundColor: String
+    let openTransparency: String
+    let transparencyHint: String
+    let black: String
+
+    private init(_ backgroundColor: String, _ openTransparency: String, _ transparencyHint: String, _ black: String) {
+        self.backgroundColor = backgroundColor
+        self.openTransparency = openTransparency
+        self.transparencyHint = transparencyHint
+        self.black = black
+    }
+
+    static func localized(_ language: AppLanguage) -> Self {
+        switch language {
+        case .enUS:
+            return Self("Background color · Open island", "Open island transparency",
+                        "The content stays opaque as the background changes.", "Black")
+        case .ptBR:
+            return Self("Cor de fundo · Ilha aberta", "Transparência da ilha aberta",
+                        "O conteúdo continua opaco quando o fundo muda.", "Preto")
+        case .es:
+            return Self("Color de fondo · Isla abierta", "Transparencia de la isla abierta",
+                        "El contenido sigue siendo opaco al cambiar el fondo.", "Negro")
+        case .fr:
+            return Self("Couleur de fond · Îlot ouvert", "Transparence de l’îlot ouvert",
+                        "Le contenu reste opaque lorsque le fond change.", "Noir")
+        case .de:
+            return Self("Hintergrundfarbe · Geöffnete Insel", "Transparenz der geöffneten Insel",
+                        "Der Inhalt bleibt bei Änderungen am Hintergrund undurchsichtig.", "Schwarz")
+        case .it:
+            return Self("Colore di sfondo · Isola aperta", "Trasparenza dell’isola aperta",
+                        "Il contenuto resta opaco quando cambia lo sfondo.", "Nero")
+        case .tr:
+            return Self("Arka plan rengi · Ada açıkken", "Açık adanın saydamlığı",
+                        "Arka plan değişirken içerik opak kalır.", "Siyah")
+        case .ru:
+            return Self("Цвет фона · Открытый остров", "Прозрачность открытого острова",
+                        "Содержимое остаётся непрозрачным при изменении фона.", "Чёрный")
+        case .uk:
+            return Self("Колір тла · Відкритий острів", "Прозорість відкритого острова",
+                        "Вміст залишається непрозорим під час зміни тла.", "Чорний")
+        case .sk:
+            return Self("Farba pozadia · Otvorený ostrov", "Priehľadnosť otvoreného ostrova",
+                        "Obsah zostáva pri zmene pozadia nepriehľadný.", "Čierna")
+        case .ja:
+            return Self("背景色 · 展開時", "展開時の透明度",
+                        "背景が変わってもコンテンツは不透明のままです。", "黒")
+        case .ko:
+            return Self("배경 색상 · 아일랜드가 열렸을 때", "열린 아일랜드의 투명도",
+                        "배경이 바뀌어도 콘텐츠는 불투명하게 유지됩니다.", "검정")
+        case .zhHans:
+            return Self("背景颜色 · 展开时", "展开时的透明度",
+                        "背景变化时，内容保持不透明。", "黑色")
+        case .zhTW, .zhHK:
+            return Self("背景顏色 · 展開時", "展開時的透明度",
+                        "背景變化時，內容維持不透明。", "黑色")
+        }
+    }
+}

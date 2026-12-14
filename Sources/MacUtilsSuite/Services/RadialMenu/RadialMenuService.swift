@@ -760,6 +760,10 @@ final class RadialMenuService: ObservableObject {
             if let action = item.quickToggle { Self.run(action) }
         case .windowLayout:
             if let action = item.windowLayoutAction { run(action) }
+        case .catalog:
+            postWhenModifiersReleased(attempt: 0) {
+                RadialActionLibrary.run(item.payload)
+            }
         case .submenu:
             break
         }

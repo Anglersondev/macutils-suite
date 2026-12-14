@@ -601,6 +601,9 @@ struct NotchSurfaceBackground: View {
     @AppStorage(DefaultsKey.notchRestingGlassTint) private var restingTint = NotchRestingGlass.defaultTint
     @AppStorage(DefaultsKey.notchRestingGlassFrost) private var restingFrost = NotchRestingGlass.defaultFrost
 
+    @AppStorage(DefaultsKey.notchOpenTint) private var openTint = "#000000"
+    @AppStorage(DefaultsKey.notchOpenTransparency) private var openTransparency = 0.0
+
     private var showsGlass: Bool { offersGlass && presentation.usesGlass }
     /// The host turns resting glass off while the Command Bar is open.
     private var drawsRestingGlass: Bool { restingGlass && presentation.restingGlass && !reduceTransparency }
@@ -609,6 +612,7 @@ struct NotchSurfaceBackground: View {
     }
 
     var body: some View {
+        let amount = reduceTransparency ? 0 : NotchRestingGlass.level(openTransparency, fallback: 0)
         ZStack {
             // The black the island rests in stays beneath the glass until
             // the glass has opened, and the glass exists only while that
@@ -645,7 +649,17 @@ struct NotchSurfaceBackground: View {
             if showsTranslucent, presentation.restingBlack < 1 {
                 translucentOrBlack
             }
+            if openTint != "#000000", presentation.openness > 0,
+               let tint = ColorValue(text: openTint) {
+                let chroma = Color(red: tint.red * 0.42, green: tint.green * 0.42, blue: tint.blue * 0.42)
+                LinearGradient(colors: [.clear, chroma.opacity(presentation.openness)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: presentation.contourBottom)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .mask(NotchBackdropShape(contour: presentation.contour))
+            }
         }
+        .opacity(1 - 0.55 * amount * presentation.openness)
         .environment(\.colorScheme, .dark)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
