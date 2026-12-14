@@ -42,6 +42,8 @@ struct MetricsTests {
                 MouseSpacesGestureTapTests.run(suite)
                 SmoothScrollRoutingTests.run(suite)
                 KeyboardDebounceTapTests.run(suite)
+                KeyRemapActionTests.run(suite)
+                MouseSensitivityTests.run(suite)
                 PointerDisplayLookupContract.run(suite)
                 SuperKeyTapContract.run(suite)
                 PointerScreenContract.run(suite)

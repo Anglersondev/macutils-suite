@@ -171,7 +171,7 @@ struct MouseButtonShortcutsSection: View {
                 .help(String(format: actionText.pickerTitleFormat, inputName(button)))
                 .popover(isPresented: pickerBinding(for: button), arrowEdge: .bottom) {
                     MouseButtonActionPicker(
-                        buttonName: inputName(button),
+                        inputName: inputName(button),
                         current: action,
                         recordTitle: text.setShortcutButton,
                         choose: { chosen in

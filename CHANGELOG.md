@@ -4,6 +4,10 @@
 
 ### Added
 
+- Estimate pointer sensitivity from current and desired DPI with a preview on the native tracking speed slider.
+- Key remapping now offers the same searchable actions as mouse button shortcuts, including Mission Control.
+- Record Fn–Delete (Forward Delete) as the source or destination of a remap.
+
 - Visual Window Organizer. Drag a miniature to move its window, or drag the selected corner to resize. The organizer includes partially visible windows, shows the Accessibility control when needed, and loads previews only for the chosen display.
 - Window grid: every open window as an equal-size tile, grouped by app. Arrow keys and Return pick one; Esc closes it.
 - Seven optional tools, each off until installed in Features: focus modes, presentation mode, translate from screen, floating window, shortcut cheat sheet, screen ruler and break reminders.
@@ -24,6 +28,7 @@
 
 ### Changed
 
+- Wallpaper previews use a 12 MiB decoded thumbnail cache that releases images under memory pressure.
 - Blue app branding across Settings, panels, icons, onboarding and the installer, with matching accents for light and dark appearances.
 - Settings opens in a compact window with fixed search and consistent page widths. Essentials has a larger heading, tools align beneath each category, and search and navigation use the same selection highlight.
 - Settings search recognizes tracking speed and keeps the old pointer jiggle search term.
@@ -31,6 +36,7 @@
 
 ### Fixed
 
+- Open Accessibility settings once when requesting keyboard access and stop the remapper if macOS disables its keyboard tap.
 - Copy from the native screenshot panel now puts an image on the clipboard for image paste targets.
 - The Keep Awake glyph fits inside its menu bar canvas.
 - Switching CPU temperature mode selects the corresponding reading immediately. The temperature alert uses the timestamp of the sensor it evaluates.

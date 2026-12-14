@@ -562,6 +562,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Services/MouseNavigation/MouseNavigationKeys.swift
         Sources/MacUtilsSuite/Services/MouseButtons/MouseButtonShortcutSupport.swift
         Sources/MacUtilsSuite/Services/MouseButtons/MouseButtonAction.swift
+        Sources/MacUtilsSuite/Services/KeyRemap/KeyRemapSupport.swift
         Sources/MacUtilsSuite/Core/MouseActionStrings.swift
         Sources/MacUtilsSuite/Services/MouseButtons/MouseHIDSupport.swift
         Sources/MacUtilsSuite/Services/MouseButtons/MouseSpacesGestureSupport.swift
@@ -629,6 +630,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/UI/DragSelectionWheel.swift
         Sources/MacUtilsSuite/Services/SmoothScrollSupport.swift
         Sources/MacUtilsSuite/Services/MouseAcceleration/MouseAccelerationSupport.swift
+        Sources/MacUtilsSuite/Services/MouseAcceleration/MouseSensitivitySupport.swift
         Sources/MacUtilsSuite/Services/FocusFollowsMouse/FocusFollowsMouseSupport.swift
         Sources/MacUtilsSuite/Services/AssistiveKeyboard.swift
         Sources/MacUtilsSuite/Services/Switcher/SwitcherModels.swift

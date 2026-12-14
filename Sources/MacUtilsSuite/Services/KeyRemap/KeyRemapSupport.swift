@@ -4,94 +4,101 @@
 import CoreGraphics
 import Foundation
 
-/// One line of the key remapping list: "when I press this, press that".
+/// A key or combination and the shortcut or action it replaces it with.
 struct KeyRemapRule: Equatable, Identifiable {
     let source: GlobalShortcut
-    let target: GlobalShortcut
+    let target: MouseButtonAction
     var id: String { source.storageValue }
+    var isIdentity: Bool { target == .shortcut(source) }
 }
 
-/// The pure half of key remapping: how rules persist and which rule a key
-/// press falls under.
+/// Storage and event matching for remaps.
 enum KeyRemapSupport {
-    /// Rules persist as a plain dictionary of original key to new key, both in
-    /// the storage form every other shortcut in the app uses. Anything that
-    /// does not parse is dropped rather than trusted.
+    /// Existing shortcut destinations keep their original spelling. Other
+    /// destinations use the same typed prefixes as the mouse actions.
     static func decode(_ raw: [String: String]?) -> [KeyRemapRule] {
         guard let raw else { return [] }
-        var rules: [KeyRemapRule] = []
-        for (from, to) in raw {
+        let rules = raw.compactMap { from, to -> KeyRemapRule? in
             guard let source = GlobalShortcut(storageValue: from, requiringModifier: false),
-                  let target = GlobalShortcut(storageValue: to, requiringModifier: false),
-                  source != target else { continue }
-            rules.append(KeyRemapRule(source: source, target: target))
+                  let target = MouseButtonAction(storageValue: to, requiringShortcutModifier: false)
+            else { return nil }
+            let rule = KeyRemapRule(source: source, target: target)
+            return rule.isIdentity ? nil : rule
         }
-        return sorted(rules)
+        return rules.sorted {
+            ($0.source.keyCode, $0.source.modifiers.rawValue) < ($1.source.keyCode, $1.source.modifiers.rawValue)
+        }
     }
 
     static func encode(_ rules: [KeyRemapRule]) -> [String: String] {
         var raw: [String: String] = [:]
-        for rule in rules where rule.source != rule.target {
+        for rule in rules where !rule.isIdentity {
             raw[rule.source.storageValue] = rule.target.storageValue
         }
         return raw
     }
 
-    /// A stable order, so the list never reshuffles between visits.
-    static func sorted(_ rules: [KeyRemapRule]) -> [KeyRemapRule] {
-        rules.sorted {
-            ($0.source.keyCode, $0.source.modifiers.rawValue) < ($1.source.keyCode, $1.source.modifiers.rawValue)
-        }
+    enum Resolution: Equatable {
+        case rewrite(GlobalShortcut, preservingModifiers: Bool)
+        case perform(MouseButtonAction)
     }
 
-    /// What to do with one key event.
-    struct Resolution: Equatable {
-        let keyCode: Int64
-        /// Nil keeps whatever modifiers are held: a plain key standing in for
-        /// another plain key, so Shift, Command and the rest keep working on
-        /// the new key exactly as they did on the old one.
-        let flags: CGEventFlags?
-    }
-
-    /// The rules, indexed for the one lookup each key press makes.
     struct Table {
-        private struct Combination: Hashable {
-            let keyCode: Int64
-            let modifiers: Int
-        }
-
-        private var exact: [Combination: Resolution] = [:]
+        private var exact: [GlobalShortcut: Resolution] = [:]
         private var plain: [Int64: Resolution] = [:]
 
         var isEmpty: Bool { exact.isEmpty && plain.isEmpty }
 
         init(rules: [KeyRemapRule] = []) {
-            for rule in rules where rule.source != rule.target {
-                if rule.source.modifiers.isEmpty && rule.target.modifiers.isEmpty {
-                    plain[rule.source.keyCode] = Resolution(keyCode: rule.target.keyCode, flags: nil)
+            for rule in rules where !rule.isIdentity {
+                if case .shortcut(let shortcut) = rule.target {
+                    if rule.source.modifiers.isEmpty && shortcut.modifiers.isEmpty {
+                        plain[rule.source.keyCode] = .rewrite(shortcut, preservingModifiers: true)
+                    } else {
+                        exact[rule.source] = .rewrite(shortcut, preservingModifiers: false)
+                    }
                 } else {
-                    let combination = Combination(keyCode: rule.source.keyCode,
-                                                  modifiers: rule.source.modifiers.rawValue)
-                    exact[combination] = Resolution(keyCode: rule.target.keyCode,
-                                                    flags: rule.target.syntheticEventFlags)
+                    // A bare F4 action must leave Command-F4 and other
+                    // combinations alone unless they have their own rule.
+                    exact[rule.source] = .perform(rule.target)
                 }
             }
         }
 
-        /// A rule recorded with modifiers answers only that exact combination.
-        /// A plain key swapped for a plain key answers under any modifiers.
         func resolution(keyCode: Int64, modifiers: GlobalShortcutModifiers) -> Resolution? {
-            exact[Combination(keyCode: keyCode, modifiers: modifiers.rawValue)] ?? plain[keyCode]
+            exact[GlobalShortcut(keyCode: keyCode, modifiers: modifiers)] ?? plain[keyCode]
         }
     }
 
-    /// The modifier bits a rule may replace. Caps Lock and the rest stay.
-    static let replaceableFlags: CGEventFlags = [
+    /// Keeps key-up paired with key-down even when the user releases
+    /// modifiers first. An action runs once per press, never on autorepeat.
+    struct HeldKeys {
+        private var resolutions: [Int64: Resolution] = [:]
+
+        mutating func resolve(keyCode: Int64, modifiers: GlobalShortcutModifiers,
+                              isDown: Bool, isRepeat: Bool, acceptingNewPresses: Bool,
+                              table: Table) -> (resolution: Resolution, firstPress: Bool)? {
+            if !isDown {
+                return resolutions.removeValue(forKey: keyCode).map { ($0, false) }
+            }
+            if let held = resolutions[keyCode] { return (held, false) }
+            guard acceptingNewPresses,
+                  let resolution = table.resolution(keyCode: keyCode, modifiers: modifiers)
+            else { return nil }
+            if isRepeat, case .perform = resolution { return nil }
+            resolutions[keyCode] = resolution
+            return (resolution, true)
+        }
+    }
+
+    private static let keyFlags: CGEventFlags = [.maskSecondaryFn, .maskNumericPad]
+    private static let replaceableFlags: CGEventFlags = [
         .maskControl, .maskAlternate, .maskShift, .maskCommand, .maskSecondaryFn, .maskNumericPad,
     ]
 
-    static func flags(_ current: CGEventFlags, applying resolution: Resolution) -> CGEventFlags {
-        guard let replacement = resolution.flags else { return current }
-        return current.subtracting(replaceableFlags).union(replacement)
+    static func flags(_ current: CGEventFlags, for target: GlobalShortcut,
+                      preservingModifiers: Bool) -> CGEventFlags {
+        let mask = preservingModifiers ? keyFlags : replaceableFlags
+        return current.subtracting(mask).union(target.syntheticEventFlags)
     }
 }

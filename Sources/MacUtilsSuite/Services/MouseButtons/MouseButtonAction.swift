@@ -106,6 +106,10 @@ enum MouseButtonAction: Hashable {
     }
 
     init?(storageValue raw: String) {
+        self.init(storageValue: raw, requiringShortcutModifier: true)
+    }
+
+    init?(storageValue raw: String, requiringShortcutModifier: Bool) {
         func payload(_ prefix: String) -> String? {
             raw.hasPrefix(prefix) ? String(raw.dropFirst(prefix.count)) : nil
         }
@@ -127,7 +131,7 @@ enum MouseButtonAction: Hashable {
         } else if let value = payload(Self.urlPrefix) {
             guard let address = Self.webAddress(value) else { return nil }
             self = .openURL(address)
-        } else if let shortcut = GlobalShortcut(storageValue: raw) {
+        } else if let shortcut = GlobalShortcut(storageValue: raw, requiringModifier: requiringShortcutModifier) {
             self = .shortcut(shortcut)
         } else {
             return nil
@@ -152,6 +156,11 @@ enum MouseButtonAction: Hashable {
               let host = url.host, host.contains(".") || host == "localhost"
         else { return nil }
         return url.absoluteString
+    }
+
+    var requiresPostedEvents: Bool {
+        guard case .system(let action) = self else { return false }
+        return action != .launchpad && action != .doNothing
     }
 
     /// True for the one action that only stops a button from doing what it

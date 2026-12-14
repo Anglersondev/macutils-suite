@@ -55,6 +55,10 @@ struct MouseSettings: View {
     @State private var pointerSpeed: Double?
     @State private var savedPointerSpeed: Double?
     @State private var pointerSpeedFailed = false
+    @State private var showsDPI = false
+    @State private var currentDPI = ""
+    @State private var desiredDPI = ""
+    @State private var dpiBaseSpeed: Double?
 
     private var mouseClickDebounceText: MouseClickDebounceStrings {
         FeatureStrings.mouseClickDebounce(l10n.language)
@@ -143,7 +147,7 @@ struct MouseSettings: View {
             if let pointerSpeed, !mouseAccelerationDisabled {
                 Slider(value: Binding(get: { self.pointerSpeed ?? pointerSpeed },
                                       set: { self.pointerSpeed = $0 }),
-                       in: 0...3, step: 0.0625) {
+                       in: MouseSensitivitySupport.speedRange, step: 0.0625) {
                     Text(l10n.s.mouseTrackingSpeed)
                 } minimumValueLabel: {
                     Image(systemName: "tortoise")
@@ -154,6 +158,7 @@ struct MouseSettings: View {
                     setPointerSpeed(pointerSpeed)
                 }
                 .disabled(pointerSpeed == savedPointerSpeed)
+                dpiControls
             }
             if pointerSpeedFailed {
                 Text(l10n.s.mouseTrackingError)
@@ -167,6 +172,58 @@ struct MouseSettings: View {
         }
     }
 
+    private var dpiControls: some View {
+        let portuguese = l10n.language == .ptBR
+        let estimate = dpiBaseSpeed.flatMap {
+            MouseSensitivitySupport.estimate(currentDPI: currentDPI, desiredDPI: desiredDPI,
+                                             baseSpeed: $0)
+        }
+        return DisclosureGroup(portuguese ? "Simular sensibilidade por DPI" : "Estimate sensitivity from DPI",
+                               isExpanded: $showsDPI) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(portuguese
+                     ? "Use seu DPI atual e o desejado para estimar a velocidade do cursor no macOS."
+                     : "Enter your current and desired DPI to estimate the macOS tracking speed.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                HStack(spacing: 12) {
+                    dpiField(portuguese ? "DPI atual" : "Current DPI", example: "800", value: $currentDPI)
+                    dpiField(portuguese ? "DPI desejado" : "Desired DPI", example: "1200", value: $desiredDPI)
+                }
+                if let estimate, let base = dpiBaseSpeed {
+                    let style = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...3))
+                    Text("\(estimate.ratio.formatted(style))×  ·  \(base.formatted(style)) → \(estimate.speed.formatted(style))")
+                        .monospacedDigit()
+                    if estimate.hitLimit {
+                        Text(portuguese
+                             ? "A estimativa atingiu o limite do controle de velocidade."
+                             : "The estimate reached the tracking speed slider’s limit.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Button(portuguese ? "Usar no controle" : "Set slider to estimate") {
+                    guard let estimate else { return }
+                    pointerSpeed = estimate.speed
+                }
+                .disabled(estimate == nil)
+            }
+            .padding(.top, 5)
+        }
+        .onChange(of: showsDPI) { _, expanded in
+            if expanded { dpiBaseSpeed = savedPointerSpeed }
+        }
+    }
+
+    private func dpiField(_ title: String, example: String, value: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.caption)
+            TextField(title, text: value, prompt: Text(example))
+                .textFieldStyle(.roundedBorder)
+                .frame(maxWidth: 130)
+        }
+    }
+
     private func readPointerSpeed() {
         let handle = NXOpenEventStatus()
         guard handle != 0 else {
@@ -177,8 +234,9 @@ struct MouseSettings: View {
         defer { NXCloseEventStatus(handle) }
         var speed = 0.0
         let readable = IOHIDGetMouseAcceleration(handle, &speed) == KERN_SUCCESS
-            && (0...3).contains(speed)
+            && MouseSensitivitySupport.speedRange.contains(speed)
         pointerSpeed = readable ? speed : nil
+        if savedPointerSpeed != pointerSpeed { dpiBaseSpeed = pointerSpeed }
         savedPointerSpeed = pointerSpeed
     }
 

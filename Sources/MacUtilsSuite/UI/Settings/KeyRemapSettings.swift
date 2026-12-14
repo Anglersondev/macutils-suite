@@ -13,7 +13,7 @@ struct KeyRemapSettings: View {
     private struct Row: Identifiable {
         let id = UUID()
         var source: GlobalShortcut?
-        var target: GlobalShortcut?
+        var target: MouseButtonAction?
     }
 
     @ObservedObject private var l10n = L10n.shared
@@ -23,19 +23,34 @@ struct KeyRemapSettings: View {
     @State private var rows: [Row] = KeyRemapSettings.savedRows()
     @State private var note: String?
     @State private var visualSource: GlobalShortcut?
+    @State private var picker: PickerTarget?
+
+    private enum PickerTarget: Equatable {
+        case visual
+        case row(UUID)
+    }
 
     private var text: KeyRemapStrings { .localized(l10n.language) }
+    private var actionText: MouseActionStrings { .localized(l10n.language) }
+    private var postAccessText: MouseHIDStrings { .localized(l10n.language) }
 
     var body: some View {
         Form {
             Section {
                 Toggle(text.enableLabel, isOn: $enabled)
                     .onChange(of: enabled) { _, value in
-                        if !value { visualSource = nil }
-                        KeyRemapService.shared.syncWithPreferences()
-                        guard value, !permissions.accessibility else { return }
-                        permissions.requestAccessibility()
-                        permissions.openAccessibilitySettings()
+                        if !value {
+                            visualSource = nil
+                            picker = nil
+                        }
+                        service.syncWithPreferences()
+                        if value, !permissions.accessibility {
+                            DispatchQueue.main.async {
+                                guard enabled, !permissions.accessibility else { return }
+                                // The shared request already opens System Settings.
+                                permissions.requestAccessibility()
+                            }
+                        }
                     }
                 Text(text.enableCaption)
                     .font(.caption)
@@ -53,7 +68,11 @@ struct KeyRemapSettings: View {
                          ?? text.originalPlaceholder)
                         .foregroundStyle(.secondary)
                     Spacer()
-                    if visualSource != nil {
+                    if let source = visualSource {
+                        actionButton(for: .visual, source: source,
+                                     current: rows.first { $0.source == source }?.target) {
+                            assign($0, to: source)
+                        }
                         Button(l10n.s.mediaCancel) { visualSource = nil }
                             .controlSize(.small)
                     }
@@ -110,41 +129,96 @@ struct KeyRemapSettings: View {
                 Section(l10n.s.permissionRequired) {
                     PermissionRow(kind: .accessibility)
                 }
+            } else if enabled, service.actionsNeedPostAccess {
+                Section(l10n.s.permissionRequired) {
+                    Text(postAccessText.postBlocked)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button(postAccessText.openSettings) {
+                        _ = CGRequestPostEventAccess()
+                        permissions.openAccessibilitySettings()
+                    }
+                }
             }
         }
         .formStyle(.grouped)
     }
 
     private func ruleRow(_ row: Row) -> some View {
-        HStack(spacing: 8) {
-            recorder(row, isSource: true)
-                .frame(width: 150)
-            Image(systemName: "arrow.right")
-                .foregroundStyle(.secondary)
-            recorder(row, isSource: false)
-                .frame(width: 170)
-            Spacer(minLength: 8)
-            Button {
-                remove(row.id)
-            } label: {
-                Image(systemName: "trash")
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 8) {
+                ShortcutRecorderButton(
+                    shortcut: row.source ?? GlobalShortcut.keepAwakeDefault,
+                    isEnabled: enabled,
+                    waitingTitle: l10n.s.shortcutPressKeys,
+                    requiresModifier: false,
+                    emptyTitle: row.source == nil ? text.originalPlaceholder : nil,
+                    invalidAction: { note = l10n.s.shortcutInvalid },
+                    captureAction: { setSource($0, for: row.id) })
+                    .frame(width: 150)
+                Image(systemName: "arrow.right")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                actionButton(for: .row(row.id), source: row.source, current: row.target) {
+                    setAction($0, for: row.id)
+                }
+                Spacer(minLength: 8)
+                Button {
+                    remove(row.id)
+                } label: {
+                    Image(systemName: "trash")
+                }
+                .buttonStyle(.borderless)
+                .help(text.removeButton)
+                .accessibilityLabel(text.removeButton)
             }
-            .buttonStyle(.borderless)
-            .help(text.removeButton)
-            .accessibilityLabel(text.removeButton)
+            if let target = row.target, !target.isReady {
+                Text(actionText.unavailableNote)
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
-    private func recorder(_ row: Row, isSource: Bool) -> some View {
-        let value = isSource ? row.source : row.target
-        return ShortcutRecorderButton(
-            shortcut: value ?? GlobalShortcut.keepAwakeDefault,
-            isEnabled: enabled,
-            waitingTitle: l10n.s.shortcutPressKeys,
-            requiresModifier: false,
-            emptyTitle: value == nil ? (isSource ? text.originalPlaceholder : text.newPlaceholder) : nil,
-            invalidAction: { note = l10n.s.shortcutInvalid },
-            captureAction: { set($0, for: row.id, isSource: isSource) })
+    private func actionButton(for target: PickerTarget, source: GlobalShortcut?,
+                              current: MouseButtonAction?,
+                              choose: @escaping (MouseButtonAction) -> Void) -> some View {
+        let inputName = source?.displayString ?? text.originalPlaceholder
+        let label = current?.title(actionText, language: l10n.language) ?? actionText.chooseAction
+        return Button {
+            picker = target
+        } label: {
+            HStack(spacing: 6) {
+                Label(label, systemImage: current?.symbolName ?? "plus.circle")
+                    .lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .help(String(format: actionText.pickerTitleFormat, inputName))
+        .popover(isPresented: Binding(
+            get: { picker == target },
+            set: { if !$0, picker == target { picker = nil } }
+        ), arrowEdge: .bottom) {
+            MouseButtonActionPicker(
+                inputName: inputName,
+                current: current,
+                recordTitle: text.newPlaceholder,
+                requiresShortcutModifier: false,
+                choose: { action in
+                    picker = nil
+                    choose(action)
+                },
+                chooseApp: {
+                    picker = nil
+                    MouseButtonAppChooser.choose(prompt: actionText.chooseAppPrompt) { path in
+                        choose(.openApp(path: path))
+                    }
+                })
+        }
     }
 
     // MARK: - Editing
@@ -156,27 +230,34 @@ struct KeyRemapSettings: View {
             return
         }
         guard key != source else { return }
+        assign(.shortcut(key), to: source)
+    }
+
+    private func assign(_ action: MouseButtonAction, to source: GlobalShortcut) {
         visualSource = nil
         if let existing = rows.first(where: { $0.source == source }) {
-            set(key, for: existing.id, isSource: false)
+            setAction(action, for: existing.id)
         } else {
-            rows.append(Row(source: source, target: key))
+            rows.append(Row(source: source, target: action))
             persist()
         }
     }
 
-    private func set(_ shortcut: GlobalShortcut, for id: UUID, isSource: Bool) {
+    private func setSource(_ shortcut: GlobalShortcut, for id: UUID) {
         guard let index = rows.firstIndex(where: { $0.id == id }) else { return }
         note = nil
-        if isSource {
-            guard !rows.contains(where: { $0.id != id && $0.source == shortcut }) else {
-                note = text.duplicateNote
-                return
-            }
-            rows[index].source = shortcut
-        } else {
-            rows[index].target = shortcut
+        guard !rows.contains(where: { $0.id != id && $0.source == shortcut }) else {
+            note = text.duplicateNote
+            return
         }
+        rows[index].source = shortcut
+        persist()
+    }
+
+    private func setAction(_ action: MouseButtonAction, for id: UUID) {
+        guard let index = rows.firstIndex(where: { $0.id == id }) else { return }
+        note = nil
+        rows[index].target = action
         persist()
     }
 

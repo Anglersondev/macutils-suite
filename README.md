@@ -58,13 +58,17 @@ The screenshots below show the blue interface in English, in light and dark appe
 
 | Mouse and trackpad | Features in cards view |
 | --- | --- |
-| ![English mouse settings showing tracking speed and button mappings](docs/screenshots/06-mouse-buttons.png) | ![English Features page in cards view](docs/screenshots/02-features-cards.png) |
-| Adjust tracking speed and map mouse buttons. | Browse optional tools as cards. |
+| ![English mouse settings showing tracking speed and a DPI estimate](docs/screenshots/06-mouse-buttons.png) | ![English Features page in cards view](docs/screenshots/02-features-cards.png) |
+| Preview mouse sensitivity using current and desired DPI. | Browse optional tools as cards. |
 
 | Window layout | Dark appearance |
 | --- | --- |
 | ![English window layout settings with blue accents](docs/screenshots/07-window-layout.png) | ![English Features cards with the blue dark appearance](docs/screenshots/08-features-dark.png) |
 | Configure window placement, snapping and shortcuts. | The blue accent adapts to dark windows and panels. |
+
+| Keyboard actions | Saved keyboard rules |
+| --- | --- |
+| ![English key remapping selector with searchable system actions for F4](docs/screenshots/09-key-remap-actions.png) | ![English key remapping rules showing F4 for Mission Control and Forward Delete in both fields](docs/screenshots/10-key-remap-rules.png) |
 
 ## Features
 
@@ -96,7 +100,8 @@ Every item below is a separate tool you can install, switch off or remove at any
 - **Mouse button actions.** Give any button or side wheel a keyboard shortcut or pick a system action from a list: Show Desktop, Mission Control, Launchpad, switch Spaces, Spotlight, lock screen, screenshots, media keys, browser tabs, window layouts, open an app or a website. It also recognises side buttons that a mouse sends as keys or media commands, which most tools cannot see.
 - **Reverse the mouse wheel** without touching the trackpad direction, **smooth scrolling**, linear scrolling, scroll speed, horizontal scroll and scroll to zoom.
 - **Pointer tools.** Acceleration off, back and forward on the side buttons, three finger middle click, focus follows mouse, per-app exceptions.
-- **Key remapping.** Press a key, press what it should become, done.
+- **DPI sensitivity estimate.** Enter your current and desired mouse DPI to see the ratio and preview an approximate macOS tracking speed before applying it.
+- **Key remapping.** Map a key or combination to another key, a shortcut or an action such as Mission Control. The action picker also offers window layouts, app tools, websites and apps. Fn–Delete can be recorded as Forward Delete on either side of a rule.
 - **Super Key.** Caps Lock or a right modifier becomes a hyper key.
 - **Text snippets**, debounce for worn mouse switches and double key presses, and protection against quitting by accident with ⌘Q.
 

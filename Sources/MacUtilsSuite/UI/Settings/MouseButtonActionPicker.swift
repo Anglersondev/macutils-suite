@@ -95,13 +95,14 @@ extension MouseButtonAction {
     }
 }
 
-/// The list a mouse button picks its job from: ready-made Mac actions in
+/// The list a mouse button or keyboard key picks its job from: ready-made Mac actions in
 /// groups, the app's own tools and toggles, and three ways to make one up.
 /// Built only while the popover is open, and the list itself is lazy.
 struct MouseButtonActionPicker: View {
-    let buttonName: String
+    let inputName: String
     let current: MouseButtonAction?
     let recordTitle: String
+    var requiresShortcutModifier = true
     let choose: (MouseButtonAction) -> Void
     /// Opening the app chooser closes the popover first, so the parent runs it.
     let chooseApp: () -> Void
@@ -109,14 +110,13 @@ struct MouseButtonActionPicker: View {
     @ObservedObject private var l10n = L10n.shared
     @State private var query = ""
     @State private var mode = Mode.list
-    @State private var picked: Pick?
     @State private var website = ""
     @State private var websiteInvalid = false
     @State private var recordError: String?
 
     private enum Mode { case list, record, website }
 
-    private enum Pick: Hashable {
+    private enum Pick {
         case record, app, website
         case action(MouseButtonAction)
     }
@@ -162,7 +162,7 @@ struct MouseButtonActionPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(String(format: strings.pickerTitleFormat, buttonName))
+            Text(String(format: strings.pickerTitleFormat, inputName))
                 .font(.headline)
                 .lineLimit(2)
             switch mode {
@@ -186,39 +186,59 @@ struct MouseButtonActionPicker: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List(selection: $picked) {
-                    if query.isEmpty {
-                        Section(strings.groupCustom) {
-                            Label(strings.recordShortcut, systemImage: "keyboard").tag(Pick.record)
-                            Label(strings.openApp, systemImage: "app").tag(Pick.app)
-                            Label(strings.openWebsite, systemImage: "globe").tag(Pick.website)
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        if query.isEmpty {
+                            groupHeader(strings.groupCustom)
+                            actionRow(strings.recordShortcut, symbol: "keyboard", pick: .record)
+                            actionRow(strings.openApp, symbol: "app", pick: .app)
+                            actionRow(strings.openWebsite, symbol: "globe", pick: .website)
                         }
-                    }
-                    ForEach(groups) { group in
-                        Section(group.title) {
+                        ForEach(groups) { group in
+                            groupHeader(group.title)
                             ForEach(group.entries) { entry in
-                                HStack(spacing: 6) {
-                                    Label(entry.title, systemImage: entry.action.symbolName)
-                                    Spacer(minLength: 4)
-                                    if entry.action == current {
-                                        Image(systemName: "checkmark")
-                                            .foregroundStyle(.tint)
-                                            .accessibilityHidden(true)
-                                    }
-                                }
-                                .tag(Pick.action(entry.action))
+                                actionRow(entry.title, symbol: entry.action.symbolName,
+                                          pick: .action(entry.action), isCurrent: entry.action == current)
                             }
                         }
                     }
-                }
-                .listStyle(.inset)
-                .onChange(of: picked) { _, pick in
-                    guard let pick else { return }
-                    picked = nil
-                    handle(pick)
+                    .padding(.horizontal, 4)
                 }
             }
         }
+    }
+
+    private func groupHeader(_ title: String) -> some View {
+        Text(title)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .padding(.top, 10)
+            .padding(.bottom, 4)
+            .padding(.horizontal, 8)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func actionRow(_ title: String, symbol: String, pick: Pick,
+                           isCurrent: Bool = false) -> some View {
+        Button {
+            handle(pick)
+        } label: {
+            HStack(spacing: 6) {
+                Label(title, systemImage: symbol)
+                Spacer(minLength: 4)
+                if isCurrent {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, 8)
+            .frame(minHeight: 26)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
+        .overlay(alignment: .bottom) { Divider().padding(.horizontal, 8) }
     }
 
     private var recorder: some View {
@@ -230,6 +250,7 @@ struct MouseButtonActionPicker: View {
             ShortcutRecorderButton(shortcut: currentShortcut ?? GlobalShortcut.keepAwakeDefault,
                                    isEnabled: true,
                                    waitingTitle: l10n.s.shortcutPressKeys,
+                                   requiresModifier: requiresShortcutModifier,
                                    emptyTitle: currentShortcut == nil ? recordTitle : nil,
                                    notCapturedAction: { recordError = l10n.s.shortcutNotCaptured },
                                    recordingChanged: { if $0 { recordError = nil } },

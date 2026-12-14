@@ -51,6 +51,37 @@ enum MouseButtonActionRunner {
         }
     }
 
+    /// The shortcut goes out as a virtual key plus the flags a real press of
+    /// it carries, nothing more. No keyboardSetUnicodeString: a forced
+    /// character string on a shortcut event breaks menu key equivalent
+    /// dispatch in the target app, so the combination would arrive and still
+    /// do nothing.
+    ///
+    /// It enters where the keyboard's own presses enter, so every listener on
+    /// the way sees the same press a finger would have made. Sent further
+    /// along, it would still reach the app in front but stay invisible to
+    /// anything watching the keyboard, which is why a shortcut belonging to
+    /// the system or to another app did nothing at all (issue #401).
+    static func post(_ shortcut: GlobalShortcut, userData: Int64 = 0) {
+        guard shortcut.hasUsableKeyCode else { return }
+        let source = CGEventSource(stateID: .hidSystemState)
+        guard let down = CGEvent(keyboardEventSource: source,
+                                 virtualKey: CGKeyCode(shortcut.keyCode),
+                                 keyDown: true),
+              let up = CGEvent(keyboardEventSource: source,
+                               virtualKey: CGKeyCode(shortcut.keyCode),
+                               keyDown: false) else { return }
+        let flags = shortcut.syntheticEventFlags
+        down.flags = flags
+        up.flags = flags
+        if userData != 0 {
+            down.setIntegerValueField(.eventSourceUserData, value: userData)
+            up.setIntegerValueField(.eventSourceUserData, value: userData)
+        }
+        down.post(tap: .cghidEventTap)
+        up.post(tap: .cghidEventTap)
+    }
+
     // MARK: - System actions
 
     /// The NX_KEYTYPE values the keyboard's media keys carry. Next and
@@ -79,7 +110,7 @@ enum MouseButtonActionRunner {
         switch action {
         case .missionControl:
             if let shortcut = SpaceWindowBridge.overviewShortcut(.missionControl) {
-                SpaceWindowBridge.pressSpaceShortcut(shortcut)
+                SpaceWindowBridge.pressSpaceShortcut(shortcut, userData: OwnKeyEvent.actionShortcutMarker)
             } else {
                 DispatchQueue.main.async { openFirstApplication(["/System/Applications/Mission Control.app"]) }
             }
@@ -161,13 +192,13 @@ enum MouseButtonActionRunner {
             NSSound.beep()
             return
         }
-        SpaceWindowBridge.pressSpaceShortcut(shortcut)
+        SpaceWindowBridge.pressSpaceShortcut(shortcut, userData: OwnKeyEvent.actionShortcutMarker)
     }
 
     private static func pressSystem(_ hotKeyID: Int32, fallback: GlobalShortcut,
                                     postShortcut: (GlobalShortcut) -> Void) {
         if let shortcut = SpaceWindowBridge.systemShortcut(hotKeyID) {
-            SpaceWindowBridge.pressSpaceShortcut(shortcut)
+            SpaceWindowBridge.pressSpaceShortcut(shortcut, userData: OwnKeyEvent.actionShortcutMarker)
         } else {
             postShortcut(fallback)
         }

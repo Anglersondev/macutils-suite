@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Anglerson
+
+import Carbon.HIToolbox
+import CoreGraphics
+
+enum KeyRemapActionTests {
+    static func run(_ suite: TestSuite) {
+        let f4 = GlobalShortcut(keyCode: Int64(kVK_F4), modifiers: [])
+        let f5 = GlobalShortcut(keyCode: Int64(kVK_F5), modifiers: [])
+        let forwardDelete = GlobalShortcut(keyCode: Int64(kVK_ForwardDelete), modifiers: [])
+        let action: MouseButtonAction = .system(.missionControl)
+        let stored = [
+            f4.storageValue: action.storageValue,
+            f5.storageValue: forwardDelete.storageValue,
+            forwardDelete.storageValue: f5.storageValue,
+        ]
+        let rules = KeyRemapSupport.decode(stored)
+        suite.expect(KeyRemapSupport.encode(rules) == stored,
+                     "round-trips system actions and both directions of an existing bare Forward Delete remap")
+        suite.expect(KeyRemapSupport.decode([
+            f4.storageValue: "system:invented",
+            f5.storageValue: f5.storageValue,
+        ]).isEmpty, "ignores invalid actions and identity remaps")
+
+        let table = KeyRemapSupport.Table(rules: rules)
+        suite.expect(table.resolution(keyCode: f4.keyCode, modifiers: .command) == nil,
+                     "a bare key action does not take over Command plus that key")
+        suite.expect(table.resolution(keyCode: f5.keyCode, modifiers: .shift)
+                     == .rewrite(forwardDelete, preservingModifiers: true),
+                     "legacy key replacements still follow held modifiers")
+        suite.expect(table.resolution(keyCode: forwardDelete.keyCode, modifiers: [])
+                     == .rewrite(f5, preservingModifiers: true),
+                     "Forward Delete is also recognized as an input")
+        suite.expect(KeyRemapSupport.flags([.maskShift, .maskNumericPad], for: forwardDelete,
+                                          preservingModifiers: true) == [.maskShift, .maskSecondaryFn],
+                     "a Forward Delete destination has native function flags and keeps Shift")
+
+        var held = KeyRemapSupport.HeldKeys()
+        let down = held.resolve(keyCode: f4.keyCode, modifiers: [], isDown: true,
+                                isRepeat: false, acceptingNewPresses: true, table: table)
+        let repeatPress = held.resolve(keyCode: f4.keyCode, modifiers: [], isDown: true,
+                                       isRepeat: true, acceptingNewPresses: false, table: table)
+        let release = held.resolve(keyCode: f4.keyCode, modifiers: .shift, isDown: false,
+                                   isRepeat: false, acceptingNewPresses: false, table: .init())
+        suite.expect(down?.resolution == .perform(action) && down?.firstPress == true,
+                     "a fresh remap calls the shared action")
+        suite.expect(repeatPress?.resolution == .perform(action) && repeatPress?.firstPress == false,
+                     "a held action key never runs twice, even if Settings comes forward")
+        suite.expect(release?.resolution == .perform(action) && release?.firstPress == false,
+                     "the matching release remains consumed after focus, modifier and rule changes")
+        suite.expect(held.resolve(keyCode: f4.keyCode, modifiers: [], isDown: true,
+                                  isRepeat: true, acceptingNewPresses: true, table: table) == nil,
+                     "a press already held when its action was enabled never triggers it")
+    }
+}

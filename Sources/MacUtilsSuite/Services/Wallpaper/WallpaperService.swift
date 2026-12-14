@@ -620,11 +620,13 @@ final class WallpaperService: ObservableObject {
     }
 }
 
-// panel thumbs; process lifetime, cleared on uninstall
+// Decoded previews are bounded by their bitmap cost and can be dropped under
+// memory pressure. The source images stay on disk and reload on demand.
 enum WallpaperThumbnailCache {
-    private static let cache: NSCache<NSString, NSImage> = {
-        let cache = NSCache<NSString, NSImage>()
-        cache.countLimit = 400
+    private static let byteBudget = 12 * 1024 * 1024
+    private static let cache: ThumbnailCache<String, NSImage> = {
+        let cache = ThumbnailCache<String, NSImage>(byteBudget: byteBudget, countLimit: 400)
+        cache.monitorMemoryPressure()
         return cache
     }()
 
@@ -638,15 +640,14 @@ enum WallpaperThumbnailCache {
     )
 
     static func image(for url: URL, maxPixel: Int = 160) -> NSImage? {
-        cache.object(forKey: key(url, maxPixel))
-    }
-
-    static func store(_ image: NSImage, for url: URL, maxPixel: Int = 160) {
-        cache.setObject(image, forKey: key(url, maxPixel))
+        cache.value(for: key(url, maxPixel))
     }
 
     static func clear() {
-        cache.removeAllObjects()
+        lock.withLock {
+            generation = UUID()
+            cache.removeAll()
+        }
     }
 
     // bump so in-flight scan/decode loops bail out
@@ -706,11 +707,16 @@ enum WallpaperThumbnailCache {
         if let hit = image(for: url, maxPixel: maxPixel) { return hit }
         if let generation, currentGeneration != generation { return nil }
         guard let cgImage = decodeCGThumbnail(url: url, maxPixel: maxPixel) else { return nil }
-        if let generation, currentGeneration != generation { return nil }
         let image = NSImage(cgImage: cgImage,
                             size: NSSize(width: cgImage.width, height: cgImage.height))
-        store(image, for: url, maxPixel: maxPixel)
-        return image
+        let cost = cgImage.bytesPerRow * cgImage.height
+        return lock.withLock {
+            if let requestedGeneration = generation, self.generation != requestedGeneration { return nil }
+            if cost <= byteBudget {
+                cache.insert(image, cost: cost, for: key(url, maxPixel))
+            }
+            return image
+        }
     }
 
     private static func decodeCGThumbnail(url: URL, maxPixel: Int) -> CGImage? {
@@ -726,7 +732,7 @@ enum WallpaperThumbnailCache {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
-    private static func key(_ url: URL, _ maxPixel: Int) -> NSString {
-        "\(url.standardizedFileURL.path)#\(maxPixel)" as NSString
+    private static func key(_ url: URL, _ maxPixel: Int) -> String {
+        "\(url.standardizedFileURL.path)#\(maxPixel)"
     }
 }

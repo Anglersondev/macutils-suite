@@ -250,7 +250,8 @@ final class RecorderButton: NSButton {
             stopRecording()
             return
         }
-        if GlobalShortcut.clearsShortcut(keyCode: keyCode, modifiers: modifiers) {
+        if (requiresModifier || clearAction != nil),
+           GlobalShortcut.clearsShortcut(keyCode: keyCode, modifiers: modifiers) {
             guard let clearAction else { return }
             stopRecording()
             clearAction()

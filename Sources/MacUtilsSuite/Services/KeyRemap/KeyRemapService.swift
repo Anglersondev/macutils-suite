@@ -6,7 +6,7 @@ import ApplicationServices
 import Combine
 import CoreGraphics
 
-/// Turns one key into another key or shortcut. The event is rewritten in
+/// Maps a key to a shortcut or action. Shortcut events are rewritten in
 /// place where the keyboard's own presses enter, so everything after it (the
 /// system's shortcuts, other apps, this app's other features) sees the new key
 /// as if it had been pressed.
@@ -20,14 +20,13 @@ final class KeyRemapService: ObservableObject {
 
     /// True while the tap is up and the rules actually apply.
     @Published private(set) var isRunning = false
+    @Published private(set) var actionsNeedPostAccess = false
 
     // Guarded by `lock`: read by the tap callback on the input thread.
     private let lock = NSLock()
     private var table = KeyRemapSupport.Table()
     private var ownAppIsActive = false
-    /// Keys whose press was rewritten, so the release is rewritten the same
-    /// way even if the modifiers or the rules changed while it was held.
-    private var held: [Int64: KeyRemapSupport.Resolution] = [:]
+    private var held = KeyRemapSupport.HeldKeys()
     private var tap: CFMachPort?
 
     private var runLoopSource: CFRunLoopSource?
@@ -39,6 +38,7 @@ final class KeyRemapService: ObservableObject {
         observers.append(center.addObserver(forName: NSApplication.didBecomeActiveNotification,
                                             object: nil, queue: .main) { [weak self] _ in
             self?.setOwnAppActive(true)
+            self?.syncWithPreferences()
         })
         observers.append(center.addObserver(forName: NSApplication.didResignActiveNotification,
                                             object: nil, queue: .main) { [weak self] _ in
@@ -52,7 +52,12 @@ final class KeyRemapService: ObservableObject {
         let rules = enabled
             ? KeyRemapSupport.decode(defaults.dictionary(forKey: DefaultsKey.keyRemapRules) as? [String: String])
             : []
-        let next = KeyRemapSupport.Table(rules: rules)
+        let postBlocked = rules.contains { $0.target.requiresPostedEvents }
+            && MouseHIDButtonService.keyPressesBlocked
+        if actionsNeedPostAccess != postBlocked { actionsNeedPostAccess = postBlocked }
+        let next = KeyRemapSupport.Table(rules: postBlocked
+            ? rules.filter { !$0.target.requiresPostedEvents }
+            : rules)
         let active = NSApp?.isActive ?? false
         lock.withLock {
             table = next
@@ -109,7 +114,7 @@ final class KeyRemapService: ObservableObject {
         let current = lock.withLock { () -> CFMachPort? in
             let port = tap
             tap = nil
-            held.removeAll()
+            held = KeyRemapSupport.HeldKeys()
             return port
         }
         if let current {
@@ -125,10 +130,10 @@ final class KeyRemapService: ObservableObject {
     /// Input thread.
     private func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if let current = lock.withLock({ tap }), SessionActivity.shared.isActive, AXIsProcessTrusted() {
-                CGEvent.tapEnable(tap: current, enable: true)
-            } else {
-                DispatchQueue.main.async { [weak self] in self?.syncWithPreferences() }
+            let disabled = lock.withLock { tap }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let disabled, self.tap === disabled else { return }
+                self.stop()
             }
             return Unmanaged.passUnretained(event)
         }
@@ -144,20 +149,30 @@ final class KeyRemapService: ObservableObject {
         }
 
         let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
-        let resolution: KeyRemapSupport.Resolution? = lock.withLock {
-            if type == .keyUp {
-                return held.removeValue(forKey: keyCode)
-            }
-            guard !ownAppIsActive else { return nil }
-            if let current = held[keyCode] { return current }
-            let modifiers = GlobalShortcutModifiers(cgFlags: event.flags)
-            guard let found = table.resolution(keyCode: keyCode, modifiers: modifiers) else { return nil }
-            held[keyCode] = found
-            return found
+        let match = lock.withLock {
+            held.resolve(keyCode: keyCode, modifiers: GlobalShortcutModifiers(cgFlags: event.flags),
+                         isDown: type == .keyDown,
+                         isRepeat: event.getIntegerValueField(.keyboardEventAutorepeat) != 0,
+                         acceptingNewPresses: !ownAppIsActive, table: table)
         }
-        guard let resolution else { return Unmanaged.passUnretained(event) }
-        event.setIntegerValueField(.keyboardEventKeycode, value: resolution.keyCode)
-        event.flags = KeyRemapSupport.flags(event.flags, applying: resolution)
-        return Unmanaged.passUnretained(event)
+        guard let match else { return Unmanaged.passUnretained(event) }
+        switch match.resolution {
+        case .rewrite(let target, let preservingModifiers):
+            event.setIntegerValueField(.keyboardEventKeycode, value: target.keyCode)
+            event.flags = KeyRemapSupport.flags(event.flags, for: target,
+                                                preservingModifiers: preservingModifiers)
+            return Unmanaged.passUnretained(event)
+        case .perform(let action):
+            if match.firstPress, !action.isDoNothing {
+                // Return to WindowServer before running an action that may
+                // speak to it again, activate an app, or open a window.
+                DispatchQueue.main.async {
+                    MouseButtonActionRunner.perform(action) {
+                        MouseButtonActionRunner.post($0, userData: OwnKeyEvent.actionShortcutMarker)
+                    }
+                }
+            }
+            return nil
+        }
     }
 }

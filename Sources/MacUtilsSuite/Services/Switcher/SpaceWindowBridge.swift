@@ -597,12 +597,16 @@ enum SpaceWindowBridge {
 
     /// Replays one press of a Spaces shortcut. The modifiers must match the
     /// registered combination exactly or the system ignores the press.
-    static func pressSpaceShortcut(_ shortcut: SpaceShortcut) {
+    static func pressSpaceShortcut(_ shortcut: SpaceShortcut, userData: Int64 = 0) {
         guard let down = CGEvent(keyboardEventSource: nil, virtualKey: shortcut.keyCode, keyDown: true),
               let up = CGEvent(keyboardEventSource: nil, virtualKey: shortcut.keyCode, keyDown: false)
         else { return }
         down.flags = shortcut.flags
         up.flags = shortcut.flags
+        if userData != 0 {
+            down.setIntegerValueField(.eventSourceUserData, value: userData)
+            up.setIntegerValueField(.eventSourceUserData, value: userData)
+        }
         down.post(tap: .cghidEventTap)
         up.post(tap: .cghidEventTap)
     }
