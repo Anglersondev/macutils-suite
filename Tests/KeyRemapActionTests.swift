@@ -55,18 +55,30 @@ enum KeyRemapActionTests {
                      && KeyRemapSource(storageValue: "hid:65292:65535") == nil,
                      "rejects typed keys, duplicated media signals and vendor data outside the action range")
         let table = KeyRemapSupport.Table(rules: rules)
-        let pebbleReport = MouseHIDSupport.Usage(page: 7, usage: 0x44)
-        let desktopKey = MouseHIDSupport.Signal.key(Int64(kVK_F11))
-        var pebble = MouseHIDSupport.Correlation()
-        suite.expect(!pebble.consume(desktopKey, pressed: true, time: 100_000_000),
-                     "an F11 with no matching keyboard report passes through")
-        pebble.record(pebbleReport, pressed: true, time: 110_000_000)
-        suite.expect(pebble.consume(desktopKey, pressed: true, time: 111_000_000)
-                     && !pebble.consume(desktopKey, pressed: true, time: 112_000_000),
-                     "the Pebble desktop report matches and is used by one Quartz F11 press")
-        pebble.record(pebbleReport, pressed: false, time: 150_000_000)
-        suite.expect(pebble.consume(desktopKey, pressed: false, time: 151_000_000),
-                     "the matching release can close the held F4 rule")
+        let f11 = GlobalShortcut(keyCode: Int64(kVK_F11), modifiers: [])
+        let f8 = GlobalShortcut(keyCode: Int64(kVK_F8), modifiers: [])
+        let emoji = MouseHIDSupport.Usage(page: MouseHIDSupport.consumerPage, usage: 0x29D)
+        let detectedTable = KeyRemapSupport.Table(rules: [
+            .init(source: .key(f11), target: action),
+            .init(source: .key(f8), target: .shortcut(f5)),
+        ])
+        suite.expect(detectedTable.resolution(keyCode: f11.keyCode, modifiers: []) == .perform(action)
+                     && detectedTable.resolution(keyCode: f4.keyCode, modifiers: []) == nil,
+                     "Desktop arriving as F11 follows the recorded signal without a model alias")
+        suite.expect(detectedTable.resolution(keyCode: f8.keyCode,
+                                              modifiers: .init(cgFlags: .maskSecondaryFn))
+                     == .rewrite(f5, preservingModifiers: true) && detectedTable.hid[emoji] == nil,
+                     "Fn-F8 reported as F8 follows the F8 rule and leaves the separate emoji signal alone")
+
+        var heldHID = KeyRemapSupport.HeldHIDKeys()
+        let first = heldHID.update(device: 1, usage: search, pressed: true)
+        let duplicate = heldHID.update(device: 2, usage: search, pressed: true)
+        _ = heldHID.update(device: 1, usage: search, pressed: false)
+        let stillHeld = heldHID.update(device: 2, usage: search, pressed: true)
+        heldHID.remove(device: 2)
+        let nextPress = heldHID.update(device: 1, usage: search, pressed: true)
+        suite.expect(first && !duplicate && !stillHeld && nextPress,
+                     "duplicate HID collections fire one Search action and disconnect clears held state")
 
         suite.expect(table.resolution(keyCode: f4.keyCode, modifiers: .command) == nil,
                      "a bare key action does not take over Command plus that key")

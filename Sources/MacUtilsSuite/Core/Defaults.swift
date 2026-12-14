@@ -360,7 +360,6 @@ enum DefaultsKey {
     static let windowMaximizeEnabled = "windowMaximizeEnabled"
     static let windowMaximizeExcludedApps = "windowMaximizeExcludedApps" // [bundle id] whose green button stays native
     static let keyboardDebounceEnabled = "keyboardDebounceEnabled"
-    static let keyRemapPebbleF4 = "keyRemapPebbleF4"
     static let keyRemapEnabled = "keyRemapEnabled"
     static let keyRemapRules = "keyRemapRules" // [original shortcut: action storage value], including existing shortcut values
     static let keyboardDebounceWindowMs = "keyboardDebounceWindowMs"
@@ -1769,7 +1768,6 @@ enum Defaults {
         DefaultsKey.windowMaximizeExcludedApps: [String](),
         DefaultsKey.keyboardDebounceEnabled: false,
         DefaultsKey.keyRemapEnabled: false,
-        DefaultsKey.keyRemapPebbleF4: true,
         DefaultsKey.keyboardDebounceWindowMs: defaultKeyboardDebounceWindowMs,
         DefaultsKey.keyboardDebounceKeyWindows: "",
         DefaultsKey.panelUtilityCleaning: true,

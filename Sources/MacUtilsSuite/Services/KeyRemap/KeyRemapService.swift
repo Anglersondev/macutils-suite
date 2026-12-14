@@ -26,25 +26,21 @@ final class KeyRemapService: ObservableObject {
     private let lock = NSLock()
     private var table = KeyRemapSupport.Table()
     private var editingInFront = false
-    private var usePebbleDesktop = false
-    private var pebbleSearchAction: MouseButtonAction?
-    private var canReplayDesktop = false
     private var held = KeyRemapSupport.HeldKeys()
-    private var pebbleHeld = KeyRemapSupport.HeldKeys()
     private var mediaHeld = Set<Int>()
     private var specialCapture: ((KeyRemapSource) -> Void)?
     private var capturedKey: (code: Int64, source: KeyRemapSource)?
     private var capturedMediaCode: Int?
     private static let mediaEventType: UInt32 = 14
-    private let logitech = LogitechSpecialKeys()
+    private let specialKeys = KeyboardSpecialKeys()
     private var tap: CFMachPort?
 
     private var runLoopSource: CFRunLoopSource?
     private var observers: [NSObjectProtocol] = []
 
     private init() {
-        logitech.onSpecialPress = { [weak self] usage, isPebble in
-            self?.handleHID(usage: usage, isPebble: isPebble) ?? false
+        specialKeys.onSpecialPress = { [weak self] usage in
+            self?.handleHID(usage: usage) ?? false
         }
         SessionActivity.shared.onChange { [weak self] _ in self?.syncWithPreferences() }
         let center = NotificationCenter.default
@@ -88,15 +84,7 @@ final class KeyRemapService: ObservableObject {
             : rules)
         let sessionActive = SessionActivity.shared.isActive
         let editing = isEditingInFront
-        let allowPebble = defaults.bool(forKey: DefaultsKey.keyRemapPebbleF4)
-        let searchAction: MouseButtonAction?
-        switch next.resolution(keyCode: LogitechSpecialKeys.pebbleSearchKey, modifiers: []) {
-        case .perform(let target): searchAction = target
-        case .rewrite(let shortcut, _) where canPost: searchAction = .shortcut(shortcut)
-        default: searchAction = nil
-        }
-        let monitorGranted = enabled && sessionActive && MouseHIDButtonService.inputMonitoringGranted
-        let (learning, needsLogitech) = lock.withLock {
+        let learning = lock.withLock {
             table = next
             editingInFront = editing
             if !enabled || !sessionActive {
@@ -104,20 +92,14 @@ final class KeyRemapService: ObservableObject {
                 capturedKey = nil
                 capturedMediaCode = nil
             }
-            let learning = specialCapture != nil
-            usePebbleDesktop = monitorGranted && allowPebble && (learning
-                || next.resolution(keyCode: LogitechSpecialKeys.pebbleDesktopKey, modifiers: []) != nil)
-            canReplayDesktop = usePebbleDesktop && canPost
-            pebbleSearchAction = allowPebble ? searchAction : nil
-            if !usePebbleDesktop { pebbleHeld = .init() }
-            return (learning, monitorGranted
-                && (usePebbleDesktop || pebbleSearchAction != nil || learning || !next.hid.isEmpty))
+            return specialCapture != nil
         }
         if SessionActivitySupport.tapShouldRun(featureWanted: !next.isEmpty || learning,
                                                accessibilityGranted: AXIsProcessTrusted(),
                                                sessionIsActive: sessionActive) {
             start()
-            logitech.setEnabled(isRunning && needsLogitech)
+            specialKeys.setEnabled(isRunning && (learning || !next.hid.isEmpty)
+                                   && MouseHIDButtonService.inputMonitoringGranted)
         } else {
             stop()
         }
@@ -157,7 +139,7 @@ final class KeyRemapService: ObservableObject {
         let mask = (CGEventMask(1) << CGEventType.keyDown.rawValue)
             | (CGEventMask(1) << CGEventType.keyUp.rawValue)
             | (CGEventMask(1) << Self.mediaEventType)
-            | (CGEventMask(1) << LogitechSpecialKeys.swipeEventType)
+            | (CGEventMask(1) << KeyboardSpecialKeys.swipeEventType)
         guard let created = CGEvent.tapCreate(
             tap: .cghidEventTap,
             place: .headInsertEventTap,
@@ -181,12 +163,11 @@ final class KeyRemapService: ObservableObject {
     }
 
     private func stop() {
-        logitech.setEnabled(false)
+        specialKeys.setEnabled(false)
         let current = lock.withLock { () -> CFMachPort? in
             let port = tap
             tap = nil
             held = KeyRemapSupport.HeldKeys()
-            pebbleHeld = KeyRemapSupport.HeldKeys()
             mediaHeld.removeAll()
             capturedKey = nil
             capturedMediaCode = nil
@@ -214,7 +195,7 @@ final class KeyRemapService: ObservableObject {
         }
         // Keys this app types (a mouse button's shortcut, a snippet) are
         // already what they are meant to be.
-        guard !LogitechSpecialKeys.isReplayed(event), !OwnKeyEvent.isPosted(event) else {
+        guard !OwnKeyEvent.isPosted(event) else {
             return Unmanaged.passUnretained(event)
         }
         // A side button that a mouse sends as a key belongs to its shortcut,
@@ -224,20 +205,12 @@ final class KeyRemapService: ObservableObject {
         }
 
         if type.rawValue == Self.mediaEventType { return handleMedia(event) }
-        if type.rawValue == LogitechSpecialKeys.swipeEventType, logitech.swallowsSwipe(event) { return nil }
+        if type.rawValue == KeyboardSpecialKeys.swipeEventType, specialKeys.swallowsSwipe(event) { return nil }
         guard type == .keyDown || type == .keyUp else { return Unmanaged.passUnretained(event) }
 
         let code = event.getIntegerValueField(.keyboardEventKeycode)
         let down = type == .keyDown
         let repeating = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
-        if code == LogitechSpecialKeys.pebbleDesktopQuartz,
-           lock.withLock({ canReplayDesktop && (!editingInFront || specialCapture != nil) }),
-           logitech.deferDesktopCandidate(event, resolve: { [weak self] copy in
-               guard let self else { return copy }
-               return handleKey(copy, code: code, down: down, repeating: repeating) ? nil : copy
-           }) {
-            return nil
-        }
         return handleKey(event, code: code, down: down, repeating: repeating)
             ? nil : Unmanaged.passUnretained(event)
     }
@@ -245,12 +218,7 @@ final class KeyRemapService: ObservableObject {
     /// Returns true when the original Quartz event should be consumed.
     private func handleKey(_ event: CGEvent, code: Int64, down: Bool, repeating: Bool) -> Bool {
         let modifiers = GlobalShortcutModifiers(cgFlags: event.flags)
-        let desktop = code == LogitechSpecialKeys.pebbleDesktopQuartz
-            && lock.withLock { usePebbleDesktop }
-            && logitech.desktopMatches(event, down: down, repeating: repeating)
-        let source = KeyRemapSource.key(GlobalShortcut(
-            keyCode: desktop ? LogitechSpecialKeys.pebbleDesktopKey : code,
-            modifiers: desktop ? [] : modifiers))
+        let shortcut = GlobalShortcut(keyCode: code, modifiers: modifiers)
         var learned: (source: KeyRemapSource, handler: (KeyRemapSource) -> Void)?
         var match: (resolution: KeyRemapSupport.Resolution, firstPress: Bool)?
         let captured = lock.withLock {
@@ -264,17 +232,9 @@ final class KeyRemapService: ObservableObject {
                 return true
             }
             if editingInFront, specialCapture != nil, down, !repeating,
-               capturedKey == nil, capturedMediaCode == nil {
-                capturedKey = (code, source)
+               shortcut.hasUsableKeyCode, capturedKey == nil, capturedMediaCode == nil {
+                capturedKey = (code, .key(shortcut))
                 return true
-            }
-            if desktop {
-                if down, !repeating { pebbleHeld = .init() }
-                match = pebbleHeld.resolve(
-                    keyCode: LogitechSpecialKeys.pebbleDesktopKey, modifiers: [],
-                    isDown: down, isRepeat: repeating,
-                    acceptingNewPresses: !editingInFront && modifiers.isEmpty, table: table)
-                if match != nil { return false }
             }
             match = held.resolve(keyCode: code, modifiers: modifiers,
                                  isDown: down, isRepeat: repeating,
@@ -334,7 +294,7 @@ final class KeyRemapService: ObservableObject {
         return consumed ? nil : Unmanaged.passUnretained(event)
     }
 
-    private func handleHID(usage: MouseHIDSupport.Usage, isPebble: Bool) -> Bool {
+    private func handleHID(usage: MouseHIDSupport.Usage) -> Bool {
         var learned: ((KeyRemapSource) -> Void)?
         let action: MouseButtonAction? = lock.withLock {
             guard tap != nil else { return nil }
@@ -345,9 +305,7 @@ final class KeyRemapService: ObservableObject {
                 }
                 return nil
             }
-            if let mapped = table.hid[usage] { return mapped }
-            guard isPebble, usage == LogitechSpecialKeys.pebbleSearchUsage else { return nil }
-            return pebbleSearchAction
+            return table.hid[usage]
         }
         if let learned {
             completeCapture(.hid(usage), handler: learned)

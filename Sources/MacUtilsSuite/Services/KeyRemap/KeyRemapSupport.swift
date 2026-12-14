@@ -141,6 +141,27 @@ enum KeyRemapSupport {
         }
     }
 
+    /// A physical action can be reported by more than one HID collection.
+    /// Only its first press starts an action until every collection releases it.
+    struct HeldHIDKeys {
+        private var held: [UInt: Set<MouseHIDSupport.Usage>] = [:]
+
+        mutating func update(device: UInt, usage: MouseHIDSupport.Usage, pressed: Bool) -> Bool {
+            if !pressed {
+                held[device]?.remove(usage)
+                if held[device]?.isEmpty == true { held[device] = nil }
+                return false
+            }
+            let firstPress = !held.values.contains { $0.contains(usage) }
+            held[device, default: []].insert(usage)
+            return firstPress
+        }
+
+        mutating func remove(device: UInt) {
+            held[device] = nil
+        }
+    }
+
     /// Keeps key-up paired with key-down even when the user releases
     /// modifiers first. An action runs once per press, never on autorepeat.
     struct HeldKeys {

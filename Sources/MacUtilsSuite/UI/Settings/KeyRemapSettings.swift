@@ -19,7 +19,6 @@ struct KeyRemapSettings: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var permissions = Permissions.shared
     @ObservedObject private var service = KeyRemapService.shared
-    @AppStorage(DefaultsKey.keyRemapPebbleF4) private var pebbleFunctionRow = true
     @State private var specialInputGranted = MouseHIDButtonService.inputMonitoringGranted
     @AppStorage(DefaultsKey.keyRemapEnabled) private var enabled = false
     @State private var rows: [Row] = KeyRemapSettings.savedRows()
@@ -27,6 +26,7 @@ struct KeyRemapSettings: View {
     @State private var visualSource: GlobalShortcut?
     @State private var picker: PickerTarget?
     @State private var recordingSpecialKey = false
+    @State private var showsVisualKeyboard = true
 
     private enum PickerTarget: Equatable {
         case visual
@@ -35,6 +35,7 @@ struct KeyRemapSettings: View {
 
     private var text: KeyRemapStrings { .localized(l10n.language) }
     private var actionText: MouseActionStrings { .localized(l10n.language) }
+    private var portuguese: Bool { l10n.language == .ptBR }
     private var postAccessText: MouseHIDStrings { .localized(l10n.language) }
 
     var body: some View {
@@ -66,22 +67,15 @@ struct KeyRemapSettings: View {
                 }
             }
 
-            if enabled {
-                Section("Logitech Pebble K380s") {
-                    let portuguese = l10n.language == .ptBR
-                    let f4 = GlobalShortcut(keyCode: LogitechSpecialKeys.pebbleDesktopKey, modifiers: [])
-                    Toggle(portuguese ? "Usar F4 e F5 sem Fn" : "Use F4 and F5 without Fn", isOn: $pebbleFunctionRow)
-                        .onChange(of: pebbleFunctionRow) { _, _ in service.syncWithPreferences() }
-                    Button("F4  →  " + actionText.title(for: .missionControl)) {
-                        pebbleFunctionRow = true
-                        assign(.system(.missionControl), to: f4)
-                    }
-                    Text(portuguese
-                         ? "Mesa e Busca seguem as regras de F4 e F5. A Busca também pode abrir o Spotlight. Para outras teclas com ícone, use Gravar tecla especial."
-                         : "Desktop and Search follow the F4 and F5 rules. Search may also open Spotlight. For other icon keys, use Record special key.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    if !specialInputGranted {
+            Section {
+                detector
+                if !specialInputGranted {
+                    HStack {
+                        Text(portuguese ? "Teclas especiais podem precisar de Monitoramento de Entrada."
+                                        : "Special keys may need Input Monitoring.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer()
                         Button(postAccessText.monitoringAllow) {
                             MouseHIDButtonService.requestInputMonitoring()
                             specialInputGranted = MouseHIDButtonService.inputMonitoringGranted
@@ -90,29 +84,35 @@ struct KeyRemapSettings: View {
                     }
                 }
             }
-
-            Section(text.visualKeyboard) {
-                HStack {
-                    Text(visualSource.map { "\($0.displayString)  →  \(text.newPlaceholder)" }
-                         ?? text.originalPlaceholder)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    if let source = visualSource {
-                        actionButton(for: .visual, source: .key(source),
-                                     current: rows.first { $0.source == .key(source) }?.target) {
-                            assign($0, to: source)
-                        }
-                        Button(l10n.s.mediaCancel) { visualSource = nil }
-                            .controlSize(.small)
-                    }
-                }
-                KeyRemapVisualKeyboard(source: visualSource,
-                                       mapped: Set(rows.compactMap { $0.target == nil ? nil : $0.source?.key }),
-                                       pick: pickVisualKey)
-            }
             .disabled(!enabled)
 
             Section {
+                DisclosureGroup(text.visualKeyboard, isExpanded: $showsVisualKeyboard) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Text(visualSource.map { "\($0.displayString)  →  \(text.newPlaceholder)" }
+                                 ?? text.originalPlaceholder)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            if let source = visualSource {
+                                actionButton(for: .visual, source: .key(source),
+                                             current: rows.first { $0.source == .key(source) }?.target) {
+                                    assign($0, to: source)
+                                }
+                                Button(l10n.s.mediaCancel) { visualSource = nil }
+                                    .controlSize(.small)
+                            }
+                        }
+                        KeyRemapVisualKeyboard(source: visualSource,
+                                               mapped: Set(rows.compactMap { $0.target == nil ? nil : $0.source?.key }),
+                                               pick: pickVisualKey)
+                    }
+                    .padding(.top, 8)
+                }
+            }
+            .disabled(!enabled || recordingSpecialKey)
+
+            Section(portuguese ? "Mapeamentos" : "Mappings") {
                 if rows.isEmpty {
                     Text(text.emptyCaption)
                         .font(.caption)
@@ -126,28 +126,6 @@ struct KeyRemapSettings: View {
                     Text(note)
                         .font(.caption)
                         .foregroundStyle(.orange)
-                }
-                Button {
-                    note = nil
-                    rows.append(Row())
-                } label: {
-                    Label(text.addButton, systemImage: "plus")
-                }
-                if recordingSpecialKey {
-                    HStack {
-                        Label(l10n.s.shortcutPressKeys, systemImage: "keyboard")
-                            .foregroundStyle(Brand.accent)
-                        Spacer()
-                        Button(l10n.s.mediaCancel, action: endSpecialCapture)
-                    }
-                } else {
-                    Button(action: beginSpecialCapture) {
-                        Label(l10n.language == .ptBR ? "Gravar tecla especial…" : "Record special key…",
-                              systemImage: "waveform")
-                    }
-                    .help(l10n.language == .ptBR
-                          ? "Grava o sinal da tecla que você pressionar, incluindo teclas de mídia e teclas com ícones do Logitech."
-                          : "Records the signal from the key you press, including media keys and Logitech icon keys.")
                 }
                 if rows.contains(where: { row in
                     if case .hid = row.source { return true }
@@ -166,8 +144,7 @@ struct KeyRemapSettings: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .disabled(!enabled)
-
+            .disabled(!enabled || recordingSpecialKey)
 
             Section {
                 Text(text.modifiersNote)
@@ -208,6 +185,38 @@ struct KeyRemapSettings: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             specialInputGranted = MouseHIDButtonService.inputMonitoringGranted
         }
+    }
+
+    private var detector: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: recordingSpecialKey ? "waveform" : "keyboard.badge.ellipsis")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(Brand.accent)
+                .frame(width: 36, height: 36)
+                .background(Brand.accent.opacity(0.11), in: RoundedRectangle(cornerRadius: 9))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(recordingSpecialKey ? l10n.s.shortcutPressKeys
+                                         : (portuguese ? "Detectar tecla" : "Detect key"))
+                    .font(.headline)
+                Text(portuguese ? "Grave o sinal real da tecla, com ou sem Fn. Exemplo: Fn + F8."
+                                : "Record the key's actual signal, with or without Fn. For example, Fn + F8.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            if recordingSpecialKey {
+                Button(l10n.s.mediaCancel, action: endSpecialCapture)
+            } else {
+                Button(action: beginSpecialCapture) {
+                    Label(portuguese ? "Detectar" : "Detect", systemImage: "record.circle")
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Brand.accent)
+            }
+        }
+        .padding(.vertical, 4)
     }
 
     private func ruleRow(_ row: Row) -> some View {
@@ -330,13 +339,13 @@ struct KeyRemapSettings: View {
         recordingSpecialKey = service.beginSpecialCapture { source in
             guard recordingSpecialKey else { return }
             recordingSpecialKey = false
-            guard !rows.contains(where: { $0.source == source }) else {
-                note = text.duplicateNote
-                return
+            if let existing = rows.first(where: { $0.source == source }) {
+                picker = .row(existing.id)
+            } else {
+                let row = Row(source: source)
+                rows.append(row)
+                picker = .row(row.id)
             }
-            let row = Row(source: source)
-            rows.append(row)
-            picker = .row(row.id)
         }
         if !recordingSpecialKey { note = l10n.s.permissionRequired }
     }

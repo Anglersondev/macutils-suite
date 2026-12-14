@@ -4,8 +4,7 @@
 
 ### Added
 
-- Record Logitech icon keys and standard media controls by the signal macOS receives.
-- Use the Pebble K380s F4 and F5 keys without Fn, with a preset for F4 → Mission Control.
+- Detect standard keys, combinations, Logitech icon keys, and media controls in one recorder. The rule follows the signal macOS receives with or without Fn.
 - Settings search scrolls to a result without tinting the section or its Features row.
 
 - Standalone Pomodoro in Breaks with configurable focus and break lengths, rounds, and a dismissible floating countdown.
