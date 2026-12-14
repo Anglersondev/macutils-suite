@@ -257,6 +257,7 @@ extension Strings {
         dockPreviewBackgroundOpacityGlassCaption: "Liquid Glass увімкнено, тому прозорість панелі задається в розділі «Системні параметри > Вигляд».",
         dockPreviewOpenDelay: "Затримка відкриття",
         dockPreviewOpenDelayCaption: "Скільки вказівник має залишатися на значку, перш ніж відкриється панель.",
+        dockPreviewThumbnailClose: "Показувати × на мініатюрах",
         dockPreviewQuitAppOnClose: "Завершувати програму кнопкою ×",
         dockPreviewQuitAppOnCloseCaption: "У Dock Preview кнопка × завершує всю програму, а не закриває лише це вікно.",
         dockPreviewKeepDockVisible: "Залишати Dock видимим (експериментально)",

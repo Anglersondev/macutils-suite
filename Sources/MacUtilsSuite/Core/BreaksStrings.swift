@@ -370,3 +370,24 @@ struct BreaksStrings {
 
     static let zhHK = zhTW
 }
+
+extension BreaksStrings {
+    static func floatingCountdown(_ language: AppLanguage) -> String {
+        switch language {
+        case .enUS: return "Show floating countdown"
+        case .ptBR: return "Mostrar contador flutuante"
+        case .tr: return "Kayan geri sayımı göster"
+        case .ru: return "Показывать плавающий таймер"
+        case .es: return "Mostrar cuenta atrás flotante"
+        case .sk: return "Zobraziť plávajúci odpočet"
+        case .de: return "Schwebenden Countdown anzeigen"
+        case .fr: return "Afficher le décompte flottant"
+        case .it: return "Mostra il conto alla rovescia fluttuante"
+        case .ja: return "フローティングカウントダウンを表示"
+        case .ko: return "플로팅 카운트다운 표시"
+        case .uk: return "Показувати плаваючий таймер"
+        case .zhHans: return "显示浮动倒计时"
+        case .zhTW, .zhHK: return "顯示浮動倒數"
+        }
+    }
+}

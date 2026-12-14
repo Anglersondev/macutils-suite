@@ -267,6 +267,7 @@ extension Strings {
         dockPreviewBackgroundOpacityGlassCaption: "Liquid Glass가 켜져 있어 패널의 투명도는 시스템 설정 > 화면 모드에서 조절됩니다.",
         dockPreviewOpenDelay: "열림 지연",
         dockPreviewOpenDelayCaption: "포인터가 아이콘 위에 머문 뒤 패널이 열리기까지의 시간입니다.",
+        dockPreviewThumbnailClose: "미리보기에 × 표시",
         dockPreviewQuitAppOnClose: "× 버튼으로 앱 종료",
         dockPreviewQuitAppOnCloseCaption: "Dock Preview에서 ×는 해당 윈도우만 닫는 대신 앱 전체를 종료합니다.",
         dockPreviewKeepDockVisible: "Dock 표시 유지(실험적)",

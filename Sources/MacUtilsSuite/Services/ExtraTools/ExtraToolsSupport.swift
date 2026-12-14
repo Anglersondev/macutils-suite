@@ -135,6 +135,11 @@ enum BreaksSupport {
     static let tick: TimeInterval = 30
     static let snooze: TimeInterval = 5 * 60
 
+    static func shouldTrackUse(remindersEnabled: Bool, remindersPaused: Bool,
+                               pomodoroInProgress: Bool, noticeVisible: Bool) -> Bool {
+        remindersEnabled && !remindersPaused && !pomodoroInProgress && !noticeVisible
+    }
+
     static func sanitizedInterval(_ minutes: Int) -> Int {
         intervals.contains(minutes) ? minutes : defaultInterval
     }

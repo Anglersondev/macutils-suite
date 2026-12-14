@@ -266,6 +266,7 @@ extension Strings {
         dockPreviewBackgroundOpacityGlassCaption: "Liquid Glassがオンのため、パネルの透明度は「システム設定」>「外観」で設定されます。",
         dockPreviewOpenDelay: "表示までの待ち時間",
         dockPreviewOpenDelayCaption: "ポインタをアイコンに置いてからパネルが開くまでの時間です。",
+        dockPreviewThumbnailClose: "サムネイルに × を表示",
         dockPreviewQuitAppOnClose: "× ボタンでアプリを終了",
         dockPreviewQuitAppOnCloseCaption: "Dock Preview では、× はそのウインドウだけを閉じる代わりにアプリ全体を終了します。",
         dockPreviewKeepDockVisible: "Dockを表示したままにする（実験的）",

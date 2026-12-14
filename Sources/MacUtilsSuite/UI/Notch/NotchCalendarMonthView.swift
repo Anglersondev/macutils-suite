@@ -162,8 +162,8 @@ struct NotchCalendarWeekStrip: View {
 
 /// The month in an island too short for the grid beside the agenda: the
 /// weekday line, then rows sized to what is left, under the island's top row
-/// with the title, the arrows and Today. Choosing a day returns to the week
-/// on that day.
+/// with the title, the arrows and Today. Choosing a day reveals its agenda
+/// without leaving the month.
 struct NotchCalendarMonthGrid: View {
     let month: Date
     let selectedDay: Date?

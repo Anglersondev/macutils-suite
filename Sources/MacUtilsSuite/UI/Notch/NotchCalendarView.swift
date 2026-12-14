@@ -16,46 +16,25 @@ struct NotchCalendarView: View {
     /// The day the month grid or the week strip is built around.
     @State private var focus = Date()
     @State private var selectedDay: Date?
-    /// The strip's month grid, in place of the strip and the cards.
-    @State private var showingMonth = false
+    @AppStorage(DefaultsKey.notchCalendarDisplayedPeriod) private var displayedPeriod = ""
     private var text: NotchCalendarStrings { FeatureStrings.notchCalendar(l10n.language) }
-    /// A month grid needs six rows beside an agenda; anything shorter shows
-    /// the week as a strip above a vertical agenda.
-    private var showsMonth: Bool { size.height >= 300 && size.width >= 420 }
+    private var fitsMonthBesideAgenda: Bool { size.height >= 300 && size.width >= 420 }
+    private var showingMonth: Bool {
+        displayedPeriod == "month" || (displayedPeriod.isEmpty && fitsMonthBesideAgenda)
+    }
 
     var body: some View {
         Group {
             if permissions.calendarAccess == .fullAccess {
                 TimelineView(.everyMinute) { context in
-                    Group {
-                        if showsMonth {
-                            HStack(alignment: .top, spacing: 16) {
-                                ScrollView { monthView(now: context.date) }
-                                    .scrollIndicators(.automatic)
-                                    .frame(width: 196)
-                                Rectangle().fill(.white.opacity(0.12)).frame(width: 1)
-                                    .accessibilityHidden(true)
-                                VStack(alignment: .leading, spacing: 12) {
-                                    agendaHeader
-                                    agenda(now: context.date)
-                                }
-                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                            }
-                        } else if showingMonth {
-                            monthGrid(now: context.date)
-                        } else {
-                            VStack(spacing: NotchLayout.rowSpacing) {
-                                weekStrip(now: context.date)
-                                agenda(now: context.date)
-                            }
-                        }
+                    VStack(spacing: 8) {
+                        periodControls
+                        calendarContent(now: context.date)
                     }
                     .onChange(of: Calendar.current.startOfDay(for: context.date)) { _, _ in
                         if selectedDay == nil { focus = context.date }
                     }
                 }
-                // The month's name and the way through it head the page from
-                // the island's top row, the same in all three layouts.
                 .notchBand { monthTitle } trailing: { navigation }
             } else if permissions.calendarAccess == nil {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -71,16 +50,13 @@ struct NotchCalendarView: View {
         .onChange(of: focus) { previous, date in
             // A month read already covers every week of that month, so
             // moving the strip within it keeps the loaded events.
-            if !Calendar.current.isDate(previous, equalTo: date, toGranularity: .month) { calendar.showMonth(date) }
-        }
-        // Escape returns from the month grid to the strip before the island closes.
-        .onChange(of: showingMonth && !showsMonth) { _, showing in
-            guard !preview else { return }
-            NotchService.shared.setPageLayer(.calendar, close: showing ? { showingMonth = false } : nil)
+            if ownsMonth, !Calendar.current.isDate(previous, equalTo: date, toGranularity: .month) {
+                calendar.showMonth(date)
+            }
         }
         .onDisappear {
             if ownsMonth { calendar.showMonth(nil) }
-            if !preview { NotchService.shared.setPageLayer(.calendar, close: nil); calendar.revealing = nil }
+            if !preview { calendar.revealing = nil }
         }
     }
 
@@ -103,45 +79,74 @@ struct NotchCalendarView: View {
         }
     }
 
-    /// Picking a day lands back on the strip with that day.
-    private func monthGrid(now: Date) -> some View {
-        NotchCalendarMonthGrid(month: focus, selectedDay: selectedDay, now: now, height: size.height,
-                               events: calendar.events, text: text) { date in
-            select(date)
-            showingMonth = false
+    @ViewBuilder
+    private func calendarContent(now: Date) -> some View {
+        if showingMonth && fitsMonthBesideAgenda {
+            HStack(alignment: .top, spacing: 14) {
+                ScrollView { monthView(now: now) }
+                    .frame(width: 196)
+                Rectangle().fill(.white.opacity(0.12)).frame(width: 1)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 8) {
+                    agendaHeader
+                    agenda(now: now)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+        } else if showingMonth {
+            ScrollView {
+                VStack(spacing: 8) {
+                    NotchCalendarMonthGrid(month: focus, selectedDay: selectedDay, now: now,
+                                           height: max(200, size.height - 30),
+                                           events: calendar.events, text: text, select: select)
+                    if selectedDay != nil {
+                        agendaHeader
+                        appointmentList(now: now)
+                    }
+                }
+            }
+        } else {
+            VStack(spacing: NotchLayout.rowSpacing) {
+                weekStrip(now: now)
+                agenda(now: now)
+            }
         }
     }
 
-    /// The month the page shows, named in the language's own words: in full
-    /// where the row has room, abbreviated where the camera leaves less. Over
-    /// the week strip it opens the month grid, and over that grid it closes it.
+    private var periodControls: some View {
+        HStack(spacing: 3) {
+            periodButton(text.week, month: false)
+            periodButton(text.month, month: true)
+        }
+        .padding(3)
+        .background(.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 8))
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func periodButton(_ title: String, month: Bool) -> some View {
+        let selected = showingMonth == month
+        return Button { displayedPeriod = month ? "month" : "week" } label: {
+            Text(title)
+                .font(.system(size: 11, weight: selected ? .semibold : .medium))
+                .foregroundStyle(.white.opacity(selected ? 1 : 0.74))
+                .padding(.horizontal, 10)
+                .frame(height: 20)
+                .background(.white.opacity(selected ? 0.17 : 0), in: RoundedRectangle(cornerRadius: 5))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
     private var monthTitle: some View {
-        let title = ViewThatFits(in: .horizontal) {
+        ViewThatFits(in: .horizontal) {
             Text(focus, format: .dateTime.month(.wide).year())
             Text(focus, format: .dateTime.month(.abbreviated).year())
         }
         .font(.system(size: 13, weight: .semibold))
         .lineLimit(1)
-        // The row is drawn by the island, outside this page's own locale.
         .environment(\.locale, l10n.language.formattingLocale())
-        return Group {
-            if showsMonth {
-                title.accessibilityAddTraits(.isHeader)
-            } else {
-                Button { showingMonth.toggle() } label: {
-                    title
-                        .padding(.horizontal, 7)
-                        .frame(height: 28)
-                        .background(.white.opacity(showingMonth ? 0.12 : 0),
-                                    in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                        .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                }
-                .buttonStyle(NotchButtonStyle(cornerRadius: 9))
-                .help(text.month)
-                .accessibilityHint(text.month)
-                .accessibilityAddTraits(showingMonth ? .isSelected : [])
-            }
-        }
+        .accessibilityAddTraits(.isHeader)
     }
 
     /// Calendar itself follows the arrows where the row has room for four
@@ -153,7 +158,7 @@ struct NotchCalendarView: View {
     /// The arrows step by week over the strip and by month over a grid,
     /// around the way back to today, as Calendar's own toolbar does.
     private var navigation: some View {
-        let byWeek = !showsMonth && !showingMonth
+        let byWeek = !showingMonth
         return HStack(spacing: 6) {
             HStack(spacing: 0) {
                 NotchIconButton(symbol: "chevron.left", title: byWeek ? text.previousWeek : text.previousMonth) {
@@ -161,7 +166,6 @@ struct NotchCalendarView: View {
                 }
                 NotchIconButton(symbol: "circle.circle", title: text.today) {
                     today(now: Date())
-                    showingMonth = false
                 }
                 NotchIconButton(symbol: "chevron.right", title: byWeek ? text.nextWeek : text.nextMonth) {
                     byWeek ? moveWeek(1) : moveMonth(1)

@@ -18,22 +18,23 @@ final class BreaksService: ObservableObject {
     @Published private(set) var minutesLeft = BreaksSupport.defaultInterval
     @Published private(set) var isPaused = false
     @Published private(set) var isRunning = false
+    @Published private(set) var pomodoro = NotchTimerSession()
+    @Published private(set) var isPomodoroCountdownVisible = false
 
     private var timer: Timer?
     private var resumeTimer: Timer?
-    private var countdownTimer: Timer?
+    private let origin = ContinuousClock.now
+    private var reminderTask: Task<Void, Never>?
+    private var pomodoroTask: Task<Void, Never>?
+    private var hideCountdownForPhase = false
+    private var previewing = false
     private var activeSeconds: TimeInterval = 0
     private var lastLook = Date()
     private var wakeObserver: NSObjectProtocol?
     private var panel: NSPanel?
-    private let model = BreakReminderModel()
+    private var model: BreakReminderModel?
 
-    private init() {
-        Self.isLoaded = true
-        model.onStart = { [weak self] in self?.startBreak() }
-        model.onSnooze = { [weak self] in self?.snooze() }
-        model.onSkip = { [weak self] in self?.skip() }
-    }
+    private init() { Self.isLoaded = true }
 
     static func syncWithPreferences() {
         guard AppFeature.breaks.isAvailable || isLoaded else { return }
@@ -52,7 +53,16 @@ final class BreaksService: ObservableObject {
 
     func sync() {
         let defaults = UserDefaults.standard
-        let wanted = AppFeature.breaks.isAvailable && defaults.bool(forKey: DefaultsKey.breaksEnabled)
+        guard AppFeature.breaks.isAvailable else {
+            resumeTimer?.invalidate()
+            resumeTimer = nil
+            isPaused = false
+            stopTimer()
+            stopPomodoro()
+            closeReminder()
+            return
+        }
+        let wanted = defaults.bool(forKey: DefaultsKey.breaksEnabled)
         let pausedUntil = defaults.object(forKey: DefaultsKey.breaksPausedUntil) as? Date
         let paused = wanted && (pausedUntil.map { $0 > Date() } ?? false)
         if !paused, pausedUntil != nil {
@@ -69,16 +79,19 @@ final class BreaksService: ObservableObject {
             RunLoop.main.add(resume, forMode: .common)
             resumeTimer = resume
         }
-        if wanted && !paused {
-            startTimer()
-        } else {
-            stopTimer()
-            closeReminder()
-        }
+        updateTracking()
         minutesLeft = BreaksSupport.minutesLeft(active: activeSeconds, intervalMinutes: interval)
     }
 
     // MARK: Counting
+
+    private func updateTracking() {
+        let track = AppFeature.breaks.isAvailable && BreaksSupport.shouldTrackUse(
+            remindersEnabled: UserDefaults.standard.bool(forKey: DefaultsKey.breaksEnabled),
+            remindersPaused: isPaused, pomodoroInProgress: pomodoro.hasSession && !pomodoro.cycleFinished,
+            noticeVisible: panel != nil)
+        if track { startTimer() } else { stopTimer() }
+    }
 
     private func startTimer() {
         guard timer == nil else { return }
@@ -99,6 +112,7 @@ final class BreaksService: ObservableObject {
     }
 
     private func stopTimer() {
+        guard timer != nil else { return }
         timer?.invalidate()
         timer = nil
         isRunning = false
@@ -117,9 +131,10 @@ final class BreaksService: ObservableObject {
         guard panel == nil else { return }
         activeSeconds = BreaksSupport.advance(active: activeSeconds, elapsed: elapsed,
                                               idle: Self.idleSeconds(), length: length)
-        minutesLeft = BreaksSupport.minutesLeft(active: activeSeconds, intervalMinutes: interval)
+        let left = BreaksSupport.minutesLeft(active: activeSeconds, intervalMinutes: interval)
+        if minutesLeft != left { minutesLeft = left }
         if BreaksSupport.isDue(active: activeSeconds, intervalMinutes: interval) {
-            showReminder()
+            showRegularReminder(start: reminderStyle == .fullScreen)
         }
     }
 
@@ -139,13 +154,21 @@ final class BreaksService: ObservableObject {
     // MARK: Actions
 
     func takeBreakNow() {
-        guard AppFeature.breaks.isAvailable else { return }
-        if panel == nil { showReminder() }
-        startBreak()
+        guard AppFeature.breaks.isAvailable, !pomodoro.hasSession else { return }
+        if model == nil { showRegularReminder(start: true) }
+        else { startBreak() }
+    }
+
+    func previewReminder() {
+        guard AppFeature.breaks.isAvailable, !pomodoro.hasSession else { return }
+        closeReminder()
+        previewing = true
+        showRegularReminder(start: false)
     }
 
     func pauseForAnHour() {
         UserDefaults.standard.set(Date().addingTimeInterval(3600), forKey: DefaultsKey.breaksPausedUntil)
+        if !pomodoro.hasSession { closeReminder() }
         sync()
     }
 
@@ -156,38 +179,28 @@ final class BreaksService: ObservableObject {
     }
 
     private func snooze() {
-        let due = TimeInterval(interval * 60)
-        activeSeconds = max(0, due - BreaksSupport.snooze)
+        if !previewing { activeSeconds = max(0, TimeInterval(interval * 60) - BreaksSupport.snooze) }
         finishReminder()
     }
 
     private func skip() {
-        activeSeconds = 0
+        if !previewing { activeSeconds = 0 }
         finishReminder()
     }
 
     private func startBreak() {
-        countdownTimer?.invalidate()
-        model.phase = .counting(length)
-        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
-            self?.countdownTick()
-        }
-        RunLoop.main.add(timer, forMode: .common)
-        countdownTimer = timer
-    }
-
-    private func countdownTick() {
-        guard case .counting(let left) = model.phase else { return }
-        if left > 1 {
-            model.phase = .counting(left - 1)
-            return
-        }
-        countdownTimer?.invalidate()
-        countdownTimer = nil
-        model.phase = .done
-        NSSound(named: "Glass")?.play()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
-            guard let self, self.model.phase == .done else { return }
+        guard let model, model.phase == .asking else { return }
+        let deadline = ContinuousClock.now.advanced(by: .seconds(length))
+        setPhase(.counting(deadline: deadline, duration: TimeInterval(length)))
+        reminderTask?.cancel()
+        reminderTask = Task { @MainActor [weak self] in
+            do { try await ContinuousClock().sleep(until: deadline, tolerance: .milliseconds(100)) }
+            catch { return }
+            guard let self, !Task.isCancelled else { return }
+            self.setPhase(.done)
+            self.playChime()
+            do { try await Task.sleep(for: .seconds(3)) } catch { return }
+            guard !Task.isCancelled, self.model?.phase == .done else { return }
             self.skip()
         }
     }
@@ -196,29 +209,163 @@ final class BreaksService: ObservableObject {
         lastLook = Date()
         minutesLeft = BreaksSupport.minutesLeft(active: activeSeconds, intervalMinutes: interval)
         closeReminder()
+        updateTracking()
+    }
+
+    // MARK: Pomodoro
+
+    private var now: TimeInterval {
+        let elapsed = origin.duration(to: .now).components
+        return Double(elapsed.seconds) + Double(elapsed.attoseconds) / 1e18
+    }
+
+    var pomodoroRemaining: TimeInterval { pomodoro.reading(at: now) }
+
+    func startPomodoro() {
+        guard AppFeature.breaks.isAvailable, !pomodoro.hasSession else { return }
+        closeReminder()
+        let configuration = NotchPomodoroConfiguration.load()
+        pomodoro.start(mode: .pomodoro, minutes: configuration.focusMinutes, now: now,
+                       configuration: configuration)
+        hideCountdownForPhase = false
+        updateTracking()
+        schedulePomodoro()
+        syncFloatingPomodoro()
+    }
+
+    func pauseOrResumePomodoro() {
+        if finishPomodoroIfDue() { return }
+        if pomodoro.isRunning { pomodoro.pause(at: now) }
+        else if pomodoro.isPaused { pomodoro.resume(at: now) }
+        schedulePomodoro()
+        syncFloatingPomodoro()
+    }
+
+    func advancePomodoro() {
+        guard pomodoro.canStartNext else { return }
+        closeReminder()
+        pomodoro.startNext(at: now)
+        hideCountdownForPhase = false
+        schedulePomodoro()
+        syncFloatingPomodoro()
+    }
+
+    func stopPomodoro() {
+        pomodoroTask?.cancel()
+        pomodoroTask = nil
+        guard pomodoro.hasSession else { return }
+        pomodoro.cancel()
+        closeReminder()
+        restartCount()
+        updateTracking()
+    }
+
+    func showPomodoroCountdown() {
+        hideCountdownForPhase = false
+        if pomodoro.completed, pomodoro.canStartNext {
+            showPomodoroNotice()
+        } else {
+            syncFloatingPomodoro()
+        }
+    }
+
+    func syncFloatingPomodoro() {
+        guard pomodoro.isRunning || pomodoro.isPaused else { return }
+        if !UserDefaults.standard.bool(forKey: DefaultsKey.breaksFloatingPomodoro) || hideCountdownForPhase {
+            if isPomodoroCountdownVisible { closeReminder() }
+            return
+        }
+        let deadline = pomodoro.deadline.map { origin.advanced(by: .seconds($0)) }
+        let phase = BreakReminderModel.Phase.pomodoroRunning(
+            phase: pomodoro.phase, deadline: deadline, remaining: pomodoroRemaining, duration: pomodoro.duration)
+        if isPomodoroCountdownVisible { setPhase(phase) }
+        else { showReminder(phase, style: .card, width: BreakReminderView.pomodoroWidth) }
+    }
+
+    private func schedulePomodoro() {
+        pomodoroTask?.cancel()
+        pomodoroTask = nil
+        guard let deadline = pomodoro.deadline else { return }
+        let end = origin.advanced(by: .seconds(deadline))
+        pomodoroTask = Task { @MainActor [weak self] in
+            do { try await ContinuousClock().sleep(until: end, tolerance: .milliseconds(150)) }
+            catch { return }
+            guard let self, !Task.isCancelled else { return }
+            self.pomodoroTask = nil
+            if !self.finishPomodoroIfDue() { self.schedulePomodoro() }
+        }
+    }
+
+    @discardableResult
+    private func finishPomodoroIfDue() -> Bool {
+        guard pomodoro.finishIfDue(at: now) else { return false }
+        pomodoroTask?.cancel()
+        pomodoroTask = nil
+        showPomodoroNotice()
+        playChime()
+        updateTracking()
+        return true
+    }
+
+    private func showPomodoroNotice() {
+        closeReminder()
+        showReminder(.pomodoro(phase: pomodoro.phase, next: pomodoro.canStartNext ? pomodoro.nextPhase : nil),
+                     style: .card)
+    }
+
+    private func dismissReminder() {
+        if isPomodoroCountdownVisible {
+            hideCountdownForPhase = true
+            closeReminder()
+        } else if pomodoro.cycleFinished {
+            stopPomodoro()
+        } else if pomodoro.completed {
+            closeReminder()
+        } else {
+            skip()
+        }
+    }
+
+    private func playChime() {
+        if NotchTimerSupport.isSoundEnabled() { NSSound(named: "Glass")?.play() }
     }
 
     // MARK: Reminder window
 
-    private func showReminder() {
-        guard panel == nil else { return }
-        let style = BreaksStyle.sanitized(UserDefaults.standard.string(forKey: DefaultsKey.breaksStyle))
-        let mouse = NSEvent.mouseLocation
-        guard let screen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) })
-                ?? NSScreen.main else { return }
-        model.phase = .asking
-        model.fullScreen = style == .fullScreen
-        model.strings = strings
+    private var reminderStyle: BreaksStyle {
+        BreaksStyle.sanitized(UserDefaults.standard.string(forKey: DefaultsKey.breaksStyle))
+    }
 
-        let frame: NSRect
-        if style == .fullScreen {
-            frame = screen.frame
-        } else {
-            let size = NSSize(width: 340, height: 168)
-            let visible = screen.visibleFrame
-            frame = NSRect(x: visible.maxX - size.width - 16, y: visible.minY + 16,
-                           width: size.width, height: size.height)
+    private func showRegularReminder(start: Bool) {
+        showReminder(.asking, style: reminderStyle)
+        if start { startBreak() }
+    }
+
+    private func showReminder(_ phase: BreakReminderModel.Phase, style: BreaksStyle,
+                              width: CGFloat = BreakReminderView.cardWidth) {
+        guard panel == nil else { return }
+        let mouse = NSEvent.mouseLocation
+        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main else {
+            previewing = false
+            return
         }
+        let model = BreakReminderModel()
+        model.language = L10n.shared.language
+        model.fullScreen = style == .fullScreen
+        model.breakLength = length
+        model.phase = phase
+        model.onStart = { [weak self] in self?.startBreak() }
+        model.onSnooze = { [weak self] in self?.snooze() }
+        model.onSkip = { [weak self] in self?.skip() }
+        model.onNext = { [weak self] in self?.advancePomodoro() }
+        model.onDismiss = { [weak self] in self?.dismissReminder() }
+        model.onTogglePomodoro = { [weak self] in self?.pauseOrResumePomodoro() }
+        let hosting = NSHostingView(rootView: BreakReminderView(model: model))
+        let visible = screen.visibleFrame
+        let frame = style == .fullScreen
+            ? screen.frame
+            : NSRect(x: visible.maxX - width - 16, y: visible.minY + 16,
+                     width: width, height: ceil(hosting.fittingSize.height))
         let panel = BreakPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel],
                                backing: .buffered, defer: false)
         panel.level = style == .fullScreen ? .screenSaver : .floating
@@ -228,23 +375,34 @@ final class BreaksService: ObservableObject {
         panel.isReleasedWhenClosed = false
         panel.hidesOnDeactivate = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
-        let hosting = NSHostingView(rootView: BreakReminderView(model: model))
         hosting.frame = NSRect(origin: .zero, size: frame.size)
         panel.contentView = hosting
-        panel.alphaValue = 0
-        panel.orderFrontRegardless()
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.25
-            panel.animator().alphaValue = 1
-        }
         self.panel = panel
-        if style == .fullScreen { startBreak() }
+        self.model = model
+        if case .pomodoroRunning = phase { isPomodoroCountdownVisible = true }
+        panel.orderFrontRegardless()
+        updateTracking()
+    }
+
+    private func setPhase(_ phase: BreakReminderModel.Phase) {
+        guard let model, let panel else { return }
+        model.phase = phase
+        guard !model.fullScreen else { return }
+        let hosting = NSHostingView(rootView: BreakReminderView(model: model))
+        var frame = panel.frame
+        frame.size.height = ceil(hosting.fittingSize.height)
+        hosting.frame = NSRect(origin: .zero, size: frame.size)
+        panel.setFrame(frame, display: false)
+        panel.contentView = hosting
+        panel.invalidateShadow()
     }
 
     private func closeReminder() {
-        countdownTimer?.invalidate()
-        countdownTimer = nil
-        model.phase = .asking
+        reminderTask?.cancel()
+        reminderTask = nil
+        model = nil
+        previewing = false
+        if isPomodoroCountdownVisible { isPomodoroCountdownVisible = false }
         guard let panel else { return }
         self.panel = nil
         panel.orderOut(nil)
@@ -265,6 +423,26 @@ final class BreaksService: ObservableObject {
             item.target = action
             menu.addItem(item)
         }
+        let timerText = FeatureStrings.notchActivities(L10n.shared.language)
+        if pomodoro.canStartNext {
+            add(timerText.start + " · " + timerText.phase(pomodoro.nextPhase)) { [weak self] in self?.advancePomodoro() }
+        } else if pomodoro.cycleFinished {
+            add(timerText.pomodoroFinished) { [weak self] in self?.stopPomodoro() }
+        } else if pomodoro.hasSession {
+            let label = timerText.phase(pomodoro.phase) + " · "
+                + BreaksSupport.countdown(Int(pomodoroRemaining.rounded(.up)))
+            if UserDefaults.standard.bool(forKey: DefaultsKey.breaksFloatingPomodoro) {
+                add(label) { [weak self] in self?.showPomodoroCountdown() }
+            } else {
+                menu.addItem(NSMenuItem(title: label, action: nil, keyEquivalent: ""))
+            }
+            let toggle = pomodoro.isPaused ? timerText.resume : L10n.shared.s.actionPause
+            add(toggle) { [weak self] in self?.pauseOrResumePomodoro() }
+            add(L10n.shared.s.mediaCancel) { [weak self] in self?.stopPomodoro() }
+        } else {
+            add(timerText.pomodoro) { [weak self] in self?.startPomodoro() }
+        }
+        menu.addItem(.separator())
         let enabled = UserDefaults.standard.bool(forKey: DefaultsKey.breaksEnabled)
         if !enabled {
             add(strings.enable) {
@@ -274,7 +452,7 @@ final class BreaksService: ObservableObject {
         } else if isPaused {
             add(strings.resume) { [weak self] in self?.resume() }
         } else {
-            add(strings.start) { [weak self] in self?.takeBreakNow() }
+            if !pomodoro.hasSession { add(strings.start) { [weak self] in self?.takeBreakNow() } }
             add(strings.pauseHour) { [weak self] in self?.pauseForAnHour() }
         }
         menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
@@ -297,122 +475,4 @@ private final class BreakMenuAction: NSObject {
 private final class BreakPanel: OverlayPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
-}
-
-final class BreakReminderModel: ObservableObject {
-    enum Phase: Equatable {
-        case asking
-        case counting(Int)
-        case done
-    }
-
-    @Published var phase: Phase = .asking
-    var fullScreen = false
-    var strings = BreaksStrings.localized(.enUS)
-    var onStart: () -> Void = {}
-    var onSnooze: () -> Void = {}
-    var onSkip: () -> Void = {}
-}
-
-private struct BreakReminderView: View {
-    @ObservedObject var model: BreakReminderModel
-
-    var body: some View {
-        if model.fullScreen {
-            fullScreen
-        } else {
-            card
-        }
-    }
-
-    private var card: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                Image(systemName: "figure.walk")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 30, height: 30)
-                    .background(Brand.accent, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                Text(headline)
-                    .font(.system(size: 14, weight: .semibold))
-                Spacer(minLength: 0)
-            }
-            Text(detail)
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            HStack(spacing: 8) {
-                switch model.phase {
-                case .asking:
-                    Button(model.strings.start, action: model.onStart)
-                        .buttonStyle(.borderedProminent)
-                        .tint(Brand.accent)
-                    Button(model.strings.snooze, action: model.onSnooze)
-                    Spacer(minLength: 0)
-                    Button(model.strings.skip, action: model.onSkip)
-                        .buttonStyle(.borderless)
-                case .counting:
-                    Spacer(minLength: 0)
-                    Button(model.strings.skip, action: model.onSkip)
-                        .buttonStyle(.borderless)
-                case .done:
-                    EmptyView()
-                }
-            }
-            .controlSize(.regular)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.regularMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
-        )
-    }
-
-    private var fullScreen: some View {
-        ZStack {
-            Rectangle().fill(.ultraThickMaterial)
-            Color.black.opacity(0.35)
-            VStack(spacing: 18) {
-                Image(systemName: "figure.walk")
-                    .font(.system(size: 44, weight: .semibold))
-                    .foregroundStyle(Brand.accent)
-                Text(headline)
-                    .font(.system(size: 30, weight: .bold))
-                Text(model.strings.reminderBody)
-                    .font(.system(size: 15))
-                    .foregroundStyle(.secondary)
-                if case .counting(let left) = model.phase {
-                    Text(BreaksSupport.countdown(left))
-                        .font(.system(size: 64, weight: .semibold, design: .rounded))
-                        .monospacedDigit()
-                }
-                HStack(spacing: 12) {
-                    if model.phase != .done {
-                        Button(model.strings.snooze, action: model.onSnooze)
-                        Button(model.strings.skip, action: model.onSkip)
-                    }
-                }
-                .controlSize(.large)
-            }
-            .foregroundStyle(.white)
-            .multilineTextAlignment(.center)
-            .padding(40)
-        }
-        .environment(\.colorScheme, .dark)
-    }
-
-    private var headline: String {
-        model.phase == .done ? model.strings.done : model.strings.reminderTitle
-    }
-
-    private var detail: String {
-        if case .counting(let left) = model.phase {
-            return BreaksSupport.countdown(left)
-        }
-        return model.phase == .done ? "" : model.strings.reminderBody
-    }
 }

@@ -266,6 +266,7 @@ extension Strings {
         dockPreviewBackgroundOpacityGlassCaption: "Liquid Glass açık olduğundan panelin saydamlığı Sistem Ayarları > Görünüş bölümünden ayarlanır.",
         dockPreviewOpenDelay: "Açılma gecikmesi",
         dockPreviewOpenDelayCaption: "Panelin açılması için imlecin bir simgenin üzerinde ne kadar bekleyeceği.",
+        dockPreviewThumbnailClose: "Küçük resimlerde × göster",
         dockPreviewQuitAppOnClose: "× düğmesiyle uygulamadan çık",
         dockPreviewQuitAppOnCloseCaption: "Dock Preview’da × yalnızca o pencereyi kapatmak yerine uygulamadan tamamen çıkar.",
         dockPreviewKeepDockVisible: "Dock’u görünür tut (deneysel)",

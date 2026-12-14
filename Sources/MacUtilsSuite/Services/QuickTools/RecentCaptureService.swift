@@ -25,6 +25,7 @@ final class RecentCaptureService: ObservableObject {
     private let thumbnailCache = NSCache<NSString, NSImage>()
     private lazy var store = RecentCaptureStore(directoryURL: root)
     private var clearGeneration = 0
+    private var visibleSurfaces = 0
     private var panel: NSPanel?
     private var panelKeyMonitor: Any?
     private var panelLocalClickMonitor: Any?
@@ -65,7 +66,6 @@ final class RecentCaptureService: ObservableObject {
         }
         let anchor = NSApp.keyWindow?.isVisible == true ? NSApp.keyWindow : nil
         let panel = ensurePanel()
-        reload()
         position(panel, over: anchor)
         installPanelMonitors(for: panel)
         panel.alphaValue = 0
@@ -83,9 +83,21 @@ final class RecentCaptureService: ObservableObject {
             return
         }
         removePanelMonitors()
-        // Ordering out alone keeps the confirmation attached for the next opening.
-        if let panel, let sheet = panel.attachedSheet { panel.endSheet(sheet) }
-        panel?.orderOut(nil)
+        guard let panel else { return }
+        self.panel = nil
+        if let sheet = panel.attachedSheet { panel.endSheet(sheet) }
+        panel.orderOut(nil)
+        panel.contentViewController = nil
+    }
+
+    func surfaceAppeared() {
+        visibleSurfaces += 1
+        if visibleSurfaces == 1 { reload() }
+    }
+
+    func surfaceDisappeared() {
+        visibleSurfaces = max(0, visibleSurfaces - 1)
+        if visibleSurfaces == 0 { thumbnailCache.removeAllObjects() }
     }
 
     private final class KeyableHistoryPanel: OverlayPanel {

@@ -131,6 +131,21 @@ enum ExtraToolsTests {
                      "the countdown reads m:ss")
         suite.expect(BreaksStyle.sanitized("fullScreen") == .fullScreen && BreaksStyle.sanitized(nil) == .card,
                      "the quiet card is the default style")
+        suite.expect(BreaksSupport.shouldTrackUse(remindersEnabled: true, remindersPaused: false,
+                                                pomodoroInProgress: false, noticeVisible: false),
+                     "regular reminders track active use while the reminder card is closed")
+        suite.expect(!BreaksSupport.shouldTrackUse(remindersEnabled: false, remindersPaused: false,
+                                                 pomodoroInProgress: false, noticeVisible: false),
+                     "disabled reminders have no active-use polling")
+        suite.expect(!BreaksSupport.shouldTrackUse(remindersEnabled: true, remindersPaused: true,
+                                                 pomodoroInProgress: false, noticeVisible: false),
+                     "pausing reminders stops active-use polling until they resume")
+        suite.expect(!BreaksSupport.shouldTrackUse(remindersEnabled: true, remindersPaused: false,
+                                                 pomodoroInProgress: true, noticeVisible: false),
+                     "a Pomodoro cycle suppresses regular reminder polling even with its card hidden")
+        suite.expect(!BreaksSupport.shouldTrackUse(remindersEnabled: true, remindersPaused: false,
+                                                 pomodoroInProgress: false, noticeVisible: true),
+                     "active-use polling waits until the break card is dismissed")
     }
 
     private static func modes(_ suite: TestSuite) {

@@ -2257,11 +2257,11 @@ private struct BreaksPanelTile: View {
     var body: some View {
         UtilityActionButton(title: BreaksStrings.localized(language).title,
                             caption: caption,
-                            systemImage: AppFeature.breaks.symbolName,
+                            systemImage: service.pomodoro.hasSession ? "timer" : AppFeature.breaks.symbolName,
                             isEditing: isEditing,
                             showsDragHandle: true,
                             visibility: visibility,
-                            captionStaysVisible: enabled,
+                            captionStaysVisible: enabled || service.pomodoro.hasSession,
                             action: {
                                 appDelegate()?.closePopover()
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
@@ -2271,8 +2271,15 @@ private struct BreaksPanelTile: View {
     }
 
     private var caption: String {
+        let session = service.pomodoro
+        let activity = FeatureStrings.notchActivities(language)
+        if session.cycleFinished { return activity.pomodoroFinished }
+        if session.hasSession {
+            let phase = session.completed ? session.nextPhase : session.phase
+            return "\(activity.pomodoro) · \(activity.phase(phase))"
+        }
         let strings = BreaksStrings.localized(language)
-        guard enabled else { return strings.enable }
+        guard enabled else { return activity.pomodoro }
         if service.isPaused { return strings.panelPaused }
         let minutes = String(format: strings.minutes, service.minutesLeft)
         return String(format: strings.panelCaption, minutes)

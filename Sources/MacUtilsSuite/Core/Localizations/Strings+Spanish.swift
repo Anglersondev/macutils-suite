@@ -266,6 +266,7 @@ extension Strings {
         dockPreviewBackgroundOpacityGlassCaption: "Con Liquid Glass activado, la transparencia del panel se ajusta en Ajustes del Sistema > Aspecto.",
         dockPreviewOpenDelay: "Retardo de apertura",
         dockPreviewOpenDelayCaption: "Cuánto tiempo debe reposar el puntero sobre un icono antes de que se abra el panel.",
+        dockPreviewThumbnailClose: "Mostrar × en las miniaturas",
         dockPreviewQuitAppOnClose: "Salir de la app con el botón ×",
         dockPreviewQuitAppOnCloseCaption: "En Dock Preview, × cierra toda la app en lugar de cerrar solo esa ventana.",
         dockPreviewKeepDockVisible: "Mantener el Dock visible (experimental)",

@@ -160,6 +160,7 @@ enum DefaultsKey {
     static let dockPreviewCurrentSpaceOnly = "dockPreviewCurrentSpaceOnly"
     static let dockPreviewBackgroundOpacity = "dockPreviewBackgroundOpacity" // how solid the preview panel's material is drawn (DockPreviewSupport.backgroundOpacityRange)
     static let dockPreviewOpenDelay = "dockPreviewOpenDelay" // milliseconds the cursor must rest on a Dock icon before its panel opens (DockPreviewSupport.openDelayMillisecondsRange)
+    static let dockPreviewThumbnailClose = "dockPreviewThumbnailClose"
     static let dockPreviewQuitAppOnClose = "dockPreviewQuitAppOnClose" // the preview card's close button quits the owning app instead of closing one window
     static let dockPreviewOrderByCreation = "dockPreviewOrderByCreation" // order Dock Preview windows by ascending window ID (creation proxy) instead of last use
     static let dockClickMinimize = "dockClickMinimize"    // click the active app's Dock icon to minimize its windows
@@ -622,6 +623,7 @@ enum DefaultsKey {
     static let breaksEnabled = "breaksEnabled"
     static let breaksInterval = "breaksInterval" // Int: minutes of use between breaks
     static let breaksLength = "breaksLength" // Int: seconds
+    static let breaksFloatingPomodoro = "breaksFloatingPomodoro"
     static let breaksStyle = "breaksStyle"
     static let breaksPausedUntil = "breaksPausedUntil" // Double: reference date; live state, never exported
     static let panelUtilityBreaks = "panelUtilityBreaks"
@@ -1027,6 +1029,7 @@ enum DefaultsKey {
     static let notchCalendarCountdownLead = "notchCalendarCountdownLead" // minutes before a start, chosen events included
     static let notchCalendarTimeLeft = "notchCalendarTimeLeft" // the event under way counts down to its end
     static let notchCalendarJoinButton = "notchCalendarJoinButton" // Join on the closed island for a meeting link
+    static let notchCalendarDisplayedPeriod = "notchCalendarDisplayedPeriod"
     static let notchCalendarWeekNumbers = "notchCalendarWeekNumbers" // the month grid numbers its weeks
     static let notchCalendarExcluded = "notchCalendarExcluded" // [EKCalendar.calendarIdentifier] left out of the island
     // [countdown key: event end] chosen from an event's menu; unregistered, so it stays out of backups
@@ -1473,6 +1476,7 @@ enum Defaults {
         DefaultsKey.dockPreviewBackgroundOpacity: 1.0,
         DefaultsKey.dockPreviewOpenDelay: DockPreviewSupport.defaultOpenDelayMilliseconds,
         DefaultsKey.dockPreviewQuitAppOnClose: false,
+        DefaultsKey.dockPreviewThumbnailClose: false,
         DefaultsKey.dockPreviewOrderByCreation: false,
         DefaultsKey.dockClickMinimize: false,
         DefaultsKey.dockClickHide: false,
@@ -1668,6 +1672,7 @@ enum Defaults {
         DefaultsKey.notchCalendarTimeLeft: false,
         DefaultsKey.notchCalendarJoinButton: false,
         DefaultsKey.notchCalendarWeekNumbers: false,
+        DefaultsKey.notchCalendarDisplayedPeriod: "",
         DefaultsKey.notchCalendarExcluded: [String](),
         DefaultsKey.notchAgentsEnabled: false,
         DefaultsKey.notchAgentsClaude: true,
@@ -2248,6 +2253,7 @@ enum Defaults {
         DefaultsKey.breaksInterval: 50,
         DefaultsKey.breaksLength: 300,
         DefaultsKey.breaksStyle: "card",
+        DefaultsKey.breaksFloatingPomodoro: true,
         DefaultsKey.panelUtilityBreaks: true,
     ]
 

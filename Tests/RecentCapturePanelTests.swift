@@ -14,6 +14,7 @@ enum RecentCapturePanelTests {
         var isVisible = true
         weak var sheetParent: NSPanel?
         var attachedSheet: NSPanel?
+        var contentViewController: NSObject? = NSObject()
         func endSheet(_ sheet: NSPanel) {
             calls.append("endSheet")
             if attachedSheet === sheet { attachedSheet = nil; sheet.sheetParent = nil }
@@ -175,13 +176,15 @@ enum RecentCapturePanelTests {
                          "own activation, the accessibility keyboard and missing activation data keep the palette open")
         }
         NSWorkspace.shared.notificationCenter.activate("com.example.other-app")
-        suite.expect(!panel.isVisible && service.monitorsRemoved && calls == dismissal && sheet.sheetParent == nil,
-                     "another app's activation closes the palette and detaches its confirmation")
-        panel.isVisible = true
-        service.installPanelMonitors(for: panel)
-        suite.expect(panel.attachedSheet == nil && NSEvent.local.count == 2 && NSEvent.global.count == 1
+        suite.expect(!panel.isVisible && service.monitorsRemoved && calls == dismissal && sheet.sheetParent == nil
+                     && service.panel == nil && panel.contentViewController == nil,
+                     "another app's activation releases the palette and detaches its confirmation")
+        let reopened = NSPanel()
+        service.panel = reopened
+        service.installPanelMonitors(for: reopened)
+        suite.expect(reopened.attachedSheet == nil && NSEvent.local.count == 2 && NSEvent.global.count == 1
                      && NSWorkspace.shared.notificationCenter.handler != nil,
-                     "reusing the palette installs fresh monitors without carrying its old confirmation")
+                     "reopening the palette installs fresh monitors without carrying its old confirmation")
         service.hideHistoryWindow()
     }
 }

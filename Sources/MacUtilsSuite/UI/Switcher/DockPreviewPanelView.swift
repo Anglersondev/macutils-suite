@@ -20,7 +20,7 @@ struct DockPreviewPanelView: View {
             onEndPreview: service.endPreview,
             onCommit: service.commit,
             onCloseWindow: service.close,
-            onMiddleClick: service.closeWindow,
+            onCloseSingleWindow: service.closeWindow,
             onToggleMinimized: service.toggleMinimized,
             onTogglePinned: service.togglePinned,
             onClosePanel: service.closePreviewPanel,
@@ -54,7 +54,7 @@ struct DockPreviewPinnedPanelView: View {
             onEndPreview: panel.endPreview,
             onCommit: panel.commit,
             onCloseWindow: panel.close,
-            onMiddleClick: panel.closeWindow,
+            onCloseSingleWindow: panel.closeWindow,
             onToggleMinimized: panel.toggleMinimized,
             onTogglePinned: panel.closePreviewPanel,
             onClosePanel: panel.closePreviewPanel,
@@ -86,7 +86,7 @@ private struct DockPreviewPanelContent: View {
     let onEndPreview: (SwitcherItem) -> Void
     let onCommit: (SwitcherItem) -> Void
     let onCloseWindow: (SwitcherItem) -> Void
-    let onMiddleClick: (SwitcherItem) -> Void
+    let onCloseSingleWindow: (SwitcherItem) -> Void
     let onToggleMinimized: (SwitcherItem) -> Void
     let onTogglePinned: () -> Void
     let onClosePanel: () -> Void
@@ -101,6 +101,7 @@ private struct DockPreviewPanelContent: View {
     @AppStorage(DefaultsKey.minimalWindowPreviews) private var minimalPreviews = false
     @AppStorage(DefaultsKey.dockPreviewBackgroundOpacity) private var backgroundOpacity = 1.0
     @AppStorage(DefaultsKey.dockPreviewQuitAppOnClose) private var quitAppOnClose = false
+    @AppStorage(DefaultsKey.dockPreviewThumbnailClose) private var thumbnailClose = false
 
     private var closeActionTitle: String {
         DockPreviewSupport.closeAction(quitAppOnClose: quitAppOnClose) == .quitApp
@@ -124,13 +125,14 @@ private struct DockPreviewPanelContent: View {
                                 isPanelPinned: isPinned,
                                 onTogglePinned: onTogglePinned,
                                 closeActionTitle: closeActionTitle,
+                                showsThumbnailClose: thumbnailClose && window.windowID != nil,
                                 onCommit: {
                                     onCommit(window)
                                 },
                                 onClose: {
                                     onCloseWindow(window)
                                 },
-                                onMiddleClick: { onMiddleClick(window) },
+                                onCloseSingleWindow: { onCloseSingleWindow(window) },
                                 onToggleMinimized: {
                                     onToggleMinimized(window)
                                 }
@@ -384,9 +386,10 @@ private struct DockPreviewCard: View {
     let isPanelPinned: Bool
     let onTogglePinned: () -> Void
     let closeActionTitle: String
+    let showsThumbnailClose: Bool
     let onCommit: () -> Void
     let onClose: () -> Void
-    let onMiddleClick: () -> Void
+    let onCloseSingleWindow: () -> Void
     let onToggleMinimized: () -> Void
 
     @ObservedObject private var l10n = L10n.shared
@@ -468,6 +471,9 @@ private struct DockPreviewCard: View {
             }
             .frame(width: DockPreviewSupport.cardThumbnailWidth,
                    height: DockPreviewSupport.cardThumbnailHeight)
+            .overlay(alignment: .topTrailing) {
+                if showsThumbnailClose { thumbnailCloseButton.padding(3) }
+            }
 
             if !minimalPreviews { titleBand }
         }
@@ -489,7 +495,7 @@ private struct DockPreviewCard: View {
         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
             if window.windowID != nil {
-                DockPreviewMiddleClick(onClose: onMiddleClick)
+                DockPreviewMiddleClick(onClose: onCloseSingleWindow)
                     .accessibilityHidden(true)
             }
         }
@@ -564,7 +570,7 @@ private struct DockPreviewCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 4) {
-                closeButton
+                if !showsThumbnailClose { closeButton }
                 minimizeButton
             }
         }
@@ -596,6 +602,27 @@ private struct DockPreviewCard: View {
                     .fill(Color.black.opacity(0.46))
             )
             .accessibilityHidden(true)
+    }
+
+    private var thumbnailCloseButton: some View {
+        Button {
+            suppressNextCommit = true
+            onCloseSingleWindow()
+            DispatchQueue.main.async { suppressNextCommit = false }
+        } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 8, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 17, height: 17)
+                .background(isCloseHovering ? Color(red: 0.72, green: 0.15, blue: 0.18)
+                             : Color.black.opacity(0.77), in: Circle())
+                .padding(3)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isCloseHovering = $0 }
+        .help(l10n.s.dockPreviewCloseWindow)
+        .accessibilityLabel(l10n.s.dockPreviewCloseWindow + " · " + window.displayTitle)
     }
 
     private var closeButton: some View {

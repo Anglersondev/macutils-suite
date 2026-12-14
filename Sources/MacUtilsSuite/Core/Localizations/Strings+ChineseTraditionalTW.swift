@@ -267,6 +267,7 @@ extension Strings {
         dockPreviewBackgroundOpacityGlassCaption: "Liquid Glass 已開啟，面板的透明度由「系統設定」>「外觀」決定。",
         dockPreviewOpenDelay: "開啟延遲",
         dockPreviewOpenDelayCaption: "指標停在圖示上多久之後才打開面板。",
+        dockPreviewThumbnailClose: "在縮圖上顯示 ×",
         dockPreviewQuitAppOnClose: "使用 × 按鈕結束 App",
         dockPreviewQuitAppOnCloseCaption: "在 Dock Preview 中，× 會結束整個 App，而不只是關閉該視窗。",
         dockPreviewKeepDockVisible: "保持 Dock 顯示（實驗性）",

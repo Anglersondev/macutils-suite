@@ -17,6 +17,7 @@ struct DockSettings: View {
     @AppStorage(DefaultsKey.liquidGlassEnabled) private var liquidGlassEnabled = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @AppStorage(DefaultsKey.dockPreviewOpenDelay) private var dockPreviewOpenDelay = DockPreviewSupport.defaultOpenDelayMilliseconds
+    @AppStorage(DefaultsKey.dockPreviewThumbnailClose) private var dockPreviewThumbnailClose = false
     @AppStorage(DefaultsKey.dockPreviewQuitAppOnClose) private var dockPreviewQuitAppOnClose = false
     @AppStorage(DefaultsKey.dockPreviewOrderByCreation) private var dockPreviewOrderByCreation = false
     @AppStorage(DefaultsKey.dockPreviewKeepDockVisible) private var dockPreviewKeepDockVisible = false
@@ -121,6 +122,10 @@ struct DockSettings: View {
                             .frame(width: 44, alignment: .trailing)
                     }
                     .disabled(dockPreviewBackgroundIsGlass)
+                }
+                SettingsRow(symbol: "xmark.circle", title: l10n.s.dockPreviewThumbnailClose,
+                            caption: l10n.s.dockPreviewCloseWindow) {
+                    Toggle(l10n.s.dockPreviewThumbnailClose, isOn: $dockPreviewThumbnailClose).labelsHidden()
                 }
                 SettingsRow(symbol: "xmark.circle", title: l10n.s.dockPreviewQuitAppOnClose,
                             caption: l10n.s.dockPreviewQuitAppOnCloseCaption) {

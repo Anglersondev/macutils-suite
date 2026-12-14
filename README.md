@@ -7,7 +7,7 @@
 **Monitor your Mac, organize your workspace and keep everyday tools one click away.**<br>
 MacUtils Suite is a free, open-source toolkit for Apple silicon Macs, developed by Anglerson.
 Choose from **96 individually installable modules** for system monitoring, window layouts,
-Finder, screenshots, clipboard history, mouse and keyboard controls, sound and more.
+Finder, screenshots, clipboard history, Pomodoro, mouse and keyboard controls, sound and more.
 Its native Swift, SwiftUI and AppKit interface brings these tools together in the menu bar.
 
 [![Download MacUtils Suite](https://img.shields.io/badge/Download-MacUtils%20Suite-2f6fde?style=for-the-badge)](https://github.com/Anglersondev/macutils-suite/releases/latest)
@@ -28,6 +28,9 @@ Its native Swift, SwiftUI and AppKit interface brings these tools together in th
 
 ## What's new in 1.0
 
+- Start a Pomodoro in **Breaks** with configurable focus, short breaks, long breaks and rounds. Hide the floating countdown while the session keeps running.
+- Enable **Show × on thumbnails** in **Dock Preview** to close one window from its preview.
+- Switch between **Week** and **Month** directly in the Dynamic Island calendar.
 - Settings makes better use of wide windows. Uninstall a module from the bottom of its own page, and close Settings to release the window and its previews after a short delay.
 - Search the Radial Menu action picker for MacUtils tools or macOS actions, including Mission Control and native screenshots.
 - Customize Dynamic Island with background color presets, a custom color, open-island transparency, and separate resting glass controls. The layout editor previews your open background as you change it.
@@ -78,6 +81,11 @@ The screenshots below show the blue interface in English, in light and dark appe
 | --- | --- |
 | ![English Dynamic Island appearance controls showing blue and transparency presets](docs/screenshots/11-dynamic-island.png) | ![English Radial Menu editor with a native macOS screenshot action](docs/screenshots/12-radial-menu.png) |
 | Adjust the open island’s background and the glass it uses when closed. | [See the searchable action picker](docs/screenshots/13-radial-action-picker.png). |
+
+| Break reminder | Floating Pomodoro |
+| --- | --- |
+| ![Compact English break reminder with Take a break, In 5 min and Skip](docs/screenshots/14-break-reminder.png) | ![Floating focus timer with pause and dismiss controls](docs/screenshots/15-pomodoro-countdown.png) |
+| Preview the corner reminder or choose full screen in Breaks. | [See the Pomodoro settings](docs/screenshots/16-pomodoro-settings.png). |
 
 ## Features
 
@@ -148,7 +156,7 @@ Every item below is a separate tool you can install, switch off or remove at any
 - **Translate from screen.** Select any area and read it in your language, translated on the Mac (macOS 15 or later).
 - **Floating window.** Pin a live copy of part of any window above everything else, picture-in-picture style.
 - **Shortcut cheat sheet.** Hold ⌘ for a moment to see every keyboard shortcut of the app in front.
-- **Screen ruler** in points or pixels, and **break reminders** that know when you already stepped away.
+- **Screen ruler** in points or pixels, and **Breaks** with quiet reminders, a Pomodoro and an optional floating countdown.
 
 The new optional tools start uninstalled. Install them individually in Features. Removing a tool stops its service, and restarting releases any components already loaded during the session.
 

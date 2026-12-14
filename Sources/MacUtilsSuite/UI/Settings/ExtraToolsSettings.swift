@@ -571,6 +571,7 @@ private struct BreaksSettingsSection: View {
     var body: some View {
         let strings = BreaksStrings.localized(l10n.language)
         Section {
+            BreakPomodoroSettings(service: service, session: service.pomodoro)
             Toggle(strings.enable, isOn: $enabled)
                 .onChange(of: enabled) { _, _ in BreaksService.shared.sync() }
             SettingsCaption(text: strings.hubDescription)
@@ -588,26 +589,198 @@ private struct BreaksSettingsSection: View {
                          : String(format: strings.minutes, seconds / 60)).tag(seconds)
                 }
             }
-            .disabled(!enabled)
             Picker(strings.style, selection: $style) {
                 Text(strings.styleCard).tag(BreaksStyle.card.rawValue)
                 Text(strings.styleFullScreen).tag(BreaksStyle.fullScreen.rawValue)
             }
-            .disabled(!enabled)
-            HStack {
-                Button(strings.start) { BreaksService.shared.takeBreakNow() }
-                Spacer()
-                if enabled {
-                    if service.isPaused {
-                        Button(strings.resume) { BreaksService.shared.resume() }
-                    } else {
-                        Button(strings.pauseHour) { BreaksService.shared.pauseForAnHour() }
-                    }
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    reminderActions(strings)
+                }
+                .fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: 8) {
+                    reminderActions(strings)
                 }
             }
+            .buttonStyle(.bordered)
         } header: {
             Text(strings.title)
         }
         .settingsFormSectionAnchor(.breaks)
+    }
+
+    @ViewBuilder
+    private func reminderActions(_ strings: BreaksStrings) -> some View {
+        Button(strings.start, action: service.takeBreakNow)
+            .disabled(service.pomodoro.hasSession)
+        Button(FeatureStrings.notchEditor(l10n.language).preview, action: service.previewReminder)
+            .disabled(service.pomodoro.hasSession)
+        if enabled {
+            if service.isPaused {
+                Button(strings.resume, action: service.resume)
+            } else {
+                Button(strings.pauseHour, action: service.pauseForAnHour)
+            }
+        }
+    }
+}
+
+private struct BreakPomodoroSettings: View {
+    let service: BreaksService
+    let session: NotchTimerSession
+    @ObservedObject private var l10n = L10n.shared
+    @AppStorage(DefaultsKey.notchPomodoroFocusMinutes) private var focusMinutes = 25
+    @AppStorage(DefaultsKey.notchPomodoroShortBreakMinutes) private var shortBreakMinutes = 5
+    @AppStorage(DefaultsKey.notchPomodoroLongBreakMinutes) private var longBreakMinutes = 15
+    @AppStorage(DefaultsKey.notchPomodoroLongBreakInterval) private var longBreakInterval = 4
+    @AppStorage(DefaultsKey.notchPomodoroTotalSessions) private var totalSessions = 4
+    @AppStorage(DefaultsKey.breaksFloatingPomodoro) private var floatingCountdown = true
+    @State private var optionsExpanded = false
+
+    private var text: NotchActivityStrings { FeatureStrings.notchActivities(l10n.language) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                Image(systemName: "timer")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Brand.accent)
+                    .frame(width: 36, height: 36)
+                    .background(Brand.accent.opacity(0.13), in: RoundedRectangle(cornerRadius: 10))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(text.pomodoro)
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(status)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                if !session.completed {
+                    BreakPomodoroClock(service: service, session: session,
+                                       initialMinutes: binding(.focus).wrappedValue)
+                }
+            }
+            HStack(spacing: 8) {
+                mainAction
+                if session.hasSession && !session.cycleFinished {
+                    Button(l10n.s.mediaCancel, action: service.stopPomodoro)
+                }
+            }
+            .controlSize(.regular)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Brand.accent.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
+
+        Toggle(BreaksStrings.floatingCountdown(l10n.language), isOn: $floatingCountdown)
+            .onChange(of: floatingCountdown) { _, _ in
+                if floatingCountdown { service.showPomodoroCountdown() }
+                else { service.syncFloatingPomodoro() }
+            }
+        if floatingCountdown, (session.isRunning || session.isPaused), !service.isPomodoroCountdownVisible {
+            Button(FeatureStrings.notchEditor(l10n.language).preview, action: service.showPomodoroCountdown)
+        }
+
+        DisclosureGroup(FeatureStrings.mouseClickDebounce(l10n.language).moreOptions, isExpanded: $optionsExpanded) {
+            ForEach(NotchPomodoroOption.allCases) { option in
+                let value = binding(option)
+                Stepper(value: value, in: option.range) {
+                    LabeledContent(title(for: option)) {
+                        Text(option.isDuration
+                             ? String(format: BreaksStrings.localized(l10n.language).minutes, value.wrappedValue)
+                             : String(value.wrappedValue))
+                            .monospacedDigit()
+                    }
+                }
+            }
+            SettingsCaption(text: text.pomodoroHint)
+        }
+    }
+
+    private var status: String {
+        if session.cycleFinished { return text.pomodoroFinished }
+        guard session.hasSession else { return text.focus }
+        let progress = String(format: text.sessionProgress, session.sessionNumber, session.configuration.totalSessions)
+        let phase = session.completed ? text.finished : text.phase(session.phase)
+        return "\(phase) · \(progress)"
+    }
+
+    private var mainAction: some View {
+        let title: String
+        let symbol: String
+        let action: () -> Void
+        if session.cycleFinished {
+            title = l10n.s.supportIntroDoneButton
+            symbol = "checkmark"
+            action = service.stopPomodoro
+        } else if session.canStartNext {
+            title = "\(text.start) \(text.phase(session.nextPhase))"
+            symbol = "play.fill"
+            action = service.advancePomodoro
+        } else if session.hasSession {
+            title = session.isPaused ? text.resume : l10n.s.actionPause
+            symbol = session.isPaused ? "play.fill" : "pause.fill"
+            action = service.pauseOrResumePomodoro
+        } else {
+            title = text.start
+            symbol = "play.fill"
+            action = service.startPomodoro
+        }
+        return Button(action: action) {
+            Label(title, systemImage: symbol)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(Brand.accent)
+    }
+
+    private func title(for option: NotchPomodoroOption) -> String {
+        switch option {
+        case .focus: return text.focus
+        case .shortBreak: return text.shortBreak
+        case .longBreak: return text.longBreak
+        case .longBreakInterval: return text.longBreakInterval
+        case .totalSessions: return text.totalSessions
+        }
+    }
+
+    private func binding(_ option: NotchPomodoroOption) -> Binding<Int> {
+        let stored: Binding<Int>
+        switch option {
+        case .focus: stored = $focusMinutes
+        case .shortBreak: stored = $shortBreakMinutes
+        case .longBreak: stored = $longBreakMinutes
+        case .longBreakInterval: stored = $longBreakInterval
+        case .totalSessions: stored = $totalSessions
+        }
+        let range = option.range
+        return Binding(get: { min(range.upperBound, max(range.lowerBound, stored.wrappedValue)) },
+                       set: { stored.wrappedValue = $0 })
+    }
+}
+
+private struct BreakPomodoroClock: View {
+    let service: BreaksService
+    let session: NotchTimerSession
+    let initialMinutes: Int
+    @ObservedObject private var window = SettingsWindowVisibility.shared
+
+    var body: some View {
+        if session.isRunning && window.isVisible {
+            TimelineView(.periodic(from: .now, by: 1)) { _ in
+                clock(service.pomodoroRemaining)
+            }
+        } else {
+            clock(session.hasSession ? service.pomodoroRemaining : TimeInterval(initialMinutes * 60))
+        }
+    }
+
+    private func clock(_ remaining: TimeInterval) -> some View {
+        Text(NotchTimerSupport.clockText(remaining))
+            .font(.system(size: 30, weight: .medium, design: .rounded))
+            .monospacedDigit()
+            .foregroundStyle(Brand.accent)
     }
 }

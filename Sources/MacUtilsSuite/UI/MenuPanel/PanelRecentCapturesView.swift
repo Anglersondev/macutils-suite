@@ -23,6 +23,7 @@ struct RecentCapturesView: View {
     @ObservedObject private var history = RecentCaptureService.shared
     @Environment(\.notchPresentation) private var inNotch
     @State private var confirmingClear = false
+    @State private var showingHistory = false
 
     var onClose: (() -> Void)?
     /// Inside the island the list becomes a rail of cards that fill this
@@ -48,7 +49,16 @@ struct RecentCapturesView: View {
             if notchSize == nil { header }
             content
         }
-        .onAppear { history.reload() }
+        .onAppear {
+            guard !showingHistory else { return }
+            showingHistory = true
+            history.surfaceAppeared()
+        }
+        .onDisappear {
+            guard showingHistory else { return }
+            showingHistory = false
+            history.surfaceDisappeared()
+        }
         .confirmationDialog(text.clear,
                             isPresented: $confirmingClear,
                             titleVisibility: .visible) {

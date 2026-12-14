@@ -4,6 +4,10 @@
 
 ### Added
 
+- Standalone Pomodoro in Breaks with configurable focus and break lengths, rounds, and a dismissible floating countdown.
+- An optional close-window button on each Dock Preview thumbnail, including minimal previews.
+- Explicit Week and Month controls in the Dynamic Island calendar.
+
 - Search for MacUtils Suite tools and macOS actions in the Radial Menu editor, including supercharged Mac screenshots.
 - Choose the Dynamic Island background color and transparency with a live preview. Resting glass keeps its own controls.
 - Uninstall an optional module from the bottom of its settings page.
@@ -31,6 +35,9 @@
 - Background processes explained in plain language in the process list.
 
 ### Changed
+
+- Break reminders use a compact card with fully visible controls. Background timers stop polling during Pomodoro and while reminders are on screen.
+- Recent Captures discards decoded thumbnails when the last history view closes and releases the floating history window.
 
 - Settings adapts to the available width and releases its window and previews shortly after closing.
 

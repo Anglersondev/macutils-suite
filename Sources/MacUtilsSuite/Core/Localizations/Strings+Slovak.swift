@@ -266,6 +266,7 @@ extension Strings {
         dockPreviewBackgroundOpacityGlassCaption: "Efekt Liquid Glass je zapnutý, preto sa priehľadnosť panela nastavuje v časti Systémové nastavenia > Vzhľad.",
         dockPreviewOpenDelay: "Oneskorenie otvorenia",
         dockPreviewOpenDelayCaption: "Ako dlho musí kurzor ostať na ikone, kým sa jej panel otvorí.",
+        dockPreviewThumbnailClose: "Zobraziť × na miniatúrach",
         dockPreviewQuitAppOnClose: "Tlačidlom × ukončiť aplikáciu",
         dockPreviewQuitAppOnCloseCaption: "V Dock Preview × ukončí celú aplikáciu namiesto zatvorenia jediného okna.",
         dockPreviewKeepDockVisible: "Ponechať Dock viditeľný (experimentálne)",
