@@ -173,7 +173,13 @@ enum KeyRemapSupport {
             if !isDown {
                 return resolutions.removeValue(forKey: keyCode).map { ($0, false) }
             }
-            if let held = resolutions[keyCode] { return (held, false) }
+            if let held = resolutions[keyCode] {
+                if isRepeat { return (held, false) }
+                // A fresh hardware press can follow a release lost during a keyboard disconnect.
+                // Rewrites must still pair with their original key-up.
+                if case .rewrite = held { return (held, false) }
+                resolutions[keyCode] = nil
+            }
             guard acceptingNewPresses,
                   let resolution = table.resolution(keyCode: keyCode, modifiers: modifiers)
             else { return nil }

@@ -13,8 +13,7 @@ import CoreGraphics
 ///
 /// Nothing is installed while the feature is off or the list is empty. The tap
 /// is served by the input thread, so typing never waits for this app's UI.
-/// While one of this app's windows is in front the keys pass untouched: a rule
-/// that turned out to be a mistake can always be fixed from Settings.
+/// Rules pause while Settings has focus so a rule can always be edited.
 final class KeyRemapService: ObservableObject {
     static let shared = KeyRemapService()
 
@@ -62,7 +61,8 @@ final class KeyRemapService: ObservableObject {
     }
 
     private var isEditingInFront: Bool {
-        NSApp?.isActive == true && NSApp?.keyWindow != nil
+        guard NSApp?.isActive == true, let window = NSApp?.keyWindow else { return false }
+        return window is SettingsWindow || window.sheetParent is SettingsWindow
     }
 
     private func updateEditingState() {

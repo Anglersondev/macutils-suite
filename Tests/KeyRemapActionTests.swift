@@ -108,5 +108,14 @@ enum KeyRemapActionTests {
         suite.expect(held.resolve(keyCode: f4.keyCode, modifiers: [], isDown: true,
                                   isRepeat: true, acceptingNewPresses: true, table: table) == nil,
                      "a press already held when its action was enabled never triggers it")
+
+        let recoveryTable = KeyRemapSupport.Table(rules: [.init(source: .key(f11), target: action)])
+        let original = held.resolve(keyCode: f11.keyCode, modifiers: [], isDown: true,
+                                    isRepeat: false, acceptingNewPresses: true, table: recoveryTable)
+        let afterLostRelease = held.resolve(keyCode: f11.keyCode, modifiers: [], isDown: true,
+                                            isRepeat: false, acceptingNewPresses: true, table: recoveryTable)
+        suite.expect(original?.firstPress == true && afterLostRelease?.firstPress == true
+                     && afterLostRelease?.resolution == .perform(action),
+                     "a new F11 press still opens Mission Control when its previous release was lost")
     }
 }
