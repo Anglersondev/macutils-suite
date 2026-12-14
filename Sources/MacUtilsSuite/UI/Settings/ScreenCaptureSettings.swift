@@ -213,7 +213,7 @@ private struct ScreenTextCaptureSettings: View {
         } header: {
             Text(l10n.s.ocrName)
         }
-        .settingsFormSectionAnchor(.screenOCR)
+        .settingsSectionAnchor(.screenOCR)
     }
 }
 
@@ -237,7 +237,7 @@ private struct ScreenQRCaptureSettings: View {
         } header: {
             Text(l10n.s.qrScanName)
         }
-        .settingsFormSectionAnchor(.screenQR)
+        .settingsSectionAnchor(.screenQR)
     }
 }
 
@@ -268,6 +268,6 @@ private struct ColorCaptureSettings: View {
         } header: {
             Text(l10n.s.colorPickerName)
         }
-        .settingsFormSectionAnchor(.colorPicker)
+        .settingsSectionAnchor(.colorPicker)
     }
 }

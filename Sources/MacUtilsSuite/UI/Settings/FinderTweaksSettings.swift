@@ -97,7 +97,7 @@ struct FinderTweaksSettings: View {
         } header: {
             Text(text.hubTitle)
         }
-        .settingsFormSectionAnchor(.finderTweaks)
+        .settingsSectionAnchor(.finderTweaks)
     }
 
     private var barsSection: some View {

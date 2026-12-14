@@ -49,7 +49,7 @@ struct FinderNewFileSettings: View {
         } header: {
             Text(strings.title)
         }
-        .settingsFormSectionAnchor(.finderNewFile)
+        .settingsSectionAnchor(.finderNewFile)
         .onDisappear { dragging = nil }
         .sheet(item: $editing) { item in
             FinderNewFileDocumentEditor(draft: item, isNew: !items.contains(where: { $0.id == item.id })) { saved in

@@ -113,7 +113,7 @@ struct WindowOverviewSettingsSection: View {
         } header: {
             Text(strings.title)
         }
-        .settingsFormSectionAnchor(.windowOverview)
+        .settingsSectionAnchor(.windowOverview)
     }
 }
 
@@ -148,7 +148,7 @@ private struct FocusModesSettingsSection: View {
         } header: {
             Text(strings.title)
         }
-        .settingsFormSectionAnchor(.focusModes)
+        .settingsSectionAnchor(.focusModes)
         .sheet(item: $editing) { profile in
             FocusModeEditor(profile: profile,
                             isNew: !service.profiles.contains { $0.id == profile.id },
@@ -376,7 +376,7 @@ private struct PresentationModeSettingsSection: View {
         } header: {
             Text(strings.title)
         }
-        .settingsFormSectionAnchor(.presentationMode)
+        .settingsSectionAnchor(.presentationMode)
     }
 }
 
@@ -419,7 +419,7 @@ private struct ScreenTranslateSettingsSection: View {
         } header: {
             Text(strings.title)
         }
-        .settingsFormSectionAnchor(.screenTranslate)
+        .settingsSectionAnchor(.screenTranslate)
     }
 
     /// Translation on the device arrived with macOS 15; before it, the card
@@ -477,7 +477,7 @@ private struct FloatingWindowSettingsSection: View {
         } header: {
             Text(strings.title)
         }
-        .settingsFormSectionAnchor(.floatingWindow)
+        .settingsSectionAnchor(.floatingWindow)
     }
 }
 
@@ -521,7 +521,7 @@ private struct ShortcutCheatsheetSettingsSection: View {
         } header: {
             Text(strings.title)
         }
-        .settingsFormSectionAnchor(.shortcutCheatsheet)
+        .settingsSectionAnchor(.shortcutCheatsheet)
     }
 }
 
@@ -554,7 +554,7 @@ private struct ScreenRulerSettingsSection: View {
         } header: {
             Text(strings.title)
         }
-        .settingsFormSectionAnchor(.screenRuler)
+        .settingsSectionAnchor(.screenRuler)
     }
 }
 
@@ -606,7 +606,7 @@ private struct BreaksSettingsSection: View {
         } header: {
             Text(strings.title)
         }
-        .settingsFormSectionAnchor(.breaks)
+        .settingsSectionAnchor(.breaks)
     }
 
     @ViewBuilder

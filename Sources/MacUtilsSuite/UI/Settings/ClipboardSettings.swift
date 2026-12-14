@@ -60,7 +60,7 @@ struct ClipboardSettings: View {
                             .foregroundStyle(.green)
                     }
                 }
-                .settingsFormSectionAnchor(.clipboardHistory)
+                .settingsSectionAnchor(.clipboardHistory)
 
                 clipboardShortcutSection
                 clipboardMenuBarPreviewSection
@@ -145,7 +145,7 @@ struct ClipboardSettings: View {
                 } header: {
                     Text(l10n.s.pastePlainName)
                 }
-                .settingsFormSectionAnchor(.pastePlain)
+                .settingsSectionAnchor(.pastePlain)
             }
 
             if AppFeature.clipboardHistory.isAvailable {

@@ -34,29 +34,29 @@ struct GeneralToolSettings: View {
                             }
                         }
                     }
-                    .settingsSectionAnchor(.panelConfiguration, cornerRadius: 16)
+                    .settingsSectionAnchor(.panelConfiguration)
                 case .mixer:
                     MixerSection(settingsMode: true)
-                        .settingsSectionAnchor(.mixer, cornerRadius: 16)
+                        .settingsSectionAnchor(.mixer)
                 case .soundOutputSwitcher:
                     SettingsCard(title: l10n.s.soundOutputSwitcherTitle) {
                         SoundOutputSwitcherControls()
                     }
-                    .settingsSectionAnchor(.soundOutputSwitcher, cornerRadius: 16)
+                    .settingsSectionAnchor(.soundOutputSwitcher)
                 case .audioPriority:
                     SettingsCard(title: l10n.s.audioPrioritySection) {
                         AudioPriorityDisclosure(initiallyExpanded: true, showsHeader: false)
                     }
-                    .settingsSectionAnchor(.audioPriority, cornerRadius: 16)
+                    .settingsSectionAnchor(.audioPriority)
                 case .musicBlocking:
                     MusicBlockingSettings()
-                        .settingsSectionAnchor(.musicBlocking, cornerRadius: 16)
+                        .settingsSectionAnchor(.musicBlocking)
                 case .menuBarHider:
                     MenuBarHiderSettings()
-                        .settingsSectionAnchor(.menuBarHider, cornerRadius: 16)
+                        .settingsSectionAnchor(.menuBarHider)
                 case .menuBarControls:
                     MenuBarControlsSettings()
-                        .settingsSectionAnchor(.menuBarControls, cornerRadius: 16)
+                        .settingsSectionAnchor(.menuBarControls)
                 default:
                     EmptyView()
                 }

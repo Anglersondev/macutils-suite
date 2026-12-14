@@ -23,10 +23,6 @@ struct FeatureHubSettings: View {
     /// delayed retry from an older request cannot act after a newer one has
     /// already taken over (same convention as `SettingsSectionFocusModifier`).
     @State private var revealID = UUID()
-    /// The row briefly tinted after a search or Command Bar selection lands
-    /// on it, mirroring the section highlight `SettingsSectionFocusModifier`
-    /// gives an ordinary page anchor.
-    @State private var highlightedFeature: AppFeature?
     @State private var expandedGroups = Set(FeatureGroup.allCases)
     @State private var islandExtensionsExpanded = true
     @State private var presetsExpanded = true
@@ -178,10 +174,6 @@ struct FeatureHubSettings: View {
                     guard self.revealID == request.id else { return }
                     reveal(request.feature, using: proxy)
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                    guard self.revealID == request.id else { return }
-                    clearHighlight()
-                }
             }
         }
     }
@@ -189,21 +181,11 @@ struct FeatureHubSettings: View {
     private func reveal(_ feature: AppFeature, using proxy: ScrollViewProxy) {
         if reduceMotion {
             proxy.scrollTo(feature, anchor: .center)
-            highlightedFeature = feature
+
         } else {
             withAnimation(.easeInOut(duration: 0.3)) {
                 proxy.scrollTo(feature, anchor: .center)
-                highlightedFeature = feature
-            }
-        }
-    }
 
-    private func clearHighlight() {
-        if reduceMotion {
-            highlightedFeature = nil
-        } else {
-            withAnimation(.easeOut(duration: 0.25)) {
-                highlightedFeature = nil
             }
         }
     }
@@ -257,7 +239,7 @@ struct FeatureHubSettings: View {
     private func featureRows(_ members: [AppFeature]) -> some View {
         VStack(spacing: 0) {
             ForEach(members, id: \.self) { feature in
-                FeatureHubRow(feature: feature, hub: hub, isHighlighted: highlightedFeature == feature)
+                FeatureHubRow(feature: feature, hub: hub)
                     .id(feature)
                 if feature != members.last {
                     Divider().padding(.leading, 8)
@@ -323,8 +305,7 @@ struct FeatureHubSettings: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 220, maximum: 380), spacing: 12)],
                       alignment: .leading, spacing: 12) {
                 ForEach(members, id: \.self) { feature in
-                    FeatureHubRow(feature: feature, hub: hub,
-                                  isHighlighted: highlightedFeature == feature, style: .card)
+                    FeatureHubRow(feature: feature, hub: hub, style: .card)
                         .id(feature)
                 }
             }
@@ -495,8 +476,7 @@ struct FeatureHubSettings: View {
         let installed = members.filter(\.isAvailable).count
         return SettingsCard {
             groupHeader(.dynamicIsland, installed: installed, total: members.count)
-            FeatureHubRow(feature: .notch, hub: hub,
-                          isHighlighted: highlightedFeature == .notch)
+            FeatureHubRow(feature: .notch, hub: hub)
                 .id(AppFeature.notch)
             DisclosureGroup(
                 FeatureStrings.notch(l10n.language).modules,
@@ -852,7 +832,6 @@ private struct FeatureHubRow: View {
     @State private var showingMetadata = false
     let feature: AppFeature
     let hub: FeatureHubStrings
-    var isHighlighted: Bool = false
     var style: Style = .row
 
     enum Style { case row, card }
@@ -961,7 +940,6 @@ private struct FeatureHubRow: View {
     }
 
     private var rowFill: Color {
-        if isHighlighted { return Brand.accent.opacity(0.10) }
         if style == .card {
             return hovering && opensSettings ? Color.primary.opacity(0.07) : Color.primary.opacity(0.035)
         }

@@ -129,7 +129,7 @@ struct ScreenshotCaptureSettings: View {
             } header: {
                 Text(tool.settingsTitle(l10n.s, language: l10n.language))
             }
-            .settingsFormSectionAnchor(tool == .scrolling ? .screenshotScrolling : .screenshot)
+            .settingsSectionAnchor(tool == .scrolling ? .screenshotScrolling : .screenshot)
 
             Section {
                 if tool != .scrolling {

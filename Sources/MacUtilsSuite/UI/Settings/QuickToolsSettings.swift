@@ -60,7 +60,7 @@ struct QuickToolsSettings: View {
                 } header: {
                     Text(l10n.s.launcherName)
                 }
-                .settingsFormSectionAnchor(.quickLauncher)
+                .settingsSectionAnchor(.quickLauncher)
             }
 
             if AppFeature.quickToggles.isAvailable {
@@ -101,7 +101,7 @@ struct QuickToolsSettings: View {
                 } header: {
                     Text(FeatureStrings.quickToggles(l10n.language).pageTitle)
                 }
-                .settingsFormSectionAnchor(.quickToggles)
+                .settingsSectionAnchor(.quickToggles)
                 .onAppear { brightness.refreshKeyboardLight() }
             }
 
@@ -148,7 +148,7 @@ struct QuickToolsSettings: View {
                 } header: {
                     Text(l10n.s.quitAppsName)
                 }
-                .settingsFormSectionAnchor(.quitApps)
+                .settingsSectionAnchor(.quitApps)
             }
 
             if AppFeature.micMute.isAvailable {
@@ -190,10 +190,10 @@ struct QuickToolsSettings: View {
                 } header: {
                     Text(l10n.s.micMuteName)
                 }
-                .settingsFormSectionAnchor(.micMute)
+                .settingsSectionAnchor(.micMute)
             } else if micMute.warning != nil {
                 Section(l10n.s.micMuteName) { microphoneStatus }
-                    .settingsFormSectionAnchor(.micMute)
+                    .settingsSectionAnchor(.micMute)
             }
 
             if AppFeature.cameraPreview.isAvailable {
@@ -226,7 +226,7 @@ struct QuickToolsSettings: View {
                 } header: {
                     Text(FeatureStrings.cameraPreview(l10n.language).pageTitle)
                 }
-                .settingsFormSectionAnchor(.cameraPreview)
+                .settingsSectionAnchor(.cameraPreview)
             }
 
             if AppFeature.wallpaper.isAvailable {
@@ -245,7 +245,7 @@ struct QuickToolsSettings: View {
                 } header: {
                     Text(FeatureStrings.wallpaper(l10n.language).pageTitle)
                 }
-                .settingsFormSectionAnchor(.wallpaper)
+                .settingsSectionAnchor(.wallpaper)
             }
 
             if AppFeature.scratchpad.isAvailable {
@@ -319,7 +319,7 @@ struct QuickToolsSettings: View {
                 } header: {
                     Text(FeatureStrings.scratchpad(l10n.language).pageTitle)
                 }
-                .settingsFormSectionAnchor(.scratchpad)
+                .settingsSectionAnchor(.scratchpad)
             }
 
             if AppFeature.cleaningMode.isAvailable {
@@ -339,7 +339,7 @@ struct QuickToolsSettings: View {
                 } header: {
                     Text(l10n.s.cleaningMenuItem)
                 }
-                .settingsFormSectionAnchor(.cleaningMode)
+                .settingsSectionAnchor(.cleaningMode)
             }
 
             ExtraToolsSections()

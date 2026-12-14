@@ -7,11 +7,18 @@ import Foundation
 enum KeyRemapSource: Equatable {
     case key(GlobalShortcut)
     case media(Int)
+    case hid(MouseHIDSupport.Usage)
 
     init?(storageValue: String) {
         if storageValue.hasPrefix("media:") {
             guard let code = Int(storageValue.dropFirst(6)), (0...255).contains(code) else { return nil }
             self = .media(code)
+        } else if storageValue.hasPrefix("hid:") {
+            let parts = storageValue.split(separator: ":")
+            guard parts.count == 3, let page = UInt32(parts[1]), let code = UInt32(parts[2]) else { return nil }
+            let usage = MouseHIDSupport.Usage(page: page, usage: code)
+            guard Self.isSpecialHIDUsage(usage) else { return nil }
+            self = .hid(usage)
         } else {
             guard let key = GlobalShortcut(storageValue: storageValue, requiringModifier: false) else { return nil }
             self = .key(key)
@@ -22,6 +29,21 @@ enum KeyRemapSource: Equatable {
         switch self {
         case .key(let key): return key.storageValue
         case .media(let code): return "media:\(code)"
+        case .hid(let usage): return "hid:\(usage.page):\(usage.usage)"
+        }
+    }
+
+    static let vendorConsumerPage: UInt32 = 0xFF0C
+
+    static func isSpecialHIDUsage(_ usage: MouseHIDSupport.Usage) -> Bool {
+        switch usage.page {
+        case MouseHIDSupport.consumerPage:
+            return (1...0xFFFF).contains(usage.usage) && usage.usage != 0x238
+                && MouseHIDSupport.mediaKeyType(forUsage: usage.usage) == nil
+        case vendorConsumerPage:
+            return (1...0x2FF).contains(usage.usage)
+        default:
+            return false
         }
     }
 
@@ -34,6 +56,7 @@ enum KeyRemapSource: Equatable {
         switch self {
         case .key(let key): return (0, key.keyCode, key.modifiers.rawValue)
         case .media(let code): return (1, Int64(code), 0)
+        case .hid(let usage): return (2, Int64(usage.page), Int(usage.usage))
         }
     }
 }
@@ -46,9 +69,8 @@ struct KeyRemapRule: Equatable, Identifiable {
     var isIdentity: Bool { source.key.map { target == .shortcut($0) } ?? false }
 
     var needsPostAccess: Bool {
-        // Regular key-to-key rules rewrite the original event. A media
-        // control has no keyboard event to rewrite and posts its destination.
-        if case .media = source, case .shortcut = target { return true }
+        // A special control posts its destination when there is no keyboard event to rewrite.
+        if source.key == nil, case .shortcut = target { return true }
         return target.requiresPostedEvents
     }
 }
@@ -89,13 +111,15 @@ enum KeyRemapSupport {
         private var plain: [Int64: Resolution] = [:]
 
         private(set) var media: [Int: MouseButtonAction] = [:]
+        private(set) var hid: [MouseHIDSupport.Usage: MouseButtonAction] = [:]
 
-        var isEmpty: Bool { exact.isEmpty && plain.isEmpty && media.isEmpty }
+        var isEmpty: Bool { exact.isEmpty && plain.isEmpty && media.isEmpty && hid.isEmpty }
 
         init(rules: [KeyRemapRule] = []) {
             for rule in rules where !rule.isIdentity {
                 guard case .key(let key) = rule.source else {
                     if case .media(let code) = rule.source { media[code] = rule.target }
+                    if case .hid(let usage) = rule.source { hid[usage] = rule.target }
                     continue
                 }
                 if case .shortcut(let shortcut) = rule.target {

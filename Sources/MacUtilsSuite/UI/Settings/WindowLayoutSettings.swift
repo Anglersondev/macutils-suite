@@ -281,7 +281,7 @@ struct WindowLayoutSettings: View {
             }
             WindowMaximizerExclusionsList()
         }
-        .settingsFormSectionAnchor(.windowMaximizer)
+        .settingsSectionAnchor(.windowMaximizer)
     }
 
     private var directionalTrigger: WindowDirectionalTrigger {

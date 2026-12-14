@@ -19,14 +19,14 @@ struct KeyRemapSettings: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var permissions = Permissions.shared
     @ObservedObject private var service = KeyRemapService.shared
-    @AppStorage(DefaultsKey.keyRemapPebbleF4) private var pebbleF4 = true
-    @State private var pebbleInputGranted = MouseHIDButtonService.inputMonitoringGranted
+    @AppStorage(DefaultsKey.keyRemapPebbleF4) private var pebbleFunctionRow = true
+    @State private var specialInputGranted = MouseHIDButtonService.inputMonitoringGranted
     @AppStorage(DefaultsKey.keyRemapEnabled) private var enabled = false
     @State private var rows: [Row] = KeyRemapSettings.savedRows()
     @State private var note: String?
     @State private var visualSource: GlobalShortcut?
     @State private var picker: PickerTarget?
-    @State private var recordingMedia = false
+    @State private var recordingSpecialKey = false
 
     private enum PickerTarget: Equatable {
         case visual
@@ -45,7 +45,7 @@ struct KeyRemapSettings: View {
                         if !value {
                             visualSource = nil
                             picker = nil
-                            endMediaCapture()
+                            endSpecialCapture()
                         }
                         service.syncWithPreferences()
                         if value, !permissions.accessibility {
@@ -69,27 +69,22 @@ struct KeyRemapSettings: View {
             if enabled {
                 Section("Logitech Pebble K380s") {
                     let portuguese = l10n.language == .ptBR
-                    let f4 = GlobalShortcut(keyCode: PebbleFunctionKey.destination, modifiers: [])
-                    Toggle(portuguese ? "Usar F4 sem Fn" : "Use F4 without Fn", isOn: $pebbleF4)
-                        .onChange(of: pebbleF4) { _, _ in service.syncWithPreferences() }
-                    if let target = rows.first(where: { $0.source == .key(f4) })?.target {
-                        Label("F4  →  " + target.title(actionText, language: l10n.language),
-                              systemImage: "keyboard")
-                            .font(.caption)
-                    }
+                    let f4 = GlobalShortcut(keyCode: LogitechSpecialKeys.pebbleDesktopKey, modifiers: [])
+                    Toggle(portuguese ? "Usar F4 e F5 sem Fn" : "Use F4 and F5 without Fn", isOn: $pebbleFunctionRow)
+                        .onChange(of: pebbleFunctionRow) { _, _ in service.syncWithPreferences() }
                     Button("F4  →  " + actionText.title(for: .missionControl)) {
-                        pebbleF4 = true
+                        pebbleFunctionRow = true
                         assign(.system(.missionControl), to: f4)
                     }
                     Text(portuguese
-                         ? "A tecla da Mesa segue a regra de F4. Se o F11 enviar o mesmo sinal, ele também seguirá essa regra."
-                         : "The desktop key follows the F4 rule. F11 follows it too if the keyboard sends the same signal.")
+                         ? "Mesa e Busca seguem as regras de F4 e F5. A Busca também pode abrir o Spotlight. Para outras teclas com ícone, use Gravar tecla especial."
+                         : "Desktop and Search follow the F4 and F5 rules. Search may also open Spotlight. For other icon keys, use Record special key.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    if pebbleF4, !pebbleInputGranted {
+                    if !specialInputGranted {
                         Button(postAccessText.monitoringAllow) {
                             MouseHIDButtonService.requestInputMonitoring()
-                            pebbleInputGranted = MouseHIDButtonService.inputMonitoringGranted
+                            specialInputGranted = MouseHIDButtonService.inputMonitoringGranted
                             service.syncWithPreferences()
                         }
                     }
@@ -138,21 +133,31 @@ struct KeyRemapSettings: View {
                 } label: {
                     Label(text.addButton, systemImage: "plus")
                 }
-                if recordingMedia {
+                if recordingSpecialKey {
                     HStack {
                         Label(l10n.s.shortcutPressKeys, systemImage: "keyboard")
                             .foregroundStyle(Brand.accent)
                         Spacer()
-                        Button(l10n.s.mediaCancel, action: endMediaCapture)
+                        Button(l10n.s.mediaCancel, action: endSpecialCapture)
                     }
                 } else {
-                    Button(action: beginMediaCapture) {
+                    Button(action: beginSpecialCapture) {
                         Label(l10n.language == .ptBR ? "Gravar tecla especial…" : "Record special key…",
                               systemImage: "waveform")
                     }
                     .help(l10n.language == .ptBR
-                          ? "Para teclas multimídia que o macOS recebe como controles do sistema."
-                          : "For media keys macOS receives as system controls.")
+                          ? "Grava o sinal da tecla que você pressionar, incluindo teclas de mídia e teclas com ícones do Logitech."
+                          : "Records the signal from the key you press, including media keys and Logitech icon keys.")
+                }
+                if rows.contains(where: { row in
+                    if case .hid = row.source { return true }
+                    return false
+                }) {
+                    Text(l10n.language == .ptBR
+                         ? "Algumas teclas especiais ainda podem executar a função original do macOS."
+                         : "Some special keys may also perform their original macOS action.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
                 if !rows.isEmpty {
                     Text(text.pausedNote)
@@ -194,22 +199,22 @@ struct KeyRemapSettings: View {
         }
         .formStyle(.grouped)
         .onChange(of: service.isRunning) { _, running in
-            if !running { endMediaCapture() }
+            if !running { endSpecialCapture() }
         }
-        .onDisappear(perform: endMediaCapture)
+        .onDisappear(perform: endSpecialCapture)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
-            endMediaCapture()
+            endSpecialCapture()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            pebbleInputGranted = MouseHIDButtonService.inputMonitoringGranted
+            specialInputGranted = MouseHIDButtonService.inputMonitoringGranted
         }
     }
 
     private func ruleRow(_ row: Row) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 8) {
-                if case .media(let code) = row.source {
-                    Label(inputTitle(.media(code)), systemImage: "waveform")
+                if let source = row.source, source.key == nil {
+                    Label(inputTitle(source), systemImage: "waveform")
                         .font(.caption)
                         .frame(width: 150)
                 } else {
@@ -292,6 +297,18 @@ struct KeyRemapSettings: View {
         switch source {
         case .key(let shortcut):
             return shortcut.displayString
+        case .hid(let usage):
+            switch (usage.page, usage.usage) {
+            case (MouseHIDSupport.consumerPage, 0x221): return l10n.language == .ptBR ? "Busca" : "Search"
+            case (MouseHIDSupport.consumerPage, 0x224): return actionText.title(for: .back)
+            case (MouseHIDSupport.consumerPage, 0x225): return actionText.title(for: .forward)
+            case (MouseHIDSupport.consumerPage, 0xCF): return l10n.language == .ptBR ? "Ditado" : "Dictation"
+            case (MouseHIDSupport.consumerPage, 0x29D): return "Emoji"
+            case (MouseHIDSupport.consumerPage, 0x65): return l10n.language == .ptBR ? "Captura" : "Screenshot"
+            default:
+                let code = String(format: "%04X:%04X", usage.page, usage.usage)
+                return l10n.language == .ptBR ? "Tecla especial \(code)" : "Special key \(code)"
+            }
         case .media(let code):
             let action: MouseSystemAction?
             switch code {
@@ -308,25 +325,26 @@ struct KeyRemapSettings: View {
         }
     }
 
-    private func beginMediaCapture() {
+    private func beginSpecialCapture() {
         note = nil
-        recordingMedia = service.beginMediaCapture { code in
-            guard recordingMedia else { return }
-            recordingMedia = false
-            let source = KeyRemapSource.media(code)
+        recordingSpecialKey = service.beginSpecialCapture { source in
+            guard recordingSpecialKey else { return }
+            recordingSpecialKey = false
             guard !rows.contains(where: { $0.source == source }) else {
                 note = text.duplicateNote
                 return
             }
-            rows.append(Row(source: source))
+            let row = Row(source: source)
+            rows.append(row)
+            picker = .row(row.id)
         }
-        if !recordingMedia { note = l10n.s.permissionRequired }
+        if !recordingSpecialKey { note = l10n.s.permissionRequired }
     }
 
-    private func endMediaCapture() {
-        guard recordingMedia else { return }
-        service.endMediaCapture()
-        recordingMedia = false
+    private func endSpecialCapture() {
+        guard recordingSpecialKey else { return }
+        service.endSpecialCapture()
+        recordingSpecialKey = false
     }
 
     // MARK: - Editing

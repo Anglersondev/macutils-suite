@@ -75,7 +75,7 @@ struct ScreenRecordingCaptureSettings: View {
             } header: {
                 Text(strings.pageTitle)
             }
-            .settingsFormSectionAnchor(.screenRecorder)
+            .settingsSectionAnchor(.screenRecorder)
 
             if !service.recoverableAudio.isEmpty {
                 Section(strings.unsavedAudioTitle) {

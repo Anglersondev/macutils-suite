@@ -4,8 +4,9 @@
 
 ### Added
 
-- Record standard media buttons from Logitech and other compatible keyboards in Key Remapping.
-- Configure the Pebble K380s F4-to-Mission-Control rule from its own section.
+- Record Logitech icon keys and standard media controls by the signal macOS receives.
+- Use the Pebble K380s F4 and F5 keys without Fn, with a preset for F4 → Mission Control.
+- Settings search scrolls to a result without tinting the section or its Features row.
 
 - Standalone Pomodoro in Breaks with configurable focus and break lengths, rounds, and a dismissible floating countdown.
 - An optional close-window button on each Dock Preview thumbnail, including minimal previews.

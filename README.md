@@ -32,14 +32,14 @@ Its native Swift, SwiftUI and AppKit interface brings these tools together in th
 - The active Keep Awake icon in the macOS menu bar defaults to blue. You can choose its color in Settings.
 - Keep Awake uses a blue active state in Dynamic Island.
 - Open the redesigned DMG and follow the blue arrow from MacUtils Suite to Applications.
-- Map standard media controls in **Key Remapping → Record special key**, including compatible Logitech keyboards. The Pebble K380s has its own **F4 → Mission Control** control and a separate **Use F4 without Fn** switch.
+- Record Logitech icon keys and standard media buttons in **Key Remapping → Record special key**, then assign a shortcut, a macOS action or a MacUtils tool.
 - Start a Pomodoro in **Breaks** with configurable focus, short breaks, long breaks and rounds. Hide the floating countdown while the session keeps running.
 - Enable **Show × on thumbnails** in **Dock Preview** to close one window from its preview.
 - Switch between **Week** and **Month** directly in the Dynamic Island calendar.
-- Settings makes better use of wide windows. Uninstall a module from the bottom of its own page, and close Settings to release the window and its previews after a short delay.
+- Settings makes better use of wide windows. Search scrolls to the requested section without flashing a colored overlay. Uninstall a module from the bottom of its own page, and close Settings to release the window and its previews after a short delay.
 - Search the Radial Menu action picker for MacUtils tools or macOS actions, including Mission Control and native screenshots.
 - Customize Dynamic Island with background color presets, a custom color, open-island transparency, and separate resting glass controls. The layout editor previews your open background as you change it.
-- Use the physical F4 key on a Logitech Pebble Keys 2 K380s with a saved F4 rule. The Logitech option in Key Remapping requires Input Monitoring.
+- The Logitech Pebble Keys 2 K380s can use saved rules for the physical F4 (Desktop) and F5 (Search) keys without Fn. Enable **Use F4 and F5 without Fn** and allow Input Monitoring. The K380s section offers **F4 → Mission Control** as a preset.
 - Open **Window Layout → Visual Window Organizer** to move and resize windows by dragging their thumbnails. Arrange them in one step, undo the arrangement, or save a layout for later. The organizer uses Accessibility. Screen Recording enables thumbnail images.
 - Open the **Capture** menu to use MacUtils Suite or macOS capture controls in one place. Enable temporary captures to copy the image or select text in the preview. Choose **Save** to keep the file.
 - Install **Window Grid**, **Focus Modes**, **Presentation Mode**, **Translate from Screen**, **Floating Window**, **Shortcut Cheat Sheet**, **Screen Ruler** or **Break Reminders** individually in **Features**.

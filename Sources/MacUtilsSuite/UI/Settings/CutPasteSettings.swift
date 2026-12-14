@@ -56,7 +56,7 @@ struct CutPasteSettings: View {
                             .foregroundStyle(.green)
                     }
                 }
-                .settingsFormSectionAnchor(.finderCutPaste)
+                .settingsSectionAnchor(.finderCutPaste)
 
                 Section(l10n.s.cutPasteHowTitle) {
                     howRow(keys: ["⌘", "X"], text: l10n.s.cutPasteStep1)
@@ -132,7 +132,7 @@ struct CutPasteSettings: View {
                 } header: {
                     Text(renameText.hubTitle)
                 }
-                .settingsFormSectionAnchor(.finderRename)
+                .settingsSectionAnchor(.finderRename)
             }
 
             if AppFeature.finderNewFile.isAvailable {

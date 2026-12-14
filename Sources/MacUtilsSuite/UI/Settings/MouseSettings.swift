@@ -78,7 +78,7 @@ struct MouseSettings: View {
                 pointerSpeedCard
                 if AppFeature.mouseAcceleration.isAvailable {
                     accelerationCard
-                        .settingsSectionAnchor(.mouseAcceleration, cornerRadius: 16)
+                        .settingsSectionAnchor(.mouseAcceleration)
                 }
                 if AppFeature.mouseButtonShortcuts.isAvailable {
                     MouseButtonShortcutsSection()
@@ -88,39 +88,39 @@ struct MouseSettings: View {
                 }
                 if AppFeature.scrollInverter.isAvailable || AppFeature.scrollHorizontal.isAvailable {
                     scrollCard
-                        .settingsSectionAnchor(.scrollDirection, cornerRadius: 16)
+                        .settingsSectionAnchor(.scrollDirection)
                 }
                 if AppFeature.scrollZoom.isAvailable {
                     zoomCard
-                        .settingsSectionAnchor(.scrollZoom, cornerRadius: 16)
+                        .settingsSectionAnchor(.scrollZoom)
                 }
                 if AppFeature.focusFollowsMouse.isAvailable {
                     focusFollowsMouseCard
-                        .settingsSectionAnchor(.focusFollowsMouse, cornerRadius: 16)
+                        .settingsSectionAnchor(.focusFollowsMouse)
                 }
                 if AppFeature.smoothScroll.isAvailable {
                     smoothScrollCard
-                        .settingsSectionAnchor(.smoothScroll, cornerRadius: 16)
+                        .settingsSectionAnchor(.smoothScroll)
                 }
                 if AppFeature.linearScroll.isAvailable {
                     linearScrollCard
-                        .settingsSectionAnchor(.linearScroll, cornerRadius: 16)
+                        .settingsSectionAnchor(.linearScroll)
                 }
                 if AppFeature.scrollSpeed.isAvailable {
                     scrollSpeedCard
-                        .settingsSectionAnchor(.scrollSpeed, cornerRadius: 16)
+                        .settingsSectionAnchor(.scrollSpeed)
                 }
                 if AppFeature.mouseNavigation.isAvailable {
                     navigationCard
-                        .settingsSectionAnchor(.mouseNavigation, cornerRadius: 16)
+                        .settingsSectionAnchor(.mouseNavigation)
                 }
                 if AppFeature.mouseClickDebounce.isAvailable {
                     clickDebounceCard
-                        .settingsSectionAnchor(.mouseClickDebounce, cornerRadius: 16)
+                        .settingsSectionAnchor(.mouseClickDebounce)
                 }
                 if AppFeature.middleClick.isAvailable {
                     middleClickCard
-                        .settingsSectionAnchor(.middleClick, cornerRadius: 16)
+                        .settingsSectionAnchor(.middleClick)
                 }
                 if accessibilityNoteVisible {
                     SettingsCard(title: l10n.s.permissionRequired) {

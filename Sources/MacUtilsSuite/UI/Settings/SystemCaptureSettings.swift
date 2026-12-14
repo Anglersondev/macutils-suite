@@ -62,7 +62,7 @@ struct SystemCaptureSettingsSection: View {
         } header: {
             Text(strings.title)
         }
-        .settingsFormSectionAnchor(.systemCaptures)
+        .settingsSectionAnchor(.systemCaptures)
         .onAppear { service.syncWithPreferences() }
     }
 }

@@ -69,11 +69,11 @@ struct MonitorSettings: View {
                     panelCard
                     if AppFeature.fanControl.isAvailable {
                         fanControlCard
-                            .settingsSectionAnchor(.fanControl, cornerRadius: 16)
+                            .settingsSectionAnchor(.fanControl)
                     }
                     groupHeading(FeatureStrings.monitorLayout(l10n.language).shared, symbol: "slider.horizontal.3")
                     readingsCard
-                    alertsCard.settingsSectionAnchor(.monitorAlerts, cornerRadius: 16)
+                    alertsCard.settingsSectionAnchor(.monitorAlerts)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(SettingsLayout.pageInset)

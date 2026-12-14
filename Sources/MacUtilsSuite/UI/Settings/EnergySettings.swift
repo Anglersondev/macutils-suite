@@ -52,28 +52,28 @@ struct EnergySettings: View {
                 }
                 if (focus == nil || focus == .keepAwake), AppFeature.keepAwake.isAvailable {
                     keepAwakeCard
-                        .settingsSectionAnchor(.keepAwake, cornerRadius: 16)
+                        .settingsSectionAnchor(.keepAwake)
                     keepAwakeOptionsCard
                 }
                 if (focus == nil || focus == .brightness), AppFeature.brightness.isAvailable {
                     displaysCard
-                        .settingsSectionAnchor(.brightness, cornerRadius: 16)
+                        .settingsSectionAnchor(.brightness)
                 }
                 if (focus == nil || focus == .extraBrightness), AppFeature.extraBrightness.isAvailable {
                     extraBrightnessCard
-                        .settingsSectionAnchor(.extraBrightness, cornerRadius: 16)
+                        .settingsSectionAnchor(.extraBrightness)
                 }
                 if (focus == nil || focus == .bluetoothSleep), AppFeature.bluetoothSleep.isAvailable {
                     bluetoothCard
-                        .settingsSectionAnchor(.bluetoothSleep, cornerRadius: 16)
+                        .settingsSectionAnchor(.bluetoothSleep)
                 }
                 if (focus == nil || focus == .nightShift), AppFeature.nightShift.isAvailable {
                     NightShiftSettingsCard()
-                        .settingsSectionAnchor(.nightShift, cornerRadius: 16)
+                        .settingsSectionAnchor(.nightShift)
                 }
                 if (focus == nil || focus == .displayResolution), AppFeature.displayResolution.isAvailable {
                     DisplayResolutionSettingsCard()
-                        .settingsSectionAnchor(.displayResolution, cornerRadius: 16)
+                        .settingsSectionAnchor(.displayResolution)
                 }
             }
             .frame(maxWidth: .infinity)

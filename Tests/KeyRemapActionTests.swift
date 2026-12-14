@@ -33,6 +33,24 @@ enum KeyRemapActionTests {
         suite.expect(KeyRemapRule(source: .media(16), target: .shortcut(f5)).needsPostAccess
                      && !KeyRemapRule(source: .key(f4), target: .shortcut(f5)).needsPostAccess,
                      "rewriting an existing press works without the post access a media-to-key rule requires")
+        let search = MouseHIDSupport.Usage(page: MouseHIDSupport.consumerPage, usage: 0x221)
+        let keyboardRow = [
+            "hid:12:545": action.storageValue,
+            "hid:65292:9": MouseButtonAction.shortcut(f5).storageValue,
+            "media:16": action.storageValue,
+        ]
+        let specialRules = KeyRemapSupport.decode(keyboardRow)
+        let specialTable = KeyRemapSupport.Table(rules: specialRules)
+        suite.expect(KeyRemapSupport.encode(specialRules) == keyboardRow
+                     && specialTable.hid[search] == action
+                     && specialTable.media[16] == action,
+                     "Logitech Search and vendor controls save without replacing standard media controls")
+        suite.expect(KeyRemapRule(source: .hid(search), target: .shortcut(f5)).needsPostAccess,
+                     "a Logitech HID control needs posting permission to emit a shortcut")
+        suite.expect(KeyRemapSource(storageValue: "hid:7:4") == nil
+                     && KeyRemapSource(storageValue: "hid:12:205") == nil
+                     && KeyRemapSource(storageValue: "hid:65292:65535") == nil,
+                     "rejects typed keys, duplicated media signals and vendor data outside the action range")
         let table = KeyRemapSupport.Table(rules: rules)
         let pebbleReport = MouseHIDSupport.Usage(page: 7, usage: 0x44)
         let desktopKey = MouseHIDSupport.Signal.key(Int64(kVK_F11))

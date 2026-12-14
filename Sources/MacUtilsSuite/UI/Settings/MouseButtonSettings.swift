@@ -135,7 +135,7 @@ struct MouseButtonShortcutsSection: View {
                 MouseExceptionsList(scope: .buttonShortcuts)
             }
         }
-        .settingsSectionAnchor(.mouseButtonShortcuts, cornerRadius: 16)
+        .settingsSectionAnchor(.mouseButtonShortcuts)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             refreshInputAccess()
         }

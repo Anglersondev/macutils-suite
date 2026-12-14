@@ -64,7 +64,7 @@ struct SwitcherSettings: View {
                 }
                 if AppFeature.switcher.isAvailable {
                     switcherCard
-                        .settingsSectionAnchor(.switcher, cornerRadius: 16)
+                        .settingsSectionAnchor(.switcher)
                     switcherOptionsCard
                         .disabled(!switcherEnabled)
                 }
