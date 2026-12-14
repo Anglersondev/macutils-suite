@@ -17,8 +17,9 @@ import CoreGraphics
 final class KeyRemapService: ObservableObject {
     static let shared = KeyRemapService()
 
-    /// True while the tap is up and the rules actually apply.
+    /// True while the tap is up, including during capture and the Settings pause.
     @Published private(set) var isRunning = false
+    @Published private(set) var isPausedForSettings = false
     @Published private(set) var actionsNeedPostAccess = false
 
     // Guarded by `lock`: read by the tap callback on the input thread.
@@ -49,13 +50,16 @@ final class KeyRemapService: ObservableObject {
         })
         observers.append(center.addObserver(forName: NSApplication.didResignActiveNotification,
                                             object: nil, queue: .main) { [weak self] _ in
-            self?.lock.withLock { self?.editingInFront = false }
+            self?.setEditingState(false)
             self?.endSpecialCapture()
         })
         for name in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
             observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 // Read keyWindow after AppKit has finished changing it.
-                DispatchQueue.main.async { self?.updateEditingState() }
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    self.setEditingState(self.isEditingInFront)
+                }
             })
         }
     }
@@ -65,9 +69,9 @@ final class KeyRemapService: ObservableObject {
         return window is SettingsWindow || window.sheetParent is SettingsWindow
     }
 
-    private func updateEditingState() {
-        let editing = isEditingInFront
+    private func setEditingState(_ editing: Bool) {
         lock.withLock { editingInFront = editing }
+        if isPausedForSettings != editing { isPausedForSettings = editing }
     }
 
     func syncWithPreferences() {
@@ -94,6 +98,7 @@ final class KeyRemapService: ObservableObject {
             }
             return specialCapture != nil
         }
+        if isPausedForSettings != editing { isPausedForSettings = editing }
         if SessionActivitySupport.tapShouldRun(featureWanted: !next.isEmpty || learning,
                                                accessibilityGranted: AXIsProcessTrusted(),
                                                sessionIsActive: sessionActive) {

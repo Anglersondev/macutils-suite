@@ -60,10 +60,25 @@ struct KeyRemapSettings: View {
                 Text(text.enableCaption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                if enabled, service.isRunning {
-                    Label(text.activeNow, systemImage: "checkmark.circle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.green)
+                if enabled, service.isRunning, rows.contains(where: { $0.target != nil }), !recordingSpecialKey {
+                    if service.isPausedForSettings {
+                        HStack {
+                            Label(text.pausedNote, systemImage: "pause.circle")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 12)
+                            Button(portuguese ? "Fechar e testar" : "Close and test") {
+                                (NSApp.keyWindow as? SettingsWindow)?.performClose(nil)
+                            }
+                            .help(portuguese ? "Fecha os Ajustes para testar o atalho no teclado."
+                                             : "Closes Settings so you can try the shortcut on your keyboard.")
+                        }
+                    } else {
+                        Label(text.activeNow, systemImage: "checkmark.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.green)
+                    }
                 }
             }
 
@@ -136,12 +151,6 @@ struct KeyRemapSettings: View {
                          : "Some special keys may also perform their original macOS action.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                }
-                if !rows.isEmpty {
-                    Text(text.pausedNote)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .disabled(!enabled || recordingSpecialKey)
