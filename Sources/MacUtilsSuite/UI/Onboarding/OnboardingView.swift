@@ -15,8 +15,26 @@ enum OnboardingMode {
     }
 }
 
-enum OnboardingStep {
+private enum OnboardingStep: Int, CaseIterable {
     case welcome, purpose, permissions, done
+
+    var symbol: String {
+        switch self {
+        case .welcome: return "globe"
+        case .purpose: return "square.grid.2x2"
+        case .permissions: return "lock.shield"
+        case .done: return "checkmark"
+        }
+    }
+
+    func title(_ strings: Strings, hub: FeatureHubStrings) -> String {
+        switch self {
+        case .welcome: return strings.obLanguageLabel
+        case .purpose: return hub.tabFeatures
+        case .permissions: return hub.tabPermissions
+        case .done: return strings.obStepDoneTitle
+        }
+    }
 }
 
 struct OnboardingView: View {
@@ -49,35 +67,83 @@ struct OnboardingView: View {
         let permissions = Set(selectedFeatures.flatMap(\.onboardingPermissions))
         return [.accessibility, .screenRecording].filter { permissions.contains($0) }
     }
-    private var steps: [OnboardingStep] {
-        [.welcome, .purpose, .permissions, .done]
-    }
-    private var current: OnboardingStep { steps[min(max(0, index), steps.count - 1)] }
+    private let steps = OnboardingStep.allCases
+    private var current: OnboardingStep { OnboardingStep(rawValue: index) ?? .welcome }
+    private var hub: FeatureHubStrings { FeatureStrings.hub(l10n.language) }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Scrollable so a step taller than the window (the menu bar
-            // metrics list outgrew it, issue #176) can never push the
-            // navigation bar out of the fixed frame — without a scroll, the
-            // footer was clipped away and the flow looked stuck.
-            ScrollView {
-                content
-                    .frame(maxWidth: .infinity, alignment: .top)
-            }
+        HStack(spacing: 0) {
+            stepRail
+            VStack(spacing: 0) {
+                ScrollView {
+                    content
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 30)
+                        .padding(.top, 38)
+                        .padding(.bottom, 24)
+                }
+                .id(current)
 
-            Divider()
-            navigationBar
+                Divider()
+                navigationBar
+            }
+            .background(Color(nsColor: .windowBackgroundColor))
         }
-        .frame(width: 540, height: 600)
+        .frame(width: 800, height: 554)
         .tint(Brand.accent)
         .onAppear {
             if !steps.indices.contains(index) { index = 0 }
-            // Onboarding narrates the permission trip itself; the floating
-            // guide card would just double the voice.
             PermissionGuideOverlay.suppressed = true
         }
         .onDisappear {
             PermissionGuideOverlay.suppressed = false
+        }
+    }
+
+    private var stepRail: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 10) {
+                BrandTiles(size: 43).accessibilityHidden(true)
+                Text(AppInfo.name)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .accessibilityAddTraits(.isHeader)
+            }
+
+            VStack(alignment: .leading, spacing: 5) {
+                ForEach(steps, id: \.self) { step in
+                    let selected = current == step
+                    let finished = step.rawValue < current.rawValue
+                    HStack(spacing: 9) {
+                        Image(systemName: finished ? "checkmark.circle.fill" : step.symbol)
+                            .font(.system(size: 13, weight: .medium))
+                            .frame(width: 22)
+                            .foregroundStyle(finished || selected ? Brand.highlight : .white.opacity(0.6))
+                            .accessibilityHidden(true)
+                        Text(step.title(l10n.s, hub: hub))
+                            .font(.system(size: 12, weight: selected ? .semibold : .medium))
+                            .foregroundStyle(.white.opacity(selected ? 1 : 0.74))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 9)
+                    .background(.white.opacity(selected ? 0.13 : 0), in: RoundedRectangle(cornerRadius: 8))
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.top, 43)
+        .padding(.horizontal, 17)
+        .padding(.bottom, 20)
+        .frame(width: 198, alignment: .leading)
+        .frame(maxHeight: .infinity, alignment: .topLeading)
+        .background {
+            LinearGradient(colors: [Color(red: 0.09, green: 0.17, blue: 0.34),
+                                    Color(red: 0.055, green: 0.10, blue: 0.23)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+                .ignoresSafeArea(.container, edges: .top)
         }
     }
 
@@ -96,26 +162,19 @@ struct OnboardingView: View {
 
     private var navigationBar: some View {
         HStack {
-            Button(l10n.s.obBack) {
-                withAnimation(.easeInOut(duration: 0.2)) { index = max(0, index - 1) }
-            }
-            .disabled(index == 0)
-
-            Spacer()
-
-            HStack(spacing: 6) {
-                ForEach(steps.indices, id: \.self) { i in
-                    Capsule()
-                        .fill(i == index ? Brand.accent : Color.primary.opacity(0.15))
-                        .frame(width: i == index ? 18 : 7, height: 7)
-                        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: index)
+            if current != .welcome {
+                Button {
+                    index = max(0, index - 1)
+                } label: {
+                    Label(l10n.s.obBack, systemImage: "chevron.left")
                 }
+                .buttonStyle(.bordered)
             }
 
             Spacer()
 
-            Button(primaryButtonTitle) {
-                if index >= steps.count - 1 {
+            Button {
+                if current == .done {
                     index = 0
                     onFinish()
                 } else {
@@ -125,14 +184,22 @@ struct OnboardingView: View {
                             enabling: selectedPreset?.enableKeys ?? [],
                             preservingEnableSettingsFor: bulkAddedFeatures)
                     }
-                    withAnimation(.easeInOut(duration: 0.2)) { index += 1 }
+                    index += 1
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    Text(primaryButtonTitle)
+                    Image(systemName: current == .done ? "checkmark" : "arrow.right")
+                        .accessibilityHidden(true)
                 }
             }
             .keyboardShortcut(.defaultAction)
             .controlSize(.large)
             .buttonStyle(.borderedProminent)
         }
-        .padding(16)
+        .padding(.horizontal, 26)
+        .padding(.vertical, 13)
+        .background(Color(nsColor: .controlBackgroundColor))
     }
 
     private var primaryButtonTitle: String {
@@ -147,67 +214,49 @@ private struct WelcomeStep: View {
     @ObservedObject private var l10n = L10n.shared
 
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                Brand.gradient
-                VStack(spacing: 10) {
-                    BrandTiles(size: 92)
-                    Text(AppInfo.name)
-                        .font(.system(size: 26, weight: .bold))
-                        .foregroundStyle(.white)
-                    Text(l10n.s.obStepWelcomeBody)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.white.opacity(0.85))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 40)
-                }
-                .padding(.top, 12)
-            }
-            .frame(height: 220)
+        VStack(alignment: .leading, spacing: 22) {
+            StepHeader(icon: "globe",
+                       title: l10n.s.obStepWelcomeTitle,
+                       subtitle: l10n.s.obStepWelcomeBody)
 
-            VStack(alignment: .leading, spacing: 16) {
-                Picker(l10n.s.obLanguageLabel, selection: $l10n.language) {
-                    ForEach(AppLanguage.allCases) { language in
-                        Text(language.displayName).tag(language)
-                    }
+            Picker(l10n.s.obLanguageLabel, selection: $l10n.language) {
+                ForEach(AppLanguage.allCases) { language in
+                    Text(language.displayName).tag(language)
                 }
-                // A menu (not segmented): with nine languages a segmented control
-                // would overflow, and several names are in their own script.
-                .pickerStyle(.menu)
-
-                featureRow(icon: "bolt.fill", color: SettingsPalette.energy,
-                           title: l10n.s.obWelcomeBullet1Title,
-                           text: l10n.s.obWelcomeBullet1Body)
-                featureRow(icon: "gauge.with.dots.needle.50percent", color: SettingsPalette.monitor,
-                           title: l10n.s.obWelcomeBullet2Title,
-                           text: l10n.s.obWelcomeBullet2Body)
-                featureRow(icon: "rectangle.on.rectangle", color: SettingsPalette.windows,
-                           title: l10n.s.obWelcomeBullet3Title,
-                           text: l10n.s.obWelcomeBullet3Body)
             }
-            .padding(24)
+            .pickerStyle(.menu)
+            .controlSize(.large)
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
+
+            VStack(alignment: .leading, spacing: 12) {
+                featureRow(icon: "gauge.with.dots.needle.50percent",
+                           title: l10n.s.obWelcomeBullet2Title, text: l10n.s.obWelcomeBullet2Body)
+                Divider()
+                featureRow(icon: "rectangle.on.rectangle",
+                           title: l10n.s.obWelcomeBullet3Title, text: l10n.s.obWelcomeBullet3Body)
+                Divider()
+                featureRow(icon: "bolt.fill",
+                           title: l10n.s.obWelcomeBullet1Title, text: l10n.s.obWelcomeBullet1Body)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// One colored tile per idea, the way System Settings marks its panes.
-    private func featureRow(icon: String, color: Color, title: String, text: String) -> some View {
+    private func featureRow(icon: String, title: String, text: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(color.gradient)
-                    .frame(width: 30, height: 30)
-                Image(systemName: icon)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(Brand.accent)
+                .frame(width: 32, height: 32)
+                .background(Brand.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.system(size: 13, weight: .semibold))
+                Text(text).font(.callout).foregroundStyle(.secondary)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.system(size: 13, weight: .semibold))
-                Text(text)
-                    .font(.system(size: 11.5))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -222,67 +271,71 @@ private struct PurposeStep: View {
     @Binding var selectedFeatures: Set<AppFeature>
     @Binding var selectedPreset: FeaturePreset?
     @Binding var bulkAddedFeatures: Set<AppFeature>
+    @State private var browsingFeatures = false
+    @State private var query = ""
 
     private var hub: FeatureHubStrings { FeatureStrings.hub(l10n.language) }
 
     var body: some View {
         let installable = Set(AppFeature.allCases.filter { $0.installBlockedReason == nil })
-        VStack(spacing: 16) {
-            StepHeader(icon: "sparkles.rectangle.stack",
+        VStack(alignment: .leading, spacing: 18) {
+            StepHeader(icon: "square.grid.2x2",
                        title: l10n.s.obPurposeTitle,
                        subtitle: l10n.s.obPurposeBody)
 
-            VStack(spacing: 8) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: 9)], spacing: 9) {
                 ForEach(FeaturePreset.allCases) { preset in
                     bundleCard(preset)
                 }
             }
-            .padding(.horizontal, 28)
 
-            HStack {
-                Text(hub.tabFeatures.uppercased())
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.secondary)
-                    .tracking(1)
-                Spacer()
-                Text(String(format: hub.activeCountFormat,
-                            selectedFeatures.count, installable.count))
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-                Button(hub.installAllButton) {
-                    bulkAddedFeatures.formUnion(installable.subtracting(selectedFeatures))
-                    selectedFeatures = installable
-                    selectedPreset = nil
-                }
-                .disabled(selectedFeatures == installable)
-            }
-            .padding(.horizontal, 28)
+            DisclosureGroup(isExpanded: $browsingFeatures) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                        TextField(hub.searchPlaceholder, text: $query)
+                            .textFieldStyle(.plain)
+                        Button(hub.installAllButton) {
+                            bulkAddedFeatures.formUnion(installable.subtracting(selectedFeatures))
+                            selectedFeatures = installable
+                            selectedPreset = nil
+                        }
+                        .disabled(selectedFeatures == installable)
+                    }
+                    .padding(8)
+                    .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 7))
 
-            // Eager, like the Features hub (#2311, #2642): a lazy stack nested
-            // here re-estimated the cards below the fold on every scroll step
-            // and re-anchored the viewport until the app hung.
-            VStack(spacing: 14) {
-                ForEach(FeatureGroup.allCases, id: \.self) { group in
-                    VStack(alignment: .leading, spacing: 7) {
-                        Text(groupTitle(group))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                        ForEach(AppFeature.features(in: group), id: \.self) { feature in
-                            featureCard(feature)
+                    // An eager stack keeps the enclosing scroll view's geometry stable.
+                    ForEach(FeatureGroup.allCases, id: \.self) { group in
+                        let matches = AppFeature.features(in: group).filter { feature in
+                            let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+                            return term.isEmpty || feature.hubTitle(l10n.s, hub: hub).localizedStandardContains(term)
+                                || feature.hubDescription(hub).localizedStandardContains(term)
+                        }
+                        if !matches.isEmpty {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(groupTitle(group)).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                ForEach(matches, id: \.self) { feature in featureCard(feature) }
+                            }
                         }
                     }
                 }
+                .padding(.top, 12)
+            } label: {
+                HStack {
+                    Text(hub.tabFeatures).font(.headline)
+                    Spacer()
+                    Text(String(format: hub.activeCountFormat, selectedFeatures.count, installable.count))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
-            .padding(.horizontal, 28)
+            .padding(12)
+            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
 
             Text(l10n.s.obPurposeSkip)
-                .font(.caption)
+                .font(.callout)
                 .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 36)
-                .padding(.bottom, 12)
-
-            Spacer()
         }
     }
 
@@ -309,30 +362,26 @@ private struct PurposeStep: View {
             selectedFeatures = preset.features
             bulkAddedFeatures.removeAll()
         } label: {
-            HStack(spacing: 12) {
-                Image(systemName: preset.symbolName)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Brand.accent)
-                    .frame(width: 26)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name(preset))
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.primary)
-                    Text(caption(preset))
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer()
-                if selected {
-                    Image(systemName: "checkmark.circle.fill")
+            VStack(alignment: .leading, spacing: 9) {
+                HStack {
+                    Image(systemName: preset.symbolName)
+                        .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(Brand.accent)
-                        .accessibilityHidden(true)
+                    Spacer(minLength: 4)
+                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(selected ? Brand.accent : Color.secondary.opacity(0.55))
                 }
+                .accessibilityHidden(true)
+                Text(name(preset))
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.primary)
+                Text(caption(preset))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(12)
+            .frame(maxWidth: .infinity, minHeight: 117, maxHeight: .infinity, alignment: .topLeading)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(selected ? Brand.accent.opacity(0.12) : Color.primary.opacity(0.05))
@@ -347,7 +396,6 @@ private struct PurposeStep: View {
         .buttonStyle(.plain)
         .accessibilityLabel("\(name(preset)). \(caption(preset))")
         .accessibilityAddTraits(selected ? .isSelected : [])
-        .animation(.easeOut(duration: 0.15), value: selectedPreset)
     }
 
     private func featureCard(_ feature: AppFeature) -> some View {
@@ -443,7 +491,7 @@ private struct SelectedPermissionsStep: View {
     }
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(alignment: .leading, spacing: 18) {
             StepHeader(icon: "key.horizontal.fill",
                        title: hub.tabPermissions,
                        subtitle: hub.permissionsIntro)
@@ -475,12 +523,12 @@ private struct SelectedPermissionsStep: View {
                     }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(Color.primary.opacity(0.05))
             )
-            .padding(.horizontal, 28)
 
             DisclosureGroup(isExpanded: $showingOtherPermissions) {
                 VStack(alignment: .leading, spacing: 14) {
@@ -497,20 +545,17 @@ private struct SelectedPermissionsStep: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(Color.primary.opacity(0.05))
             )
-            .padding(.horizontal, 28)
 
             Text(l10n.s.permissionRestartNote)
                 .font(.caption)
                 .foregroundStyle(.tertiary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 36)
-
-            Spacer()
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -532,39 +577,27 @@ private struct DoneStep: View {
     @ObservedObject private var l10n = L10n.shared
 
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                Brand.gradient
-                VStack(spacing: 14) {
-                    BrandTiles(size: 108)
-                    Text(l10n.s.obStepDoneTitle)
-                        .font(.system(size: 26, weight: .bold))
-                        .foregroundStyle(.white)
-                    Text(l10n.s.obStepDoneBody)
-                        .font(.system(size: 12.5))
-                        .foregroundStyle(.white.opacity(0.85))
-                }
-            }
-            .frame(height: 300)
+        VStack(alignment: .leading, spacing: 24) {
+            StepHeader(icon: "checkmark",
+                       title: l10n.s.obStepDoneTitle,
+                       subtitle: l10n.s.obStepDoneBody)
 
-            VStack(spacing: 10) {
+            HStack(alignment: .center, spacing: 16) {
                 Image(systemName: "menubar.arrow.up.rectangle")
-                    .font(.system(size: 26))
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 29, weight: .medium))
+                    .foregroundStyle(Brand.accent)
+                    .frame(width: 50, height: 50)
+                    .accessibilityHidden(true)
                 Text(l10n.s.obDoneHint)
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 60)
+                    .font(.body)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.top, 36)
-
-            Spacer()
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Brand.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
         }
     }
 }
-
-// MARK: - Shared header
 
 private struct StepHeader: View {
     let icon: String
@@ -572,24 +605,21 @@ private struct StepHeader: View {
     let subtitle: String
 
     var body: some View {
-        VStack(spacing: 10) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(Brand.gradient)
-                    .frame(width: 56, height: 56)
-                Image(systemName: icon)
-                    .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(.white)
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: icon)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Brand.accent)
+                .frame(width: 38, height: 38)
+                .background(Brand.accent.opacity(0.11), in: RoundedRectangle(cornerRadius: 10))
+                .accessibilityHidden(true)
             Text(title)
-                .font(.system(size: 19, weight: .bold))
+                .font(.system(size: 28, weight: .semibold))
+                .accessibilityAddTraits(.isHeader)
             Text(subtitle)
-                .font(.system(size: 12))
+                .font(.body)
                 .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 48)
         }
-        .padding(.top, 30)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

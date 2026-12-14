@@ -748,7 +748,7 @@ extension Strings {
         obStatusRecheck: "Comprobar de nuevo",
         obStepDoneTitle: "¡Todo listo!",
         obStepDoneBody: "MacUtils Suite ya está cuidando de tu Mac.",
-        obDoneHint: "Busca el agujero negro en la barra de menús, en la esquina superior derecha de la pantalla.",
+        obDoneHint: "Haz clic en el icono de MacUtils Suite en la barra de menús para abrir el panel.",
         obWhatsNewTitle: "Novedades de esta versión",
         obWhatsNewFallback: "Esta actualización incluye las correcciones y mejoras más recientes.",
         obLanguageUpdateTitle: "Ahora en tu idioma",

@@ -726,7 +726,7 @@ extension Strings {
         obStatusRecheck: "Перевірити знову",
         obStepDoneTitle: "Усе готово!",
         obStepDoneBody: "MacUtils Suite вже дбає про ваш Mac.",
-        obDoneHint: "Шукайте чорну діру на смузі меню, у правому верхньому куті екрана.",
+        obDoneHint: "Натисніть іконку MacUtils Suite на смузі меню, щоб відкрити панель.",
         obWhatsNewTitle: "Що нового в цій версії",
         obWhatsNewFallback: "В це оновлення ввійшли останні виправлення та вдосконалення.",
         obLanguageUpdateTitle: "Тепер вашою мовою",

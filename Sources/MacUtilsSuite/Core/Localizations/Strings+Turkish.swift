@@ -748,7 +748,7 @@ extension Strings {
         obStatusRecheck: "Tekrar denetle",
         obStepDoneTitle: "Her şey hazır!",
         obStepDoneBody: "MacUtils Suite Mac’inle ilgilenmeye başladı bile.",
-        obDoneHint: "Ekranın sağ üstündeki menü çubuğunda kara deliği ara.",
+        obDoneHint: "Paneli açmak için menü çubuğundaki MacUtils Suite simgesine tıkla.",
         obWhatsNewTitle: "Bu sürümdeki yenilikler",
         obWhatsNewFallback: "Bu güncelleme en son düzeltmeleri ve iyileştirmeleri içerir.",
         obLanguageUpdateTitle: "Artık kendi dilinde",

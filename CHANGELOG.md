@@ -39,6 +39,9 @@
 
 ### Changed
 
+- Redesigned first-run setup with a step sidebar, presets, searchable modules and contextual permissions.
+- The active Keep Awake icon defaults to blue in the macOS menu bar. Saved color choices remain selectable.
+
 - Dynamic Island uses a blue active state for Keep Awake on its tile and quick-access button.
 
 - Redesigned the DMG installer around MacUtils Suite’s blue header and a single drag-to-Applications instruction.

@@ -1401,7 +1401,7 @@ enum Defaults {
         DefaultsKey.hotkeyEnabled: true,
         DefaultsKey.launchAtLoginWanted: false,
         DefaultsKey.keepAwakeShortcut: "control+option+command:40",
-        DefaultsKey.keepAwakeIconTint: KeepAwakeIconTint.orange.rawValue,
+        DefaultsKey.keepAwakeIconTint: KeepAwakeIconTint.blue.rawValue,
         DefaultsKey.keepAwakeActiveIcon: KeepAwakeActiveIcon.macutilssuite.rawValue,
         DefaultsKey.showCountdown: false,
         DefaultsKey.scrollInverterEnabled: false,
@@ -2758,7 +2758,7 @@ enum Defaults {
     static func sanitizedKeepAwakeIconTint(_ rawValue: String?) -> KeepAwakeIconTint {
         guard let rawValue,
               let tint = KeepAwakeIconTint(rawValue: rawValue) else {
-            return .orange
+            return .blue
         }
         return tint
     }

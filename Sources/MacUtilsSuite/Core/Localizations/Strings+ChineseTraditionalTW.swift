@@ -749,7 +749,7 @@ extension Strings {
         obStatusRecheck: "重新檢查",
         obStepDoneTitle: "全部就緒！",
         obStepDoneBody: "MacUtils Suite 已開始照顧你的 Mac。",
-        obDoneHint: "在選單列（螢幕右上角）尋找那個黑洞圖示。",
+        obDoneHint: "點一下選單列中的 MacUtils Suite 圖示，即可打開面板。",
         obWhatsNewTitle: "此版本的新功能",
         obWhatsNewFallback: "此更新包含最新修正與改進。",
         obLanguageUpdateTitle: "現在支援你的語言",

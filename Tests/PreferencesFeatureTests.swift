@@ -161,8 +161,8 @@ enum PreferencesFeatureTests {
                "global hotkey is on for clean installs")
         suite.expect(registeredDefaults[DefaultsKey.keepAwakeShortcut] as? String == "control+option+command:40",
                "keep awake shortcut defaults to Ctrl+Opt+Cmd+K")
-        suite.expect(registeredDefaults[DefaultsKey.keepAwakeIconTint] as? String == KeepAwakeIconTint.orange.rawValue,
-               "keep-awake active icon tint defaults to orange")
+        suite.expect(registeredDefaults[DefaultsKey.keepAwakeIconTint] as? String == KeepAwakeIconTint.blue.rawValue,
+               "keep-awake active icon tint defaults to blue")
         suite.expect(registeredDefaults[DefaultsKey.keepAwakeActiveIcon] as? String == KeepAwakeActiveIcon.macutilssuite.rawValue,
                "keep-awake active icon defaults to the MacUtils Suite glyph")
         suite.expect(registeredDefaults[DefaultsKey.keepAwakeMouseJiggleEnabled] as? Bool == false,
@@ -175,8 +175,8 @@ enum PreferencesFeatureTests {
                "invalid Keep Awake mouse movement interval falls back to five minutes")
         suite.expect(Defaults.sanitizedKeepAwakeIconTint("pink") == .pink,
                "valid keep-awake active icon tint is preserved")
-        suite.expect(Defaults.sanitizedKeepAwakeIconTint("bad") == .orange,
-               "invalid keep-awake active icon tint falls back to orange")
+        suite.expect(Defaults.sanitizedKeepAwakeIconTint("bad") == .blue,
+               "invalid keep-awake active icon tint falls back to blue")
         suite.expect(Defaults.sanitizedKeepAwakeActiveIcon("coffee") == .coffee,
                "valid keep-awake active icon is preserved")
         suite.expect(Defaults.sanitizedKeepAwakeActiveIcon("bad") == .macutilssuite,

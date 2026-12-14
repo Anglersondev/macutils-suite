@@ -748,7 +748,7 @@ extension Strings {
         obStatusRecheck: "Erneut prüfen",
         obStepDoneTitle: "Alles bereit!",
         obStepDoneBody: "MacUtils Suite kümmert sich bereits um deinen Mac.",
-        obDoneHint: "Halte Ausschau nach dem schwarzen Loch in der Menüleiste, oben rechts auf dem Bildschirm.",
+        obDoneHint: "Klicke in der Menüleiste auf das Symbol von MacUtils Suite, um das Bedienfeld zu öffnen.",
         obWhatsNewTitle: "Neu in dieser Version",
         obWhatsNewFallback: "Dieses Update enthält die neuesten Korrekturen und Verbesserungen.",
         obLanguageUpdateTitle: "Jetzt in deiner Sprache",
