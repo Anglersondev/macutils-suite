@@ -431,7 +431,7 @@ enum EmojiGridContract {
             // snapshot; a stale answer must not end the drain mid-hold.
             let racingTap = ShortcutRecordingTapContract.Host()
             racingTap.handler = { _, _, _ in racingTap.end() }
-            racingTap.handle(type: .keyDown, event: key(true, returnCode))
+            _ = racingTap.handle(type: .keyDown, event: key(true, returnCode))
             let asked = racingTap.drainGeneration
             let repeatDown = key(true, returnCode)
             repeatDown.setIntegerValueField(.keyboardEventAutorepeat, value: 1)
@@ -482,7 +482,7 @@ enum EmojiGridContract {
 
             // The debt crosses a second capture if the key is still held.
             var carried = CommandBarRowShortcuts.FallbackKeyRouter()
-            carried.routeDown(keyCode: returnCode, captureIsActive: true, isRepeat: false)
+            _ = carried.routeDown(keyCode: returnCode, captureIsActive: true, isRepeat: false)
             suite.expect(
                 carried.routeDown(keyCode: returnCode, captureIsActive: true,
                                   isRepeat: true) == .swallow
@@ -496,7 +496,7 @@ enum EmojiGridContract {
             // If a keyUp was lost, a new press is fresh and clears only its
             // stale debt rather than being swallowed.
             var lost = CommandBarRowShortcuts.FallbackKeyRouter()
-            lost.routeDown(keyCode: returnCode, captureIsActive: true, isRepeat: false)
+            _ = lost.routeDown(keyCode: returnCode, captureIsActive: true, isRepeat: false)
             suite.expect(
                 lost.routeDown(keyCode: returnCode, captureIsActive: false,
                                isRepeat: false) == .record && lost.isEmpty,
@@ -504,8 +504,8 @@ enum EmojiGridContract {
 
             var twoHeld = CommandBarRowShortcuts.FallbackKeyRouter()
             let leftCode = Int64(kVK_LeftArrow)
-            twoHeld.routeDown(keyCode: returnCode, captureIsActive: true, isRepeat: false)
-            twoHeld.routeDown(keyCode: leftCode, captureIsActive: true, isRepeat: false)
+            _ = twoHeld.routeDown(keyCode: returnCode, captureIsActive: true, isRepeat: false)
+            _ = twoHeld.routeDown(keyCode: leftCode, captureIsActive: true, isRepeat: false)
             suite.expect(
                 twoHeld.swallowsUp(returnCode) && !twoHeld.isEmpty
                     && twoHeld.swallowsUp(leftCode) && twoHeld.isEmpty,

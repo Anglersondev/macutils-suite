@@ -297,9 +297,13 @@ struct KillProcessView: View {
         }
         guard refreshTimer == nil else { return }
         service.refresh()
-        refreshTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
+        let timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
             service.refresh()
         }
+        // A process list a few hundred milliseconds late reads the same; the
+        // leeway lets this wake share one with the rest of the run loop.
+        timer.tolerance = 0.5
+        refreshTimer = timer
     }
 
     private func stopTimer() {

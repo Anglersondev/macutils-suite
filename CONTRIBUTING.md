@@ -12,7 +12,7 @@ sign the app bundle.
 
 ```sh
 git clone https://github.com/Anglersondev/macutils-suite.git
-cd macutilssuite
+cd macutils-suite
 ./build.sh --dev
 ./build/MacUtilsSuiteDeveloper --selftest
 ./build.sh --test
