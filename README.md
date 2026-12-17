@@ -26,6 +26,10 @@ Its native Swift, SwiftUI and AppKit interface brings these tools together in th
 
 </div>
 
+## What's new in 1.1
+
+- A maintenance release. Four background checks (the Kill Process list, the App Switcher's backup window check, the AirPlay route check and the open Dock Preview refresh) let macOS group their timers with other wakeups, which lowers idle energy use.
+
 ## What's new in 1.0
 
 - The first-run setup has a new layout with a step sidebar, three optional starting presets, a searchable module list, and a permissions page based on your selection.

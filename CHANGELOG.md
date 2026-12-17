@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1] - 2026-12-17
+
+### Changed
+
+- Lower idle energy use. The Kill Process list, the App Switcher's backup window check, the AirPlay route check and the open Dock Preview refresh let macOS group their timers with other wakeups.
+
 ## [1.0] - 2026-12-10
 
 ### Added
