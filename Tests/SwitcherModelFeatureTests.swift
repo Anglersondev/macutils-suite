@@ -2390,7 +2390,15 @@ enum SwitcherModelFeatureTests {
             .split(separator: "\n", omittingEmptySubsequences: false)
             .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
             .joined(separator: "\n")
-        suite.expect(dockPreviewCardCode.components(separatedBy: "window.displayTitle").count - 1 == 1,
+        // A VoiceOver label is spoken, not drawn: the close button on the
+        // picture needs the title to say which window it closes.
+        let dockPreviewDrawnCode = dockPreviewCardCode
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .filter { !$0.contains(".accessibilityLabel(") }
+            .joined(separator: "\n")
+        suite.expect(dockPreviewCardCode.contains(".accessibilityLabel(l10n.s.dockPreviewCloseWindow + \" · \" + window.displayTitle)"),
+               "the close button on a Dock Preview thumbnail tells VoiceOver which window it closes")
+        suite.expect(dockPreviewDrawnCode.components(separatedBy: "window.displayTitle").count - 1 == 1,
                "a Dock Preview card names its window once")
         // Nothing is drawn on top of the picture any more. The close and
         // minimize buttons sat in a 28pt capsule in its top-right corner --

@@ -36,7 +36,11 @@ def declaration(path, prefix, scope=None, *, closing="}"):
     return f'#sourceLocation(file: {json.dumps(path)}, line: {start + 1})\n{body}\n#sourceLocation()\n'
 
 
+WRITTEN = set()
+
+
 def write(name, text):
+    WRITTEN.add(name)
     path = OUTPUT / name
     if not path.exists() or path.read_text() != text:
         path.write_text(text)
@@ -117,7 +121,6 @@ def main():
     brightness = "Sources/MacUtilsSuite/Services/Display/BrightnessService.swift"
     # Keep the representable, coordinator and cell together so native input
     # tests exercise the same construction and tracking as the island.
-    (OUTPUT / "NotchLevelSlider.swift").unlink(missing_ok=True)
     write("NotchLevelTrackingContract.swift", "import AppKit\nimport SwiftUI\n"
           + declaration(slider_control, "struct NotchLevelSlider:")
           + declaration(slider_control, "private final class NotchLevelControl:")
@@ -215,7 +218,6 @@ def main():
           + declaration("Sources/MacUtilsSuite/Services/Switcher/WindowUseTracker.swift", "    private func readFocusedWindow(")
               .replace("private func", "func", 1).replace("WindowActivator.focusedWindowID(for: ", "readAXFocus(")
           + "}\n")
-    (OUTPUT / "SwitcherWindowTitles.swift").unlink(missing_ok=True)
     write("SwitcherWindowTitlesContract.swift", "import AppKit\nimport ApplicationServices\n"
           + "extension SwitcherWindowTitleTests {\n"
           + declaration("Sources/MacUtilsSuite/Services/Switcher/SwitcherWindowTitles.swift",
@@ -549,7 +551,6 @@ def main():
           + "}\n}\n")
     activator = "Sources/MacUtilsSuite/Services/Switcher/WindowActivator.swift"
     resolver = "Sources/MacUtilsSuite/Services/Switcher/AXWindowResolver.swift"
-    (OUTPUT / "AXWindowResolver.swift").unlink(missing_ok=True)
     write("AXWindowResolverContract.swift", "import ApplicationServices\nimport CoreGraphics\nimport Foundation\n"
           + "extension AXWindowResolverTests.Resolver {\n"
           + resolver_constants
@@ -1531,7 +1532,7 @@ def main():
     # the drain logic itself — held-key routing, generation guards, settling — is read
     # from production on every build.
     tap = "Sources/MacUtilsSuite/Services/ShortcutRecordingTap.swift"
-    write("ShortcutRecordingTap.swift", "import ApplicationServices\nimport Carbon.HIToolbox\n"
+    write("ShortcutRecordingTapContract.swift", "import ApplicationServices\nimport Carbon.HIToolbox\n"
           + "import CoreGraphics\nimport Foundation\n"
           + "enum ShortcutRecordingTapContract {\n"
           + "final class SuperKeyStub {\n"
@@ -3453,6 +3454,11 @@ def main():
           + (ROOT / hud).read_text() + "\n"
           + f'#sourceLocation(file: {json.dumps(checks)}, line: 1)\n'
           + (ROOT / checks).read_text() + "\n#sourceLocation()\n")
+    # build.sh compiles every file in this folder, so one a renamed or retired
+    # contract left behind would be compiled again beside its replacement.
+    for stale in OUTPUT.glob("*.swift"):
+        if stale.name not in WRITTEN:
+            stale.unlink()
 
 
 if __name__ == "__main__":

@@ -1690,6 +1690,7 @@ final class DockPreviewPinnedPanel: ObservableObject, Identifiable {
         let timer = Timer(timeInterval: Self.refreshInterval, repeats: true) { [weak self] _ in
             self?.refreshWindows()
         }
+        timer.tolerance = Self.refreshInterval * 0.15
         RunLoop.main.add(timer, forMode: .common)
         refreshTimer = timer
     }
