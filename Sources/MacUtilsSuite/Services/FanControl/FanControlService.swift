@@ -840,7 +840,7 @@ final class FanControlService: ObservableObject {
 
     private func repairStoppedRegistrationIfNeeded() -> Bool {
         guard panelIsVisible, AppFeature.fanControl.isAvailable, Self.helperAwaitsRegistration,
-              registrationAttemptedVersion != Self.helperVersion, error == .helperUnavailable,
+              registrationAttemptedVersion != Self.helperVersion,
               connection == nil, requestInFlight == nil, !isWorking, !hadActiveControl,
               !snapshot.isCooling, !UserDefaults.standard.bool(forKey: DefaultsKey.fanControlRecoveryNeeded),
               Self.canReplaceStoppedHelper else { return false }
@@ -899,7 +899,11 @@ final class FanControlService: ObservableObject {
                     self.restoreThenUnregister()
                     return
                 }
-                guard error == nil else { self.error = .helperUnavailable; return }
+                if let error {
+                    Self.log.error("Could not unregister the previous fan helper: \(error.localizedDescription, privacy: .public)")
+                    self.error = .helperUnavailable
+                    return
+                }
                 do {
                     try Self.appService.register()
                     UserDefaults.standard.set(current, forKey: DefaultsKey.fanControlHelperVersion)
@@ -909,6 +913,7 @@ final class FanControlService: ObservableObject {
                         else { self.refreshLocalProbe() }
                     }
                 } catch {
+                    Self.log.error("Could not register the updated fan helper: \(error.localizedDescription, privacy: .public)")
                     self.refreshAccessState()
                     self.error = .helperUnavailable
                 }

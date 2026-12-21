@@ -795,7 +795,7 @@ enum FanControlResumeContract {
             reset(stored: nil)
             checkIdleSwap(suite, outcome: outcome)
         }
-        for state in [StoppedRegistration.stale, .unconfirmed, .recovery, .current, .unregisterFailed] {
+        for state in [StoppedRegistration.stale, .staleBeforeStatus, .unconfirmed, .recovery, .current, .unregisterFailed] {
             reset(stored: nil)
             checkStoppedRegistration(suite, state: state)
         }
@@ -1498,7 +1498,7 @@ enum FanControlResumeContract {
                      "the recorded version and access state reflect the actual registration outcome (\(outcome))")
     }
 
-    private enum StoppedRegistration { case stale, unconfirmed, recovery, current, unregisterFailed }
+    private enum StoppedRegistration { case stale, staleBeforeStatus, unconfirmed, recovery, current, unregisterFailed }
 
     private static func checkStoppedRegistration(_ suite: TestSuite, state: StoppedRegistration) {
         let client = Service.shared
@@ -1511,27 +1511,35 @@ enum FanControlResumeContract {
         registration.holdUnregister = true
         registration.fails = state == .unregisterFailed
 
-        client.proxy.holdNextStatus = true
-        client.panelDidAppear()
-        if let connection = client.connection { client.connectionLost(connection) }
-        client.proxy.heldStatus?()
-        client.proxy.heldStatus = nil
         defaults.set(state == .recovery, forKey: DefaultsKey.fanControlRecoveryNeeded)
+        if state == .staleBeforeStatus {
+            client.connection = nil
+            client.panelDidAppear()
+            suite.expect(client.proxy.statusReads == 0,
+                         "a stale stopped daemon is replaced before XPC asks launchd to start it")
+        } else {
+            client.proxy.holdNextStatus = true
+            client.panelDidAppear()
+            if let connection = client.connection { client.connectionLost(connection) }
+            client.proxy.heldStatus?()
+            client.proxy.heldStatus = nil
+        }
         client.refresh()
         client.refresh()
 
-        let shouldRepair = state == .stale || state == .unregisterFailed
+        let shouldRegister = state == .stale || state == .staleBeforeStatus
+        let shouldRepair = shouldRegister || state == .unregisterFailed
         suite.expect(registration.unregisterAttempts == (shouldRepair ? 1 : 0)
                         && registration.registerAttempts == 0 && client.proxy.preparationCount == 0,
-                     "after a lost connection only a stale, stopped helper without pending recovery can be replaced (\(state))")
+                     "only a stale, stopped helper without pending recovery can be replaced (\(state))")
         client.statusResponse = .success(.empty)
         registration.heldUnregister?()
         registration.heldUnregister = nil
         deliverRegistrationCallbacks()
         if state == .unregisterFailed { client.refresh() }
         suite.expect(registration.unregisterAttempts == (shouldRepair ? 1 : 0)
-                        && registration.registerCalls == (state == .stale ? 1 : 0)
-                        && defaults.string(forKey: key) == (state == .stale ? Service.helperVersion : previous)
+                        && registration.registerCalls == (shouldRegister ? 1 : 0)
+                        && defaults.string(forKey: key) == (shouldRegister ? Service.helperVersion : previous)
                         && client.proxy.writes.isEmpty && !client.isWorking,
                      "the stopped helper swap waits for unregister, records a successful replacement, and never takes control (\(state))")
     }
