@@ -40,6 +40,8 @@ struct UninstallerView: View {
             UninstallerHomebrewLastLog(compact: false)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .modifier(CleanupPresentation(presentations: uninstaller.presentations,
+                                      dismissSuccess: uninstaller.endHostedSession))
         .onAppear { uninstaller.clearRefusal() }
         .onDisappear { uninstaller.clearRefusal() }
         .alert(l10n.s.homebrewConfirmUninstallTitle,
@@ -85,9 +87,16 @@ struct UninstallerView: View {
             Section {
                 Toggle(l10n.s.uninstallerWatchTrashToggle, isOn: $watchesTrash)
                     .onChange(of: watchesTrash) { _, _ in TrashAppWatcher.shared.syncWithPreferences() }
-                Text(l10n.s.uninstallerWatchTrashCaption)
+                Text(Permissions.supportsScopedAccess
+                     ? FeatureStrings.permissionGuide(l10n.language).trashHint
+                     : l10n.s.uninstallerWatchTrashCaption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if watchesTrash, permissions.diskAccess.trash == .denied {
+                    Label(l10n.s.permissionRequired, systemImage: "hand.raised")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
             }
         }
         .formStyle(.grouped)
@@ -133,7 +142,8 @@ struct UninstallerView: View {
 
             commandBarToggle
 
-            if !permissions.fullDiskAccess {
+            if (watchesTrash && permissions.diskAccess.trash == .denied)
+                || (!permissions.fullDiskAccess && !permissions.diskAccessIsUnknown) {
                 FullDiskAccessNote().frame(width: 360)
             }
             Spacer()

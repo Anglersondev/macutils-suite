@@ -12,6 +12,7 @@ import Foundation
 /// (issue #1589).
 enum SoftwareDimmingRouteContract {
     struct Route {
+        var fingerprint = "display-7"
         var ddcPathKey: String?
         var maximum: UInt16 = 100
         var extendedDimming = true

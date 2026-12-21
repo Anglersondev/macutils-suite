@@ -42,6 +42,10 @@ final class ProcessGlossary {
         case .zhHans: return "zh-Hans"
         case .zhTW: return "zh-TW"
         case .zhHK: return "zh-HK"
+        // No glossary yet; the loader falls back to English.
+        case .nl: return "nl"
+        case .cs: return "cs"
+        case .ca: return "ca"
         }
     }
 
