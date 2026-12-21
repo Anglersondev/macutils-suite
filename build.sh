@@ -107,6 +107,7 @@ legacy_identity_installed() {
     return $signed
 }
 
+# Test runs finish before bundle signing and need no access to the keychain.
 if (( ! TEST && ${#LOCAL_SIGN_ARGS} )) && ! legacy_identity_installed; then
     print -u2 "Local signing keychain is unavailable. Unlock it in Keychain Access and retry."
     exit 1
@@ -121,7 +122,7 @@ fi
 # up front instead of falling through to ad-hoc — setup-signing.sh is free,
 # offline and idempotent. Gating on the install rather than the variant keeps
 # this off CI, where neither ci.yml nor release.yml passes --install.
-if (( ! TEST && (DEV || INSTALL) )) && [[ -z "$(developer_id_identity)" ]] \
+if (( DEV || INSTALL )) && (( ! TEST )) && [[ -z "$(developer_id_identity)" ]] \
     && ! legacy_identity_installed; then
     if (( ${#LOCAL_SIGN_ARGS} )); then
         print -u2 "Unlock $LOCAL_KEYCHAIN in Keychain Access and retry."
