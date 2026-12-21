@@ -156,6 +156,7 @@ enum FanControlResumeContract {
         static let appService = Registration()
         static var shared = Service()
         static var helperVersion = "bundled"
+        static var canReplaceStoppedHelper = false
         static let log = Logger(subsystem: "dev.anglerson.macutilssuite.tests", category: "FanControlResume")
         var accessState = AccessState.enabled
         var snapshot = FanControlSnapshot.empty
@@ -224,6 +225,7 @@ enum FanControlResumeContract {
             Service.appService.onUnregister = nil
             Service.appService.holdUnregister = false
             Service.appService.heldUnregister = nil
+            Service.canReplaceStoppedHelper = false
             defaults.values = [:]
             defaults.values[DefaultsKey.fanControlResume] = resume
             defaults.values[DefaultsKey.fanControlRecoveryNeeded] = recovery
@@ -792,6 +794,10 @@ enum FanControlResumeContract {
         for outcome in [SwapOutcome.success, .unregisterFailed, .registerFailed, .panelClosed, .featureDisabled, .reenabled] {
             reset(stored: nil)
             checkIdleSwap(suite, outcome: outcome)
+        }
+        for state in [StoppedRegistration.stale, .staleBeforeStatus, .unconfirmed, .recovery, .current, .unregisterFailed] {
+            reset(stored: nil)
+            checkStoppedRegistration(suite, state: state)
         }
         for panelOpen in [false, true] {
             reset(resume: panelOpen, stored: nil)
@@ -1490,6 +1496,52 @@ enum FanControlResumeContract {
                         && (outcome != .unregisterFailed || recorded == "previous")
                         && client.accessState == (registered || outcome == .unregisterFailed ? .enabled : .notRegistered),
                      "the recorded version and access state reflect the actual registration outcome (\(outcome))")
+    }
+
+    private enum StoppedRegistration { case stale, staleBeforeStatus, unconfirmed, recovery, current, unregisterFailed }
+
+    private static func checkStoppedRegistration(_ suite: TestSuite, state: StoppedRegistration) {
+        let client = Service.shared
+        let registration = Service.appService
+        let defaults = UserDefaults.standard
+        let key = DefaultsKey.fanControlHelperVersion
+        let previous = state == .current ? Service.helperVersion : "previous"
+        defaults.set(previous, forKey: key)
+        Service.canReplaceStoppedHelper = state != .unconfirmed
+        registration.holdUnregister = true
+        registration.fails = state == .unregisterFailed
+
+        defaults.set(state == .recovery, forKey: DefaultsKey.fanControlRecoveryNeeded)
+        if state == .staleBeforeStatus {
+            client.connection = nil
+            client.panelDidAppear()
+            suite.expect(client.proxy.statusReads == 0,
+                         "a stale stopped daemon is replaced before XPC asks launchd to start it")
+        } else {
+            client.proxy.holdNextStatus = true
+            client.panelDidAppear()
+            if let connection = client.connection { client.connectionLost(connection) }
+            client.proxy.heldStatus?()
+            client.proxy.heldStatus = nil
+        }
+        client.refresh()
+        client.refresh()
+
+        let shouldRegister = state == .stale || state == .staleBeforeStatus
+        let shouldRepair = shouldRegister || state == .unregisterFailed
+        suite.expect(registration.unregisterAttempts == (shouldRepair ? 1 : 0)
+                        && registration.registerAttempts == 0 && client.proxy.preparationCount == 0,
+                     "only a stale, stopped helper without pending recovery can be replaced (\(state))")
+        client.statusResponse = .success(.empty)
+        registration.heldUnregister?()
+        registration.heldUnregister = nil
+        deliverRegistrationCallbacks()
+        if state == .unregisterFailed { client.refresh() }
+        suite.expect(registration.unregisterAttempts == (shouldRepair ? 1 : 0)
+                        && registration.registerCalls == (shouldRegister ? 1 : 0)
+                        && defaults.string(forKey: key) == (shouldRegister ? Service.helperVersion : previous)
+                        && client.proxy.writes.isEmpty && !client.isWorking,
+                     "the stopped helper swap waits for unregister, records a successful replacement, and never takes control (\(state))")
     }
 
     private static func checkDisableWithOtherOwner(_ suite: TestSuite, legacy: Bool) {
