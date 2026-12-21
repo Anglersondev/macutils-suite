@@ -26,6 +26,12 @@ Its native Swift, SwiftUI and AppKit interface brings these tools together in th
 
 </div>
 
+## What's new in 1.1.1
+
+- Choose which apps show Dock previews, paste plain text from Clipboard History, copy screenshots from Recent Captures and cancel a capture from its countdown.
+- Lower CPU use in the menu bar metrics, the volume mixer and App Switcher, plus fixes for keys and clicks while the app is busy, Super key, Quit on Close, Dynamic Island on macOS 27 and Keep Awake's power rule.
+- Catalan, Czech and Dutch interface languages. A few tools still show English in them.
+
 ## What's new in 1.1
 
 - A maintenance release. Four background checks (the Kill Process list, the App Switcher's backup window check, the AirPlay route check and the open Dock Preview refresh) let macOS group their timers with other wakeups, which lowers idle energy use.
@@ -61,7 +67,7 @@ MacUtils Suite combines open-source foundations with Anglerson’s redesigned in
 - **Everyday workflow tools.** Set up Work, Meeting or Game modes, prepare a presentation, reveal app shortcuts, measure the screen and schedule break reminders.
 - **Clear system readings.** Compare average and hottest CPU temperatures, inspect individual sensors and see background processes described in plain language.
 - **Free and open source.** GPL-3.0-or-later, with source code, build instructions and credited upstream projects.
-- **15 languages.** English, Português (Brasil), Español, Deutsch, Français, Italiano, Türkçe, Русский, Українська, Slovenčina, 日本語, 한국어, 简体中文, 繁體中文 (台灣), 繁體中文 (香港).
+- **18 languages.** English, Português (Brasil), Español, Català, Deutsch, Français, Italiano, Nederlands, Türkçe, Русский, Українська, Slovenčina, Čeština, 日本語, 한국어, 简体中文, 繁體中文 (台灣), 繁體中文 (香港).
 
 ## Screenshots
 
@@ -260,7 +266,7 @@ You need the Xcode Command Line Tools. There are no third-party dependencies.
 - **Instale só o que usar.** Cada recurso é instalado à parte. O que você não instalou não roda, não pede permissão e não gasta memória.
 - **Nativo e modular.** Feito em Swift, SwiftUI e AppKit. Os módulos desinstalados ficam sem carregar na abertura, e o monitor coleta as leituras necessárias para os recursos em uso.
 - **Privado.** Sem conta, anúncios ou rastreamento. O monitor e o gerenciador de janelas funcionam localmente.
-- **Em português**, e em mais 14 idiomas.
+- **Em português**, e em mais 17 idiomas.
 
 Em **Layout de janelas → Organizar janelas visualmente**, arraste a miniatura para mover a janela ou puxe o canto inferior direito para redimensionar. Em **Prints do Mac turbinados**, ative os prints temporários para copiar e fechar. O botão **Salvar** fica na miniatura e na prévia em tela cheia. Para copiar parte do texto, selecione as palavras na imagem e pressione ⌘C.
 

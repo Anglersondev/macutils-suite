@@ -30,6 +30,8 @@ struct SystemCaptureStrings {
     static func localized(_ language: AppLanguage) -> SystemCaptureStrings {
         switch language {
         case .enUS: return enUS
+        // Catalan, Czech and Dutch show the English text until it is translated.
+        case .nl, .cs, .ca: return enUS
         case .ptBR: return ptBR
         case .tr: return tr
         case .ru: return ru
@@ -63,6 +65,9 @@ struct SystemCaptureStrings {
         case .uk: return "Зберігати знімки екрана лише після натискання «Зберегти»"
         case .zhHans: return "仅保留手动保存的截屏"
         case .zhTW, .zhHK: return "僅保留手動儲存的截圖"
+        case .nl: return "Bewaar schermafbeeldingen alleen als je ze opslaat"
+        case .cs: return "Ponechat snímky obrazovky jen po uložení"
+        case .ca: return "Conserva les captures només quan les desis"
         }
     }
 
@@ -82,6 +87,9 @@ struct SystemCaptureStrings {
         case .uk: return "Відкрити повноекранний перегляд"
         case .zhHans: return "打开全屏预览"
         case .zhTW, .zhHK: return "開啟全螢幕預覽"
+        case .nl: return "Open voorvertoning op volledig scherm"
+        case .cs: return "Otevřít náhled na celou obrazovku"
+        case .ca: return "Obre la previsualització a pantalla completa"
         }
     }
 

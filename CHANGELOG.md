@@ -1,5 +1,62 @@
 # Changelog
 
+## [1.1.1] - 2026-12-21
+
+### Summary
+
+Choose which apps show Dock previews, paste plain text from Clipboard History, and copy screenshots from Recent Captures. Catalan, Czech and Dutch are now available, with English still used in a few tools.
+
+### Added
+
+- Choose which apps show window previews in the Dock, in Dock Preview settings.
+- Paste a text item from Clipboard History as plain text and keep your previous clipboard contents.
+- Copy a screenshot directly from Recent Captures. The copy is cancelled if the file changes before it finishes.
+- Click the countdown to cancel a screenshot or recording before it starts.
+- A Fast option in the recording editor saves video at full resolution and up to 30 fps.
+- Turn off the pop-up after a successful text copy in Copy text from screen. QR codes and empty results still show feedback.
+- Scratchpad in Dynamic Island remembers the selection and scroll position in each note until you quit.
+- Double-click a file on the Shelf to open it.
+- Catalan, Czech and Dutch interface languages.
+
+### Performance
+
+- Menu bar readings redraw only when their displayed values change.
+- The volume mixer uses less CPU during playback.
+- App Switcher makes fewer accessibility requests and checks rapidly changing window titles less often.
+- Scratchpad reuses its editor state when reopening long notes.
+
+### Changed
+
+- Click a reading in the combined menu bar item to open the menu bar panel, even with the app icon hidden. Enable **Click a metric to open its details** in Monitor settings to open the details directly.
+- The volume mixer gives quiet apps a stronger boost above 100%. Saved levels keep the same loudness, so a slider above 100% may move down after the update.
+- On macOS 27.3, the permission guide handles access limited to selected apps and explains where to manage app and folder access.
+- Cleaner leaves device support files unchecked by default and skips build data cleanup while Xcode is open.
+- The Music app blocker is now called "Stop media keys from opening Music".
+
+### Fixed
+
+- Keys and mouse clicks keep working while MacUtils Suite is busy, including right after the display wakes.
+- Saving a setting in the background no longer freezes the app, including when you quit with Super key on.
+- Super key keeps the mappings of other keys on each keyboard, checks them again after wake or reconnection and restores the original key when turned off.
+- Cleaning Mode keeps the keyboard locked even when the app is busy.
+- The mouse Back and Forward buttons work in Open and Save dialogs.
+- Focus Follows Mouse works with Finder and leaves recently closed windows closed.
+- Quit on Close works again on macOS 14 and 15.
+- The menu bar panel, Settings and its dropdowns open on the current Space, including over a full-screen app.
+- Window Layout shortcuts report when an app refuses access to its windows and leave other apps' windows in place.
+- App Switcher finds more windows on other desktops and lists the Premiere Pro project window.
+- Dock Preview stays open while you use a window's context menu.
+- On macOS 27, Dynamic Island opens by click, gesture or hover next to the camera cutout, animates when closing, and keeps the Shelf drop target visible while you drag files.
+- The volume mixer no longer cuts the sound when a slider passes 100%, lets you mute an app while switching outputs and shows one volume indicator per key press.
+- Keep Awake's power rule ends a session with no time limit after you unplug the Mac, even after a restart.
+- Displays retries turning a monitor back on after wake and remembers its brightness when it reconnects with a new ID.
+- Screen Recorder keeps the last still scene to the end and no longer stops when macOS wrongly reports zero free space.
+- Finder cut and paste, multiline snippets, Command Bar and Clipboard History follow the active keyboard layout, such as Dvorak and Turkish F.
+- Finder New File appears on network shares and external disks.
+- Restart and Shut Down in Command Bar respect the macOS setting for reopening windows.
+- Cleaner opens large groups without freezing.
+- App Updates recognizes more Homebrew and build-number updates and skips ambiguous matches.
+
 ## [1.1] - 2026-12-17
 
 ### Changed

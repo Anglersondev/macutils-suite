@@ -29,6 +29,8 @@ struct BreaksStrings {
     static func localized(_ language: AppLanguage) -> BreaksStrings {
         switch language {
         case .enUS: return enUS
+        // Catalan, Czech and Dutch show the English text until it is translated.
+        case .nl, .cs, .ca: return enUS
         case .ptBR: return ptBR
         case .tr: return tr
         case .ru: return ru
@@ -388,6 +390,9 @@ extension BreaksStrings {
         case .uk: return "Показувати плаваючий таймер"
         case .zhHans: return "显示浮动倒计时"
         case .zhTW, .zhHK: return "顯示浮動倒數"
+        case .nl: return "Toon zwevende aftelling"
+        case .cs: return "Zobrazit plovoucí odpočet"
+        case .ca: return "Mostra el compte enrere flotant"
         }
     }
 }

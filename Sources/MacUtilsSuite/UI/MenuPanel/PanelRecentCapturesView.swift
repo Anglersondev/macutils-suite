@@ -22,6 +22,7 @@ struct RecentCapturesView: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var history = RecentCaptureService.shared
     @Environment(\.notchPresentation) private var inNotch
+    @Environment(\.notchSettingsPreview) private var settingsPreview
     @State private var confirmingClear = false
     @State private var showingHistory = false
 
@@ -58,6 +59,9 @@ struct RecentCapturesView: View {
             guard showingHistory else { return }
             showingHistory = false
             history.surfaceDisappeared()
+        }
+        .onChange(of: visibleEntries.contains { $0.kind == .screenshot }, initial: true) { _, hasImages in
+            if hasImages && !settingsPreview { history.prepareForCopy() }
         }
         .confirmationDialog(text.clear,
                             isPresented: $confirmingClear,
@@ -142,9 +146,11 @@ struct RecentCapturesView: View {
     }
 
     private func row(_ entry: RecentCaptureEntry) -> some View {
-        HStack(spacing: 10) {
-            preview(entry)
-            VStack(alignment: .leading, spacing: 5) {
+        let islandScreenshot = notchSize != nil && entry.kind == .screenshot
+        let spacing: CGFloat = islandScreenshot ? 8 : 10
+        return HStack(spacing: spacing) {
+            preview(entry, width: islandScreenshot ? 92 : 104)
+            VStack(alignment: .leading, spacing: islandScreenshot ? 3 : 5) {
                 Text(entry.kind == .screenshot ? text.screenshot : text.recording)
                     .font(.system(size: 11.5, weight: .semibold))
                 if entry.kind == .recording, let name = entry.recordingURL?.lastPathComponent {
@@ -155,14 +161,41 @@ struct RecentCapturesView: View {
                         .truncationMode(.middle)
                 }
                 Text(entry.createdAt, style: .relative)
+                    .environment(\.locale, l10n.language.formattingLocale())
                     .font(.system(size: 9.5))
                     .foregroundStyle(.tertiary)
+                    // A long recording age on the island can use the gap before the spacer.
+                    .padding(.trailing, notchSize != nil && entry.kind == .recording ? -spacing : 0)
                 HStack(spacing: 6) {
-                    Button(entry.kind == .screenshot ? text.restore : text.open) {
+                    let title = entry.kind == .screenshot ? text.restore : text.open
+                    Button {
                         history.open(entry)
+                    } label: {
+                        if islandScreenshot {
+                            Image(systemName: "arrow.up.left.and.arrow.down.right")
+                                .font(.system(size: 10, weight: .semibold))
+                        } else {
+                            Text(title)
+                        }
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.mini)
+                    .help(title)
+                    .accessibilityLabel(title)
+                    if entry.kind == .screenshot {
+                        let copy = FeatureStrings.screenshot(l10n.language).copyButton
+                        Button {
+                            history.copy(entry)
+                        } label: {
+                            Image(systemName: "doc.on.doc")
+                                .font(.system(size: 10, weight: .semibold))
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.mini)
+                        .help(copy)
+                        .accessibilityLabel(copy)
+                        .disabled(history.copyChangeCount == nil)
+                    }
                     Button {
                         history.remove(entry)
                     } label: {
@@ -181,7 +214,7 @@ struct RecentCapturesView: View {
     }
 
     @ViewBuilder
-    private func preview(_ entry: RecentCaptureEntry) -> some View {
+    private func preview(_ entry: RecentCaptureEntry, width: CGFloat) -> some View {
         ZStack {
             RoundedRectangle(cornerRadius: 7, style: .continuous)
                 .fill(Color.black.opacity(0.13))
@@ -197,7 +230,7 @@ struct RecentCapturesView: View {
                     .foregroundStyle(.tertiary)
             }
         }
-        .frame(width: 104, height: 68)
+        .frame(width: width, height: 68)
         .overlay(
             RoundedRectangle(cornerRadius: 7, style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)

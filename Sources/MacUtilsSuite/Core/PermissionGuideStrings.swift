@@ -22,22 +22,42 @@ struct PermissionGuideStrings {
     let staleHint: String
     let startOver: String
     let relaunch: String
+
+    // The two privacy panes on macOS 27.3 can offer access by app or folder.
+    let partial: String
+    let privacy: String
+    let appControlTitle: String
+    let appControl: String
+    let chooseApps: String
+    let diskScan: String
+    let diskFailure: String
+    let diskHint: String
+    let trashHint: String
+
     /// Recent macOS asks for one or more confirmations before the switch
     /// sticks; saying so up front keeps people from stopping at the first.
     let stepConfirm: String
     let openSettings: String
     let dragHint: String
+
+    var appControlPath: String { "\(privacy) › \(appControl)" }
+    var appControlInstructions: String { "\(appControlPath)\n\(chooseApps)" }
+    func diskPath(_ hub: FeatureHubStrings) -> String { "\(privacy) › \(hub.permFullDisk)" }
+    func diskInstructions(_ hub: FeatureHubStrings) -> String { "\(diskPath(hub))\n\(diskHint)" }
 }
 
 extension FeatureStrings {
     static func permissionGuide(_ language: AppLanguage) -> PermissionGuideStrings {
         switch language {
         case .enUS: return .enUS
+        case .nl: return .nl
         case .ptBR: return .ptBR
         case .tr: return .tr
         case .ru: return .ru
         case .es: return .es
+        case .ca: return .ca
         case .sk: return .sk
+        case .cs: return .cs
         case .de: return .de
         case .fr: return .fr
         case .it: return .it
@@ -63,6 +83,15 @@ extension PermissionGuideStrings {
         staleHint: "목록에서 이미 켜져 있나요? 그 항목은 이전 앱 사본의 것입니다. 다시 시작하여 교체하세요.",
         startOver: "다시 시작",
         relaunch: "적용하려면 다시 실행",
+        partial: "부분 접근",
+        privacy: "개인정보 보호 및 보안",
+        appControlTitle: "앱 제어",
+        appControl: "시스템 및 앱 보호 기능 오버라이드",
+        chooseApps: "MacUtils Suite가 제어할 수 있는 앱을 선택하세요.",
+        diskScan: "보호된 폴더도 검사할 수 있습니다.",
+        diskFailure: "이 항목이 있는 폴더에 접근을 허용해야 할 수 있습니다.",
+        diskHint: "MacUtils Suite가 없으면 +로 추가하세요. 가능하면 필요한 폴더만 선택하세요.",
+        trashHint: "Finder에서 앱을 휴지통으로 옮기면 앱 제거기가 열립니다. 휴지통 접근 권한이 필요합니다.",
         stepConfirm: "macOS가 확인을 요청하면 암호나 Touch ID로 인증한 뒤 허용을 클릭하세요. 여러 번 요청할 수 있습니다.",
         openSettings: "시스템 설정 열기",
         dragHint: "목록에 없나요? 이 아이콘을 목록으로 드래그하세요."
@@ -78,6 +107,15 @@ extension PermissionGuideStrings {
         staleHint: "Вже є в тому списку? Той запис належить попередній копії програми. Почніть заново, щоб замінити її.",
         startOver: "Почати заново",
         relaunch: "Перезапустити для застосування",
+        partial: "Частковий доступ",
+        privacy: "Приватність і безпека",
+        appControlTitle: "Керування програмами",
+        appControl: "Обхід захисту системи та програм",
+        chooseApps: "Виберіть програми, якими може керувати MacUtils Suite.",
+        diskScan: "До перевірки можна додати захищені папки.",
+        diskFailure: "Можливо, потрібно дозволити доступ до папок із цими об’єктами.",
+        diskHint: "Якщо MacUtils Suite немає у списку, додайте його кнопкою «+». За можливості виберіть лише потрібні папки.",
+        trashHint: "Відкриває деінсталятор, коли ви переміщуєте програму до Смітника у Finder. Потрібен доступ до Смітника.",
         stepConfirm: "Якщо macOS попросить підтвердження, введіть пароль або скористайтеся Touch ID і натисніть «Дозволити». Запит може з’явитися кілька разів.",
         openSettings: "Відкрити Системні параметри",
         dragHint: "Немає в списку? Перетягніть цей значок у список."
@@ -96,9 +134,43 @@ extension PermissionGuideStrings {
         staleHint: "Already on in that list? That entry belongs to an earlier copy of the app. Start over to replace it.",
         startOver: "Start over",
         relaunch: "Relaunch to apply",
+        partial: "Partial access",
+        privacy: "Privacy & Security",
+        appControlTitle: "App control",
+        appControl: "System & App Protection Override",
+        chooseApps: "Choose the apps MacUtils Suite can control.",
+        diskScan: "You can include protected folders in the scan.",
+        diskFailure: "You may need to allow access to the folders containing these items.",
+        diskHint: "If MacUtils Suite is missing, add it with +. When available, choose just the folders you need.",
+        trashHint: "Opens the uninstaller when you move an app to the Trash in Finder. Requires access to the Trash.",
         stepConfirm: "If macOS asks you to confirm, use your password or Touch ID and click Allow. It may ask more than once.",
         openSettings: "Open System Settings",
         dragHint: "Not in the list? Drag this icon into it."
+    )
+
+    static let nl = PermissionGuideStrings(
+        title: "Nog één stap",
+        stepOpen: "macOS heeft Systeeminstellingen bij de juiste lijst geopend.",
+        stepToggle: "Schakel MacUtils Suite in die lijst in.",
+        stepReturn: "Kom terug. Deze kaart merkt het vanzelf.",
+        waiting: "Wachten op toestemming…",
+        granted: "Toestemming verleend!",
+        closeHelp: "Sluit",
+        staleHint: "Staat MacUtils Suite al aan in die lijst? Die vermelding hoort bij een eerdere kopie van de app. Begin opnieuw om deze te vervangen.",
+        startOver: "Begin opnieuw",
+        relaunch: "Herstart om toe te passen",
+        partial: "Gedeeltelijke toegang",
+        privacy: "Privacy en beveiliging",
+        appControlTitle: "Apps bedienen",
+        appControl: "Opheffing systeem- en appbeveiliging",
+        chooseApps: "Kies welke apps MacUtils Suite mag bedienen.",
+        diskScan: "Je kunt beveiligde mappen laten scannen.",
+        diskFailure: "Mogelijk moet je toegang toestaan tot de mappen met deze onderdelen.",
+        diskHint: "Ontbreekt MacUtils Suite? Voeg het toe met +. Kies zo mogelijk alleen de mappen die je nodig hebt.",
+        trashHint: "Opent de appverwijderaar als je een app in de Finder naar de prullenmand verplaatst. Vereist toegang tot de prullenmand.",
+        stepConfirm: "Als macOS om bevestiging vraagt, gebruik je wachtwoord of Touch ID en klik op ‘Sta toe’. Dit kan meer dan eens gebeuren.",
+        openSettings: "Open Systeeminstellingen",
+        dragHint: "Staat het niet in de lijst? Sleep dit symbool erin."
     )
 
     static let ptBR = PermissionGuideStrings(
@@ -112,6 +184,15 @@ extension PermissionGuideStrings {
         staleHint: "Já está ativado nessa lista? Essa entrada pertence a uma cópia anterior do app. Recomece para substituí-la.",
         startOver: "Recomeçar",
         relaunch: "Reabrir para aplicar",
+        partial: "Acesso parcial",
+        privacy: "Privacidade e Segurança",
+        appControlTitle: "Controle de apps",
+        appControl: "Ignorar Proteção do Sistema e dos Apps",
+        chooseApps: "Escolha quais apps o MacUtils Suite pode controlar.",
+        diskScan: "Você pode incluir pastas protegidas na análise.",
+        diskFailure: "Pode ser necessário autorizar o acesso às pastas desses itens.",
+        diskHint: "Se o MacUtils Suite não aparecer, adicione-o com +. Se houver essa opção, escolha só as pastas necessárias.",
+        trashHint: "Abre o Desinstalador quando você move um app para a Lixeira no Finder. Precisa de acesso à Lixeira.",
         stepConfirm: "Se o macOS pedir confirmação, use sua senha ou o Touch ID e clique em Permitir. Pode pedir mais de uma vez.",
         openSettings: "Abrir Ajustes do Sistema",
         dragHint: "Não está na lista? Arraste este ícone para ela."
@@ -128,6 +209,15 @@ extension PermissionGuideStrings {
         staleHint: "Bu listede zaten açık mı? O kayıt uygulamanın önceki bir kopyasına ait. Değiştirmek için baştan başlayın.",
         startOver: "Baştan başla",
         relaunch: "Uygulamak için yeniden başlat",
+        partial: "Kısmi erişim",
+        privacy: "Gizlilik ve Güvenlik",
+        appControlTitle: "Uygulama denetimi",
+        appControl: "Sistem ve Uygulama Korumasını Geçersiz Kılma",
+        chooseApps: "MacUtils Suite’in denetleyebileceği uygulamaları seçin.",
+        diskScan: "Korumalı klasörleri taramaya ekleyebilirsiniz.",
+        diskFailure: "Bu öğelerin bulunduğu klasörlere erişime izin vermeniz gerekebilir.",
+        diskHint: "MacUtils Suite listede yoksa + ile ekleyin. Mümkünse yalnızca gereken klasörleri seçin.",
+        trashHint: "Finder’da bir uygulamayı Çöp Sepeti’ne taşıdığınızda kaldırıcıyı açar. Çöp Sepeti’ne erişim gerekir.",
         stepConfirm: "macOS onay isterse parolanızı veya Touch ID’yi kullanıp İzin Ver’e tıklayın. Birden fazla kez sorabilir.",
         openSettings: "Sistem Ayarları’nı Aç",
         dragHint: "Listede yok mu? Bu simgeyi listeye sürükleyin."
@@ -144,6 +234,15 @@ extension PermissionGuideStrings {
         staleHint: "Уже включено в этом списке? Эта запись относится к прежней копии приложения. Начните заново, чтобы заменить её.",
         startOver: "Начать заново",
         relaunch: "Перезапустить для применения",
+        partial: "Частичный доступ",
+        privacy: "Конфиденциальность и безопасность",
+        appControlTitle: "Управление приложениями",
+        appControl: "Обход защиты системы и приложений",
+        chooseApps: "Выберите приложения, которыми может управлять MacUtils Suite.",
+        diskScan: "В поиск можно включить защищённые папки.",
+        diskFailure: "Может потребоваться разрешить доступ к папкам с этими объектами.",
+        diskHint: "Если MacUtils Suite нет в списке, добавьте его кнопкой «+». По возможности выберите только нужные папки.",
+        trashHint: "Открывает деинсталлятор при перемещении приложения в Корзину в Finder. Нужен доступ к Корзине.",
         stepConfirm: "Если macOS попросит подтверждение, введите пароль или используйте Touch ID и нажмите «Разрешить». Запрос может появиться несколько раз.",
         openSettings: "Открыть Системные настройки",
         dragHint: "Нет в списке? Перетащите этот значок в список."
@@ -160,9 +259,43 @@ extension PermissionGuideStrings {
         staleHint: "¿Ya está activado en esa lista? Esa entrada pertenece a una copia anterior de la app. Empieza de nuevo para reemplazarla.",
         startOver: "Empezar de nuevo",
         relaunch: "Reabrir para aplicar",
+        partial: "Acceso parcial",
+        privacy: "Privacidad y seguridad",
+        appControlTitle: "Control de apps",
+        appControl: "Anulación de las protecciones del sistema y las apps",
+        chooseApps: "Elige qué apps puede controlar MacUtils Suite.",
+        diskScan: "Puedes incluir carpetas protegidas en el análisis.",
+        diskFailure: "Es posible que debas permitir el acceso a las carpetas que contienen estos ítems.",
+        diskHint: "Si MacUtils Suite no aparece, añádelo con +. Si es posible, elige solo las carpetas necesarias.",
+        trashHint: "Abre el desinstalador cuando mueves una app a la papelera en el Finder. Requiere acceso a la papelera.",
         stepConfirm: "Si macOS pide confirmación, usa tu contraseña o Touch ID y haz clic en Permitir. Puede pedirlo más de una vez.",
         openSettings: "Abrir Ajustes del Sistema",
         dragHint: "¿No aparece en la lista? Arrastra este icono a ella."
+    )
+
+    static let ca = PermissionGuideStrings(
+        title: "Queda un pas",
+        stepOpen: "El macOS ha obert l’app Configuració del Sistema a la llista correcta.",
+        stepToggle: "Activa el MacUtils Suite en aquesta llista.",
+        stepReturn: "Torna aquí. Aquesta targeta ho detecta automàticament.",
+        waiting: "S’està esperant el permís…",
+        granted: "Permís concedit!",
+        closeHelp: "Tanca",
+        staleHint: "Ja està activat en aquesta llista? Aquesta entrada és d’una còpia anterior de l’app. Torna a començar per substituir-la.",
+        startOver: "Torna a començar",
+        relaunch: "Torna a obrir per aplicar-ho",
+        partial: "Accés parcial",
+        privacy: "Privacitat i seguretat",
+        appControlTitle: "Control d’apps",
+        appControl: "Omissió de les proteccions del sistema i de les apps",
+        chooseApps: "Tria quines apps pot controlar el MacUtils Suite.",
+        diskScan: "Pots incloure carpetes protegides a l’anàlisi.",
+        diskFailure: "Potser has de permetre l’accés a les carpetes que contenen aquests ítems.",
+        diskHint: "Si el MacUtils Suite no hi apareix, afegeix-lo amb +. Si és possible, tria només les carpetes necessàries.",
+        trashHint: "Obre el desinstal·lador quan trasllades una app a la paperera al Finder. Cal accés a la paperera.",
+        stepConfirm: "Si el macOS et demana confirmació, fes servir la contrasenya o el Touch ID i fes clic a Permet. Pot demanar-ho més d’una vegada.",
+        openSettings: "Obre Configuració del Sistema",
+        dragHint: "No hi és a la llista? Arrossega-hi aquesta icona."
     )
 
     static let sk = PermissionGuideStrings(
@@ -176,9 +309,43 @@ extension PermissionGuideStrings {
         staleHint: "Je to v zozname už zapnuté? Táto položka patrí staršej kópii aplikácie. Začnite znova, aby ste ju nahradili.",
         startOver: "Začať znova",
         relaunch: "Reštartovať na použitie",
+        partial: "Čiastočný prístup",
+        privacy: "Súkromie a bezpečnosť",
+        appControlTitle: "Ovládanie apiek",
+        appControl: "Obchádzanie ochrany systému a apiek",
+        chooseApps: "Vyberte apky, ktoré môže MacUtils Suite ovládať.",
+        diskScan: "Do kontroly môžete zahrnúť chránené priečinky.",
+        diskFailure: "Možno budete musieť povoliť prístup k priečinkom s týmito položkami.",
+        diskHint: "Ak MacUtils Suite chýba, pridajte ho tlačidlom +. Ak je to možné, vyberte len potrebné priečinky.",
+        trashHint: "Pri presunutí apky do Koša vo Finderi otvorí nástroj na odinštalovanie. Vyžaduje prístup ku Košu.",
         stepConfirm: "Ak macOS požiada o potvrdenie, zadajte heslo alebo použite Touch ID a kliknite na Povoliť. Môže sa to opakovať.",
         openSettings: "Otvoriť Systémové nastavenia",
         dragHint: "Nie je v zozname? Pretiahnite doň túto ikonu."
+    )
+
+    static let cs = PermissionGuideStrings(
+        title: "Zbývá jeden krok",
+        stepOpen: "macOS otevřel Nastavení systému na správném seznamu.",
+        stepToggle: "V tomto seznamu zapněte MacUtils Suite.",
+        stepReturn: "Vraťte se sem. Tato karta si toho všimne sama.",
+        waiting: "Čeká se na oprávnění…",
+        granted: "Oprávnění uděleno!",
+        closeHelp: "Zavřít",
+        staleHint: "Je to v seznamu už zapnuté? Tato položka patří starší kopii aplikace. Začněte znovu, abyste ji nahradili.",
+        startOver: "Začít znovu",
+        relaunch: "Restartovat pro použití",
+        partial: "Částečný přístup",
+        privacy: "Soukromí a zabezpečení",
+        appControlTitle: "Ovládání aplikací",
+        appControl: "Obcházení ochrany systému a aplikací",
+        chooseApps: "Vyberte aplikace, které může MacUtils Suite ovládat.",
+        diskScan: "Do kontroly můžete zahrnout chráněné složky.",
+        diskFailure: "Možná budete muset povolit přístup ke složkám s těmito položkami.",
+        diskHint: "Pokud MacUtils Suite chybí, přidejte ho tlačítkem +. Pokud to jde, vyberte jen potřebné složky.",
+        trashHint: "Při přesunutí aplikace do koše ve Finderu otevře odinstalátor. Vyžaduje přístup ke koši.",
+        stepConfirm: "Pokud macOS požádá o potvrzení, zadejte heslo nebo použijte Touch ID a klikněte na Povolit. Může se to opakovat.",
+        openSettings: "Otevřít Nastavení systému",
+        dragHint: "Není v seznamu? Přetáhněte do něj tuto ikonu."
     )
 
     static let de = PermissionGuideStrings(
@@ -192,6 +359,15 @@ extension PermissionGuideStrings {
         staleHint: "In der Liste schon eingeschaltet? Dieser Eintrag gehört zu einer früheren Kopie der App. Neu beginnen, um ihn zu ersetzen.",
         startOver: "Neu beginnen",
         relaunch: "Zum Übernehmen neu starten",
+        partial: "Teilzugriff",
+        privacy: "Datenschutz & Sicherheit",
+        appControlTitle: "App-Steuerung",
+        appControl: "Umgehen von Schutzfunktionen für System und Apps",
+        chooseApps: "Wähle die Apps, die MacUtils Suite steuern darf.",
+        diskScan: "Du kannst geschützte Ordner in den Scan einbeziehen.",
+        diskFailure: "Eventuell musst du den Zugriff auf die Ordner mit diesen Objekten erlauben.",
+        diskHint: "Falls MacUtils Suite fehlt, füge es mit + hinzu. Wähle nach Möglichkeit nur die benötigten Ordner aus.",
+        trashHint: "Öffnet den Deinstallierer, wenn du eine App im Finder in den Papierkorb bewegst. Erfordert Zugriff auf den Papierkorb.",
         stepConfirm: "Wenn macOS eine Bestätigung verlangt, gib dein Passwort ein oder nutze Touch ID und klicke auf „Erlauben“. Das kann mehrmals passieren.",
         openSettings: "Systemeinstellungen öffnen",
         dragHint: "Nicht in der Liste? Zieh dieses Symbol hinein."
@@ -208,6 +384,15 @@ extension PermissionGuideStrings {
         staleHint: "Déjà activé dans cette liste\u{00A0}? Cette entrée appartient à une copie précédente de l’app. Recommencez pour la remplacer.",
         startOver: "Recommencer",
         relaunch: "Relancer pour appliquer",
+        partial: "Accès partiel",
+        privacy: "Confidentialité et sécurité",
+        appControlTitle: "Contrôle des apps",
+        appControl: "Ignorer les protections du système et des apps",
+        chooseApps: "Choisissez les apps que MacUtils Suite peut contrôler.",
+        diskScan: "Vous pouvez inclure les dossiers protégés dans l’analyse.",
+        diskFailure: "Vous devrez peut-être autoriser l’accès aux dossiers contenant ces éléments.",
+        diskHint: "Si MacUtils Suite est absent, ajoutez-le avec +. Si possible, choisissez uniquement les dossiers nécessaires.",
+        trashHint: "Ouvre le désinstalleur quand vous placez une app dans la corbeille du Finder. Nécessite l’accès à la corbeille.",
         stepConfirm: "Si macOS demande une confirmation, saisissez votre mot de passe ou utilisez Touch ID, puis cliquez sur Autoriser. La demande peut revenir plusieurs fois.",
         openSettings: "Ouvrir Réglages Système",
         dragHint: "Absent de la liste\u{00A0}? Faites-y glisser cette icône."
@@ -224,6 +409,15 @@ extension PermissionGuideStrings {
         staleHint: "Già attivo in quell’elenco? Quella voce appartiene a una copia precedente dell’app. Ricomincia per sostituirla.",
         startOver: "Ricomincia",
         relaunch: "Riavvia per applicare",
+        partial: "Accesso parziale",
+        privacy: "Privacy e sicurezza",
+        appControlTitle: "Controllo delle app",
+        appControl: "Ignora protezioni di sistema e app",
+        chooseApps: "Scegli le app che MacUtils Suite può controllare.",
+        diskScan: "Puoi includere le cartelle protette nella scansione.",
+        diskFailure: "Potrebbe essere necessario autorizzare l’accesso alle cartelle che contengono questi elementi.",
+        diskHint: "Se MacUtils Suite non compare, aggiungilo con +. Se possibile, scegli solo le cartelle necessarie.",
+        trashHint: "Apre lo strumento di disinstallazione quando sposti un’app nel Cestino dal Finder. Richiede l’accesso al Cestino.",
         stepConfirm: "Se macOS chiede conferma, usa la password o Touch ID e fai clic su Consenti. Potrebbe chiederlo più volte.",
         openSettings: "Apri Impostazioni di Sistema",
         dragHint: "Non è nell’elenco? Trascina questa icona nell’elenco."
@@ -240,6 +434,15 @@ extension PermissionGuideStrings {
         staleHint: "リストではすでにオンになっていますか？その項目は以前のコピーのものです。やり直して置き換えてください。",
         startOver: "やり直す",
         relaunch: "再起動して適用",
+        partial: "一部のアクセス",
+        privacy: "プライバシーとセキュリティ",
+        appControlTitle: "アプリの制御",
+        appControl: "システムとアプリの保護の上書き",
+        chooseApps: "MacUtils Suiteによる操作を許可するアプリを選択してください。",
+        diskScan: "保護されたフォルダもスキャンできます。",
+        diskFailure: "これらの項目を含むフォルダへのアクセス許可が必要な場合があります。",
+        diskHint: "MacUtils Suiteが表示されない場合は「+」で追加してください。選択できる場合は、必要なフォルダだけを選んでください。",
+        trashHint: "Finderでアプリをゴミ箱に移動するとアンインストーラを開きます。ゴミ箱へのアクセスが必要です。",
         stepConfirm: "macOSが確認を求めたら、パスワードまたはTouch IDで認証して「許可」をクリックします。何度か求められることがあります。",
         openSettings: "システム設定を開く",
         dragHint: "リストにない場合は、このアイコンをリストにドラッグしてください。"
@@ -256,6 +459,15 @@ extension PermissionGuideStrings {
         staleHint: "列表里已经打开了？那条记录属于此 App 的早期副本。重新开始以替换它。",
         startOver: "重新开始",
         relaunch: "重新启动以生效",
+        partial: "部分访问权限",
+        privacy: "隐私与安全",
+        appControlTitle: "控制 App",
+        appControl: "系统与App保护覆盖",
+        chooseApps: "选择允许 MacUtils Suite 控制的 App。",
+        diskScan: "你可以在扫描中包含受保护的文件夹。",
+        diskFailure: "你可能需要允许访问这些项目所在的文件夹。",
+        diskHint: "如果列表中没有 MacUtils Suite，请点按“+”添加。如果可以选择文件夹，请仅选择所需的文件夹。",
+        trashHint: "在访达中将 App 移到废纸篓时打开卸载器。需要废纸篓访问权限。",
         stepConfirm: "如果 macOS 要求确认，请输入密码或使用触控 ID，然后点按“允许”。可能会询问不止一次。",
         openSettings: "打开系统设置",
         dragHint: "列表中没有？将此图标拖到列表中。"
@@ -272,6 +484,15 @@ extension PermissionGuideStrings {
         staleHint: "清單裡已經開啟了？那筆項目屬於此 App 的早期副本。重新開始以取代它。",
         startOver: "重新開始",
         relaunch: "重新啟動以套用",
+        partial: "部分取用權限",
+        privacy: "隱私權與安全性",
+        appControlTitle: "控制 App",
+        appControl: "覆蓋系統與App防護",
+        chooseApps: "選擇允許 MacUtils Suite 控制的 App。",
+        diskScan: "你可以將受保護的檔案夾納入掃描。",
+        diskFailure: "你可能需要允許取用這些項目所在的檔案夾。",
+        diskHint: "如果列表中沒有 MacUtils Suite，請按一下「+」來加入。若可選擇檔案夾，請只選擇所需的檔案夾。",
+        trashHint: "在 Finder 中將 App 移到垃圾桶時開啟移除器。需要垃圾桶取用權限。",
         stepConfirm: "如果 macOS 要求確認，請輸入密碼或使用 Touch ID，然後按一下「允許」。可能會詢問不只一次。",
         openSettings: "打開系統設定",
         dragHint: "列表中沒有？將此圖像拖到列表中。"
@@ -288,6 +509,15 @@ extension PermissionGuideStrings {
         staleHint: "清單裡已經開啟了？那筆項目屬於此 App 的早期副本。重新開始以取代它。",
         startOver: "重新開始",
         relaunch: "重新啟動以套用",
+        partial: "部分取用權限",
+        privacy: "私隱與保安",
+        appControlTitle: "控制 App",
+        appControl: "系統與App保護覆蓋",
+        chooseApps: "選擇允許 MacUtils Suite 控制的 App。",
+        diskScan: "你可以將受保護的資料夾納入掃描。",
+        diskFailure: "你可能需要允許取用這些項目所在的資料夾。",
+        diskHint: "如果列表中沒有 MacUtils Suite，請按一下「+」來加入。若可選擇資料夾，請只選擇所需的資料夾。",
+        trashHint: "在 Finder 中將 App 移到垃圾桶時開啟解除安裝器。需要垃圾桶取用權限。",
         stepConfirm: "如 macOS 要求確認，請輸入密碼或使用 Touch ID，然後按一下「允許」。可能會詢問多於一次。",
         openSettings: "打開系統設定",
         dragHint: "列表中沒有？將此圖示拖到列表中。"

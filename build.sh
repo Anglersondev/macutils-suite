@@ -64,6 +64,7 @@ FAN_HELPER_ID="$APP_BUNDLE_ID.fan-control"
 NOW_PLAYING_ADAPTER_ID="$APP_BUNDLE_ID.now-playing"
 NOW_PLAYING_ADAPTER="libMacUtilsSuiteNowPlaying.dylib"
 TARGET="arm64-apple-macosx14.0"
+BUILD_JOBS="$(getconf _NPROCESSORS_ONLN)"
 ENTITLEMENTS="Resources/MacUtilsSuite.entitlements"
 LEGACY_IDENTITY="Anglerson Local Signing"
 LOCAL_KEYCHAIN="$HOME/Library/Keychains/macutils-suite-local.keychain-db"
@@ -106,7 +107,7 @@ legacy_identity_installed() {
     return $signed
 }
 
-if (( ${#LOCAL_SIGN_ARGS} )) && ! legacy_identity_installed; then
+if (( ! TEST && ${#LOCAL_SIGN_ARGS} )) && ! legacy_identity_installed; then
     print -u2 "Local signing keychain is unavailable. Unlock it in Keychain Access and retry."
     exit 1
 fi
@@ -120,7 +121,7 @@ fi
 # up front instead of falling through to ad-hoc — setup-signing.sh is free,
 # offline and idempotent. Gating on the install rather than the variant keeps
 # this off CI, where neither ci.yml nor release.yml passes --install.
-if (( DEV || INSTALL )) && [[ -z "$(developer_id_identity)" ]] \
+if (( ! TEST && (DEV || INSTALL) )) && [[ -z "$(developer_id_identity)" ]] \
     && ! legacy_identity_installed; then
     if (( ${#LOCAL_SIGN_ARGS} )); then
         print -u2 "Unlock $LOCAL_KEYCHAIN in Keychain Access and retry."
@@ -305,6 +306,8 @@ if (( TEST )); then
     TEST_SOURCES=(
         Sources/MacUtilsSuite/Services/Media/MediaSupport.swift
         Sources/MacUtilsSuite/Services/EventTapSupport.swift
+        Sources/MacUtilsSuite/Services/MainThreadGate.swift
+        Sources/MacUtilsSuite/Services/MainHandledTap.swift
         Sources/MacUtilsSuite/Services/EventTap.swift
         Sources/MacUtilsSuite/Core/QuitProtectionSupport.swift
         Sources/MacUtilsSuite/Core/QuitProtectionStrings.swift
@@ -312,6 +315,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Core/Defaults.swift
         Sources/MacUtilsSuite/Core/CloudSharing.swift
         Sources/MacUtilsSuite/Core/CodeSigner.swift
+        Sources/MacUtilsSuite/Core/DefaultsChangeObserver.swift
         Sources/MacUtilsSuite/Core/NotchStrings.swift
         Sources/MacUtilsSuite/Core/NotchTourStrings.swift
         Sources/MacUtilsSuite/Core/NotchEditorStrings.swift
@@ -449,6 +453,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Core/KeepAwakeStrings.swift
         Sources/MacUtilsSuite/Core/BluetoothSleepStrings.swift
         Sources/MacUtilsSuite/Core/PermissionGuideStrings.swift
+        Sources/MacUtilsSuite/Core/PermissionSupport.swift
         Sources/MacUtilsSuite/Core/FanControlStrings.swift
         Sources/MacUtilsSuite/Core/ConnectedDevicesStrings.swift
         Sources/MacUtilsSuite/Services/FanControl/FanControlSupport.swift
@@ -556,6 +561,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Services/DockClick/DockClickSupport.swift
         Sources/MacUtilsSuite/Services/Finder/CutPasteProgressSupport.swift
         Sources/MacUtilsSuite/Services/Finder/CutPastePrivilegeSupport.swift
+        Sources/MacUtilsSuite/Services/Finder/FinderCutPasteKeySupport.swift
         Sources/MacUtilsSuite/Services/Finder/FinderPasteImageSupport.swift
         Sources/MacUtilsSuite/Services/MiddleClick/MiddleClickSupport.swift
         Sources/MacUtilsSuite/Services/MouseNavigation/MouseNavigationSupport.swift
@@ -639,6 +645,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Services/Switcher/SwitcherExclusiveFullscreenWatch.swift
         Sources/MacUtilsSuite/Services/Switcher/SpaceHopSupport.swift
         Sources/MacUtilsSuite/Services/Switcher/WindowUseOrder.swift
+        Sources/MacUtilsSuite/Services/Switcher/SwitcherFocusBurst.swift
         Sources/MacUtilsSuite/Services/Switcher/WindowEnumeratorAccessibilityPrefetch.swift
         Sources/MacUtilsSuite/Services/Metrics/MetricFormat.swift
         Sources/MacUtilsSuite/Services/Metrics/VMStatisticsDecoder.swift
@@ -692,10 +699,11 @@ if (( TEST )); then
     TEST_OUTPUT_FILE_MAP="$TEST_OBJECT_DIR/output-file-map.json"
     write_swift_output_file_map "$TEST_OUTPUT_FILE_MAP" "$TEST_OBJECT_DIR" "${TEST_SOURCES[@]}"
     echo "▸ Building & running tests against $(basename "$SDK")…"
-    swiftc -Onone -incremental -enable-batch-mode -j "$(sysctl -n hw.logicalcpu)" \
+    swiftc -Onone -incremental -enable-batch-mode -j "$BUILD_JOBS" \
         -module-name MacUtilsSuiteTests -D CLOUD_SHARING_TESTS -output-file-map "$TEST_OUTPUT_FILE_MAP" \
         -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" \
-        "${VM_STATISTICS_COMPAT_FLAGS[@]}" "${CORE_AUDIO_TAP_FLAGS[@]}" "${GIF_CODEC_FLAGS[@]}" \
+        "${VM_STATISTICS_COMPAT_FLAGS[@]}" "${HID_EVENT_SYSTEM_FLAGS[@]}" \
+        "${CORE_AUDIO_TAP_FLAGS[@]}" "${GIF_CODEC_FLAGS[@]}" \
         "${TEST_SOURCES[@]}" "${GIF_CODEC_OBJECTS[@]}" -o build/metrics-tests
     test_status=0
     ./build/metrics-tests "${TEST_ARGS[@]}" || test_status=$?
@@ -729,7 +737,7 @@ write_swift_output_file_map "$APP_OUTPUT_FILE_MAP" "$APP_OBJECT_DIR" "${APP_SOUR
 # Translate from screen uses the on-device translation that macOS 15 brought;
 # a weak link keeps the app opening on macOS 14, where the tool says so instead.
 WEAK_FRAMEWORK_FLAGS=(-Xlinker -weak_framework -Xlinker Translation)
-swiftc "${APP_OPTIMIZATION_FLAGS[@]}" -incremental -enable-batch-mode -j "$(sysctl -n hw.logicalcpu)" \
+swiftc "${APP_OPTIMIZATION_FLAGS[@]}" -incremental -enable-batch-mode -j "$BUILD_JOBS" \
     -output-file-map "$APP_OUTPUT_FILE_MAP" "${WEAK_FRAMEWORK_FLAGS[@]}" \
     -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" "${VM_STATISTICS_COMPAT_FLAGS[@]}" "${HID_EVENT_SYSTEM_FLAGS[@]}" \
     "${CORE_AUDIO_TAP_FLAGS[@]}" "${GIF_CODEC_FLAGS[@]}" \

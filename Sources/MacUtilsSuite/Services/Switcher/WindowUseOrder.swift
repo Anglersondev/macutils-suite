@@ -28,6 +28,11 @@ struct WindowFocusHistory {
         let previousWindowID: CGWindowID?
         let confirmation: UUID
         let wasObserved: Bool
+        /// True when `wasObserved` came from a live Accessibility read. A focus
+        /// burst that has to guess from the window server's order records that
+        /// guess with the same observed flag, and the guess must not pass for
+        /// Accessibility evidence in the next burst.
+        let observedByAccessibility: Bool
         fileprivate let switchedAt: TimeInterval?
 
         fileprivate func includes(_ id: CGWindowID) -> Bool { windowID == id || previousWindowID == id }
@@ -104,7 +109,7 @@ struct WindowFocusHistory {
     }
 
     @discardableResult
-    mutating func focus(_ window: CGWindowID, for request: Request) -> Bool {
+    mutating func focus(_ window: CGWindowID, for request: Request, observedByAccessibility: Bool = true) -> Bool {
         if current == request {
             recent.removeAll { use in
                 if case .app(let pending) = use { return pending.pid == request.pid }
@@ -114,7 +119,9 @@ struct WindowFocusHistory {
             let sameWindow = lastFocus?.windowID == window
             let previous = sameWindow ? lastFocus?.previousWindowID : lastFocus?.windowID
             lastFocus = Observation(windowID: window, previousWindowID: previous,
-                                    confirmation: revision, wasObserved: true, switchedAt: sameWindow ? lastFocus?.switchedAt : nil)
+                                    confirmation: revision, wasObserved: true,
+                                    observedByAccessibility: observedByAccessibility,
+                                    switchedAt: sameWindow ? lastFocus?.switchedAt : nil)
             return true
         }
         // Keep the activation identity after its first answer, so an in-flight
@@ -156,7 +163,8 @@ struct WindowFocusHistory {
         if let window {
             promote(.window(window, request))
             lastFocus = Observation(windowID: window, previousWindowID: sameApp && previous != window ? previous : nil,
-                                    confirmation: revision, wasObserved: false, switchedAt: now)
+                                    confirmation: revision, wasObserved: false, observedByAccessibility: false,
+                                    switchedAt: now)
         } else {
             promote(.app(request))
             lastFocus = nil
@@ -187,7 +195,8 @@ struct WindowFocusHistory {
             lastFocus = nil
         } else if let focus = lastFocus, focus.previousWindowID == windowID {
             lastFocus = Observation(windowID: focus.windowID, previousWindowID: nil,
-                                    confirmation: revision, wasObserved: focus.wasObserved, switchedAt: nil)
+                                    confirmation: revision, wasObserved: focus.wasObserved,
+                                    observedByAccessibility: focus.observedByAccessibility, switchedAt: nil)
         }
     }
 
