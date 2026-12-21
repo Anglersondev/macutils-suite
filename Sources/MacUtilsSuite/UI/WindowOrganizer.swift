@@ -634,6 +634,10 @@ private struct WindowOrganizerView: View {
     private func message(for error: WindowLayoutError) -> String {
         switch error {
         case .missingAccessibility: return layout.missingPermission
+        case .appAccessDenied(let name):
+            let guide = FeatureStrings.permissionGuide(l10n.language)
+            let path = Permissions.supportsScopedAccess ? guide.appControlPath : l10n.s.permissionAccessibility
+            return "\(name) · \(l10n.s.permissionRequired)\n\(path)"
         case .noWindow: return layout.noWindow
         case .noRestore, .failed: return layout.failed
         }
