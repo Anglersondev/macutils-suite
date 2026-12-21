@@ -28,9 +28,9 @@ Its native Swift, SwiftUI and AppKit interface brings these tools together in th
 
 ## What's new in 1.1.1
 
-- Everything from Vorssaint Utils 3.4.7: choose which apps show Dock previews, paste plain text from Clipboard History, copy screenshots from Recent Captures and cancel a capture from its countdown.
+- Choose which apps show Dock previews, paste plain text from Clipboard History, copy screenshots from Recent Captures and cancel a capture from its countdown.
 - Lower CPU use in the menu bar metrics, the volume mixer and App Switcher, plus fixes for keys and clicks while the app is busy, Super key, Quit on Close, Dynamic Island on macOS 27 and Keep Awake's power rule.
-- Catalan, Czech and Dutch interface languages. Tools that exist only in MacUtils Suite show English in them for now.
+- Catalan, Czech and Dutch interface languages. A few tools still show English in them.
 
 ## What's new in 1.1
 

@@ -4,7 +4,7 @@
 
 ### Summary
 
-Brings in the improvements and fixes from Vorssaint Utils 3.4.7, the project MacUtils Suite is based on. The app is now also available in Catalan, Czech and Dutch; tools that exist only in MacUtils Suite show English in those languages for now.
+Choose which apps show Dock previews, paste plain text from Clipboard History and copy screenshots from Recent Captures, with lower CPU use and many fixes. The app is now also available in Catalan, Czech and Dutch; a few tools still show English in those languages.
 
 ### Added
 
