@@ -73,6 +73,9 @@ final class RecentCaptureService: ObservableObject {
         }
         let anchor = NSApp.keyWindow?.isVisible == true ? NSApp.keyWindow : nil
         let panel = ensurePanel()
+        // Anything copied while the history was closed would make Copy refuse.
+        // Armed here, not only by the view, so the first click always works.
+        prepareForCopy()
         position(panel, over: anchor)
         installPanelMonitors(for: panel)
         panel.alphaValue = 0

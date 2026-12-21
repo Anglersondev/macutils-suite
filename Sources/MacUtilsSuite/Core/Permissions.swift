@@ -29,7 +29,7 @@ final class Permissions: ObservableObject {
     private var diskSurfaces: Set<UUID> = []
     private var watchingTrash = false
     private var diskRevision = 0
-    private let diskQueue = DispatchQueue(label: "com.macutilssuite.disk-permissions", qos: .utility)
+    private let diskQueue = DispatchQueue(label: "dev.anglerson.macutilssuite.disk-permissions", qos: .utility)
 
     /// Refreshed inside refresh() only (launch and activation); notifications
     /// have no cheap poll and the portal calls refresh() when it appears.

@@ -38,7 +38,7 @@ enum RecorderCaptureRateTests {
         }
         let prefix = String(name(30).dropLast(2))
         for unknown in [name(24), name(0), name(-30), name(120), prefix, prefix + "30x", prefix + "thirty",
-                        "30", "", "com.macutilssuite.recorder.audio.system"] {
+                        "30", "", "dev.anglerson.macutilssuite.recorder.audio.system"] {
             suite.expect(RecorderCaptureRate.frameRate(named: unknown) == nil,
                          "a value that names no rate a recording is made at is not a rate: \(unknown)")
         }

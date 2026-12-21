@@ -65,7 +65,7 @@ enum RecorderAudioSource: String, CaseIterable, Hashable {
 /// of its frames. A file that does not say, an imported video or a take from
 /// before the rate was kept, is still read by its average.
 enum RecorderCaptureRate {
-    private static let prefix = "com.macutilssuite.recorder.video.rate."
+    private static let prefix = "dev.anglerson.macutilssuite.recorder.video.rate."
 
     static func trackMetadata(frameRate: Int) -> [AVMetadataItem] {
         let item = AVMutableMetadataItem()

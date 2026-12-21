@@ -488,7 +488,7 @@ enum FinderNewFileTests {
         let renamed = URL(fileURLWithPath: "/Volumes/Team Share", isDirectory: true)
         let disk = URL(fileURLWithPath: "/Volumes/External", isDirectory: true)
         let center = NotificationCenter()
-        let kernelEvent = "com.macutilssuite.tests.finder-volumes.\(UUID().uuidString)"
+        let kernelEvent = "dev.anglerson.macutilssuite.tests.finder-volumes.\(UUID().uuidString)"
         var mounted: [URL] = []
         var reads = 0
         var applied: [Set<URL>] = []

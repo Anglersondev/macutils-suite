@@ -282,7 +282,7 @@ final class MouseNavigationService: ObservableObject {
             urlHandlers: urlHandlers, documentHandlers: documentHandlers)
     }
 
-    private let menuQueue = DispatchQueue(label: "com.macutilssuite.mouse-navigation.menu", qos: .userInitiated)
+    private let menuQueue = DispatchQueue(label: "dev.anglerson.macutilssuite.mouse-navigation.menu", qos: .userInitiated)
 
     private enum MenuLookup {
         case found(AXUIElement, fallback: MouseNavigationKeys.Shortcut?)
