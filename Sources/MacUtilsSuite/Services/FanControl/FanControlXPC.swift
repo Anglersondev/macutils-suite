@@ -13,6 +13,7 @@ enum FanControlIdentifiers {
 
     static let helperID = "\(appBundleID).fan-control"
     static let plistName = "\(helperID).plist"
+    static let recoveryMarkerPath = "/var/run/macutilssuite-fan-control.active"
 
     // The app and its helper are signed together, so each side recognises the
     // other by the signer of its own binary. A fixed team name here would lock

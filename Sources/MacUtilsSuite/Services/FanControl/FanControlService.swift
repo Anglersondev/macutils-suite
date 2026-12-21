@@ -3,6 +3,7 @@
 // Modifications Copyright (C) 2026 Anglerson
 
 import AppKit
+import Darwin
 import Foundation
 import os
 import ServiceManagement
@@ -148,7 +149,7 @@ final class FanControlService: ObservableObject {
         guard !checkingUnregister, requestInFlight != .replaceRegistration else { return }
         refreshAccessState()
         if accessState == .enabled {
-            requestStatus(checkRegistration: true)
+            if !repairStoppedRegistrationIfNeeded() { requestStatus(checkRegistration: true) }
         } else {
             refreshLocalProbe()
         }
@@ -833,11 +834,50 @@ final class FanControlService: ObservableObject {
                 self.releaseUnregisterConnection()
                 return
             }
-            self.replaceReservedRegistration(using: reservation)
+            self.replaceRegistration(reservation: reservation)
         }
     }
 
-    private func replaceReservedRegistration(using reservation: NSXPCConnection) {
+    private func repairStoppedRegistrationIfNeeded() -> Bool {
+        guard panelIsVisible, AppFeature.fanControl.isAvailable, Self.helperAwaitsRegistration,
+              registrationAttemptedVersion != Self.helperVersion, error == .helperUnavailable,
+              connection == nil, requestInFlight == nil, !isWorking, !hadActiveControl,
+              !snapshot.isCooling, !UserDefaults.standard.bool(forKey: DefaultsKey.fanControlRecoveryNeeded),
+              Self.canReplaceStoppedHelper else { return false }
+        replaceRegistration()
+        return true
+    }
+
+    /// A stale registration can fail before the old helper launches, leaving
+    /// nobody to reserve it. A live helper must still grant the XPC reservation.
+    private static var canReplaceStoppedHelper: Bool {
+        var query: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_UID, 0]
+        let stride = MemoryLayout<kinfo_proc>.stride
+        let queryLength = UInt32(query.count)
+        var size = 0
+        guard sysctl(&query, queryLength, nil, &size, nil, 0) == 0, size >= stride else { return false }
+        var processes = [kinfo_proc](repeating: .init(), count: size / stride + 16)
+        let result = processes.withUnsafeMutableBytes { buffer in
+            size = buffer.count
+            return sysctl(&query, queryLength, buffer.baseAddress, &size, nil, 0)
+        }
+        guard result == 0, size >= stride, size.isMultiple(of: stride) else { return false }
+
+        // The kernel truncates command names. Treat a matching prefix or an
+        // unreadable name as a possible running copy, even under another login.
+        let helperName = FanControlIdentifiers.helperID.utf8
+        let stopped = processes.prefix(size / stride).allSatisfy { process in
+            withUnsafeBytes(of: process.kp_proc.p_comm) { command in
+                let name = command.prefix { $0 != 0 }
+                return !name.isEmpty && !helperName.starts(with: name)
+            }
+        }
+        // The root-owned marker survives an interrupted control session.
+        var marker = stat()
+        return stopped && lstat(FanControlIdentifiers.recoveryMarkerPath, &marker) == -1 && errno == ENOENT
+    }
+
+    private func replaceRegistration(reservation: NSXPCConnection? = nil) {
         let current = Self.helperVersion
         registrationAttemptedVersion = current
         // The reservation must outlive the panel and all its requests until
@@ -847,7 +887,7 @@ final class FanControlService: ObservableObject {
         isWorking = true
         Self.appService.unregister { error in
             DispatchQueue.main.async {
-                reservation.invalidate()
+                reservation?.invalidate()
                 guard generation == self.requestGeneration else { return }
                 self.requestInFlight = nil
                 self.isWorking = false
@@ -864,7 +904,10 @@ final class FanControlService: ObservableObject {
                     try Self.appService.register()
                     UserDefaults.standard.set(current, forKey: DefaultsKey.fanControlHelperVersion)
                     self.refreshAccessState()
-                    if self.panelIsVisible, self.accessState == .enabled { self.requestStatus() }
+                    if self.panelIsVisible {
+                        if self.accessState == .enabled { self.requestStatus() }
+                        else { self.refreshLocalProbe() }
+                    }
                 } catch {
                     self.refreshAccessState()
                     self.error = .helperUnavailable
