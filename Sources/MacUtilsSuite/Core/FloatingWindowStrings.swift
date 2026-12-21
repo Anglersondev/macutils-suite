@@ -23,6 +23,8 @@ struct FloatingWindowStrings {
     static func localized(_ language: AppLanguage) -> FloatingWindowStrings {
         switch language {
         case .enUS: return enUS
+        // Catalan, Czech and Dutch show the English text until it is translated.
+        case .nl, .cs, .ca: return enUS
         case .ptBR: return ptBR
         case .tr: return tr
         case .ru: return ru
