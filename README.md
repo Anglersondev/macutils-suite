@@ -32,7 +32,15 @@ Its native Swift, SwiftUI and AppKit interface brings these tools together in th
 - Lower CPU use in the menu bar metrics, the volume mixer and App Switcher, plus fixes for keys and clicks while the app is busy, Super key, Quit on Close, Dynamic Island on macOS 27 and Keep Awake's power rule.
 - Catalan, Czech and Dutch interface languages. A few tools still show English in them.
 
-Changes in earlier versions are in the [changelog](CHANGELOG.md).
+### Versions
+
+| Version | Date | Summary |
+| --- | --- | --- |
+| **[1.1.1](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.1.1)** (latest) | 2026-12-21 | Dock preview choices, plain-text paste, new languages and many fixes |
+| [1.1](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.1) (previous) | 2026-12-17 | Lower idle energy use |
+| [1.0](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.0) (first) | 2026-12-10 | First release |
+
+Full details are in the [changelog](CHANGELOG.md).
 
 ## Why MacUtils Suite
 
