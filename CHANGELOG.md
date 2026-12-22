@@ -35,6 +35,7 @@ Choose which apps show Dock previews, paste plain text from Clipboard History, a
 
 ### Fixed
 
+- Fan Control repairs a stale helper registration after a MacUtils Suite update (build 4). On Macs that block the self-signed helper, manual fan speeds and temperature curves require a build signed with Apple Developer ID Application.
 - Keys and mouse clicks keep working while MacUtils Suite is busy, including right after the display wakes.
 - Saving a setting in the background no longer freezes the app, including when you quit with Super key on.
 - Super key keeps the mappings of other keys on each keyboard, checks them again after wake or reconnection and restores the original key when turned off.
