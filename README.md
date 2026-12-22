@@ -18,7 +18,7 @@ Its native Swift, SwiftUI and AppKit interface brings these tools together in th
 ![Apple silicon](https://img.shields.io/badge/Apple%20silicon-M1%20or%20newer-111)
 ![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-F05138?logo=swift&logoColor=white)
 ![License](https://img.shields.io/badge/license-GPL--3.0-2f6fde)
-![Languages](https://img.shields.io/badge/languages-15-4a4a4a)
+![Languages](https://img.shields.io/badge/languages-18-4a4a4a)
 
 [Download](#install) · [Features](#features) · [Screenshots](#screenshots) · [Permissions](#permissions-and-privacy) · [FAQ](#faq) · [Support](#support-development) · [Português](#em-português)
 
@@ -32,28 +32,7 @@ Its native Swift, SwiftUI and AppKit interface brings these tools together in th
 - Lower CPU use in the menu bar metrics, the volume mixer and App Switcher, plus fixes for keys and clicks while the app is busy, Super key, Quit on Close, Dynamic Island on macOS 27 and Keep Awake's power rule.
 - Catalan, Czech and Dutch interface languages. A few tools still show English in them.
 
-## What's new in 1.1
-
-- A maintenance release. Four background checks (the Kill Process list, the App Switcher's backup window check, the AirPlay route check and the open Dock Preview refresh) let macOS group their timers with other wakeups, which lowers idle energy use.
-
-## What's new in 1.0
-
-- The first-run setup has a new layout with a step sidebar, three optional starting presets, a searchable module list, and a permissions page based on your selection.
-- The active Keep Awake icon in the macOS menu bar defaults to blue. You can choose its color in Settings.
-- Keep Awake uses a blue active state in Dynamic Island.
-- Open the redesigned DMG and follow the blue arrow from MacUtils Suite to Applications.
-- Open **Key Remapping → Detect key**, press a key or a combination with or without Fn, and assign a shortcut, a macOS action or a MacUtils tool. The settings page shows when rules are paused. Choose **Close and test** to try a saved mapping outside Settings.
-- Start a Pomodoro in **Breaks** with configurable focus, short breaks, long breaks and rounds. Hide the floating countdown while the session keeps running.
-- Enable **Show × on thumbnails** in **Dock Preview** to close one window from its preview.
-- Switch between **Week** and **Month** directly in the Dynamic Island calendar.
-- Settings makes better use of wide windows. Search scrolls to the requested section without flashing a colored overlay. Uninstall a module from the bottom of its own page, and close Settings to release the window and its previews after a short delay.
-- Search the Radial Menu action picker for MacUtils tools or macOS actions, including Mission Control and native screenshots.
-- Customize Dynamic Island with background color presets, a custom color, open-island transparency, and separate resting glass controls. The layout editor previews your open background as you change it.
-- On the Logitech Pebble Keys 2 K380s, the physical Desktop/F4 key can report F11. Record the physical key you want to use, then assign **Mission Control** to the detected input. Record Fn + F8 if the keyboard sends a separate F8 signal. Inputs that send the same signal share a rule. Allow Input Monitoring to detect supported HID controls.
-- Open **Window Layout → Visual Window Organizer** to move and resize windows by dragging their thumbnails. Arrange them in one step, undo the arrangement, or save a layout for later. The organizer uses Accessibility. Screen Recording enables thumbnail images.
-- Open the **Capture** menu to use MacUtils Suite or macOS capture controls in one place. Enable temporary captures to copy the image or select text in the preview. Choose **Save** to keep the file.
-- Install **Window Grid**, **Focus Modes**, **Presentation Mode**, **Translate from Screen**, **Floating Window**, **Shortcut Cheat Sheet**, **Screen Ruler** or **Break Reminders** individually in **Features**.
-- In **Monitor**, stack pairs of readings in the menu bar, including battery and memory. Mouse settings bring tracking speed and button mappings together. Keyboard remapping includes a visual keyboard.
+Changes in earlier versions are in the [changelog](CHANGELOG.md).
 
 ## Why MacUtils Suite
 
@@ -71,7 +50,7 @@ MacUtils Suite combines open-source foundations with Anglerson’s redesigned in
 
 ## Screenshots
 
-The screenshots below show the blue interface in English, in light and dark appearances. MacUtils Suite also supports Portuguese (Brazil) and 13 other languages.
+The screenshots below show the blue interface in English, in light and dark appearances. MacUtils Suite also supports Portuguese (Brazil) and 16 other languages.
 
 | Features | Monitor |
 | --- | --- |
