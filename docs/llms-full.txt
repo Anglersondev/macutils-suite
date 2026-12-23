@@ -199,6 +199,10 @@ The app is signed, but Apple has not notarized it. After the first attempt to op
 
 Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory in the background, about 170 MB with the Settings window open, and 1% to 4% of one CPU core most of the time. Your numbers depend on the tools you turn on.
 
+### Can I get a Dynamic Island on my Mac?
+
+Yes. MacUtils Suite adds an optional Dynamic Island around the notch, and it also works on displays without one. It shows music, your next event, timers, downloads and system readings. With nothing playing, it opens the music app or website you choose, such as YouTube Music, Spotify or Apple Music. Choose it in Settings, Dynamic Island, Content, Now Playing.
+
 ### Does it collect my data?
 
 No. There is no telemetry, analytics or tracking. The app checks GitHub for updates, which you can turn off, and connects elsewhere only for features that need it, such as the speed test, lyrics or Homebrew. The privacy page lists every connection.

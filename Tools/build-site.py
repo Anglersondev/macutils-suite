@@ -151,6 +151,8 @@ FAQ = [
      "The app is signed, but Apple has not notarized it. After the first attempt to open it, go to System Settings, Privacy & Security, and click Open Anyway. You do this once."),
     ("Will 96 tools slow down my Mac?",
      "Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory in the background, about 170 MB with the Settings window open, and 1% to 4% of one CPU core most of the time. Your numbers depend on the tools you turn on."),
+    ("Can I get a Dynamic Island on my Mac?",
+     "Yes. MacUtils Suite adds an optional Dynamic Island around the notch, and it also works on displays without one. It shows music, your next event, timers, downloads and system readings. With nothing playing, it opens the music app or website you choose, such as YouTube Music, Spotify or Apple Music. Choose it in Settings, Dynamic Island, Content, Now Playing."),
     ("Does it collect my data?",
      "No. There is no telemetry, analytics or tracking. The app checks GitHub for updates, which you can turn off, and connects elsewhere only for features that need it, such as the speed test, lyrics or Homebrew. The privacy page lists every connection."),
     ("Can it control the fans?",
@@ -202,18 +204,16 @@ p{margin:0}ul,ol{margin:0;padding:0}
 .top .in{display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap}
 .top a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}.top a:hover,.top a[aria-current]{text-decoration:underline}
 .brand{font-weight:700;gap:10px;margin-right:auto}
-.hero{background:var(--field);color:#fff;padding-top:clamp(24px,3vw,44px);padding-bottom:0;overflow:hidden}
-.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,60px);align-items:center}
-.hero p{font-size:19px;margin-top:18px;max-width:34em}
-.hero .copy{padding-bottom:clamp(28px,5vw,72px)}
+.hero{background:linear-gradient(180deg,#0f3a9c,#1b57cf 55%,#2f74ec);color:#fff;padding-top:clamp(32px,4vw,60px);padding-bottom:clamp(36px,5vw,72px)}
+.hero .copy{max-width:47em;margin-inline:auto;text-align:center}
+.hero h1{font-size:clamp(36px,5.6vw,64px)}
+.hero p{font-size:clamp(18px,1.7vw,20px);margin:18px auto 0;max-width:38em}
+.hero .cta{justify-content:center}
+.cover{width:100%;margin-top:clamp(28px,4vw,52px);border-radius:clamp(10px,1.6vw,22px);box-shadow:0 30px 80px #04123d8c,0 0 0 1px #ffffff2e}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:12px;font-weight:650;text-decoration:none;background:var(--sun);color:#17233f}
 .btn.alt{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #ffffff8c}.btn:hover{filter:brightness(1.06)}
 .hero small{display:block;margin-top:16px;font-size:15px;color:#dfe9ff}
-.stage{position:relative;align-self:end;margin-right:-5vw;padding-top:20px}
-.stage img{border-radius:12px;box-shadow:0 18px 50px #06184a80}
-.stage .back{width:86%;margin-left:14%}
-.stage .front{position:absolute;left:0;bottom:-16%;width:76%}
 .page{background:var(--field);color:#fff}.page p{font-size:19px;margin-top:16px;max-width:42em}
 .page a:not(.btn){color:#fff}
 .crumb{font-size:15px;margin-bottom:14px}
@@ -225,7 +225,8 @@ p{margin:0}ul,ol{margin:0;padding:0}
 .groups p{color:var(--soft);margin-top:6px}
 .show{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
 .show+.show{margin-top:clamp(48px,7vw,104px)}.show.flip>:first-child{order:2}
-.show img{border-radius:12px;border:1px solid var(--line)}
+.show img{width:100%;border-radius:clamp(8px,1.2vw,14px);filter:drop-shadow(0 16px 34px light-dark(#1b2f6633,#0007))}
+.pic{display:block;width:100%;max-width:820px;margin-top:28px;filter:drop-shadow(0 16px 34px light-dark(#1b2f6633,#0007))}
 .show p{color:var(--soft);margin-top:14px}.show ul{margin-top:16px;padding-left:1.2em;color:var(--soft)}.show li{margin-top:6px}
 .wrap{overflow-x:auto;margin-top:28px}
 table{border-collapse:collapse;width:100%;font-size:16px}
@@ -245,7 +246,7 @@ section[id]{scroll-margin-top:12px}
 .prose h2{margin-top:48px}.prose h2:first-child{margin-top:0}.prose>p,.prose>ul,.prose>ol{margin-top:14px;max-width:44em}.prose>ul,.prose>ol{padding-left:1.3em}.prose li{margin-top:8px}
 code{font:.92em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--tint);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
 footer{font-size:15px;color:var(--soft);padding:36px max(5vw,18px)}footer .in{display:grid;gap:12px}footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
-@media(max-width:860px){.hero .in,.show{grid-template-columns:minmax(0,1fr)}.show.flip>:first-child{order:0}.hero .copy{padding-bottom:0}.stage{margin-right:-5vw}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.show{grid-template-columns:minmax(0,1fr)}.show.flip>:first-child{order:0}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.groups,.tools,.steps{grid-template-columns:minmax(0,1fr)}.btn{flex:1 1 100%;justify-content:center}.brand{flex:1 1 100%}.top a:not(.brand){font-size:16px}
 .stack thead{position:absolute;left:-9999px}.stack tr{display:block;padding:14px 0;border-top:1px solid var(--line)}.stack th,.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l) ": ";color:var(--soft);font-weight:600}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -288,7 +289,7 @@ def page(path, title, description, body, schema, *, script=""):
 <meta property="og:description" content="{escape(description)}">
 <meta property="og:url" content="{url}">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="{SITE}assets/og.png">
+<meta property="og:image" content="{SITE}assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="MacUtils Suite, a free system monitor and window manager for Mac">
@@ -337,8 +338,8 @@ APP = {
     "softwareVersion": VERSION, "datePublished": "2026-12-10", "dateModified": RELEASED, "downloadUrl": DMG, "installUrl": SITE + "install/",
     "releaseNotes": f"{REPO}/releases/tag/v{VERSION}", "license": "https://www.gnu.org/licenses/gpl-3.0.html",
     "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-    "author": {"@id": SITE + "#author"}, "publisher": {"@id": SITE + "#author"}, "image": SITE + "assets/og.png",
-    "screenshot": [SITE + f"assets/{n}.webp" for n in ("monitor-settings", "features-list", "window-layout", "key-remap-actions", "dynamic-island")],
+    "author": {"@id": SITE + "#author"}, "publisher": {"@id": SITE + "#author"}, "image": SITE + "assets/og.jpg",
+    "screenshot": [SITE + f"assets/{n}.webp" for n in ("hero", "menu-bar-system-monitor", "window-switcher", "dynamic-island", "key-remapping", "features")],
     "featureList": [g[1] for g in GROUPS], "sameAs": [REPO],
 }
 
@@ -351,26 +352,33 @@ def home():
     faq = "".join(f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>" for q, a in FAQ)
     body = f"""
 <section class="band hero"><div class="in"><div class="copy">
-<h1>96 free Mac tools in one app, from system monitor to window manager</h1>
-<p>MacUtils Suite lives in your menu bar. Watch CPU, memory and temperatures, snap windows, remap keys and keep a clipboard history. Install only the tools you want.</p>
+<h1>96 free Mac tools in one menu bar app</h1>
+<p>MacUtils Suite is a system monitor, a window manager and a Dynamic Island for your Mac, with tools for the keyboard, mouse, clipboard, sound and screenshots. Install only the ones you want.</p>
 <div class="cta"><a class="btn" href="{DMG}">Download for Mac</a><a class="btn alt" href="features/">See all 96 tools</a></div>
-<small>Version {VERSION}. Apple silicon, macOS 14 or later. No account, no ads.</small></div>
-<div class="stage">{img("features-dark", "MacUtils Suite Features page in dark mode, with tools shown as cards", 1600, 1212, eager=True, cls="back", sizes="(max-width:860px) 75vw, 520px")}
-{img("monitor-settings", "MacUtils Suite Monitor settings with CPU, CPU temperature and memory in the menu bar", 1600, 1212, eager=True, cls="front", sizes="(max-width:860px) 72vw, 500px")}</div></div></section>
+<small>Free and open source. Version {VERSION}, for Apple silicon and macOS 14 or later. No account, no ads.</small></div>
+<img class="cover" src="assets/hero-800.webp" srcset="assets/hero-800.webp 800w, assets/hero-1400.webp 1400w, assets/hero.webp 2400w" sizes="(max-width:1240px) 92vw, 1160px" width="2400" height="1420" alt="MacUtils Suite on a Mac: the Monitor settings, the menu bar panel with CPU and GPU temperatures, and the Dynamic Island playing music" fetchpriority="high"></div></section>
 
 <section class="band"><div class="in"><h2>What you can do with it</h2>
 <p class="lead">Each tool installs on its own inside the app. The ones you leave out do not load, ask for permission or appear in the menus.</p>
 <ul class="groups">{groups}</ul></div></section>
 
 <section class="band tint"><div class="in">
-<div class="show">{img("window-layout", "Window layout settings with snapping, the window organizer and Dock options", 1600, 1212)}
-<div><h2>Put every window where you want it</h2><p>Snap with a shortcut, drag to a screen edge, or open the organizer and move miniature windows around. Save a layout and bring it back later.</p>
-<ul><li>Halves, thirds, quarters, grids and columns</li><li>Previews in the Dock and in the window switcher</li><li>A green button that maximizes</li></ul></div></div>
-<div class="show flip">{img("key-remap-actions", "Key remapping with an on-screen keyboard and a searchable list of actions for F11", 1182, 1200)}
+<div class="show">{img("menu-bar-system-monitor", "MacUtils Suite menu bar panel in light and dark mode, with CPU and GPU temperature, usage graphs and memory pressure", 1600, 1480)}
+<div><h2>See what your Mac is doing</h2><p>Keep CPU, memory, temperatures and network speed in the menu bar. Click for graphs, memory pressure and the apps behind the numbers.</p>
+<ul><li>Choose and order the readings you want</li><li>Average and hottest CPU temperature</li><li>Alerts for high load, heat and low battery</li></ul></div></div>
+<div class="show flip">{img("window-switcher", "Window switcher settings with three layouts: window previews, large icons and a simple list", 1600, 1160)}
+<div><h2>Put every window where you want it</h2><p>Switch between windows with live previews. Snap them with a shortcut or by dragging to a screen edge, then save the layout and bring it back later.</p>
+<ul><li>Halves, thirds, quarters, grids and columns</li><li>Window previews in the Dock</li><li>A green button that maximizes</li></ul></div></div>
+<div class="show">{img("dynamic-island", "Four sections of the Dynamic Island on a Mac: now playing, controls, system readings and a timer", 2080, 1200)}
+<div><h2>Put the notch to work</h2><p>The optional Dynamic Island shows music, your next event, timers, downloads and system readings. It also works on displays without a notch.</p>
+<ul><li>With nothing playing, it opens the player you choose, such as YouTube Music or Spotify</li><li>Lyrics and the songs that come next</li><li>A shelf for files you are moving</li></ul></div></div>
+<div class="show flip">{img("key-remapping", "Key remapping with an on-screen keyboard and rules that show the desktop and open Mission Control", 1600, 1160)}
 <div><h2>Give keys and buttons a new job</h2><p>Record a key, then pick another key, a shortcut or an action such as Mission Control. Extra mouse buttons and side wheels work the same way.</p>
 <ul><li>Reverse the mouse wheel and keep the trackpad as it is</li><li>Turn off mouse acceleration</li><li>Use Caps Lock as a hyper key</li></ul></div></div>
-<div class="show">{img("dynamic-island", "Dynamic Island settings with a preview of the island, colors and sizes", 1350, 1013)}
-<div><h2>Put the notch to work</h2><p>The optional Dynamic Island shows music and lyrics, your next event, timers, downloads and a shelf for files. It also works on displays without a notch.</p></div></div>
+<div class="show">{img("radial-menu-command-bar", "The radial menu with media, screenshot and folder actions, next to the command bar converting 100 km to miles", 2080, 1000)}
+<div><h2>Reach any action in a second</h2><p>Open a wheel of your favorite actions around the pointer, or type in the command bar to find apps, convert units and do the math.</p></div></div>
+<div class="show flip">{img("features-dark", "Features page in dark mode, with 88 of 96 tools installed and three ready-made bundles", 1600, 1160)}
+<div><h2>Keep it as small as you like</h2><p>Start with a bundle or pick tools one by one. A tool you remove leaves the menus and settings, and is not loaded the next time the app opens.</p></div></div>
 </div></section>
 
 <section class="band"><div class="in"><h2>Install it in four steps</h2>
@@ -384,9 +392,24 @@ def home():
 """
     page("", title, desc, body, [
         {"@type": "WebSite", "@id": SITE + "#site", "url": SITE, "name": "MacUtils Suite", "inLanguage": "en", "publisher": {"@id": SITE + "#author"}},
-        AUTHOR, APP, web("", title, desc, primaryImageOfPage=SITE + "assets/og.png"),
+        AUTHOR, APP, web("", title, desc, primaryImageOfPage=SITE + "assets/og.jpg"),
         {"@type": "FAQPage", "@id": SITE + "#faq", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}])
+
+
+def picture(group):
+    if group not in PICTURES:
+        return ""
+    name, alt, width, height = PICTURES[group]
+    return img(name, alt, width, height, sizes="(max-width:900px) 92vw, 820px", cls="pic", base="../")
+
+
+PICTURES = {  # group: (file, description, width, height)
+    "windows": ("window-layout", "Window layout settings with the window organizer and the window grid", 1600, 1160),
+    "input": ("mouse-settings", "Mouse and trackpad settings with tracking speed, acceleration and extra buttons", 1600, 1160),
+    "dynamic-island": ("dynamic-island-settings", "Dynamic Island settings with a preview of the player, and YouTube Music chosen to open when nothing is playing", 1600, 1303),
+    "monitor": ("monitor-settings", "Monitor settings with CPU, temperature, memory and network in the menu bar", 1600, 1160),
+}
 
 
 def features():
@@ -394,7 +417,7 @@ def features():
     desc = "The full list of 96 free Mac tools in MacUtils Suite: window snapping, system monitor, mouse and keyboard, clipboard, OCR, sound, Finder and the notch."
     jump = "".join(f'<a href="#{i}">{escape(n)}</a>' for i, n, *_ in GROUPS)
     sections = "".join(
-        f'<section class="band{" tint" if k % 2 else ""}" id="{i}"><div class="in"><h2>{escape(n)}</h2><p class="lead">{escape(d)}</p><ul class="tools">'
+        f'<section class="band{" tint" if k % 2 else ""}" id="{i}"><div class="in"><h2>{escape(n)}</h2><p class="lead">{escape(d)}</p>{picture(i)}<ul class="tools">'
         + "".join(f"<li><b>{escape(t)}</b><span>{escape(x)}</span></li>" for t, x in tools) + "</ul></div></section>"
         for k, (i, n, d, _, tools) in enumerate(GROUPS))
     body = f"""
@@ -408,7 +431,7 @@ def features():
 """
     script = """
 <script>{const q=document.getElementById('q'),none=document.getElementById('none'),s=[...document.querySelectorAll('section[id]')];
-q.addEventListener('input',()=>{const w=q.value.trim().toLowerCase().split(/\\s+/).filter(Boolean);let any=false;
+q.addEventListener('input',()=>{const w=q.value.trim().toLowerCase().split(/\\s+/).filter(Boolean);let any=false;for(const p of document.querySelectorAll('.pic'))p.hidden=w.length>0;
 for(const x of s){const head=x.querySelector('h2').textContent.toLowerCase();let n=0;for(const li of x.querySelectorAll('.tools li')){const t=head+' '+li.textContent.toLowerCase(),ok=w.every(k=>t.includes(k));li.hidden=!ok;n+=ok}
 x.hidden=!n;any=any||n>0}none.hidden=any})}</script>"""
     names = [(t, x, i) for i, _, _, _, tools in GROUPS for t, x in tools]
@@ -482,6 +505,12 @@ def llms():
     (DOCS / "llms-full.txt").write_text(short + tools + comp + faq)
 
 
+def pictures(path):
+    """The large pictures of a page, for the image results of search engines."""
+    names = sorted(set(re.findall(r"assets/([\w-]+\.webp) \d{4}w", (DOCS / path / "index.html").read_text())))
+    return "".join(f"<image:image><image:loc>{SITE}assets/{n}</image:loc></image:image>" for n in names)
+
+
 def main():
     source = (ROOT / "Sources/MacUtilsSuite/Core/FeatureCatalog.swift").read_text()
     cases = re.sub(r"//.*", "", source[source.index("enum AppFeature:"):].split("\n}", 1)[0])
@@ -491,8 +520,8 @@ def main():
         raise SystemExit(f"The site lists {total} tools and the app has {expected}. Update GROUPS and the 96 in the text.")
     home(), features(), compare(), install(), llms()
     pages = ["", "features/", "compare/", "install/"]
-    (DOCS / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                      + "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{UPDATED}</lastmod></url>\n" for p in pages) + "</urlset>\n")
+    (DOCS / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+                                      + "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{UPDATED}</lastmod>{pictures(p)}</url>\n" for p in pages) + "</urlset>\n")
     (DOCS / f"{INDEXNOW}.txt").write_text(INDEXNOW)
     (DOCS / ".nojekyll").write_text("")
     print(f"Site written: {len(pages)} pages, {total} tools, version {VERSION}")
