@@ -2,17 +2,17 @@
 
 <img src="Resources/Brand/AppIcon-Default.png" width="128" height="128" alt="MacUtils Suite icon">
 
-# MacUtils Suite — System Monitor & Window Manager for Mac
+# MacUtils Suite: free system monitor and window manager for Mac
 
-**Monitor your Mac, organize your workspace and keep everyday tools one click away.**<br>
-MacUtils Suite is a free, open-source toolkit for Apple silicon Macs, developed by Anglerson.
-Choose from **96 individually installable modules** for system monitoring, window layouts,
-Finder, screenshots, clipboard history, Pomodoro, mouse and keyboard controls, sound and more.
-Its native Swift, SwiftUI and AppKit interface brings these tools together in the menu bar.
+**96 optional Mac tools in one free, open-source menu bar app.**
+
+MacUtils Suite shows CPU, memory, temperatures and battery in the menu bar, snaps and switches windows,
+remaps keys and mouse buttons, keeps a clipboard history, takes screenshots with text recognition
+and sets the volume of each app. Install only the tools you want. Made by Anglerson for Macs with Apple silicon.
 
 [![Download MacUtils Suite](https://img.shields.io/badge/Download-MacUtils%20Suite-2f6fde?style=for-the-badge)](https://github.com/Anglersondev/macutils-suite/releases/latest)
 
-[Support development with a donation](https://pixgg.com/Anglerson)
+**[Website](https://anglersondev.github.io/macutils-suite/)** · [All 96 tools](https://anglersondev.github.io/macutils-suite/features/) · [Compare](https://anglersondev.github.io/macutils-suite/compare/) · [Donate](https://pixgg.com/Anglerson)
 
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
 ![Apple silicon](https://img.shields.io/badge/Apple%20silicon-M1%20or%20newer-111)
@@ -31,6 +31,9 @@ Its native Swift, SwiftUI and AppKit interface brings these tools together in th
 - Choose which apps show Dock previews, paste plain text from Clipboard History, copy screenshots from Recent Captures and cancel a capture from its countdown.
 - Lower CPU use in the menu bar metrics, the volume mixer and App Switcher, plus fixes for keys and clicks while the app is busy, Super key, Quit on Close, Dynamic Island on macOS 27 and Keep Awake's power rule.
 - Catalan, Czech and Dutch interface languages. A few tools still show English in them.
+- **Build 5 (2026-12-22)** fixes six problems: key remapping comes back by itself after macOS pauses it, screenshot previews follow the save folder when it changes, Presentation Mode and a resolution on trial are undone when you quit, the size for new Finder windows works after Finder restarts, and Translate from Screen no longer shows an old result.
+
+Already on 1.1.1? The version number did not change, so the app does not offer build 5 by itself. [Download it](https://github.com/Anglersondev/macutils-suite/releases/latest) and replace the app in Applications. Your settings stay.
 
 ### Versions
 
@@ -44,7 +47,7 @@ Full details are in the [changelog](CHANGELOG.md).
 
 ## Why MacUtils Suite
 
-MacUtils Suite combines open-source foundations with Anglerson’s redesigned interface, expanded window organizer and optional workflow tools. Its feature catalog lets you build a setup around the way you use your Mac.
+Most Macs end up with one small app for each job. MacUtils Suite puts those jobs in one place, with one set of permissions and one updater. It builds on open-source projects and adds its own interface, window organizer and workflow tools.
 
 - **Native and modular.** Built with Swift, SwiftUI and AppKit. Uninstalled modules stay unloaded at launch, and the monitor samples readings according to visible metrics and enabled alerts. Remove a module and restart to release its loaded components.
 - **A redesigned interface.** Blue tile branding, colored categories, expandable navigation, grouped controls and consistent highlights carry through Settings, panels, capture tools and onboarding.
@@ -58,22 +61,23 @@ MacUtils Suite combines open-source foundations with Anglerson’s redesigned in
 
 ## Screenshots
 
-The screenshots below show the blue interface in English, in light and dark appearances. MacUtils Suite also supports Portuguese (Brazil) and 16 other languages.
-
 | Features | Monitor |
 | --- | --- |
 | ![English settings showing the installable macOS utility modules](docs/screenshots/01-features-list.png) | ![English monitor settings with menu bar modules](docs/screenshots/05-monitor-settings.png) |
 | Choose tools individually and search by name. | Arrange CPU, GPU, memory, battery and other readings. |
 
-| Mouse and trackpad | Features in cards view |
-| --- | --- |
-| ![English mouse settings showing tracking speed and a DPI estimate](docs/screenshots/06-mouse-buttons.png) | ![English Features page in cards view](docs/screenshots/02-features-cards.png) |
-| Preview mouse sensitivity using current and desired DPI. | Browse optional tools as cards. |
-
 | Window layout | Dark appearance |
 | --- | --- |
 | ![English window layout settings with blue accents](docs/screenshots/07-window-layout.png) | ![English Features cards with the blue dark appearance](docs/screenshots/08-features-dark.png) |
 | Configure window placement, snapping and shortcuts. | The blue accent adapts to dark windows and panels. |
+
+<details>
+<summary><b>More screenshots</b>: mouse, keyboard, Dynamic Island, radial menu, breaks and setup</summary>
+
+| Mouse and trackpad | Features in cards view |
+| --- | --- |
+| ![English mouse settings showing tracking speed and a DPI estimate](docs/screenshots/06-mouse-buttons.png) | ![English Features page in cards view](docs/screenshots/02-features-cards.png) |
+| Preview mouse sensitivity using current and desired DPI. | Browse optional tools as cards. |
 
 | Keyboard actions | Saved keyboard rules |
 | --- | --- |
@@ -96,9 +100,11 @@ The screenshots below show the blue interface in English, in light and dark appe
 
 ![Blue MacUtils Suite installer in Finder with the Applications shortcut](docs/screenshots/17-installer.png)
 
+</details>
+
 ## Features
 
-Every item below is a separate tool you can install, switch off or remove at any time in **Settings › Features**.
+You can install, switch off or remove each tool at any time in **Settings › Features**. The website has a [searchable list of all 96](https://anglersondev.github.io/macutils-suite/features/).
 
 ### System monitor
 
@@ -175,7 +181,7 @@ The new optional tools start uninstalled. Install them individually in Features.
 
 ## One app instead of many
 
-MacUtils Suite does the everyday job of these single-purpose apps. They are great apps; this is for people who want one place and one update.
+MacUtils Suite does the everyday job of these single-purpose apps. They are great apps, and often go deeper. The [comparison page](https://anglersondev.github.io/macutils-suite/compare/) says when to keep them.
 
 | Job | Often done with |
 | --- | --- |
@@ -200,7 +206,7 @@ Names belong to their owners. MacUtils Suite is not affiliated with any of them.
 3. Open the app. The first time, macOS may ask you to confirm in **System Settings › Privacy & Security › Open Anyway**.
 4. Pick a starter pack or choose tools one by one in **Settings › Features**.
 
-The app updates itself from this repository's releases.
+The app checks this repository for new versions and can install them. To check a download yourself, compare `shasum -a 256` with the values on the [release page](https://github.com/Anglersondev/macutils-suite/releases/latest). The [install guide](https://anglersondev.github.io/macutils-suite/install/) covers permissions, updates and uninstalling.
 
 **Requirements:** a Mac with Apple silicon (M1 or later) and macOS 14 Sonoma or later. Intel Macs are not supported.
 
@@ -215,15 +221,21 @@ MacUtils Suite asks for a permission only when a tool you installed needs it. In
 | Screen Recording | Screenshots, recorder, window previews |
 | Full Disk Access | Cleaner and uninstaller |
 
-Nothing leaves your Mac. Details in [docs/PERMISSIONS.md](docs/PERMISSIONS.md) and [docs/PRIVACY.md](docs/PRIVACY.md).
+There is no account, telemetry or tracking. The app checks GitHub for updates, which you can turn off, and connects elsewhere only for features that need it, such as the speed test, online lyrics, Homebrew or a temporary share link. Every connection is listed in [docs/PRIVACY.md](docs/PRIVACY.md), and every permission in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
 
 ## FAQ
 
-**Does installing more tools make the app heavier?**
-Resource use depends on the modules and settings you enable. Uninstalled modules stay unloaded at launch. Removing a module stops its service, and restarting releases any components already loaded during the session. The monitor samples the readings needed by the menu bar, open panels and enabled alerts.
+**Is it really free?**
+Yes. Every tool is free, with no account, ads, subscription or paid tier.
+
+**Which Macs does it run on?**
+Macs with Apple silicon (M1 or later) and macOS 14 Sonoma or later. The volume mixer needs macOS 14.4, and Translate from Screen needs macOS 15. There is no Intel version.
+
+**Can it control the fans?**
+It shows fan speeds. Manual speeds and curves need a helper that some Macs block, because the app has no Apple Developer ID. On those Macs, macOS keeps control of the fans.
 
 **Will it slow down my Mac?**
-The app uses native controls, on-demand tools and selective sensor sampling to limit background work. CPU and memory usage vary with the tools you enable, the sampling interval and your hardware. Screen recording, live window previews and media conversion do more work while active.
+Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory and 1% to 4% of one CPU core. Your numbers depend on the tools you turn on. Screen recording, live window previews and media conversion use more while they run.
 
 **Why does macOS say the app is from an unidentified developer?**
 Releases are signed but not notarized by Apple yet. Use **Open Anyway** once in Privacy & Security, or build it yourself from source.
@@ -261,6 +273,8 @@ Em **Ajustes → Monitor → Temperatura da CPU**, escolha **Média** ou **Mais 
 
 Em **Mouse e teclado → Remapear teclas**, use **Detectar** para gravar a tecla física e escolher uma ação. No Pebble K380s, o F4 sem Fn pode aparecer como F11. Use **Fechar e testar** para experimentar a regra fora dos Ajustes.
 
+**Site:** [anglersondev.github.io/macutils-suite/](https://anglersondev.github.io/macutils-suite/) (em inglês).
+
 **Como instalar:** baixe o `.dmg` em [Releases](https://github.com/Anglersondev/macutils-suite/releases/latest), arraste para Aplicativos e abra. Na primeira vez, confirme em **Ajustes do Sistema › Privacidade e Segurança › Abrir Mesmo Assim**. Requer Mac com Apple silicon (M1 ou mais novo) e macOS 14 ou mais novo.
 
 ## Support development
@@ -268,6 +282,10 @@ Em **Mouse e teclado → Remapear teclas**, use **Detectar** para gravar a tecla
 If MacUtils Suite is useful to you, you can support its development with a voluntary donation. [Donate to Anglerson via PixGG](https://pixgg.com/Anglerson).
 
 International supporters can check the available currencies and payment methods at checkout. PixGG offers international credit card payments. [Payment terms](https://pixgg.com/termos-de-uso).
+
+## Website
+
+The website lives in `docs/` and is written by `./Tools/build-site.py`. Edit the text there, run it and commit the result.
 
 ## Contributing
 
