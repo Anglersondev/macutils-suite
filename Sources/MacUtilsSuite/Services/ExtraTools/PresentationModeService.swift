@@ -17,6 +17,14 @@ enum ShortcutsAppRunner {
                                          timeout: 60, maxOutputBytes: 4096)
         }
     }
+
+    /// The same while this app is quitting. Work left on a queue dies with the
+    /// process, so the shortcut starts at once in a session of its own.
+    static func runBeforeQuit(_ name: String) {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return }
+        _ = try? DetachedProcess.spawn("/usr/bin/shortcuts", ["run", name])
+    }
 }
 
 /// Presentation mode: one switch before sharing the screen. It covers the
@@ -105,7 +113,7 @@ final class PresentationModeService: ObservableObject {
         })
         observers.append(center.addObserver(forName: NSApplication.willTerminateNotification,
                                             object: nil, queue: .main) { [weak self] _ in
-            self?.stop(announce: false)
+            self?.stop(announce: false, quitting: true)
         })
         QuickToolHUD.show(icon: "rectangle.on.rectangle.angled",
                           message: PresentationModeStrings.localized(L10n.shared.language).hudOn)
@@ -115,7 +123,7 @@ final class PresentationModeService: ObservableObject {
         stop(announce: true)
     }
 
-    private func stop(announce: Bool) {
+    private func stop(announce: Bool, quitting: Bool = false) {
         guard isActive else { return }
         isActive = false
         for observer in observers {
@@ -132,7 +140,8 @@ final class PresentationModeService: ObservableObject {
             IOPMAssertionRelease(displayAssertion)
         }
         displayAssertion = nil
-        ShortcutsAppRunner.run(UserDefaults.standard.string(forKey: DefaultsKey.presentationFocusShortcutEnd) ?? "")
+        let endShortcut = UserDefaults.standard.string(forKey: DefaultsKey.presentationFocusShortcutEnd) ?? ""
+        quitting ? ShortcutsAppRunner.runBeforeQuit(endShortcut) : ShortcutsAppRunner.run(endShortcut)
         if announce {
             QuickToolHUD.show(icon: "rectangle.on.rectangle.angled",
                               message: PresentationModeStrings.localized(L10n.shared.language).hudOff)

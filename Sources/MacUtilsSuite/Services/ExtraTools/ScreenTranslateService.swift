@@ -213,6 +213,12 @@ final class ScreenTranslateModel: ObservableObject {
         if result != .unsupported { result = .translating }
     }
 
+    /// A result for a language that is no longer the chosen one is dropped.
+    func finish(_ result: Result, for target: String) {
+        guard target == self.target else { return }
+        self.result = result
+    }
+
     var translatedText: String? {
         if case .done(let text) = result { return text }
         return nil
@@ -347,13 +353,17 @@ private struct TranslationRunner: View {
         Color.clear
             .frame(width: 0, height: 0)
             .translationTask(configuration) { session in
-                let text = model.original
+                let (text, target) = await MainActor.run { (model.original, model.target) }
+                let result: ScreenTranslateModel.Result
                 do {
-                    let response = try await session.translate(text)
-                    await MainActor.run { model.result = .done(response.targetText) }
+                    result = .done(try await session.translate(text).targetText)
                 } catch {
-                    await MainActor.run { model.result = .failed }
+                    result = .failed
                 }
+                // Choosing another language cancels this run, and the
+                // cancellation arrives as an error. Only the run for the
+                // language on the card may answer.
+                await MainActor.run { model.finish(result, for: target) }
             }
             .onAppear {
                 configuration = TranslationSession.Configuration(

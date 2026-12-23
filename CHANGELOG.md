@@ -35,6 +35,12 @@ Choose which apps show Dock previews, paste plain text from Clipboard History, a
 
 ### Fixed
 
+- Key remapping comes back by itself when macOS pauses it, for example after a wake. It used to stay off until you opened MacUtils Suite (build 5).
+- Screenshot previews follow the save folder when you change, move or delete it (build 5).
+- Quitting during Presentation Mode runs the shortcut chosen for the end, so a Focus it turned on goes off (build 5).
+- Quitting while a new screen resolution is on trial puts the previous one back (build 5).
+- The size for new Finder windows works again after Finder restarts (build 5).
+- Translate from Screen no longer shows an error or an old translation while you switch languages (build 5).
 - Fan Control repairs a stale helper registration after a MacUtils Suite update (build 4). On Macs that block the self-signed helper, manual fan speeds and temperature curves require a build signed with Apple Developer ID Application.
 - Keys and mouse clicks keep working while MacUtils Suite is busy, including right after the display wakes.
 - Saving a setting in the background no longer freezes the app, including when you quit with Super key on.

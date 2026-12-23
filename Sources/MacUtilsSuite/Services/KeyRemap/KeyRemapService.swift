@@ -191,11 +191,7 @@ final class KeyRemapService: ObservableObject {
     /// Input thread.
     private func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            let disabled = lock.withLock { tap }
-            DispatchQueue.main.async { [weak self] in
-                guard let self, let disabled, self.tap === disabled else { return }
-                self.suspend()
-            }
+            recoverDisabledTap()
             return Unmanaged.passUnretained(event)
         }
         // Keys this app types (a mouse button's shortcut, a snippet) are
@@ -218,6 +214,35 @@ final class KeyRemapService: ObservableObject {
         let repeating = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
         return handleKey(event, code: code, down: down, repeating: repeating)
             ? nil : Unmanaged.passUnretained(event)
+    }
+
+    /// Input thread. macOS switches a tap off after one slow answer, which a
+    /// wake or a busy Mac is enough to cause, and leaves it off. A tap that is
+    /// still wanted goes back on here; without this every remap stayed off
+    /// until the app came to the front again. One that may no longer run is
+    /// taken down, so a revoked permission never holds the keyboard.
+    private func recoverDisabledTap() {
+        let (port, wanted) = lock.withLock { () -> (CFMachPort?, Bool) in
+            // A release can be lost while the tap is off. Kept, it would
+            // swallow the next press of that media key without its action.
+            mediaHeld.removeAll()
+            return (tap, !table.isEmpty || specialCapture != nil)
+        }
+        let shouldRun = SessionActivitySupport.tapShouldRun(featureWanted: wanted,
+                                                            accessibilityGranted: AXIsProcessTrusted(),
+                                                            sessionIsActive: SessionActivity.shared.isActive)
+        switch SessionActivitySupport.disabledTapRecovery(tapHeld: port != nil, tapShouldRun: shouldRun) {
+        case .rearm:
+            if let port { CGEvent.tapEnable(tap: port, enable: true) }
+        case .tearDown:
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let port, self.lock.withLock({ self.tap === port }) else { return }
+                self.suspend()
+                self.syncWithPreferences()
+            }
+        case .leaveStopped:
+            break
+        }
     }
 
     /// Returns true when the original Quartz event should be consumed.

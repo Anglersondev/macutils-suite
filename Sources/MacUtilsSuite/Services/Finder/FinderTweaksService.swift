@@ -395,23 +395,37 @@ final class FinderWindowSizer {
         detach()
     }
 
-    private func attach(to pid: pid_t) {
+    /// A Finder that has just started may not answer Accessibility yet, and a
+    /// failed attempt used to leave new windows unsized until the next sync.
+    /// Four one-shot retries, then nothing.
+    private func attach(to pid: pid_t, attempt: Int = 0) {
         guard pid != observedPID || observer == nil else { return }
         detach()
+        if observe(pid) || attempt >= 4 { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 * Double(attempt + 1)) { [weak self] in
+            guard let self, self.launchObserver != nil, self.observer == nil,
+                  NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.apple.finder"
+            else { return }
+            self.attach(to: pid, attempt: attempt + 1)
+        }
+    }
+
+    private func observe(_ pid: pid_t) -> Bool {
         var created: AXObserver?
         let callback: AXObserverCallback = { _, element, _, refcon in
             guard let refcon else { return }
             let sizer = Unmanaged<FinderWindowSizer>.fromOpaque(refcon).takeUnretainedValue()
             sizer.windowOpened(element)
         }
-        guard AXObserverCreate(pid, callback, &created) == .success, let created else { return }
+        guard AXObserverCreate(pid, callback, &created) == .success, let created else { return false }
         let app = AXUIElementCreateApplication(pid)
         let refcon = Unmanaged.passUnretained(self).toOpaque()
         guard AXObserverAddNotification(created, app, kAXWindowCreatedNotification as CFString, refcon) == .success
-        else { return }
+        else { return false }
         CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(created), .defaultMode)
         observer = created
         observedPID = pid
+        return true
     }
 
     private func detach() {
