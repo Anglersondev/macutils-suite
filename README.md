@@ -43,7 +43,18 @@ CPU, memory, temperatures, network, disk and battery in the menu bar. One click 
 
 ### Put the notch to work
 
-An optional Dynamic Island with music, controls, system readings, timers, calendar and a shelf for files. It also works on displays without a notch. With nothing playing, it opens the player you choose, such as YouTube Music or Spotify.
+An optional Dynamic Island with music, controls, system readings, timers, calendar and a shelf for files. It also works on displays without a notch.
+
+With nothing playing, it opens the player you choose:
+
+| Option | What it opens |
+| --- | --- |
+| Music sites | YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud and TIDAL |
+| Music apps on your Mac | Apple Music, Spotify and other installed music apps |
+| Any other app | The app you pick |
+| Custom link | The website address you paste |
+
+More options are coming soon. Choose yours in **Settings › Dynamic Island › Content › Now Playing**.
 
 <img src="docs/assets/dynamic-island.webp" width="860" alt="Four sections of the Dynamic Island on a Mac: now playing, controls, system readings and a timer">
 
@@ -240,6 +251,9 @@ It shows fan speeds. Manual speeds and curves need a helper that some Macs block
 
 **Can I get a Dynamic Island on my Mac?**
 Yes. MacUtils Suite adds an optional one around the notch, and it also works on displays without a notch. It shows music, your next event, timers, downloads and system readings.
+
+**Which music players can the Dynamic Island open?**
+With nothing playing, it can open YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music or another music app on your Mac. You can also choose any other app or paste a custom link to a website. More options are coming soon. Choose yours in Settings, Dynamic Island, Content, Now Playing.
 
 **Will it slow down my Mac?**
 Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory in the background, about 170 MB with the Settings window open, and 1% to 4% of one CPU core most of the time. Your numbers depend on the tools you turn on. Screen recording, live window previews and media conversion use more while they run.

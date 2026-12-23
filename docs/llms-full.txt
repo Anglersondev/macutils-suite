@@ -136,7 +136,7 @@ Capture, clean, launch and look things up.
 
 An optional island around the camera for music, timers, files and alerts.
 
-- Dynamic Island: Music, controls and everyday tools at the top of the screen. Opens the music app or site you choose, such as Spotify or YouTube Music.
+- Dynamic Island: Music, controls and everyday tools at the top of the screen. Opens YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music, another app or a custom link.
 - Calendar: The month and your next appointments.
 - Notifications: Shows new system notifications in the island.
 - Dynamic Island Gestures: Scroll to open or close it, and swipe to change the song or page.
@@ -202,6 +202,10 @@ Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in
 ### Can I get a Dynamic Island on my Mac?
 
 Yes. MacUtils Suite adds an optional Dynamic Island around the notch, and it also works on displays without one. It shows music, your next event, timers, downloads and system readings. With nothing playing, it opens the music app or website you choose, such as YouTube Music, Spotify or Apple Music. Choose it in Settings, Dynamic Island, Content, Now Playing.
+
+### Which music players can the Dynamic Island open?
+
+With nothing playing, it can open YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music or another music app on your Mac. You can also choose any other app or paste a custom link to a website. More options are coming soon. Choose yours in Settings, Dynamic Island, Content, Now Playing.
 
 ### Does it collect my data?
 
