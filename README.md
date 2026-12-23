@@ -235,7 +235,7 @@ Macs with Apple silicon (M1 or later) and macOS 14 Sonoma or later. The volume m
 It shows fan speeds. Manual speeds and curves need a helper that some Macs block, because the app has no Apple Developer ID. On those Macs, macOS keeps control of the fans.
 
 **Will it slow down my Mac?**
-Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory and 1% to 4% of one CPU core. Your numbers depend on the tools you turn on. Screen recording, live window previews and media conversion use more while they run.
+Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory in the background, about 170 MB with the Settings window open, and 1% to 4% of one CPU core most of the time. Your numbers depend on the tools you turn on. Screen recording, live window previews and media conversion use more while they run.
 
 **Why does macOS say the app is from an unidentified developer?**
 Releases are signed but not notarized by Apple yet. Use **Open Anyway** once in Privacy & Security, or build it yourself from source.

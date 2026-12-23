@@ -150,7 +150,7 @@ FAQ = [
     ("Why does macOS block the app the first time?",
      "The app is signed, but Apple has not notarized it. After the first attempt to open it, go to System Settings, Privacy & Security, and click Open Anyway. You do this once."),
     ("Will 96 tools slow down my Mac?",
-     "Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory and 1% to 4% of one CPU core. Your numbers depend on the tools you turn on."),
+     "Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory in the background, about 170 MB with the Settings window open, and 1% to 4% of one CPU core most of the time. Your numbers depend on the tools you turn on."),
     ("Does it collect my data?",
      "No. There is no telemetry, analytics or tracking. The app checks GitHub for updates, which you can turn off, and connects elsewhere only for features that need it, such as the speed test, lyrics or Homebrew. The privacy page lists every connection."),
     ("Can it control the fans?",
