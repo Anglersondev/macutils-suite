@@ -1418,6 +1418,7 @@ enum NotchQuickAction: Hashable, Identifiable {
     func isAvailable(in defaults: UserDefaults = .standard) -> Bool {
         switch self {
         case .module(let module): return NotchSupport.modules(in: defaults).contains(module)
+        case .control(.miniPlayer): return MiniPlayerSupport.isOn(in: defaults)
         case .control(let item): return item.isAvailable(in: defaults)
         default: return true
         }

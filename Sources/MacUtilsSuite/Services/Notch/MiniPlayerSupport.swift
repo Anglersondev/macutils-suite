@@ -14,6 +14,12 @@ enum MiniPlayerSupport {
     static let large = CGSize(width: 860, height: 530)
     static let minimum = CGSize(width: 300, height: 200)
 
+    /// Its card in the island's Controls settings turns the whole mini player
+    /// off: its tile, its floating button and its place in the player's menu.
+    static func isOn(in defaults: UserDefaults = .standard) -> Bool {
+        NotchSupport.controls(in: defaults).contains(.miniPlayer)
+    }
+
     /// The page it opens on: the player chosen in the island when that is one
     /// of its sites, and YouTube otherwise.
     static func startPage(choice: String = NotchPreferredPlayer.choice()) -> URL {

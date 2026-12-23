@@ -1263,6 +1263,7 @@ final class NotchService: ObservableObject {
 
     func syncWithPreferences() {
         preferenceSyncWork?.cancel(); preferenceSyncWork = nil
+        if !MiniPlayerSupport.isOn(), MiniPlayerService.shared.isOpen { MiniPlayerService.shared.close() }
         guard NotchSupport.isEnabled() else { stop(); return }
         if !running {
             running = true

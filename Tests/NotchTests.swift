@@ -2571,6 +2571,14 @@ enum NotchTests {
         suite.expect(grown.size == MiniPlayerSupport.large && grown.maxX == corner.maxX && grown.minY == corner.minY
                && MiniPlayerSupport.resized(grown, in: visible).size == MiniPlayerSupport.small,
                "the mini player grows from its corner and returns to its small size")
+        let hiddenBefore = defaults.object(forKey: DefaultsKey.notchHiddenControls)
+        let miniOn = MiniPlayerSupport.isOn(in: defaults)
+        defaults.set("miniPlayer", forKey: DefaultsKey.notchHiddenControls)
+        suite.expect(miniOn && !MiniPlayerSupport.isOn(in: defaults)
+               && !NotchQuickAction.control(.miniPlayer).isAvailable(in: defaults),
+               "the mini player is optional, and its card in Settings takes its button away too")
+        if let hiddenBefore { defaults.set(hiddenBefore, forKey: DefaultsKey.notchHiddenControls) }
+        else { defaults.removeObject(forKey: DefaultsKey.notchHiddenControls) }
         let tight = CGRect(x: 0, y: 0, width: 640, height: 400)
         suite.expect(tight.contains(MiniPlayerSupport.resized(CGRect(x: 100, y: 50, width: 440, height: 290), in: tight)),
                "a small display holds the whole mini player")

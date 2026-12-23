@@ -103,9 +103,11 @@ struct NotchPlayerMenu: View {
                 }
             }
             Button(actions.openWebsite) { NotchService.shared.perform { NotchPlayerSitePrompt.show() } }
-            Divider()
-            Button(NotchMiniPlayerStrings.localized(l10n.language).title) {
-                NotchService.shared.perform { MiniPlayerService.shared.show() }
+            if MiniPlayerSupport.isOn() {
+                Divider()
+                Button(NotchMiniPlayerStrings.localized(l10n.language).title) {
+                    NotchService.shared.perform { MiniPlayerService.shared.show() }
+                }
             }
         } label: {
             Text(title).lineLimit(1).truncationMode(.tail)
