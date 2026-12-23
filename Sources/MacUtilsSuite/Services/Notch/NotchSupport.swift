@@ -1522,6 +1522,21 @@ struct NotchQuickAccessConfiguration: Equatable, Codable {
         buttons.filter { $0.side == side }.count < Self.maximumPerSide
     }
 
+    func contains(_ action: NotchQuickAction) -> Bool { actions.contains(action) }
+
+    /// Below the island first, then at its sides; nil when every place is taken.
+    var freeSide: NotchQuickAccessSide? {
+        [.bottom, .right, .left].first(where: hasRoom)
+    }
+
+    /// Keeps a button for `action` beside the island, or takes it away. One
+    /// already there stays where the person put it.
+    mutating func setShown(_ action: NotchQuickAction, _ shown: Bool) {
+        guard shown else { return buttons.removeAll { $0.action == action } }
+        guard !contains(action), let side = freeSide else { return }
+        buttons.append(NotchQuickButton(action: action, side: side))
+    }
+
     /// Swaps a button with its neighbour on the same side. False when it is
     /// already at that end, so there is nothing to save.
     @discardableResult

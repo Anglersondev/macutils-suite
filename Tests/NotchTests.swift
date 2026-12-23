@@ -2549,6 +2549,22 @@ enum NotchTests {
         let pastTheTop = reordered.reorder(ids[0], by: -1)
         suite.expect(swapped && !pastTheTop && reordered.actions == [.explore, .settings, .module(.music)],
                "moving a button swaps it with its neighbour, hidden or not, and a move past either end changes nothing")
+        let awake = NotchQuickAction.control(.keepAwake)
+        var fixed = initialLayout
+        fixed.setShown(awake, true)
+        let once = fixed
+        fixed.setShown(awake, true)
+        suite.expect(fixed == once && once.buttons.last?.action == awake && once.buttons.last?.side == .bottom
+               && Array(once.buttons.dropLast()) == initialLayout.buttons,
+               "the Keep Awake switch adds one button below the island and leaves the others alone")
+        fixed.setShown(awake, false)
+        suite.expect(fixed == initialLayout, "turning it off takes only that button away")
+        var full = NotchQuickAccessConfiguration(buttons: NotchQuickAccessSide.allCases.flatMap { side in
+            [NotchQuickAction.explore, .settings, .pin].map { NotchQuickButton(action: $0, side: side) }
+        })
+        let beforeFull = full
+        full.setShown(awake, true)
+        suite.expect(full == beforeFull && full.freeSide == nil, "a full layout keeps its buttons and offers no place")
         let savedIdle = defaults.object(forKey: DefaultsKey.notchIdleContent)
         defaults.set(NotchIdleContent.music.rawValue, forKey: DefaultsKey.notchIdleContent)
         suite.expect(!NotchSupport.canRest(with: .music, in: defaults) && NotchSupport.idleContent(in: defaults) == .none

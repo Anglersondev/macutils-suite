@@ -2584,7 +2584,7 @@ enum SwitcherModelFeatureTests {
         suite.expect(plistVersion == "1.1.1",
                "bumping the app version requires re-deciding the support prompt pin above")
         let plistBuild = (releasePlist?["CFBundleVersion"] as? String) ?? ""
-        suite.expect(plistBuild == "6",
+        suite.expect(plistBuild == "7",
                "every app version needs its own incremented bundle build")
         suite.expect(UpdateHighlightsInfo.releaseVersion == "3.4.0",
                "the stable release has its own tour marker without changing the installed version")
