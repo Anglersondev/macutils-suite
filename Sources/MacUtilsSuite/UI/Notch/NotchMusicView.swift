@@ -178,7 +178,7 @@ struct NotchMusicView: View {
                     }
                     // Where the song's artist goes: which app the buttons open.
                     if opens {
-                        Text(openTitle).font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(1)
+                        NotchPlayerMenu(title: openTitle)
                     }
                 }
             } accessory: {
@@ -767,13 +767,13 @@ struct NotchMusicControlsView: View {
                 HStack(spacing: 12) {
                     // Measured at its narrowest, so a long title truncates
                     // before the transport moves under it.
-                    titles(artist: true)
+                    titles(artist: true, opens: player)
                         .frame(minWidth: 80, idealWidth: 80, maxWidth: .infinity, alignment: .leading)
                     transport(idleOpens: idleOpens, openTitle: openTitle).fixedSize()
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     // A shortened card keeps the title and the transport.
-                    titles(artist: height >= 84)
+                    titles(artist: height >= 84, opens: player)
                     transport(idleOpens: idleOpens, openTitle: openTitle).frame(maxWidth: .infinity)
                 }
             }
@@ -786,7 +786,16 @@ struct NotchMusicControlsView: View {
         .onAppear { if !preview { music.refreshAutomation() } }
     }
 
-    private func titles(artist: Bool) -> some View {
+    /// With nothing playing, the line under the title says what opens and
+    /// changes it.
+    private func titles(artist: Bool, opens player: String?) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            titleButton(artist: artist && player == nil)
+            if artist, let player { NotchPlayerMenu(title: NotchPreferredPlayer.name(for: player), size: 11, maxWidth: 100) }
+        }
+    }
+
+    private func titleButton(artist: Bool) -> some View {
         Button { notch.select(.music) } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(music.playback?.track.title ?? (music.awaitingPlayback ? text.mediaNowPlaying : text.mediaNothingPlaying))

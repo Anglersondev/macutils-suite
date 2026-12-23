@@ -136,7 +136,7 @@ Capture, clean, launch and look things up.
 
 An optional island around the camera for music, timers, files and alerts.
 
-- Dynamic Island: Music, controls and everyday tools at the top of the screen. Opens YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music, another app or a custom link.
+- Dynamic Island: Music, controls and everyday tools at the top of the screen. Opens YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music, another app or a custom link. An optional mini player keeps a YouTube, Instagram or TikTok video over your other windows.
 - Calendar: The month and your next appointments.
 - Notifications: Shows new system notifications in the island.
 - Dynamic Island Gestures: Scroll to open or close it, and swipe to change the song or page.
@@ -201,11 +201,15 @@ Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in
 
 ### Can I get a Dynamic Island on my Mac?
 
-Yes. MacUtils Suite adds an optional Dynamic Island around the notch, and it also works on displays without one. It shows music, your next event, timers, downloads and system readings. With nothing playing, it opens the music app or website you choose, such as YouTube Music, Spotify or Apple Music. Choose it in Settings, Dynamic Island, Content, Now Playing.
+Yes. MacUtils Suite adds an optional Dynamic Island around the notch, and it also works on displays without one. It shows music, your next event, timers, downloads and system readings. With nothing playing, it opens the music app or website you choose, such as YouTube Music, Spotify or Apple Music. Click the player's name in the island to change it.
 
 ### Which music players can the Dynamic Island open?
 
-With nothing playing, it can open YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music or another music app on your Mac. You can also choose any other app or paste a custom link to a website. More options are coming soon. Choose yours in Settings, Dynamic Island, Content, Now Playing.
+With nothing playing, it can open YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music or another music app on your Mac. You can also choose any other app or paste a custom link to a website. More options are coming soon. Click the player's name in the island to change it.
+
+### Can I watch YouTube in a floating window on my Mac?
+
+Yes. The Dynamic Island has an optional mini player that stays over your other windows. It opens YouTube, YouTube Music, Instagram, TikTok or a link you paste, and it can show only the video. Some sites ask you to sign in. Turn it off in Settings, Dynamic Island, Content, Controls.
 
 ### Does it collect my data?
 

@@ -1305,7 +1305,7 @@ enum NotchControlSetupRequirement: Equatable {
 }
 
 enum NotchControlItem: String, CaseIterable, Identifiable {
-    case volume, brightness, keyboardLight, music, mixer, keepAwake, timer, calendar, microphone, screenshot, recording, speedTest, panel, commandBar, scratchpad
+    case volume, brightness, keyboardLight, music, mixer, keepAwake, timer, calendar, microphone, screenshot, recording, speedTest, panel, commandBar, scratchpad, miniPlayer
     static let defaultHidden = "keyboardLight,microphone,screenshot,recording,speedTest,panel,commandBar,scratchpad"
     var id: String { rawValue }
 
@@ -1333,6 +1333,7 @@ enum NotchControlItem: String, CaseIterable, Identifiable {
         case .mixer: return NotchModule.mixer.symbol
         case .commandBar: return "command"
         case .scratchpad: return "note.text"
+        case .miniPlayer: return "pip"
         case .music: return NotchModule.music.symbol
         case .timer: return NotchModule.timer.symbol
         case .calendar: return NotchModule.calendar.symbol
@@ -1349,7 +1350,7 @@ enum NotchControlItem: String, CaseIterable, Identifiable {
         case .recording: return .feature(.screenRecorder)
         case .commandBar: return .feature(.commandBar)
         case .scratchpad: return .feature(.scratchpad)
-        case .panel: return .none
+        case .panel, .miniPlayer: return .none
         case .mixer: return .page(.mixer, feature: .mixer)
         case .speedTest: return .page(.system, feature: .monitorNetwork)
         case .music: return .page(.music, feature: nil)
@@ -1371,7 +1372,7 @@ enum NotchControlItem: String, CaseIterable, Identifiable {
         case .speedTest: return AppFeature.monitorNetwork.isAvailable(in: defaults) && NotchSupport.modules(in: defaults).contains(.system)
         case .commandBar: return AppFeature.commandBar.isAvailable(in: defaults)
         case .scratchpad: return AppFeature.scratchpad.isAvailable(in: defaults)
-        case .panel: return true
+        case .panel, .miniPlayer: return true
         case .music: return NotchSupport.modules(in: defaults).contains(.music)
         case .timer: return NotchSupport.modules(in: defaults).contains(.timer)
         case .calendar: return NotchSupport.modules(in: defaults).contains(.calendar)
@@ -1417,6 +1418,7 @@ enum NotchQuickAction: Hashable, Identifiable {
     func isAvailable(in defaults: UserDefaults = .standard) -> Bool {
         switch self {
         case .module(let module): return NotchSupport.modules(in: defaults).contains(module)
+        case .control(.miniPlayer): return MiniPlayerSupport.isOn(in: defaults)
         case .control(let item): return item.isAvailable(in: defaults)
         default: return true
         }
@@ -1520,6 +1522,21 @@ struct NotchQuickAccessConfiguration: Equatable, Codable {
     /// Whether a side has a free place. A hidden button still holds its own.
     func hasRoom(on side: NotchQuickAccessSide) -> Bool {
         buttons.filter { $0.side == side }.count < Self.maximumPerSide
+    }
+
+    func contains(_ action: NotchQuickAction) -> Bool { actions.contains(action) }
+
+    /// Below the island first, then at its sides; nil when every place is taken.
+    var freeSide: NotchQuickAccessSide? {
+        [.bottom, .right, .left].first(where: hasRoom)
+    }
+
+    /// Keeps a button for `action` beside the island, or takes it away. One
+    /// already there stays where the person put it.
+    mutating func setShown(_ action: NotchQuickAction, _ shown: Bool) {
+        guard shown else { return buttons.removeAll { $0.action == action } }
+        guard !contains(action), let side = freeSide else { return }
+        buttons.append(NotchQuickButton(action: action, side: side))
     }
 
     /// Swaps a button with its neighbour on the same side. False when it is

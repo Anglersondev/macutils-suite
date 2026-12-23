@@ -1263,6 +1263,7 @@ final class NotchService: ObservableObject {
 
     func syncWithPreferences() {
         preferenceSyncWork?.cancel(); preferenceSyncWork = nil
+        if !MiniPlayerSupport.isOn(), MiniPlayerService.shared.isOpen { MiniPlayerService.shared.close() }
         guard NotchSupport.isEnabled() else { stop(); return }
         if !running {
             running = true
@@ -2105,6 +2106,7 @@ final class NotchService: ObservableObject {
             case .calendar: select(.calendar)
             case .commandBar: perform { CommandBarService.shared.show() }
             case .scratchpad: openScratchpad()
+            case .miniPlayer: perform { MiniPlayerService.shared.toggle() }
             case .volume, .brightness, .keyboardLight: select(.controls)
             }
         }

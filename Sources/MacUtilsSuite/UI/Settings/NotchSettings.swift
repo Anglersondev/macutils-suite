@@ -147,6 +147,12 @@ struct NotchSettings: View {
         Binding(get: { NotchQuickAccessConfiguration.stored() }, set: { accessData = $0.encoded })
     }
 
+    /// The Keep Awake button beside the island, the same one the layout edits.
+    private var keepAwakeButton: Binding<Bool> {
+        Binding(get: { access.wrappedValue.contains(.control(.keepAwake)) },
+                set: { access.wrappedValue.setShown(.control(.keepAwake), $0) })
+    }
+
     private var orderedModules: [NotchModule] {
         let stored = order.split(separator: ",").compactMap { NotchModule(rawValue: String($0)) }
         var seen = Set<NotchModule>()
@@ -484,6 +490,9 @@ struct NotchSettings: View {
             }
             Divider()
             let activities = FeatureStrings.notchActivities(l10n.language)
+            SettingsFeatureSwitchRow(symbol: "pin", title: activities.keepAwakeButton,
+                                     caption: activities.keepAwakeButtonHint, isOn: keepAwakeButton, feature: .keepAwake,
+                                     enabled: keepAwakeButton.wrappedValue || access.wrappedValue.freeSide != nil)
             SettingsFeatureSwitchRow(symbol: NotchControlItem.keepAwake.symbol, title: activities.keepAwakeActivity,
                                      caption: activities.keepAwakeActivityHint, isOn: $keepAwakeActivity, feature: .keepAwake)
         case .music:

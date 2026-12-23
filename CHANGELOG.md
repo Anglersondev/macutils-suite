@@ -17,6 +17,9 @@ Choose which apps show Dock previews, paste plain text from Clipboard History, a
 - Scratchpad in Dynamic Island remembers the selection and scroll position in each note until you quit.
 - Double-click a file on the Shelf to open it.
 - Choose any app or website as the player Dynamic Island opens when nothing is playing, in Settings, Dynamic Island, Content, Now Playing. The list includes YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud and TIDAL (build 6).
+- Mini player: a small web window that stays over other windows, for YouTube, YouTube Music, Instagram, TikTok or any link. Open it from Controls in Dynamic Island. It is optional: turn it off in Settings, Dynamic Island, Content, Controls (build 7).
+- Choose the player, or type its link, right in Dynamic Island: click the line that says what opens when nothing is playing (build 7).
+- Keep the "Keep awake" button beside Dynamic Island on every page, in Settings, Dynamic Island, Content, Controls (build 7).
 - Catalan, Czech and Dutch interface languages.
 
 ### Performance
@@ -33,6 +36,7 @@ Choose which apps show Dock previews, paste plain text from Clipboard History, a
 - On macOS 27.3, the permission guide handles access limited to selected apps and explains where to manage app and folder access.
 - Cleaner leaves device support files unchecked by default and skips build data cleanup while Xcode is open.
 - The Music app blocker is now called "Stop media keys from opening Music".
+- Dynamic Island is no longer marked as experimental (build 7).
 
 ### Fixed
 

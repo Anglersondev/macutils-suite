@@ -2357,7 +2357,7 @@ enum NotchTests {
                      "a saved island choice stays configured even if the master switch was never used")
 
         suite.expect(!NotchSupport.isEnabled(in: defaults), "notch is opt-in")
-        suite.expect(NotchSupport.controls(in: defaults) == [.volume, .brightness, .music, .mixer, .keepAwake, .timer, .calendar],
+        suite.expect(NotchSupport.controls(in: defaults) == [.volume, .brightness, .music, .mixer, .keepAwake, .timer, .calendar, .miniPlayer],
                "home defaults prioritize playback and everyday system controls")
         defaults.set(false, forKey: DefaultsKey.notchTimerEnabled)
         defaults.set(false, forKey: DefaultsKey.notchCalendarEnabled)
@@ -2549,6 +2549,46 @@ enum NotchTests {
         let pastTheTop = reordered.reorder(ids[0], by: -1)
         suite.expect(swapped && !pastTheTop && reordered.actions == [.explore, .settings, .module(.music)],
                "moving a button swaps it with its neighbour, hidden or not, and a move past either end changes nothing")
+        let awake = NotchQuickAction.control(.keepAwake)
+        var fixed = initialLayout
+        fixed.setShown(awake, true)
+        let once = fixed
+        fixed.setShown(awake, true)
+        suite.expect(fixed == once && once.buttons.last?.action == awake && once.buttons.last?.side == .bottom
+               && Array(once.buttons.dropLast()) == initialLayout.buttons,
+               "the Keep Awake switch adds one button below the island and leaves the others alone")
+        fixed.setShown(awake, false)
+        suite.expect(fixed == initialLayout, "turning it off takes only that button away")
+        var full = NotchQuickAccessConfiguration(buttons: NotchQuickAccessSide.allCases.flatMap { side in
+            [NotchQuickAction.explore, .settings, .pin].map { NotchQuickButton(action: $0, side: side) }
+        })
+        let beforeFull = full
+        full.setShown(awake, true)
+        suite.expect(full == beforeFull && full.freeSide == nil, "a full layout keeps its buttons and offers no place")
+        let visible = CGRect(x: 0, y: 40, width: 1440, height: 820)
+        let corner = CGRect(x: 984, y: 56, width: 440, height: 290)
+        let grown = MiniPlayerSupport.resized(corner, in: visible)
+        suite.expect(grown.size == MiniPlayerSupport.large && grown.maxX == corner.maxX && grown.minY == corner.minY
+               && MiniPlayerSupport.resized(grown, in: visible).size == MiniPlayerSupport.small,
+               "the mini player grows from its corner and returns to its small size")
+        let hiddenBefore = defaults.object(forKey: DefaultsKey.notchHiddenControls)
+        let miniOn = MiniPlayerSupport.isOn(in: defaults)
+        defaults.set("miniPlayer", forKey: DefaultsKey.notchHiddenControls)
+        suite.expect(miniOn && !MiniPlayerSupport.isOn(in: defaults)
+               && !NotchQuickAction.control(.miniPlayer).isAvailable(in: defaults),
+               "the mini player is optional, and its card in Settings takes its button away too")
+        if let hiddenBefore { defaults.set(hiddenBefore, forKey: DefaultsKey.notchHiddenControls) }
+        else { defaults.removeObject(forKey: DefaultsKey.notchHiddenControls) }
+        let tight = CGRect(x: 0, y: 0, width: 640, height: 400)
+        suite.expect(tight.contains(MiniPlayerSupport.resized(CGRect(x: 100, y: 50, width: 440, height: 290), in: tight)),
+               "a small display holds the whole mini player")
+        suite.expect(["https://www.tiktok.com/", "about:blank", "blob:https://a.b/1"].allSatisfy { MiniPlayerSupport.allows(URL(string: $0)) }
+               && ["snssdk1233://x", "file:///etc/hosts", "instagram://user"].allSatisfy { !MiniPlayerSupport.allows(URL(string: $0)) }
+               && !MiniPlayerSupport.allows(nil),
+               "the mini player stays on the web and opens no other app or local file")
+        suite.expect(MiniPlayerSupport.startPage(choice: "https://music.youtube.com/").host == "music.youtube.com"
+               && MiniPlayerSupport.startPage(choice: "com.spotify.client").host == "www.youtube.com",
+               "the mini player opens on the chosen player's site when it can show it, and YouTube otherwise")
         let savedIdle = defaults.object(forKey: DefaultsKey.notchIdleContent)
         defaults.set(NotchIdleContent.music.rawValue, forKey: DefaultsKey.notchIdleContent)
         suite.expect(!NotchSupport.canRest(with: .music, in: defaults) && NotchSupport.idleContent(in: defaults) == .none
@@ -2667,7 +2707,7 @@ enum NotchTests {
         suite.expect(!NotchSupport.modules(in: defaults).contains(.mixer)
                && !NotchSupport.controls(in: defaults).contains(.volume), "mixer availability gates its module and volume control")
         defaults.set(true, forKey: AppFeature.mixer.availabilityKey)
-        suite.expect(NotchControlItem.allCases.filter { $0.setupRequirement == .none } == [.panel],
+        suite.expect(NotchControlItem.allCases.filter { $0.setupRequirement == .none } == [.panel, .miniPlayer],
                      "every unavailable island control with a setup path has a navigation target")
         suite.expect(NotchControlItem.allCases.filter(\.isLevel) == [.volume, .brightness, .keyboardLight]
                      && !NotchQuickAction.optionalActions.contains(.control(.keyboardLight)),
@@ -2719,7 +2759,7 @@ enum NotchTests {
                "shortcut ordering tolerates duplicate and obsolete identifiers")
         suite.expect(!controls.contains(.volume) && !controls.contains(.screenshot), "individual controls can be hidden")
         defaults.set("", forKey: DefaultsKey.notchHiddenControls)
-        suite.expect(NotchSupport.controls(in: defaults).last == .scratchpad
+        suite.expect(NotchSupport.controls(in: defaults).suffix(2) == [.scratchpad, .miniPlayer]
                && NotchQuickAction(id: NotchQuickAction.control(.scratchpad).id) == .control(.scratchpad)
                && NotchQuickAction.optionalActions.contains(.control(.scratchpad)),
                "the scratchpad shortcut can be shown among the controls and placed as a floating button")

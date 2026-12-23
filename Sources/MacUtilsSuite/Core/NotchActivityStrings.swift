@@ -34,6 +34,8 @@ struct NotchActivityStrings {
     let lowBattery: String
     let keepAwakeActivity: String
     let keepAwakeActivityHint: String
+    let keepAwakeButton: String
+    let keepAwakeButtonHint: String
 
     func phase(_ phase: NotchTimerPhase) -> String {
         switch phase {
@@ -78,7 +80,9 @@ extension FeatureStrings {
             connected: "Connected",
             lowBattery: "Low battery",
             keepAwakeActivity: "Show “Keep awake” in the closed island",
-            keepAwakeActivityHint: "A running session appears beside the camera with the time it has left, or ∞ when it has no end.")
+            keepAwakeActivityHint: "A running session appears beside the camera with the time it has left, or ∞ when it has no end.",
+            keepAwakeButton: "Keep the “Keep awake” button beside the island",
+            keepAwakeButtonHint: "It stays there on every page of the open island. Click it to turn “Keep awake” on or off.")
         case .nl: return NotchActivityStrings(
             timer: "Timer",
             timerDescription: "Timers, een stopwatch en focussessies in Dynamic Island.",
@@ -108,7 +112,9 @@ extension FeatureStrings {
             connected: "Verbonden",
             lowBattery: "Batterij bijna leeg",
             keepAwakeActivity: "Toon ‘Wakker houden’ in het gesloten eiland",
-            keepAwakeActivityHint: "Een actieve sessie verschijnt naast de camera met de resterende tijd, of ∞ als deze geen eindtijd heeft.")
+            keepAwakeActivityHint: "Een actieve sessie verschijnt naast de camera met de resterende tijd, of ∞ als deze geen eindtijd heeft.",
+            keepAwakeButton: "Knop ‘Wakker houden’ naast het eiland houden",
+            keepAwakeButtonHint: "De knop blijft op elke pagina van het geopende eiland staan. Klik erop om ‘Wakker houden’ aan of uit te zetten.")
         case .ptBR: return NotchActivityStrings(
             timer: "Temporizador",
             timerDescription: "Temporizadores, cronômetro e sessões de foco no Dynamic Island.",
@@ -138,7 +144,9 @@ extension FeatureStrings {
             connected: "Conectado",
             lowBattery: "Bateria baixa",
             keepAwakeActivity: "Mostrar “Manter acordado” na ilha fechada",
-            keepAwakeActivityHint: "A sessão em andamento aparece ao lado da câmera com o tempo restante, ou ∞ quando não tem fim.")
+            keepAwakeActivityHint: "A sessão em andamento aparece ao lado da câmera com o tempo restante, ou ∞ quando não tem fim.",
+            keepAwakeButton: "Fixar o botão “Manter acordado” junto da ilha",
+            keepAwakeButtonHint: "Ele fica visível em todas as páginas da ilha aberta. Clique nele para ligar ou desligar.")
         case .es: return NotchActivityStrings(
             timer: "Temporizador",
             timerDescription: "Temporizadores, cronómetro y sesiones de concentración en el Dynamic Island.",
@@ -168,7 +176,9 @@ extension FeatureStrings {
             connected: "Conectado",
             lowBattery: "Batería baja",
             keepAwakeActivity: "Mostrar “Mantener activo” en la isla cerrada",
-            keepAwakeActivityHint: "La sesión en curso aparece junto a la cámara con el tiempo restante, o ∞ si no tiene fin.")
+            keepAwakeActivityHint: "La sesión en curso aparece junto a la cámara con el tiempo restante, o ∞ si no tiene fin.",
+            keepAwakeButton: "Fijar el botón “Mantener activo” junto a la isla",
+            keepAwakeButtonHint: "Permanece en todas las páginas de la isla abierta. Haz clic en él para activarlo o desactivarlo.")
         case .ca: return NotchActivityStrings(
             timer: "Temporitzador",
             timerDescription: "Temporitzadors, un cronòmetre i sessions de concentració a la Dynamic Island.",
@@ -198,7 +208,9 @@ extension FeatureStrings {
             connected: "Connectat",
             lowBattery: "Bateria baixa",
             keepAwakeActivity: "Mostra “Mantenir actiu” a la Dynamic Island tancada",
-            keepAwakeActivityHint: "La sessió en curs apareix al costat de la càmera amb el temps restant, o amb ∞ si no té fi.")
+            keepAwakeActivityHint: "La sessió en curs apareix al costat de la càmera amb el temps restant, o amb ∞ si no té fi.",
+            keepAwakeButton: "Fixa el botó “Mantenir actiu” al costat de la Dynamic Island",
+            keepAwakeButtonHint: "Es manté a totes les pàgines de la Dynamic Island oberta. Fes-hi clic per activar-lo o desactivar-lo.")
         case .sk: return NotchActivityStrings(
             timer: "Časovač",
             timerDescription: "Časovače, stopky a sústredené pracovné sedenia v Dynamic Island.",
@@ -228,7 +240,9 @@ extension FeatureStrings {
             connected: "Pripojené",
             lowBattery: "Slabá batéria",
             keepAwakeActivity: "Zobraziť „Bdelý režim“ v zatvorenom Dynamic Island",
-            keepAwakeActivityHint: "Prebiehajúca relácia sa zobrazí vedľa kamery so zostávajúcim časom alebo so znakom ∞, ak nemá koniec.")
+            keepAwakeActivityHint: "Prebiehajúca relácia sa zobrazí vedľa kamery so zostávajúcim časom alebo so znakom ∞, ak nemá koniec.",
+            keepAwakeButton: "Ponechať tlačidlo „Bdelý režim“ vedľa Dynamic Island",
+            keepAwakeButtonHint: "Zostáva na každej stránke otvoreného Dynamic Island. Kliknutím ho zapnete alebo vypnete.")
         case .cs: return NotchActivityStrings(
             timer: "Časovač",
             timerDescription: "Časovače, stopky a soustředěné pracovní bloky v Dynamic Island.",
@@ -258,7 +272,9 @@ extension FeatureStrings {
             connected: "Připojeno",
             lowBattery: "Slabá baterie",
             keepAwakeActivity: "Zobrazit „Bdělý režim“ v zavřeném Dynamic Island",
-            keepAwakeActivityHint: "Probíhající relace se zobrazí vedle kamery se zbývajícím časem nebo se znakem ∞, pokud nemá konec.")
+            keepAwakeActivityHint: "Probíhající relace se zobrazí vedle kamery se zbývajícím časem nebo se znakem ∞, pokud nemá konec.",
+            keepAwakeButton: "Ponechat tlačítko „Bdělý režim“ vedle Dynamic Island",
+            keepAwakeButtonHint: "Zůstává na každé stránce otevřeného Dynamic Island. Kliknutím ho zapnete nebo vypnete.")
         case .de: return NotchActivityStrings(
             timer: "Timer",
             timerDescription: "Timer, Stoppuhr und konzentrierte Arbeitsphasen im Dynamic Island.",
@@ -288,7 +304,9 @@ extension FeatureStrings {
             connected: "Verbunden",
             lowBattery: "Batterie schwach",
             keepAwakeActivity: "„Wachhalten“ in der geschlossenen Insel zeigen",
-            keepAwakeActivityHint: "Eine laufende Sitzung erscheint neben der Kamera mit der verbleibenden Zeit oder ∞, wenn sie kein Ende hat.")
+            keepAwakeActivityHint: "Eine laufende Sitzung erscheint neben der Kamera mit der verbleibenden Zeit oder ∞, wenn sie kein Ende hat.",
+            keepAwakeButton: "Taste „Wachhalten“ neben der Insel behalten",
+            keepAwakeButtonHint: "Sie bleibt auf jeder Seite der geöffneten Insel sichtbar. Klicke darauf, um „Wachhalten“ ein- oder auszuschalten.")
         case .fr: return NotchActivityStrings(
             timer: "Minuteur",
             timerDescription: "Des minuteurs, un chronomètre et des séances de concentration dans le Dynamic Island.",
@@ -318,7 +336,9 @@ extension FeatureStrings {
             connected: "Connecté",
             lowBattery: "Batterie faible",
             keepAwakeActivity: "Afficher «\u{00A0}Garder éveillé\u{00A0}» dans l’île fermée",
-            keepAwakeActivityHint: "Une session en cours apparaît à côté de la caméra avec le temps restant, ou ∞ si elle n’a pas de fin.")
+            keepAwakeActivityHint: "Une session en cours apparaît à côté de la caméra avec le temps restant, ou ∞ si elle n’a pas de fin.",
+            keepAwakeButton: "Garder le bouton «\u{00A0}Garder éveillé\u{00A0}» à côté de l’île",
+            keepAwakeButtonHint: "Il reste visible sur chaque page de l’île ouverte. Cliquez dessus pour l’activer ou le désactiver.")
         case .it: return NotchActivityStrings(
             timer: "Timer",
             timerDescription: "Timer, cronometro e sessioni di concentrazione nel Dynamic Island.",
@@ -348,7 +368,9 @@ extension FeatureStrings {
             connected: "Connesso",
             lowBattery: "Batteria scarica",
             keepAwakeActivity: "Mostra “Mantieni attivo” nell’isola chiusa",
-            keepAwakeActivityHint: "Una sessione in corso appare accanto alla fotocamera con il tempo rimanente, o ∞ se non ha una fine.")
+            keepAwakeActivityHint: "Una sessione in corso appare accanto alla fotocamera con il tempo rimanente, o ∞ se non ha una fine.",
+            keepAwakeButton: "Tieni il pulsante “Mantieni attivo” accanto all’isola",
+            keepAwakeButtonHint: "Resta visibile in ogni pagina dell’isola aperta. Fai clic per attivarlo o disattivarlo.")
         case .ru: return NotchActivityStrings(
             timer: "Таймер",
             timerDescription: "Таймеры, секундомер и сеансы сосредоточенной работы в вырезе экрана.",
@@ -378,7 +400,9 @@ extension FeatureStrings {
             connected: "Подключено",
             lowBattery: "Низкий заряд",
             keepAwakeActivity: "Показывать «Не давать Mac уснуть» в закрытом острове",
-            keepAwakeActivityHint: "Текущий сеанс появляется рядом с камерой с оставшимся временем или знаком ∞, если у него нет окончания.")
+            keepAwakeActivityHint: "Текущий сеанс появляется рядом с камерой с оставшимся временем или знаком ∞, если у него нет окончания.",
+            keepAwakeButton: "Закрепить кнопку «Не давать Mac уснуть» рядом с островом",
+            keepAwakeButtonHint: "Она остаётся на каждой странице открытого острова. Нажмите её, чтобы включить или выключить функцию.")
         case .tr: return NotchActivityStrings(
             timer: "Zamanlayıcı",
             timerDescription: "Çentikte zamanlayıcılar, kronometre ve odaklanma oturumları.",
@@ -408,7 +432,9 @@ extension FeatureStrings {
             connected: "Bağlandı",
             lowBattery: "Pil zayıf",
             keepAwakeActivity: "“Uyanık tut” özelliğini kapalı adada göster",
-            keepAwakeActivityHint: "Süren oturum, kalan süresiyle ya da bitişi yoksa ∞ ile kameranın yanında görünür.")
+            keepAwakeActivityHint: "Süren oturum, kalan süresiyle ya da bitişi yoksa ∞ ile kameranın yanında görünür.",
+            keepAwakeButton: "“Uyanık tut” düğmesini adanın yanında tut",
+            keepAwakeButtonHint: "Açık adanın her sayfasında görünür. Açmak veya kapatmak için tıklayın.")
         case .ja: return NotchActivityStrings(
             timer: "タイマー",
             timerDescription: "Dynamic Islandでタイマー、ストップウォッチ、集中セッションを使えます。",
@@ -438,7 +464,9 @@ extension FeatureStrings {
             connected: "接続済み",
             lowBattery: "バッテリー残量低下",
             keepAwakeActivity: "閉じた島に「スリープ防止」を表示",
-            keepAwakeActivityHint: "実行中のセッションが残り時間とともにカメラの横に表示されます。終了時刻がない場合は∞になります。")
+            keepAwakeActivityHint: "実行中のセッションが残り時間とともにカメラの横に表示されます。終了時刻がない場合は∞になります。",
+            keepAwakeButton: "「スリープ防止」ボタンを島の横に固定",
+            keepAwakeButtonHint: "開いた島のどのページでも表示されます。クリックでオン/オフを切り替えます。")
         case .ko: return NotchActivityStrings(
             timer: "타이머",
             timerDescription: "Dynamic Island에서 타이머, 스톱워치, 집중 세션을 사용하세요.",
@@ -468,7 +496,9 @@ extension FeatureStrings {
             connected: "연결됨",
             lowBattery: "배터리 부족",
             keepAwakeActivity: "닫힌 섬에 절전 방지 표시",
-            keepAwakeActivityHint: "진행 중인 세션이 남은 시간과 함께 카메라 옆에 표시되며, 끝이 없으면 ∞로 표시됩니다.")
+            keepAwakeActivityHint: "진행 중인 세션이 남은 시간과 함께 카메라 옆에 표시되며, 끝이 없으면 ∞로 표시됩니다.",
+            keepAwakeButton: "절전 방지 버튼을 섬 옆에 고정",
+            keepAwakeButtonHint: "열린 섬의 모든 페이지에 표시됩니다. 클릭하여 켜거나 끕니다.")
         case .zhHans: return NotchActivityStrings(
             timer: "计时器",
             timerDescription: "在Dynamic Island中使用计时器、秒表和专注时段。",
@@ -498,7 +528,9 @@ extension FeatureStrings {
             connected: "已连接",
             lowBattery: "电量低",
             keepAwakeActivity: "在收起的岛中显示“保持唤醒”",
-            keepAwakeActivityHint: "进行中的会话会显示在摄像头旁，并附上剩余时间；没有结束时间时显示 ∞。")
+            keepAwakeActivityHint: "进行中的会话会显示在摄像头旁，并附上剩余时间；没有结束时间时显示 ∞。",
+            keepAwakeButton: "将“保持唤醒”按钮固定在岛旁",
+            keepAwakeButtonHint: "在展开的岛的每个页面都会显示。点按即可开启或关闭。")
         case .zhTW: return NotchActivityStrings(
             timer: "計時器",
             timerDescription: "在Dynamic Island中使用計時器、碼錶與專注時段。",
@@ -528,7 +560,9 @@ extension FeatureStrings {
             connected: "已連接",
             lowBattery: "電量不足",
             keepAwakeActivity: "在收合的島中顯示「保持喚醒」",
-            keepAwakeActivityHint: "進行中的工作階段會顯示在相機旁並附上剩餘時間；沒有結束時間時顯示 ∞。")
+            keepAwakeActivityHint: "進行中的工作階段會顯示在相機旁並附上剩餘時間；沒有結束時間時顯示 ∞。",
+            keepAwakeButton: "將「保持喚醒」按鈕固定在島旁",
+            keepAwakeButtonHint: "在展開的島的每個頁面都會顯示。點按即可開啟或關閉。")
         case .zhHK: return NotchActivityStrings(
             timer: "計時器",
             timerDescription: "在Dynamic Island中使用計時器、秒錶和專注時段。",
@@ -558,7 +592,9 @@ extension FeatureStrings {
             connected: "已連接",
             lowBattery: "電量不足",
             keepAwakeActivity: "在收合的島中顯示「保持喚醒」",
-            keepAwakeActivityHint: "進行中的時段會顯示在相機旁並附上剩餘時間；沒有結束時間時顯示 ∞。")
+            keepAwakeActivityHint: "進行中的時段會顯示在相機旁並附上剩餘時間；沒有結束時間時顯示 ∞。",
+            keepAwakeButton: "將「保持喚醒」按鈕固定在島旁",
+            keepAwakeButtonHint: "在展開的島的每個頁面都會顯示。點按即可開啟或關閉。")
         case .uk: return NotchActivityStrings(
             timer: "Таймер",
             timerDescription: "Таймери, секундомір і сеанси зосередженої роботи у Dynamic Island.",
@@ -588,7 +624,9 @@ extension FeatureStrings {
             connected: "Підключено",
             lowBattery: "Низький заряд",
             keepAwakeActivity: "Показувати «Не давати Mac заснути» в закритому острівці",
-            keepAwakeActivityHint: "Поточний сеанс з’являється біля камери із залишком часу або знаком ∞, якщо він не має завершення.")
+            keepAwakeActivityHint: "Поточний сеанс з’являється біля камери із залишком часу або знаком ∞, якщо він не має завершення.",
+            keepAwakeButton: "Закріпити кнопку «Не давати Mac заснути» біля острівця",
+            keepAwakeButtonHint: "Вона залишається на кожній сторінці відкритого острівця. Натисніть її, щоб увімкнути або вимкнути функцію.")
         }
     }
 }

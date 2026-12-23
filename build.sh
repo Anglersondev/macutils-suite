@@ -334,6 +334,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Services/Notch/NotchLyricsSupport.swift
         Sources/MacUtilsSuite/Services/Notch/NotchQueueSupport.swift
         Sources/MacUtilsSuite/Services/Notch/NotchPreferredPlayer.swift
+        Sources/MacUtilsSuite/Services/Notch/MiniPlayerSupport.swift
         Sources/MacUtilsSuite/Core/NotchFilesStrings.swift
         Sources/MacUtilsSuite/Core/NotchWatchStrings.swift
         Sources/MacUtilsSuite/Services/Notch/NotchWatchSupport.swift
