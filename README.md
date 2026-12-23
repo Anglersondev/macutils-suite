@@ -31,9 +31,10 @@ and sets the volume of each app. Install only the tools you want. Made by Angler
 - Choose which apps show Dock previews, paste plain text from Clipboard History, copy screenshots from Recent Captures and cancel a capture from its countdown.
 - Lower CPU use in the menu bar metrics, the volume mixer and App Switcher, plus fixes for keys and clicks while the app is busy, Super key, Quit on Close, Dynamic Island on macOS 27 and Keep Awake's power rule.
 - Catalan, Czech and Dutch interface languages. A few tools still show English in them.
+- **Build 6 (2026-12-22)** lets you choose any app or website as the player Dynamic Island opens when nothing is playing, such as YouTube Music, Spotify, Deezer or SoundCloud. Choose it in **Settings › Dynamic Island › Content › Music**, under **Open when nothing is playing**.
 - **Build 5 (2026-12-22)** fixes six problems: key remapping comes back by itself after macOS pauses it, screenshot previews follow the save folder when it changes, Presentation Mode and a resolution on trial are undone when you quit, the size for new Finder windows works after Finder restarts, and Translate from Screen no longer shows an old result.
 
-Already on 1.1.1? The version number did not change, so the app does not offer build 5 by itself. [Download it](https://github.com/Anglersondev/macutils-suite/releases/latest) and replace the app in Applications. Your settings stay.
+Already on 1.1.1? The version number did not change, so the app does not offer build 6 by itself. [Download it](https://github.com/Anglersondev/macutils-suite/releases/latest) and replace the app in Applications. Your settings stay.
 
 ### Versions
 
@@ -177,7 +178,7 @@ The new optional tools start uninstalled. Install them individually in Features.
 
 ### Dynamic Island for the notch
 
-- A **Dynamic Island for the MacBook notch**: now playing with lyrics and queue, calendar, timers, notifications, downloads, live equalizer, gestures and more.
+- A **Dynamic Island for the MacBook notch**: now playing with lyrics and queue, calendar, timers, notifications, downloads, live equalizer, gestures and more. With nothing playing, its buttons open the music app or website you choose, such as Spotify, Apple Music or YouTube Music.
 
 ## One app instead of many
 

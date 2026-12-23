@@ -114,7 +114,7 @@ GROUPS = [
         ("Breaks", "Quiet break reminders and a Pomodoro timer."),
     ]),
     ("dynamic-island", "Dynamic Island for the notch", "An optional island around the camera for music, timers, files and alerts.", "dynamicIsland", [
-        ("Dynamic Island", "Music, controls and everyday tools at the top of the screen."),
+        ("Dynamic Island", "Music, controls and everyday tools at the top of the screen. Opens the music app or site you choose, such as Spotify or YouTube Music."),
         ("Calendar", "The month and your next appointments."),
         ("Notifications", "Shows new system notifications in the island."),
         ("Dynamic Island Gestures", "Scroll to open or close it, and swipe to change the song or page."),
