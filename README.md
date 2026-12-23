@@ -1,37 +1,97 @@
 <div align="center">
 
-<img src="Resources/Brand/AppIcon-Default.png" width="128" height="128" alt="MacUtils Suite icon">
+<img src="Resources/Brand/AppIcon-Default.png" width="112" height="112" alt="MacUtils Suite icon">
 
-# MacUtils Suite: free system monitor and window manager for Mac
+# MacUtils Suite
 
-**96 optional Mac tools in one free, open-source menu bar app.**
+### 96 free Mac tools in one menu bar app
 
-MacUtils Suite shows CPU, memory, temperatures and battery in the menu bar, snaps and switches windows,
-remaps keys and mouse buttons, keeps a clipboard history, takes screenshots with text recognition
-and sets the volume of each app. Install only the tools you want. Made by Anglerson for Macs with Apple silicon.
+System monitor, window manager, Dynamic Island, clipboard history, key remapping, screenshots with OCR and volume per app.<br>
+Install only the tools you want. Free, open source and made for Apple silicon.
 
-[![Download MacUtils Suite](https://img.shields.io/badge/Download-MacUtils%20Suite-2f6fde?style=for-the-badge)](https://github.com/Anglersondev/macutils-suite/releases/latest)
+[![Download MacUtils Suite](https://img.shields.io/badge/Download_for_Mac-1.1.1-2f6fde?style=for-the-badge&logo=apple)](https://github.com/Anglersondev/macutils-suite/releases/latest)
 
-**[Website](https://anglersondev.github.io/macutils-suite/)** · [All 96 tools](https://anglersondev.github.io/macutils-suite/features/) · [Compare](https://anglersondev.github.io/macutils-suite/compare/) · [Donate](https://pixgg.com/Anglerson)
-
-![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
+![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
 ![Apple silicon](https://img.shields.io/badge/Apple%20silicon-M1%20or%20newer-111)
 ![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-F05138?logo=swift&logoColor=white)
-![License](https://img.shields.io/badge/license-GPL--3.0-2f6fde)
-![Languages](https://img.shields.io/badge/languages-18-4a4a4a)
+![License GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-2f6fde)
+![18 languages](https://img.shields.io/badge/languages-18-4a4a4a)
 
-[Download](#install) · [Features](#features) · [Screenshots](#screenshots) · [Permissions](#permissions-and-privacy) · [FAQ](#faq) · [Support](#support-development) · [Português](#em-português)
+**[Website](https://anglersondev.github.io/macutils-suite/)** · **[All 96 tools](https://anglersondev.github.io/macutils-suite/features/)** · [Compare](https://anglersondev.github.io/macutils-suite/compare/) · [Install](#install) · [Permissions](#permissions-and-privacy) · [FAQ](#faq) · [Português](#em-português) · [Donate](#support-development)
 
-<img src="docs/screenshots/01-features-list.png" width="860" alt="MacUtils Suite Settings, Features page, list of installable tools">
+<a href="https://anglersondev.github.io/macutils-suite/"><img src="docs/assets/hero.webp" width="960" alt="MacUtils Suite on a Mac: Monitor settings, the menu bar panel with CPU and GPU temperatures, and the Dynamic Island playing music"></a>
 
 </div>
+
+## Why MacUtils Suite
+
+Most Macs end up with one small app for each job. MacUtils Suite puts those jobs in one place, with one set of permissions and one updater.
+
+- **Only what you use.** Each tool installs on its own. The ones you leave out are not loaded, ask for no permission and stay out of the menus.
+- **Native.** Built with Swift, SwiftUI and AppKit, with no third-party dependencies.
+- **Private.** No account, telemetry or tracking.
+- **Free and open source.** GPL-3.0-or-later, with no ads, subscription or paid tier.
+- **18 languages.** English, Português (Brasil), Español, Català, Deutsch, Français, Italiano, Nederlands, Türkçe, Русский, Українська, Slovenčina, Čeština, 日本語, 한국어, 简体中文, 繁體中文 (台灣) and 繁體中文 (香港).
+
+## Take a look
+
+### See what your Mac is doing
+
+CPU, memory, temperatures, network, disk and battery in the menu bar. One click opens graphs, memory pressure and the apps behind the numbers.
+
+<img src="docs/assets/menu-bar-system-monitor.webp" width="760" alt="Menu bar panel in light and dark mode, with CPU and GPU temperature, usage graphs and memory pressure">
+
+### Put the notch to work
+
+An optional Dynamic Island with music, controls, system readings, timers, calendar and a shelf for files. It also works on displays without a notch. With nothing playing, it opens the player you choose, such as YouTube Music or Spotify.
+
+<img src="docs/assets/dynamic-island.webp" width="860" alt="Four sections of the Dynamic Island on a Mac: now playing, controls, system readings and a timer">
+
+### Reach any action in a second
+
+Open a wheel of your favorite actions around the pointer, or type in the command bar to find apps, convert units and do the math.
+
+<img src="docs/assets/radial-menu-command-bar.webp" width="860" alt="The radial menu with media, screenshot and folder actions, next to the command bar converting 100 km to miles">
+
+### Arrange windows, keys and buttons your way
+
+| Window switcher | Window layout |
+| --- | --- |
+| ![Window switcher settings with three layouts: window previews, large icons and a simple list](docs/assets/window-switcher.webp) | ![Window layout settings with the window organizer and the window grid](docs/assets/window-layout.webp) |
+| Switch between windows with live previews. | Snap windows, open the organizer or see them all in a grid. |
+
+| Key remapping | Mouse and trackpad |
+| --- | --- |
+| ![Key remapping with an on-screen keyboard and rules that show the desktop and open Mission Control](docs/assets/key-remapping.webp) | ![Mouse and trackpad settings with tracking speed, acceleration and extra buttons](docs/assets/mouse-settings.webp) |
+| Give any key another key, a shortcut or an action. | Reverse the wheel, turn off acceleration and use every button. |
+
+### Set it up in a minute
+
+| Features | Dark mode |
+| --- | --- |
+| ![Features page with tools shown as cards and three ready-made bundles](docs/assets/features.webp) | ![Features page in dark mode](docs/assets/features-dark.webp) |
+| Start with a bundle or pick tools one by one. | Light, dark or the same as the system. |
+
+<details>
+<summary><b>More screenshots</b>: Monitor, Dynamic Island settings and first launch</summary>
+
+| Monitor settings | Dynamic Island settings |
+| --- | --- |
+| ![Monitor settings with CPU, temperature, memory and network in the menu bar](docs/assets/monitor-settings.webp) | ![Dynamic Island settings with a preview of the player and YouTube Music chosen to open when nothing is playing](docs/assets/dynamic-island-settings.webp) |
+| Choose and order the readings in the menu bar. | Choose the sections, and what opens when nothing is playing. |
+
+<img src="docs/assets/setup.webp" width="640" alt="First launch, with Essentials, Windows and Battery and quiet bundles to choose from">
+
+</details>
+
+The song, artist and cover in these pictures are made up. The rest is the app itself, version 1.1.1 in English.
 
 ## What's new in 1.1.1
 
 - Choose which apps show Dock previews, paste plain text from Clipboard History, copy screenshots from Recent Captures and cancel a capture from its countdown.
 - Lower CPU use in the menu bar metrics, the volume mixer and App Switcher, plus fixes for keys and clicks while the app is busy, Super key, Quit on Close, Dynamic Island on macOS 27 and Keep Awake's power rule.
 - Catalan, Czech and Dutch interface languages. A few tools still show English in them.
-- **Build 6 (2026-12-22)** lets you choose any app or website as the player Dynamic Island opens when nothing is playing, such as YouTube Music, Spotify, Deezer or SoundCloud. Choose it in **Settings › Dynamic Island › Content › Music**, under **Open when nothing is playing**.
+- **Build 6 (2026-12-22)** lets you choose any app or website as the player Dynamic Island opens when nothing is playing, such as YouTube Music, Spotify, Deezer or SoundCloud. Choose it in **Settings › Dynamic Island › Content › Now Playing**, under **Open when nothing is playing**.
 - **Build 5 (2026-12-22)** fixes six problems: key remapping comes back by itself after macOS pauses it, screenshot previews follow the save folder when it changes, Presentation Mode and a resolution on trial are undone when you quit, the size for new Finder windows works after Finder restarts, and Translate from Screen no longer shows an old result.
 
 Already on 1.1.1? The version number did not change, so the app does not offer build 6 by itself. [Download it](https://github.com/Anglersondev/macutils-suite/releases/latest) and replace the app in Applications. Your settings stay.
@@ -46,66 +106,9 @@ Already on 1.1.1? The version number did not change, so the app does not offer b
 
 Full details are in the [changelog](CHANGELOG.md).
 
-## Why MacUtils Suite
-
-Most Macs end up with one small app for each job. MacUtils Suite puts those jobs in one place, with one set of permissions and one updater. It builds on open-source projects and adds its own interface, window organizer and workflow tools.
-
-- **Native and modular.** Built with Swift, SwiftUI and AppKit. Uninstalled modules stay unloaded at launch, and the monitor samples readings according to visible metrics and enabled alerts. Remove a module and restart to release its loaded components.
-- **A redesigned interface.** Blue tile branding, colored categories, expandable navigation, grouped controls and consistent highlights carry through Settings, panels, capture tools and onboarding.
-- **A workspace you can restore.** Drag window thumbnails to move and resize them, arrange a display in a grid, columns or a cascade, undo changes and save layouts across displays.
-- **Finder tools built in.** Create files from the context menu, cut and paste, rename with Return, set new-window sizes and choose tabs, bars, folder ordering and view preferences.
-- **Capture, extract and keep things in view.** Annotate screenshots, recognize text, translate a selected area, record the screen or keep part of another window floating above your work.
-- **Everyday workflow tools.** Set up Work, Meeting or Game modes, prepare a presentation, reveal app shortcuts, measure the screen and schedule break reminders.
-- **Clear system readings.** Compare average and hottest CPU temperatures, inspect individual sensors and see background processes described in plain language.
-- **Free and open source.** GPL-3.0-or-later, with source code, build instructions and credited upstream projects.
-- **18 languages.** English, Português (Brasil), Español, Català, Deutsch, Français, Italiano, Nederlands, Türkçe, Русский, Українська, Slovenčina, Čeština, 日本語, 한국어, 简体中文, 繁體中文 (台灣), 繁體中文 (香港).
-
-## Screenshots
-
-| Features | Monitor |
-| --- | --- |
-| ![English settings showing the installable macOS utility modules](docs/screenshots/01-features-list.png) | ![English monitor settings with menu bar modules](docs/screenshots/05-monitor-settings.png) |
-| Choose tools individually and search by name. | Arrange CPU, GPU, memory, battery and other readings. |
-
-| Window layout | Dark appearance |
-| --- | --- |
-| ![English window layout settings with blue accents](docs/screenshots/07-window-layout.png) | ![English Features cards with the blue dark appearance](docs/screenshots/08-features-dark.png) |
-| Configure window placement, snapping and shortcuts. | The blue accent adapts to dark windows and panels. |
-
-<details>
-<summary><b>More screenshots</b>: mouse, keyboard, Dynamic Island, radial menu, breaks and setup</summary>
-
-| Mouse and trackpad | Features in cards view |
-| --- | --- |
-| ![English mouse settings showing tracking speed and a DPI estimate](docs/screenshots/06-mouse-buttons.png) | ![English Features page in cards view](docs/screenshots/02-features-cards.png) |
-| Preview mouse sensitivity using current and desired DPI. | Browse optional tools as cards. |
-
-| Keyboard actions | Saved keyboard rules |
-| --- | --- |
-| ![English key remapping selector with searchable system actions for F11](docs/screenshots/09-key-remap-actions.png) | ![English key remapping showing F11 mapped to Mission Control and Close and test](docs/screenshots/10-key-remap-rules.png) |
-
-| Dynamic Island | Radial Menu |
-| --- | --- |
-| ![English Dynamic Island appearance controls showing blue and transparency presets](docs/screenshots/11-dynamic-island.png) | ![English Radial Menu editor with a native macOS screenshot action](docs/screenshots/12-radial-menu.png) |
-| Adjust the open island’s background and the glass it uses when closed. | [See the searchable action picker](docs/screenshots/13-radial-action-picker.png). |
-
-| Break reminder | Floating Pomodoro |
-| --- | --- |
-| ![Compact English break reminder with Take a break, In 5 min and Skip](docs/screenshots/14-break-reminder.png) | ![Floating focus timer with pause and dismiss controls](docs/screenshots/15-pomodoro-countdown.png) |
-| Preview the corner reminder or choose full screen in Breaks. | [See the Pomodoro settings](docs/screenshots/16-pomodoro-settings.png). |
-
-| First launch | Choose your modules |
-| --- | --- |
-| ![English first-run setup with the new step sidebar and language picker](docs/screenshots/18-setup-welcome.png) | ![English setup with Essentials, Windows and Battery and quiet presets](docs/screenshots/19-setup-features.png) |
-| Pick a language and continue through setup. | Browse individual modules or choose a preset. [See the permissions step](docs/screenshots/20-setup-permissions.png). |
-
-![Blue MacUtils Suite installer in Finder with the Applications shortcut](docs/screenshots/17-installer.png)
-
-</details>
-
 ## Features
 
-You can install, switch off or remove each tool at any time in **Settings › Features**. The website has a [searchable list of all 96](https://anglersondev.github.io/macutils-suite/features/).
+You can install, switch off or remove each tool at any time in **Settings › Features**. New optional tools start uninstalled. The website has a [searchable list of all 96](https://anglersondev.github.io/macutils-suite/features/).
 
 ### System monitor
 
@@ -174,7 +177,7 @@ You can install, switch off or remove each tool at any time in **Settings › Fe
 - **Shortcut cheat sheet.** Hold ⌘ for a moment to see every keyboard shortcut of the app in front.
 - **Screen ruler** in points or pixels, and **Breaks** with quiet reminders, a Pomodoro and an optional floating countdown.
 
-The new optional tools start uninstalled. Install them individually in Features. Removing a tool stops its service, and restarting releases any components already loaded during the session.
+Removing a tool stops it right away. Restart the app to free the memory it was using.
 
 ### Dynamic Island for the notch
 
@@ -234,6 +237,9 @@ Macs with Apple silicon (M1 or later) and macOS 14 Sonoma or later. The volume m
 
 **Can it control the fans?**
 It shows fan speeds. Manual speeds and curves need a helper that some Macs block, because the app has no Apple Developer ID. On those Macs, macOS keeps control of the fans.
+
+**Can I get a Dynamic Island on my Mac?**
+Yes. MacUtils Suite adds an optional one around the notch, and it also works on displays without a notch. It shows music, your next event, timers, downloads and system readings.
 
 **Will it slow down my Mac?**
 Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory in the background, about 170 MB with the Settings window open, and 1% to 4% of one CPU core most of the time. Your numbers depend on the tools you turn on. Screen recording, live window previews and media conversion use more while they run.
