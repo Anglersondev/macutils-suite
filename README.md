@@ -54,7 +54,9 @@ With nothing playing, it opens the player you choose:
 | Any other app | The app you pick |
 | Custom link | The website address you paste |
 
-More options are coming soon. Choose yours in **Settings › Dynamic Island › Content › Now Playing**.
+More options are coming soon. Click the player's name in the island to change it, or use **Settings › Dynamic Island › Content › Now Playing**.
+
+**Mini player.** Watch a video in a small window that stays over your other windows while you work. It opens YouTube, YouTube Music, Instagram, TikTok or any link you paste, grows and shrinks with one click, and can show only the video. Some sites ask you to sign in. It is optional: open it from Controls in the island, or turn it off in **Settings › Dynamic Island › Content › Controls**.
 
 <img src="docs/assets/dynamic-island.webp" width="860" alt="Four sections of the Dynamic Island on a Mac: now playing, controls, system readings and a timer">
 
@@ -102,10 +104,11 @@ The song, artist and cover in these pictures are made up. The rest is the app it
 - Choose which apps show Dock previews, paste plain text from Clipboard History, copy screenshots from Recent Captures and cancel a capture from its countdown.
 - Lower CPU use in the menu bar metrics, the volume mixer and App Switcher, plus fixes for keys and clicks while the app is busy, Super key, Quit on Close, Dynamic Island on macOS 27 and Keep Awake's power rule.
 - Catalan, Czech and Dutch interface languages. A few tools still show English in them.
+- **Build 7 (2026-12-23)** adds an optional mini player for YouTube, Instagram, TikTok or any link, lets you change the player right in Dynamic Island, and can keep the Keep awake button beside the island on every page. Dynamic Island is no longer marked as experimental.
 - **Build 6 (2026-12-22)** lets you choose any app or website as the player Dynamic Island opens when nothing is playing, such as YouTube Music, Spotify, Deezer or SoundCloud. Choose it in **Settings › Dynamic Island › Content › Now Playing**, under **Open when nothing is playing**.
 - **Build 5 (2026-12-22)** fixes six problems: key remapping comes back by itself after macOS pauses it, screenshot previews follow the save folder when it changes, Presentation Mode and a resolution on trial are undone when you quit, the size for new Finder windows works after Finder restarts, and Translate from Screen no longer shows an old result.
 
-Already on 1.1.1? The version number did not change, so the app does not offer build 6 by itself. [Download it](https://github.com/Anglersondev/macutils-suite/releases/latest) and replace the app in Applications. Your settings stay.
+Already on 1.1.1? The version number did not change, so the app does not offer build 7 by itself. [Download it](https://github.com/Anglersondev/macutils-suite/releases/latest) and replace the app in Applications. Your settings stay.
 
 ### Versions
 
@@ -253,7 +256,10 @@ It shows fan speeds. Manual speeds and curves need a helper that some Macs block
 Yes. MacUtils Suite adds an optional one around the notch, and it also works on displays without a notch. It shows music, your next event, timers, downloads and system readings.
 
 **Which music players can the Dynamic Island open?**
-With nothing playing, it can open YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music or another music app on your Mac. You can also choose any other app or paste a custom link to a website. More options are coming soon. Choose yours in Settings, Dynamic Island, Content, Now Playing.
+With nothing playing, it can open YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music or another music app on your Mac. You can also choose any other app or paste a custom link to a website. More options are coming soon. Click the player's name in the island to change it.
+
+**Can I watch YouTube in a floating window on my Mac?**
+Yes. The Dynamic Island has an optional mini player that stays over your other windows. It opens YouTube, YouTube Music, Instagram, TikTok or a link you paste, and it can show only the video. Some sites ask you to sign in.
 
 **Will it slow down my Mac?**
 Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory in the background, about 170 MB with the Settings window open, and 1% to 4% of one CPU core most of the time. Your numbers depend on the tools you turn on. Screen recording, live window previews and media conversion use more while they run.

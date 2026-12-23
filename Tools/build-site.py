@@ -20,7 +20,7 @@ SITE = "https://anglersondev.github.io/macutils-suite/"
 REPO = "https://github.com/Anglersondev/macutils-suite"
 VERSION = plistlib.loads((ROOT / "Resources/Info.plist").read_bytes())["CFBundleShortVersionString"]
 DMG = f"{REPO}/releases/download/v{VERSION}/MacUtilsSuite-{VERSION}.dmg"
-RELEASED = "2026-12-22"  # last time the release files changed
+RELEASED = "2026-12-23"  # last time the release files changed
 UPDATED = date.today().isoformat()
 INDEXNOW = "bf22ed962b12fc74eed723d0e31bc0a1"
 
@@ -114,7 +114,7 @@ GROUPS = [
         ("Breaks", "Quiet break reminders and a Pomodoro timer."),
     ]),
     ("dynamic-island", "Dynamic Island for the notch", "An optional island around the camera for music, timers, files and alerts.", "dynamicIsland", [
-        ("Dynamic Island", "Music, controls and everyday tools at the top of the screen. Opens YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music, another app or a custom link."),
+        ("Dynamic Island", "Music, controls and everyday tools at the top of the screen. Opens YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music, another app or a custom link. An optional mini player keeps a YouTube, Instagram or TikTok video over your other windows."),
         ("Calendar", "The month and your next appointments."),
         ("Notifications", "Shows new system notifications in the island."),
         ("Dynamic Island Gestures", "Scroll to open or close it, and swipe to change the song or page."),
@@ -152,9 +152,11 @@ FAQ = [
     ("Will 96 tools slow down my Mac?",
      "Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory in the background, about 170 MB with the Settings window open, and 1% to 4% of one CPU core most of the time. Your numbers depend on the tools you turn on."),
     ("Can I get a Dynamic Island on my Mac?",
-     "Yes. MacUtils Suite adds an optional Dynamic Island around the notch, and it also works on displays without one. It shows music, your next event, timers, downloads and system readings. With nothing playing, it opens the music app or website you choose, such as YouTube Music, Spotify or Apple Music. Choose it in Settings, Dynamic Island, Content, Now Playing."),
+     "Yes. MacUtils Suite adds an optional Dynamic Island around the notch, and it also works on displays without one. It shows music, your next event, timers, downloads and system readings. With nothing playing, it opens the music app or website you choose, such as YouTube Music, Spotify or Apple Music. Click the player's name in the island to change it."),
     ("Which music players can the Dynamic Island open?",
-     "With nothing playing, it can open YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music or another music app on your Mac. You can also choose any other app or paste a custom link to a website. More options are coming soon. Choose yours in Settings, Dynamic Island, Content, Now Playing."),
+     "With nothing playing, it can open YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music or another music app on your Mac. You can also choose any other app or paste a custom link to a website. More options are coming soon. Click the player's name in the island to change it."),
+    ("Can I watch YouTube in a floating window on my Mac?",
+     "Yes. The Dynamic Island has an optional mini player that stays over your other windows. It opens YouTube, YouTube Music, Instagram, TikTok or a link you paste, and it can show only the video. Some sites ask you to sign in. Turn it off in Settings, Dynamic Island, Content, Controls."),
     ("Does it collect my data?",
      "No. There is no telemetry, analytics or tracking. The app checks GitHub for updates, which you can turn off, and connects elsewhere only for features that need it, such as the speed test, lyrics or Homebrew. The privacy page lists every connection."),
     ("Can it control the fans?",
@@ -373,7 +375,7 @@ def home():
 <ul><li>Halves, thirds, quarters, grids and columns</li><li>Window previews in the Dock</li><li>A green button that maximizes</li></ul></div></div>
 <div class="show">{img("dynamic-island", "Four sections of the Dynamic Island on a Mac: now playing, controls, system readings and a timer", 2080, 1200)}
 <div><h2>Put the notch to work</h2><p>The optional Dynamic Island shows music, your next event, timers, downloads and system readings. It also works on displays without a notch.</p>
-<ul><li>With nothing playing, it opens YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL or Apple Music</li><li>Or choose another app or a custom link, with more options coming soon</li><li>Lyrics and the songs that come next</li><li>A shelf for files you are moving</li></ul></div></div>
+<ul><li>With nothing playing, it opens YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL or Apple Music</li><li>Or choose another app or a custom link, with more options coming soon</li><li>An optional mini player keeps a YouTube, Instagram or TikTok video over your other windows</li><li>Lyrics and the songs that come next</li><li>A shelf for files you are moving</li></ul></div></div>
 <div class="show flip">{img("key-remapping", "Key remapping with an on-screen keyboard and rules that show the desktop and open Mission Control", 1600, 1160)}
 <div><h2>Give keys and buttons a new job</h2><p>Record a key, then pick another key, a shortcut or an action such as Mission Control. Extra mouse buttons and side wheels work the same way.</p>
 <ul><li>Reverse the mouse wheel and keep the trackpad as it is</li><li>Turn off mouse acceleration</li><li>Use Caps Lock as a hyper key</li></ul></div></div>
