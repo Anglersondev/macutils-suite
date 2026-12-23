@@ -3719,6 +3719,31 @@ def main():
           + (ROOT / hud).read_text() + "\n"
           + f'#sourceLocation(file: {json.dumps(checks)}, line: 1)\n'
           + (ROOT / checks).read_text() + "\n#sourceLocation()\n")
+    remap = "Sources/MacUtilsSuite/Services/KeyRemap/KeyRemapService.swift"
+    write("KeyRemapTap.swift", "import CoreGraphics\nimport Foundation\n"
+          + "extension KeyRemapTapTests {\nfinal class Service: State {\n"
+          + declaration(remap, "    private func recoverDisabledTap() {")
+            .replace("private func", "func", 1)
+            .replace("CGEvent.tapEnable(", "enable(").replace("AXIsProcessTrusted()", "trusted")
+            .replace("SessionActivity.shared.isActive", "sessionIsActive")
+            .replace("DispatchQueue.main.async {", "queue.async {")
+          + "}\n}\n")
+    sizer = "Sources/MacUtilsSuite/Services/Finder/FinderTweaksService.swift"
+    write("FinderWindowSizerAttach.swift", "import Foundation\n"
+          + "extension FinderWindowSizerTests {\nfinal class Sizer: State {\n"
+          + declaration(sizer, "    private func attach(to pid: pid_t", "final class FinderWindowSizer")
+            .replace("private func", "func", 1)
+            .replace("DispatchQueue.main.asyncAfter(", "queue.asyncAfter(")
+            .replace("NSRunningApplication(processIdentifier: pid)?.bundleIdentifier", "bundleID(of: pid)")
+          + "}\n}\n")
+    translate = "Sources/MacUtilsSuite/Services/ExtraTools/ScreenTranslateService.swift"
+    write("ScreenTranslateModel.swift", "import Combine\nimport Foundation\n"
+          + "extension ScreenTranslateModelTests {\n"
+          + declaration(translate, "final class ScreenTranslateModel:")
+            .replace("UserDefaults.standard.set(identifier, forKey: DefaultsKey.screenTranslateTarget)",
+                     "saved.append(identifier)", 1)
+            .replace("    let original: String\n", "    var saved: [String] = []\n    let original: String\n", 1)
+          + "}\n")
     # build.sh compiles every file in this folder, so one a renamed or retired
     # contract left behind would be compiled again beside its replacement.
     for stale in OUTPUT.glob("*.swift"):

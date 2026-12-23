@@ -44,6 +44,7 @@ final class DisplayResolutionService: ObservableObject {
     private var trialMode: CGDisplayMode?
     private var previousMode: CGDisplayMode?
     private var revertWork: DispatchWorkItem?
+    private var quitObserver: NSObjectProtocol?
 
     private init() {}
 
@@ -85,6 +86,10 @@ final class DisplayResolutionService: ObservableObject {
         trial = (display, Date().addingTimeInterval(TimeInterval(Self.trialSeconds)))
         let work = DispatchWorkItem { [weak self] in self?.revert(showAll: showAll) }
         revertWork = work
+        // The countdown dies with the app, so quitting ends the trial too.
+        quitObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.revert(showAll: showAll) }
         DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(Self.trialSeconds), execute: work)
         refresh(showAll: showAll)
     }
@@ -108,6 +113,8 @@ final class DisplayResolutionService: ObservableObject {
     private func finishTrial() {
         revertWork?.cancel()
         revertWork = nil
+        if let quitObserver { NotificationCenter.default.removeObserver(quitObserver) }
+        quitObserver = nil
         trial = nil
         trialMode = nil
         previousMode = nil

@@ -33,6 +33,7 @@ final class SystemCaptureService: ObservableObject {
     private var scanWork: DispatchWorkItem?
     private var overlay: SystemCaptureOverlayController?
     private var expandedPreview: SystemCaptureOverlayController?
+    private var locationObserver: CaptureLocationObserver?
 
     private init() {}
 
@@ -43,7 +44,13 @@ final class SystemCaptureService: ObservableObject {
         Self.setThumbnailHidden(hideThumbnail)
         if installed {
             watch(Self.captureFolder())
+            if locationObserver == nil {
+                locationObserver = CaptureLocationObserver(domain: Self.captureDomain, key: Self.locationKey) {
+                    [weak self] in self?.syncWithPreferences()
+                }
+            }
         } else {
+            locationObserver = nil
             stopWatching()
             overlay?.close()
             overlay = nil
@@ -105,7 +112,14 @@ final class SystemCaptureService: ObservableObject {
         let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: descriptor,
                                                                eventMask: [.write, .rename, .delete],
                                                                queue: queue)
-        source.setEventHandler { [weak self] in self?.scheduleScan() }
+        source.setEventHandler { [weak self, weak source] in
+            guard let self, let source else { return }
+            if source.data.isDisjoint(with: [.rename, .delete]) {
+                self.scheduleScan()
+            } else {
+                DispatchQueue.main.async { self.followFolder(from: url) }
+            }
+        }
         source.setCancelHandler { close(descriptor) }
         queue.async { [weak self] in
             guard let self else { return }
@@ -114,6 +128,14 @@ final class SystemCaptureService: ObservableObject {
         }
         self.source = source
         source.resume()
+    }
+
+    /// The watched folder was moved or deleted, and the descriptor follows the
+    /// old one. macOS saves to the Desktop when the chosen folder is gone.
+    private func followFolder(from url: URL) {
+        guard folder == url else { return }
+        stopWatching()
+        syncWithPreferences()
     }
 
     private func stopWatching() {
@@ -224,5 +246,29 @@ final class SystemCaptureTemporaryFile {
 
     deinit {
         try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
+    }
+}
+
+/// Reports a new save location, which the screenshot panel writes from its own
+/// process. Without it, previews stopped after a change until the next sync.
+private final class CaptureLocationObserver: NSObject {
+    private let defaults: UserDefaults?
+    private let key: String
+    private let onChange: () -> Void
+
+    init(domain: String, key: String, onChange: @escaping () -> Void) {
+        defaults = UserDefaults(suiteName: domain)
+        self.key = key
+        self.onChange = onChange
+        super.init()
+        defaults?.addObserver(self, forKeyPath: key, options: [], context: nil)
+    }
+
+    deinit { defaults?.removeObserver(self, forKeyPath: key) }
+
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?,
+                               change: [NSKeyValueChangeKey: Any]?,
+                               context: UnsafeMutableRawPointer?) {
+        DispatchQueue.main.async { [weak self] in self?.onChange() }
     }
 }
