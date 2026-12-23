@@ -1,0 +1,28 @@
+# MacUtils Suite
+
+> Free, open-source Mac app (GPL-3.0-or-later) that puts 96 optional tools in the menu bar: system monitor, window manager, mouse and keyboard settings, clipboard history, screenshots with OCR, volume per app, Finder extras and a Dynamic Island for the notch. For Apple silicon Macs with macOS 14 or later.
+
+- Current version: 1.1.1
+- Price: free, no account, ads or subscription
+- Requires: Apple silicon (M1 or later), macOS 14 or later. No Intel support
+- Languages: 18
+- Developer: Anglerson
+- Based on: Vorssaint Utils (GPL-3.0)
+- Signed but not notarized: macOS asks for Open Anyway on the first launch
+- Manual fan control needs a helper that some Macs block
+
+## Pages
+
+- [Home](https://anglersondev.github.io/macutils-suite/): overview, screenshots and questions
+- [All 96 tools](https://anglersondev.github.io/macutils-suite/features/): every tool with a one-line description
+- [Compare](https://anglersondev.github.io/macutils-suite/compare/): which single-purpose apps it can replace, and when not to
+- [Install](https://anglersondev.github.io/macutils-suite/install/): install, permissions, updates and uninstall
+
+## Reference
+
+- [Source code](https://github.com/Anglersondev/macutils-suite)
+- [Releases](https://github.com/Anglersondev/macutils-suite/releases)
+- [Changelog](https://github.com/Anglersondev/macutils-suite/blob/main/CHANGELOG.md)
+- [Privacy](https://github.com/Anglersondev/macutils-suite/blob/main/docs/PRIVACY.md): every network connection the app can make
+- [Permissions](https://github.com/Anglersondev/macutils-suite/blob/main/docs/PERMISSIONS.md)
+- [Troubleshooting](https://github.com/Anglersondev/macutils-suite/blob/main/docs/TROUBLESHOOTING.md)

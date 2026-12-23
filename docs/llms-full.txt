@@ -1,0 +1,212 @@
+# MacUtils Suite
+
+> Free, open-source Mac app (GPL-3.0-or-later) that puts 96 optional tools in the menu bar: system monitor, window manager, mouse and keyboard settings, clipboard history, screenshots with OCR, volume per app, Finder extras and a Dynamic Island for the notch. For Apple silicon Macs with macOS 14 or later.
+
+- Current version: 1.1.1
+- Price: free, no account, ads or subscription
+- Requires: Apple silicon (M1 or later), macOS 14 or later. No Intel support
+- Languages: 18
+- Developer: Anglerson
+- Based on: Vorssaint Utils (GPL-3.0)
+- Signed but not notarized: macOS asks for Open Anyway on the first launch
+- Manual fan control needs a helper that some Macs block
+
+## Pages
+
+- [Home](https://anglersondev.github.io/macutils-suite/): overview, screenshots and questions
+- [All 96 tools](https://anglersondev.github.io/macutils-suite/features/): every tool with a one-line description
+- [Compare](https://anglersondev.github.io/macutils-suite/compare/): which single-purpose apps it can replace, and when not to
+- [Install](https://anglersondev.github.io/macutils-suite/install/): install, permissions, updates and uninstall
+
+## Reference
+
+- [Source code](https://github.com/Anglersondev/macutils-suite)
+- [Releases](https://github.com/Anglersondev/macutils-suite/releases)
+- [Changelog](https://github.com/Anglersondev/macutils-suite/blob/main/CHANGELOG.md)
+- [Privacy](https://github.com/Anglersondev/macutils-suite/blob/main/docs/PRIVACY.md): every network connection the app can make
+- [Permissions](https://github.com/Anglersondev/macutils-suite/blob/main/docs/PERMISSIONS.md)
+- [Troubleshooting](https://github.com/Anglersondev/macutils-suite/blob/main/docs/TROUBLESHOOTING.md)
+
+## Windows and Dock
+
+Switch, snap and tidy windows without leaving the keyboard or the Dock.
+
+- Window switcher: Switch between apps and single windows with live previews, in the style of Alt-Tab.
+- Dock Preview: Hover a Dock icon to see its open windows and pick one.
+- Dock clicks: Click a Dock icon to minimize the app or cycle through its windows.
+- Maximize windows: The green button fills the desktop instead of entering full screen.
+- Window layout: Snap windows with shortcuts, screen edges or gestures, and move them in a visual organizer.
+- Quit on close: Quit an app when you close its last window.
+- Keep Spaces in a fixed order: Stops macOS from reordering your desktops by recent use.
+- Hide menu bar icons: Tuck the menu bar icons you rarely use behind an arrow.
+- Menu bar controls: Give Keep awake, microphone, Night Shift, volume or brightness an icon of its own.
+- Window Grid: Shows every open window as an equal tile, grouped by app.
+
+## Mouse and keyboard
+
+Make any mouse, trackpad or keyboard behave the way you expect.
+
+- Invert mouse scrolling: Reverse the wheel and leave the trackpad direction alone.
+- Scroll sideways while holding a key: Hold a key to turn vertical wheel steps into horizontal scrolling.
+- Zoom: Hold a key and scroll to zoom, like a trackpad pinch.
+- Focus follows mouse: Focus the window under the pointer.
+- Smooth scrolling: Adds smooth motion to a stepped mouse wheel.
+- Linear scrolling: Each wheel step moves the same distance at any speed.
+- Scroll faster while holding a key: Hold a key to multiply the scroll distance.
+- Disable mouse acceleration: Moves the pointer by the same amount however fast you move the mouse.
+- Side buttons: Use the side buttons for Back and Forward.
+- Mouse button shortcuts: Assign shortcuts, system actions, apps or websites to extra buttons and side wheels.
+- Trackpad middle click: Click with three fingers for a middle click.
+- Extra click filter: Ignores the double clicks a worn mouse switch adds.
+- Debounce: Ignores accidental repeated key presses.
+- Text snippets: Type a short trigger to insert a longer text.
+- Super key: Turn Caps Lock or a right modifier into a hyper key.
+- Key remapping: Map a key to another key, a shortcut or an action such as Mission Control.
+- Quit & close protection: Protects against pressing Command-Q or Command-W by accident.
+
+## Clipboard and files
+
+Keep what you copy, and give Finder the commands it is missing.
+
+- Clipboard: Searchable clipboard history, kept on your Mac.
+- Paste as plain text: Paste without the original formatting.
+- Cut & paste: Move files in Finder with Command-X and Command-V.
+- Rename shortcut: Rename the selected file with a key you choose.
+- New File: Create a document from the Finder right-click menu.
+- Finder your way: Set the size of new windows, the default view, folders first, hidden files and more.
+- Shelf: Hold files at the menu bar while you move between apps.
+- Clean URL: Removes tracking parameters from the links you copy.
+- Disk image installer: Installs the app inside a DMG and cleans up after it.
+
+## Sound
+
+Set the volume of each app and choose where sound goes.
+
+- Volume mixer: A volume slider for each app (macOS 14.4 or later).
+- Output switcher: Cycle through speakers and headphones with a shortcut.
+- Audio device priority: Uses your preferred input and output when they connect.
+- Mute microphone: Mute the microphone from any app.
+- Music app blocker: Stops media keys from opening Music.
+
+## Energy and display
+
+Control sleep, brightness and resolution from one place.
+
+- Keep awake: Keeps the Mac on for a set time, until a time of day or while chosen apps run.
+- Displays: Adjust the brightness of supported external monitors and turn displays on or off.
+- Extra brightness: Raises XDR displays above the normal maximum.
+- Bluetooth on sleep: Turns Bluetooth off while the Mac sleeps.
+- Night Shift: Turn Night Shift on or off and adjust its warmth.
+- Screen resolution: Lists the HiDPI modes that System Settings hides, with a 15 second trial.
+
+## Screenshots and everyday tools
+
+Capture, clean, launch and look things up.
+
+- Quick panel: A floating panel with your favorite tools.
+- Quick toggles: One-click actions such as dark mode and emptying the Trash.
+- Quit apps: Quit open apps one by one, all at once or all except the one in front.
+- Color picker: Copy the color of any point on the screen.
+- Copy text from screen: Recognizes text (OCR) and QR codes in any area of the screen, on the Mac.
+- Cleaning Mode: Locks the keyboard and screen while you wipe them.
+- Media: Compress videos, images and GIFs.
+- Cleaner: Finds caches and junk files to remove.
+- Uninstaller: Removes an app together with its leftovers.
+- Homebrew: Search, install and update Homebrew packages.
+- App updates: Finds updates for the apps you have installed.
+- Screenshot: Capture an area, a window or a scrolling page, then annotate it.
+- Mac screenshots, supercharged: Adds copy, edit, pin and OCR to the screenshots macOS already takes.
+- Camera preview: A floating mirror that uses your camera.
+- Radial menu: A wheel of favorite actions around the pointer.
+- Scratchpad: Floating notes for things you need only for a while.
+- Command Bar: One search field that finds and runs apps, files and actions.
+- Screen recording: Record an area, a window or the screen, then trim it or export a GIF.
+- Wallpaper: Change the wallpaper without opening System Settings.
+- Kill Process: Find a running process and stop or restart it.
+- Port Manager: Shows which process is listening on each port.
+- Modes: Open and quit apps, hide the rest and restore a window layout in one click.
+- Presentation Mode: Hides desktop icons, the Dock and other apps before you share the screen.
+- Translate from Screen: Translates the text in any area of the screen, on the Mac (macOS 15 or later).
+- Floating Window: Keeps a live copy of part of any window above the others.
+- Shortcut Cheat Sheet: Hold Command to see the shortcuts of the app in front.
+- Screen Ruler: Measures width, height and distance in points or pixels.
+- Breaks: Quiet break reminders and a Pomodoro timer.
+
+## Dynamic Island for the notch
+
+An optional island around the camera for music, timers, files and alerts.
+
+- Dynamic Island: Music, controls and everyday tools at the top of the screen.
+- Calendar: The month and your next appointments.
+- Notifications: Shows new system notifications in the island.
+- Dynamic Island Gestures: Scroll to open or close it, and swipe to change the song or page.
+- Timer: Timers, a stopwatch and focus sessions.
+- Accessory alerts: Shows connected accessories and warns when a battery reaches 20%.
+- Lyrics: Follow the lyrics of the current song.
+- Up next: Shows the songs waiting in the player's queue.
+- Bars follow the music: Equalizer bars that move with the sound (macOS 14.4 or later).
+- Downloads: Shows files arriving in a folder you choose.
+- AI Agents: Usage limits and running work for Claude, Codex, OpenCode, GitHub Copilot and Cursor.
+- Watch: Turns part of a window into a live activity and tells you when it changes.
+- Companion: A small character that reacts to what happens on your Mac.
+
+## System monitor
+
+Readings in the menu bar, with history graphs and alerts one click away.
+
+- CPU: Processor use, average and hottest temperature, and the processes behind them.
+- GPU: Graphics use and temperature.
+- Memory: Memory in use, app memory and pressure.
+- Network: Download and upload speed, with an optional speed test.
+- Disks: Free space and disk activity.
+- Power: Battery level, health, power draw and charging.
+- Connected Devices: External USB devices, and the battery of your mouse, keyboard and headphones.
+- Fan Control: Fan speed readings, and curves on Macs that accept the helper (beta).
+
+## Compared with single-purpose apps
+
+- Menu bar system monitor (often Stats, iStat Menus): CPU, GPU, memory, network, disk and battery readings, temperatures, graphs and alerts. Keep the other app if: you need years of history or an Intel Mac.
+- Window snapping (often Rectangle, Magnet): Shortcuts, edge snapping, gestures, a visual organizer and saved layouts. Keep the other app if: you only want snapping and nothing else.
+- App and window switcher (often AltTab): Live previews of every window, including other desktops. Keep the other app if: you rely on its detailed appearance options.
+- Mouse settings (often Mos, LinearMouse, SteerMouse): Reverse and smooth scrolling, acceleration off, actions for extra buttons. Keep the other app if: you need a separate profile for each mouse.
+- Clipboard history (often Maccy, Paste): Local history with search and paste as plain text. Keep the other app if: you want your clipboard synced between devices.
+- Keep awake (often Amphetamine, Caffeine): Timers, schedules, and triggers for power, displays and apps. Keep the other app if: you use complex trigger combinations.
+- Monitor brightness (often MonitorControl): Brightness of supported external monitors, plus extra brightness on XDR displays. Keep the other app if: your monitor works better with it.
+- Volume per app (often SoundSource, Background Music): A slider for each app and an output switcher. Keep the other app if: you need audio effects or per-app equalizers.
+- Screenshots and OCR (often CleanShot X, TextSniper): Area, window and scrolling capture, annotation, recording and OCR. Keep the other app if: you need cloud links for a team.
+- Uninstaller (often AppCleaner): Removes an app and its leftovers, and cleans caches. Keep the other app if: you uninstall an app only now and then.
+- Notch island (often NotchNook): Music, lyrics, calendar, timers, a file shelf and downloads. Keep the other app if: you want only a notch app.
+
+## Questions and answers
+
+### What is MacUtils Suite?
+
+MacUtils Suite is a free, open-source Mac app that puts 96 optional tools in the menu bar. It covers system monitoring, window management, mouse and keyboard settings, clipboard history, screenshots with text recognition, volume per app, Finder extras and a Dynamic Island for the notch. You install only the tools you want.
+
+### Is MacUtils Suite free?
+
+Yes. Every tool is free, with no account, subscription, ads or paid tier. The source code is on GitHub under the GPL-3.0-or-later license. Donations are optional.
+
+### Which Macs does it support?
+
+Any Mac with Apple silicon (M1 or later) running macOS 14 Sonoma or later. Intel Macs are not supported. The volume mixer needs macOS 14.4, and Translate from Screen needs macOS 15.
+
+### Why does macOS block the app the first time?
+
+The app is signed, but Apple has not notarized it. After the first attempt to open it, go to System Settings, Privacy & Security, and click Open Anyway. You do this once.
+
+### Will 96 tools slow down my Mac?
+
+Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory and 1% to 4% of one CPU core. Your numbers depend on the tools you turn on.
+
+### Does it collect my data?
+
+No. There is no telemetry, analytics or tracking. The app checks GitHub for updates, which you can turn off, and connects elsewhere only for features that need it, such as the speed test, lyrics or Homebrew. The privacy page lists every connection.
+
+### Can it control the fans?
+
+It shows fan speeds. Manual speeds and temperature curves need a helper that some Macs block, because the app is not signed with an Apple Developer ID. On those Macs, macOS keeps control of the fans.
+
+### How do I uninstall it?
+
+Open Settings, Advanced, Uninstall. That removes the app, its helper and its settings, and puts back the macOS preferences it changed.
