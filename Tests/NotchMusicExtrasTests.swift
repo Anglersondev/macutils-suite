@@ -56,6 +56,22 @@ enum NotchMusicExtrasTests {
                      "a chosen or last player that is no longer installed gives way to the automatic order")
         suite.expect(resolve(Player.automatic, last: spotify, installed: []) == nil && resolve(other, installed: []) == nil,
                      "with no music app installed nothing is offered to open")
+        let site = "https://music.youtube.com/", radio = "https://radio.example.com/live"
+        suite.expect(Player.sites.contains { $0 == (site, "YouTube Music") }
+                     && Player.sites.allSatisfy { Player.site(for: $0.bundleID)?.absoluteString == $0.bundleID && $0.bundleID.hasPrefix("https://") }
+                     && Set(Player.sites.map(\.bundleID)).count == Player.sites.count && Set(Player.sites.map(\.name)).count == Player.sites.count,
+                     "every listed music site has its own name and a secure address the island can open")
+        suite.expect([site, radio].allSatisfy { resolve($0, last: spotify, installed: [spotify, music]) == $0 && resolve($0, installed: []) == $0 },
+                     "a chosen site opens with or without a music app installed")
+        suite.expect(resolve("file:///Applications/Music.app", installed: [music]) == music && resolve("javascript://example.com/x", installed: []) == nil
+                     && Player.site(for: spotify) == nil && Player.site(for: Player.automatic) == nil,
+                     "only web addresses count as sites, so a stored file or script address is never opened")
+        suite.expect(Player.siteChoice(typed: " radio.example.com/live ") == radio && Player.siteChoice(typed: "not a site") == nil
+                     && Player.siteChoice(typed: "example.com/" + String(repeating: "x", count: 300)) == nil,
+                     "a typed address is completed, and one that cannot be stored is refused")
+        suite.expect(Player.name(for: site) == "YouTube Music" && Player.name(for: radio) == "radio.example.com"
+                     && Player.name(for: "https://www.example.com/") == "example.com" && !Player.openTitle(for: radio).contains("https"),
+                     "a site goes by its name, or by its host when it is not listed")
         let domain = "dev.anglerson.macutilssuite.tests.notch-preferred-player"
         let defaults = UserDefaults(suiteName: domain)!
         defaults.removePersistentDomain(forName: domain)
@@ -104,6 +120,9 @@ enum NotchMusicExtrasTests {
         suite.expect(Player.choices(in: [], including: other).map(\.bundleID) == [other]
                      && Player.choices(in: installed, including: other).map(\.bundleID) == [spotify, music, other],
                      "the current choice stays listed before loading and when absent from the installed snapshot")
+        suite.expect(Player.choices(in: installed, including: site).map(\.bundleID) == [spotify, music]
+                     && Player.choices(in: installed, including: radio).map(\.name) == ["Spotify", "Music", "radio.example.com"],
+                     "a listed site is not repeated among the apps, and an added one is offered by its host")
     }
 
     private final class ScanSignal: @unchecked Sendable {
