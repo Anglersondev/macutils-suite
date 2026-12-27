@@ -169,7 +169,7 @@ final class MemoryReliefService: ObservableObject {
     }
 
     /// The physical footprint is the figure in Activity Monitor's Memory column.
-    private static func usage(of pid: pid_t) -> rusage_info_current? {
+    private static func resourceUsage(of pid: pid_t) -> rusage_info_current? {
         var info = rusage_info_current()
         let status = withUnsafeMutablePointer(to: &info) { pointer in
             pointer.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { rebound in
