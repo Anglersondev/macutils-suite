@@ -1,0 +1,119 @@
+# Temporary: renders the app for a design review. Removed before merge.
+name: Screens (temporary)
+on:
+  push:
+    branches: [claude/project-thread-ohv9h0]
+permissions:
+  contents: read
+jobs:
+  screens:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Add the tour
+        run: |
+          python3 - <<'PY'
+          p = "Sources/MacUtilsSuite/App/AppDelegate.swift"
+          s = open(p).read()
+          a = '''            #if MACUTILSSUITE_DEVELOPMENT
+                      if CommandLine.arguments.contains("--preview-notch-tour") {'''
+          assert s.count(a) == 1
+          s = s.replace(a, '''            if let out = ProcessInfo.processInfo.environment["TOUR"] {
+                          self.startTour(out)
+                          return
+                      }
+          ''' + a)
+          s += '''
+          extension AppDelegate {
+              fileprivate func startTour(_ out: String) {
+                  for feature in AppFeature.allCases {
+                      UserDefaults.standard.set(true, forKey: feature.availabilityKey)
+                  }
+                  let all: [(String, SettingsPage)] = [
+                      ("general", .general), ("features", .features), ("energy", .energy), ("monitor", .monitor),
+                      ("mouse", .mouse), ("switcher", .switcher), ("dock", .dock), ("superKey", .superKey),
+                      ("keyRemap", .keyRemap), ("cutPaste", .cutPaste), ("autoQuit", .autoQuit),
+                      ("cleaner", .cleaner), ("uninstaller", .uninstaller), ("homebrew", .homebrew),
+                      ("appUpdates", .appUpdates), ("media", .media), ("clipboard", .clipboard),
+                      ("windowLayout", .windowLayout), ("shelf", .shelf), ("quickTools", .quickTools),
+                      ("textSnippets", .textSnippets), ("screenshot", .screenshot), ("radialMenu", .radialMenu),
+                      ("commandBar", .commandBar), ("killProcess", .killProcess), ("portManager", .portManager),
+                      ("notch", .notch), ("shortcuts", .shortcuts), ("advanced", .advanced), ("about", .about)]
+                  let some = Set(["general", "features", "energy", "mouse", "cleaner", "media",
+                                  "windowLayout", "quickTools", "notch", "shortcuts"])
+                  let few = all.filter { some.contains($0.0) }
+                  var steps: [() -> Void] = []
+                  func pages(_ prefix: String, _ list: [(String, SettingsPage)], _ size: NSSize, dark: Bool) {
+                      steps.append {
+                          NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+                          self.openSettingsWindow()
+                      }
+                      for (name, page) in list {
+                          steps.append {
+                              self.settingsWindow?.setContentSize(size)
+                              SettingsRouter.shared.page = page
+                          }
+                          steps.append { self.shoot(self.settingsWindow, out + "/" + prefix + "-" + name) }
+                      }
+                  }
+                  pages("light", all, NSSize(width: 860, height: 600), dark: false)
+                  pages("small", few, NSSize(width: 700, height: 450), dark: false)
+                  pages("large", few, NSSize(width: 1400, height: 850), dark: false)
+                  pages("dark", few, NSSize(width: 860, height: 600), dark: true)
+                  for dark in [true, false] {
+                      steps.append {
+                          NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+                          self.settingsWindow?.close()
+                          self.showPopover()
+                      }
+                      steps.append {}
+                      steps.append {
+                          self.shoot(self.popover.contentViewController?.view.window,
+                                     out + "/panel-" + (dark ? "dark" : "light"))
+                          self.closePopover()
+                      }
+                      steps.append {}
+                  }
+                  steps.append { exit(0) }
+                  func run(_ index: Int) {
+                      guard index < steps.count else { return }
+                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { steps[index](); run(index + 1) }
+                  }
+                  DispatchQueue.main.asyncAfter(deadline: .now() + 6) { run(0) }
+              }
+
+              fileprivate func shoot(_ window: NSWindow?, _ path: String) {
+                  guard let window else { print("no window for", path); return }
+                  let task = Process()
+                  task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+                  task.arguments = ["-x", "-o", "-l" + String(window.windowNumber), path + ".png"]
+                  try? task.run()
+                  task.waitUntilExit()
+              }
+          }
+          '''
+          open(p, "w").write(s)
+          PY
+          git diff | head -40
+      - run: ./build.sh
+      - name: Capture
+        run: |
+          mkdir -p shots
+          D=dev.anglerson.macutilssuite
+          defaults write $D hasOnboarded -bool true
+          defaults write $D appLanguage pt-BR
+          defaults write $D whatsNewSeenVersion 1.1.1
+          defaults write $D lastUpdateIntroVersion 1.1.1
+          TOUR="$PWD/shots" "$PWD/build/stage/MacUtils Suite.app/Contents/MacOS/MacUtilsSuite" > tour.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 300); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+          kill $PID 2>/dev/null || true
+          screencapture -x shots/zz-desktop.png
+          tail -20 tour.log
+          cd shots; ls | wc -l
+          for f in *.png; do sips -s format jpeg -s formatOptions 60 "$f" --out "${f%.png}.jpg" >/dev/null; rm "$f"; done
+          du -sh .
+          echo "SHOTS BEGIN"; tar cf - *.jpg | base64 -b 4000; echo "SHOTS END"
