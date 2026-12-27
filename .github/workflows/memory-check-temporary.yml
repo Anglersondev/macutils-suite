@@ -162,21 +162,29 @@ jobs:
           git diff
       - run: ./build.sh
       - name: Tour
+        timeout-minutes: 12
         run: |
+          set -x
           mkdir -p shots
           D=dev.anglerson.macutilssuite
           defaults write $D hasOnboarded -bool true
           defaults write $D appLanguage pt-BR
-          open -a Safari || true
-          open -a "Google Chrome" --args --no-first-run --no-default-browser-check about:blank || true
-          open -a TextEdit || true
-          sleep 15
-          TOUR="$PWD/shots" "$PWD/build/stage/MacUtils Suite.app/Contents/MacOS/MacUtilsSuite" > tour.log 2>&1 &
+          # Opening an app can wait forever on a runner, so nothing waits for it.
+          for app in Safari "Google Chrome" TextEdit; do
+            (perl -e 'alarm 40; exec @ARGV' open -g -a "$app" > /dev/null 2>&1 || true) &
+          done
+          sleep 45
+          ps -Aceo pid,comm | grep -E "Safari$|Google Chrome$|TextEdit$" || true
+          TOUR="$PWD/shots" perl -e 'alarm 400; exec @ARGV' \
+            "$PWD/build/stage/MacUtils Suite.app/Contents/MacOS/MacUtilsSuite" > tour.log 2>&1 &
           PID=$!
-          for i in $(seq 1 420); do kill -0 $PID 2>/dev/null || break; sleep 1; done
-          kill $PID 2>/dev/null || true
-          screencapture -x shots/zz-desktop.png
-          tail -150 tour.log
+          for i in $(seq 1 410); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+          kill -9 $PID 2>/dev/null || true
+      - name: Results
+        if: always()
+        timeout-minutes: 5
+        run: |
+          tail -200 tour.log || true
           cd shots; ls
           for f in *.png; do sips -s format jpeg -s formatOptions 75 "$f" --out "${f%.png}.jpg" >/dev/null; rm "$f"; done
           du -sh .
