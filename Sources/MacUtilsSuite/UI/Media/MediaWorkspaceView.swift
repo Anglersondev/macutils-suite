@@ -1115,7 +1115,7 @@ struct MediaWorkspaceView: View {
                 Text(label)
                     .font(.system(size: compact ? 10 : 11, weight: .semibold))
                 Spacer(minLength: 0)
-                Text("\(value.wrappedValue)\(suffix)")
+                Text(verbatim: "\(value.wrappedValue)\(suffix)")
                     .font(.system(size: compact ? 10 : 11, design: .monospaced))
                     .foregroundStyle(.secondary)
             }

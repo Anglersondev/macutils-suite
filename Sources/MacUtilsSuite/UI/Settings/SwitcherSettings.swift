@@ -128,7 +128,7 @@ struct SwitcherSettings: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(FeatureStrings.notchEditor(l10n.language).layout)
                         .font(.subheadline.weight(.medium))
-                    HStack(spacing: 10) {
+                    HStack(alignment: .top, spacing: 10) {
                         SwitcherLayoutChoice(layout: .windows, title: pages.switcherLayoutWindows,
                                              caption: pages.switcherLayoutWindowsCaption, selected: layout == .windows) {
                             choose(.windows)
@@ -142,6 +142,7 @@ struct SwitcherSettings: View {
                             choose(.simple)
                         }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 Divider()
                 ShortcutPreferenceRow(role: .switcher,
@@ -492,7 +493,7 @@ private struct SwitcherLayoutChoice: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(10)
             .background(selected ? Brand.accent.opacity(0.10) : Color.secondary.opacity(0.05),
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -507,22 +508,23 @@ private struct SwitcherLayoutChoice: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
+    /// At most 100 points wide: the three choices share the narrowest window.
     @ViewBuilder
     private var sketch: some View {
         switch layout {
         case .windows:
-            HStack(spacing: 6) {
+            HStack(spacing: 5) {
                 ForEach(0..<3, id: \.self) { index in
                     window(selected: index == 0)
-                        .frame(width: 34, height: 26)
+                        .frame(width: 30, height: 23)
                 }
             }
         case .icons:
-            HStack(spacing: 10) {
+            HStack(spacing: 3) {
                 ForEach(0..<4, id: \.self) { index in
                     VStack(spacing: 4) {
                         window(selected: index == 0)
-                            .frame(width: 26, height: 18)
+                            .frame(width: 22, height: 16)
                             .opacity(index == 0 ? 1 : 0)
                         RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .fill(index == 0 ? Brand.accent : Color.white.opacity(0.35))

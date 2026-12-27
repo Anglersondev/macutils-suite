@@ -15,6 +15,9 @@ struct KillProcessView: View {
     @Environment(\.controlActiveState) private var controlActiveState
     @State private var refreshTimer: Timer?
     @State private var pendingAction: PendingAction?
+    /// The narrowest window leaves the name no room beside every column. The
+    /// PID can still be copied from the row's menu.
+    @State private var showsPID = true
 
     private var strings: KillProcessFeatureStrings { FeatureStrings.killProcess(l10n.language) }
 
@@ -33,6 +36,7 @@ struct KillProcessView: View {
             list
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: Bool.self) { $0.size.width >= 520 } action: { showsPID = $0 }
         .onAppear {
             service.refresh(force: true)
             updateTimer(for: controlActiveState)
@@ -112,9 +116,12 @@ struct KillProcessView: View {
                 .frame(width: 52, alignment: .trailing)
             columnHeaderButton(strings.columnMemory, column: .memory)
                 .frame(width: 72, alignment: .trailing)
-            columnHeaderButton(strings.columnPID, column: .pid)
-                .frame(width: 56, alignment: .trailing)
+            if showsPID {
+                columnHeaderButton(strings.columnPID, column: .pid)
+                    .frame(width: 56, alignment: .trailing)
+            }
             Button(strings.killButton) {}
+                .fixedSize()
                 .frame(minWidth: 44)
                 .buttonStyle(.bordered)
                 .controlSize(.small)
@@ -190,9 +197,10 @@ struct KillProcessView: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
                     Text(entry.name).font(.system(size: 12.5)).lineLimit(1).truncationMode(.middle)
+                        .layoutPriority(1)
                     if entry.groupedCount > 1 {
                         Text(String(format: strings.processCountFormat, entry.groupedCount))
-                            .font(.system(size: 10)).foregroundStyle(.tertiary)
+                            .font(.system(size: 10)).foregroundStyle(.tertiary).lineLimit(1)
                     }
                 }
                 Text(entry.path)
@@ -206,12 +214,15 @@ struct KillProcessView: View {
             Text(MetricFormat.bytes(UInt64(max(0, entry.memoryBytes))))
                 .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
                 .frame(width: 72, alignment: .trailing)
-            Text(String(entry.pid))
-                .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
-                .frame(width: 56, alignment: .trailing)
+            if showsPID {
+                Text(String(entry.pid))
+                    .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
+                    .frame(width: 56, alignment: .trailing)
+            }
             Button(strings.killButton) {
                 pendingAction = .kill(entry, force: false)
             }
+            .fixedSize()
             .frame(minWidth: 44)
             .disabled(entry.isProtected)
             Menu {

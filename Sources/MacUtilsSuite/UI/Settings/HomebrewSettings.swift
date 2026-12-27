@@ -114,7 +114,7 @@ struct HomebrewSettings: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(width: 300)
+                .fixedSize()
                 outdatedSummary
             }
             HStack {
