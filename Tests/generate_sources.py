@@ -2474,6 +2474,7 @@ def main():
         feature_row = feature_row.replace(call, stand_in)
     write("NotchSettingsChoice.swift", "import SwiftUI\n"
           + declaration(settings_card, "enum SettingsLayout")
+          + declaration(settings_card, "extension View {")
           # Rows take their icon color from the page and badges from the brand.
           + declaration(settings_card, "private struct SettingsTintKey")
           + declaration(settings_card, "extension EnvironmentValues")

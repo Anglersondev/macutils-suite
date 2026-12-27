@@ -320,9 +320,11 @@ struct NotchSettings: View {
             // Only a display without a camera can float the island.
             if NotchSupport.hasDisplayWithoutNotch {
                 SettingsCard(title: text.withoutNotch) {
-                    HStack(spacing: 10) {
-                        silhouetteChoice(.capsule, title: text.capsuleShape)
-                        silhouetteChoice(.notch, title: text.notchShape)
+                    // Side by side, the two samples are wider than the page in
+                    // the narrowest window.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { silhouetteChoices }
+                        VStack(spacing: 10) { silhouetteChoices }
                     }
                     // An island kept on a camera, or away with the lid closed,
                     // shows neither shape, so the card says where to change that.
@@ -891,6 +893,11 @@ struct NotchSettings: View {
                 .background(selected ? Brand.accent.opacity(0.12) : Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
                 .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(selected ? Brand.accent.opacity(0.7) : .clear, lineWidth: 1) }
         }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    @ViewBuilder private var silhouetteChoices: some View {
+        silhouetteChoice(.capsule, title: text.capsuleShape)
+        silhouetteChoice(.notch, title: text.notchShape)
     }
 
     /// Each outline in a slice of menu bar, drawn as the island draws it.

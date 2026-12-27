@@ -61,8 +61,7 @@ struct GeneralToolSettings: View {
                     EmptyView()
                 }
             }
-            .frame(maxWidth: .infinity)
-            .padding(SettingsLayout.pageInset)
+            .settingsPageWidth()
         }
     }
 }

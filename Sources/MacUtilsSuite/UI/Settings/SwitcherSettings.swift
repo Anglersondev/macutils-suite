@@ -86,8 +86,7 @@ struct SwitcherSettings: View {
                     }
                 }
             }
-            .frame(maxWidth: .infinity)
-            .padding(SettingsLayout.pageInset)
+            .settingsPageWidth()
         }
         .toggleStyle(.switch)
         .observesSecureInput(isActive: switcherReplacesSystemShortcuts)

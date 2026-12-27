@@ -77,31 +77,28 @@ struct UninstallerView: View {
     // MARK: Empty / drop
 
     private var commandBarToggle: some View {
-        Form {
-            Section {
-                Toggle(l10n.s.uninstallerCommandBarToggle, isOn: $commandBarEnabled)
-                Text(l10n.s.uninstallerCommandBarCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        SettingsCard {
+            SettingsRow(symbol: "command", title: l10n.s.uninstallerCommandBarToggle,
+                        caption: l10n.s.uninstallerCommandBarCaption) {
+                Toggle(l10n.s.uninstallerCommandBarToggle, isOn: $commandBarEnabled).labelsHidden()
             }
-            Section {
-                Toggle(l10n.s.uninstallerWatchTrashToggle, isOn: $watchesTrash)
+            Divider()
+            SettingsRow(symbol: "trash", title: l10n.s.uninstallerWatchTrashToggle,
+                        caption: Permissions.supportsScopedAccess
+                            ? FeatureStrings.permissionGuide(l10n.language).trashHint
+                            : l10n.s.uninstallerWatchTrashCaption) {
+                Toggle(l10n.s.uninstallerWatchTrashToggle, isOn: $watchesTrash).labelsHidden()
                     .onChange(of: watchesTrash) { _, _ in TrashAppWatcher.shared.syncWithPreferences() }
-                Text(Permissions.supportsScopedAccess
-                     ? FeatureStrings.permissionGuide(l10n.language).trashHint
-                     : l10n.s.uninstallerWatchTrashCaption)
+            }
+            if watchesTrash, permissions.diskAccess.trash == .denied {
+                Label(l10n.s.permissionRequired, systemImage: "hand.raised")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
-                if watchesTrash, permissions.diskAccess.trash == .denied {
-                    Label(l10n.s.permissionRequired, systemImage: "hand.raised")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                }
+                    .foregroundStyle(.orange)
+                    .padding(.leading, settingsRowTextInset)
             }
         }
-        .formStyle(.grouped)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(width: 360)
+        .toggleStyle(.switch)
+        .frame(maxWidth: 420)
     }
 
     private var emptyState: some View {

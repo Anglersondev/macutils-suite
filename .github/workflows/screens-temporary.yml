@@ -42,8 +42,8 @@ jobs:
                       ("textSnippets", .textSnippets), ("screenshot", .screenshot), ("radialMenu", .radialMenu),
                       ("commandBar", .commandBar), ("killProcess", .killProcess), ("portManager", .portManager),
                       ("notch", .notch), ("shortcuts", .shortcuts), ("advanced", .advanced), ("about", .about)]
-                  let some = Set(["general", "features", "energy", "mouse", "cleaner", "media",
-                                  "windowLayout", "quickTools", "notch", "shortcuts"])
+                  let some = Set(["general", "features", "energy", "homebrew", "killProcess", "media", "about",
+                                  "uninstaller", "portManager", "notch", "shelf"])
                   let few = all.filter { some.contains($0.0) }
                   var steps: [() -> Void] = []
                   func pages(_ prefix: String, _ list: [(String, SettingsPage)], _ size: NSSize, dark: Bool) {
@@ -59,8 +59,8 @@ jobs:
                           steps.append { self.shoot(self.settingsWindow, out + "/" + prefix + "-" + name) }
                       }
                   }
-                  pages("light", all, NSSize(width: 860, height: 600), dark: false)
-                  pages("small", few, NSSize(width: 700, height: 450), dark: false)
+                  pages("light", few, NSSize(width: 860, height: 600), dark: false)
+                  pages("small", all, NSSize(width: 700, height: 450), dark: false)
                   pages("large", few, NSSize(width: 1400, height: 850), dark: false)
                   pages("dark", few, NSSize(width: 860, height: 600), dark: true)
                   for dark in [true, false] {
@@ -96,6 +96,17 @@ jobs:
           }
           '''
           open(p, "w").write(s)
+          # How far a grouped form can be restyled.
+          p = "Sources/MacUtilsSuite/UI/Settings/SettingsView.swift"
+          s = open(p).read()
+          a = "                aboutContent\n            }\n"
+          assert s.count(a) == 1
+          open(p, "w").write(s.replace(a, a[:-1] + ".listRowBackground(Color.red)\n"))
+          p = "Sources/MacUtilsSuite/UI/Settings/ShelfSettings.swift"
+          s = open(p).read()
+          a = ".formStyle(.grouped)"
+          assert s.count(a) == 1
+          open(p, "w").write(s.replace(a, a + ".scrollContentBackground(.hidden)"))
           PY
           git diff | head -40
       - run: ./build.sh

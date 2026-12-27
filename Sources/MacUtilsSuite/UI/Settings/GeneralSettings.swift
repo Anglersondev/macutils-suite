@@ -33,8 +33,7 @@ struct GeneralSettings: View {
                 }
                 feedbackCard
             }
-            .frame(maxWidth: .infinity)
-            .padding(SettingsLayout.pageInset)
+            .settingsPageWidth()
         }
         .onAppear { refreshLaunchAtLogin() }
         .onReceive(NotificationCenter.default.publisher(

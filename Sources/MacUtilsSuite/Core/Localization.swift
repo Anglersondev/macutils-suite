@@ -1870,7 +1870,7 @@ extension Strings {
         homebrewOperationTechnicalLog: "Detalhes técnicos",
         homebrewOperationProgressUnknown: "O Homebrew ainda não informou uma porcentagem.",
 
-        mediaName: "Media",
+        mediaName: "Mídia",
         mediaEnableCaption: "Comprima vídeos, converta e processe imagens, crie GIFs e extraia texto localmente.",
         mediaLocalNote: "Local. Sem rede.",
         mediaToolVideo: "Vídeo",
