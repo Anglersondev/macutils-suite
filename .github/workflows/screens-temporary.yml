@@ -128,3 +128,32 @@ jobs:
           for f in *.png; do sips -s format jpeg -s formatOptions 60 "$f" --out "${f%.png}.jpg" >/dev/null; rm "$f"; done
           du -sh .
           echo "SHOTS BEGIN"; tar cf - *.jpg | base64 -b 4000; echo "SHOTS END"
+  intel:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Notch, for the crash report
+        run: |
+          system_profiler SPDisplaysDataType SPHardwareDataType | grep -v Serial | head -40
+          ./build.sh --test-suite=notch > notch.log 2>&1 || true
+          grep -v "AttributeGraph\|warning:" notch.log | tail -30 | cut -c1-300
+          sleep 20
+          python3 - <<'PY'
+          import glob, json, os
+          for path in glob.glob(os.path.expanduser("~/Library/Logs/DiagnosticReports/metrics-tests*.ips")):
+              body = json.loads(open(path).read().split("\n", 1)[1])
+              thread = body["threads"][body["faultingThread"]]
+              for frame in thread["frames"][:90]:
+                  image = body["usedImages"][frame["imageIndex"]].get("name")
+                  print(image, frame.get("symbol"), frame.get("symbolLocation"), frame.get("sourceFile"), frame.get("sourceLine"))
+              break
+          PY
+      - name: Every other suite
+        run: |
+          for s in $(./build/metrics-tests --list); do
+            case $s in notch) continue ;; esac
+            ./build/metrics-tests --suite=$s 2>&1 | grep -v AttributeGraph | tail -25 | cut -c1-300
+          done
