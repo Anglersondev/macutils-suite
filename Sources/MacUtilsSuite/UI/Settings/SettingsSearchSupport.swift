@@ -535,7 +535,7 @@ enum SettingsWindowSupport {
     }
 
     /// A saved size wins when it is at least the minimum (0 means unset);
-    /// otherwise the compact default, capped to the screen's available height.
+    /// otherwise the default, capped to the screen's available height.
     static func initialContentSize(savedWidth: Double, savedHeight: Double,
                                    availableHeight: Double) -> (width: Double, height: Double) {
         if isValidContentSize(width: savedWidth, height: savedHeight) {

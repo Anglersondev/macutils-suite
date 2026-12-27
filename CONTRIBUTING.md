@@ -5,7 +5,7 @@ under GPL-3.0-or-later unless stated otherwise.
 
 ## Getting started
 
-You need macOS 14 or newer, Apple Silicon and the Xcode Command Line Tools.
+You need macOS 14 or newer and the Xcode Command Line Tools.
 The project builds with `build.sh`, without an Xcode project or external package
 dependencies. `Package.swift` supports editor indexing; it does not assemble or
 sign the app bundle.
@@ -22,6 +22,12 @@ To install and launch the separate Developer app, use `./build.sh --dev --instal
 It has its own preferences and permissions and does not replace the official app.
 A plain `./build.sh` builds the optimized variant used by CI; its health check is
 `./build/MacUtilsSuite --selftest`.
+
+The app is built for the processor of the Mac you build on. `./build.sh --intel`
+makes the Intel app on any Mac, and `./Tools/make-dmg.sh` then names its disk image
+`MacUtilsSuite-<version>-intel.dmg`. Publish both images in a release: the updater
+picks the one for each Mac by that suffix. An optimized build leaves its full symbols in
+`build/symbols`; keep that file with the release to read crash reports.
 
 ### Stable signing
 
