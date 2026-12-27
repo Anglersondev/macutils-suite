@@ -55,27 +55,6 @@ enum MenuBarControl: String, CaseIterable, Identifiable {
     }
 }
 
-/// What a click on a control with a popover does. The popover is transient,
-/// so the press itself can close it before the click arrives. Without the
-/// memory of that, the click would open it straight back and the icon could
-/// never close what it opened.
-struct MenuBarPopoverClicks<Control: Equatable> {
-    static var pressWindow: TimeInterval { 0.35 }
-    private var lastClosed: (control: Control, uptime: TimeInterval)?
-
-    mutating func noteClosed(_ control: Control, at uptime: TimeInterval) {
-        lastClosed = (control, uptime)
-    }
-
-    /// True when the click opens the control, false when it only closes it.
-    mutating func opens(_ control: Control, shown: Control?, at uptime: TimeInterval) -> Bool {
-        defer { lastClosed = nil }
-        if let shown { return shown != control }
-        guard let lastClosed, lastClosed.control == control else { return true }
-        return uptime - lastClosed.uptime > Self.pressWindow
-    }
-}
-
 /// Menu bar controls. One status item per control the user turned on, made
 /// only while wanted. Switches redraw from their service's published state;
 /// the others build their panel section in a popover on click and drop it
@@ -87,7 +66,6 @@ final class MenuBarControlsService: NSObject, NSPopoverDelegate {
     private var observers: [MenuBarControl: AnyCancellable] = [:]
     private var popover: NSPopover?
     private var popoverControl: MenuBarControl?
-    private var popoverClicks = MenuBarPopoverClicks<MenuBarControl>()
     /// Set once the service exists, so feature changes can skip it until then.
     private(set) static var isLoaded = false
 
@@ -189,11 +167,10 @@ final class MenuBarControlsService: NSObject, NSPopoverDelegate {
     // MARK: Popover
 
     private func togglePopover(for control: MenuBarControl, from button: NSStatusBarButton) {
-        let opens = popoverClicks.opens(control, shown: self.popover?.isShown == true ? popoverControl : nil,
-                                        at: ProcessInfo.processInfo.systemUptime)
-        // One popover at a time: another control's leaves for this one.
-        self.popover?.close()
-        guard opens else { return }
+        if let popover, popover.isShown {
+            popover.performClose(nil)
+            return
+        }
         let popover = NSPopover()
         popover.behavior = .transient
         popover.animates = false
@@ -208,14 +185,7 @@ final class MenuBarControlsService: NSObject, NSPopoverDelegate {
     }
 
     func popoverDidClose(_ notification: Notification) {
-        guard let closed = notification.object as? NSPopover else { return }
-        closed.contentViewController = nil
-        // The notice for the previous popover can arrive after the next one
-        // opened, and must not take that one down with it.
-        guard closed === popover else { return }
-        if let popoverControl {
-            popoverClicks.noteClosed(popoverControl, at: ProcessInfo.processInfo.systemUptime)
-        }
+        popover?.contentViewController = nil
         popover = nil
         popoverControl = nil
     }

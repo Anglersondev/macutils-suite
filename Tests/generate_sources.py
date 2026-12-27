@@ -3758,20 +3758,15 @@ def main():
           + "}\n"
           + declaration(captures, "final class SystemCaptureTemporaryFile {")
           + "}\n")
-    controls = "Sources/MacUtilsSuite/Services/MenuBar/MenuBarControlsService.swift"
-    write("MenuBarPopoverClicks.swift", "import Foundation\n"
-          + "extension MenuBarPopoverClickTests {\n"
-          + declaration(controls, "struct MenuBarPopoverClicks<Control: Equatable> {")
-          + "}\n")
     write("FinderRestart.swift", "import Foundation\n"
-          + "extension FinderRestartTests {\n"
-          + declaration(sizer, "struct FinderSetting {")
-          + "final class Service: State {\n"
+          + "extension FinderRestartTests {\nfinal class Service: State {\n"
           + declaration(sizer, "    func restartFinder() {").replace("Self.", "")
-            .replace("FinderPreferences.read(", "read(")
-          + declaration(sizer, "    private static func finishRelaunch(").replace("private static func", "func", 1)
-            .replace("DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {", "queue.asyncAfter(deadline: .now() + 0.5) { [self] in")
-          + declaration(sizer, "    private static func preference(from id: String)").replace("private static func", "func", 1)
+          + declaration(sizer, "    static func relaunchFinder(").replace("static func", "func", 1)
+            .replace('NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder")', "finders()")
+            .replace("DispatchQueue.main.asyncAfter(deadline: .now() + 3) {",
+                     "queue.asyncAfter(deadline: .now() + 3) { [self] in")
+            .replace("NSWorkspace.shared.openApplication(", "openApplication(")
+            .replace("NSWorkspace.OpenConfiguration()", "()")
           + "}\n}\n")
     night = "Sources/MacUtilsSuite/Services/Display/NightShiftService.swift"
     write("NightShiftChange.swift", "import Foundation\nimport ObjectiveC\n"

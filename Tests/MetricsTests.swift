@@ -49,7 +49,6 @@ struct MetricsTests {
                 FinderWindowSizerTests.run(suite)
                 ScreenTranslateModelTests.run(suite)
                 SystemCaptureScanTests.run(suite)
-                MenuBarPopoverClickTests.run(suite)
                 FinderRestartTests.run(suite)
                 NightShiftChangeTests.run(suite)
                 PresentationCoverTests.run(suite)

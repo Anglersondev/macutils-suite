@@ -124,13 +124,6 @@ enum FinderPreferences {
     }
 }
 
-/// A preference and the value it should hold. Nil removes the key.
-struct FinderSetting {
-    let key: String
-    let domain: String
-    let value: Any?
-}
-
 /// Finder your way. Writes Finder's own preferences, remembers what each one
 /// held before its first change, and puts every one back when the feature
 /// is uninstalled. New windows get a fixed size from an Accessibility
@@ -145,7 +138,6 @@ final class FinderTweaksService: ObservableObject {
     @Published private(set) var needsRestart = false
 
     private let sizer = FinderWindowSizer()
-    private static let finderBundleID = "com.apple.finder"
     private static let originalLibraryKey = "library"
     private static let absent = "__absent__"
 
@@ -257,52 +249,30 @@ final class FinderTweaksService: ObservableObject {
     /// Finder reads most of its settings only at launch.
     func restartFinder() {
         needsRestart = false
-        let managed = Self.originals.keys.compactMap { id -> FinderSetting? in
-            guard let (key, domain) = Self.preference(from: id) else { return nil }
-            return FinderSetting(key: key, domain: domain, value: FinderPreferences.read(key, domain: domain))
-        }
-        let quitting = Self.askFinderToQuit()
-        Self.finishRelaunch(of: quitting, keeping: managed) { [weak self] relaunched in
-            // Finder stays open while it copies files. The button stays too.
+        Self.relaunchFinder { [weak self] relaunched in
             if !relaunched { self?.needsRestart = true }
         }
     }
 
     /// Finder is asked to leave, never killed: that would cut a copy in
-    /// progress in half. While it is busy it refuses and says why.
-    private static func askFinderToQuit() -> [pid_t] {
-        let running = NSRunningApplication.runningApplications(withBundleIdentifier: finderBundleID)
-        running.forEach { $0.terminate() }
-        return running.map(\.processIdentifier)
-    }
-
-    private static func hasQuit(_ processes: [pid_t]) -> Bool {
-        processes.allSatisfy { kill($0, 0) != 0 }
-    }
-
-    private static func finishRelaunch(of processes: [pid_t], keeping preferences: [FinderSetting],
-                                       checksLeft: Int = 10, completion: @escaping (Bool) -> Void) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            if hasQuit(processes) {
-                openFinder(keeping: preferences, replacing: processes)
-                completion(true)
-            } else if checksLeft > 1 {
-                finishRelaunch(of: processes, keeping: preferences, checksLeft: checksLeft - 1, completion: completion)
-            } else {
+    /// progress in half. While it copies it refuses, and the change waits.
+    /// launchd brings it back after it quits, even when this app is the next
+    /// one to go; if it does not, it is opened again.
+    static func relaunchFinder(completion: @escaping (Bool) -> Void = { _ in }) {
+        let leaving = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder")
+        leaving.forEach { $0.terminate() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            guard leaving.allSatisfy(\.isTerminated) else {
                 completion(false)
+                return
             }
+            completion(true)
+            guard NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").isEmpty
+            else { return }
+            NSWorkspace.shared.openApplication(
+                at: URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app"),
+                configuration: NSWorkspace.OpenConfiguration())
         }
-    }
-
-    /// Finder can save the settings it still had in memory on its way out,
-    /// so the chosen ones go in again before it reads them.
-    private static func openFinder(keeping preferences: [FinderSetting], replacing processes: [pid_t]) {
-        for preference in preferences {
-            FinderPreferences.write(preference.value, key: preference.key, domain: preference.domain)
-        }
-        let running = NSRunningApplication.runningApplications(withBundleIdentifier: finderBundleID)
-        guard running.allSatisfy({ processes.contains($0.processIdentifier) }) else { return }
-        Shell.run("/usr/bin/open", ["-g", "/System/Library/CoreServices/Finder.app"])
     }
 
     // MARK: Two windows side by side
@@ -349,13 +319,6 @@ final class FinderTweaksService: ObservableObject {
 
     private static func originalKey(_ key: String, domain: String) -> String { "\(domain)|\(key)" }
 
-    /// The preference behind a saved original; nil for the Library folder,
-    /// which is not one.
-    private static func preference(from id: String) -> (key: String, domain: String)? {
-        let parts = id.split(separator: "|", maxSplits: 1).map(String.init)
-        return parts.count == 2 ? (parts[1], parts[0]) : nil
-    }
-
     /// Saves what a key held before its first change, absent included.
     private func remember(_ key: String, domain: String) {
         var originals = Self.originals
@@ -366,34 +329,25 @@ final class FinderTweaksService: ObservableObject {
     }
 
     /// Puts back every value changed since install, then restarts Finder
-    /// once so it reads them. `waits` is for an app about to leave, which
-    /// has no later moment to open Finder again.
-    func restoreOriginals(waits: Bool = false) {
+    /// once so it reads them.
+    func restoreOriginals() {
         let originals = Self.originals
         guard !originals.isEmpty else { return }
-        var restored: [FinderSetting] = []
         var finderChanged = false
         for (id, value) in originals {
             if id == Self.originalLibraryKey {
                 if let hidden = (value as? [String: Any])?["hidden"] as? Bool { Self.setLibraryHidden(hidden) }
                 continue
             }
-            guard let (key, domain) = Self.preference(from: id) else { continue }
+            let parts = id.split(separator: "|", maxSplits: 1).map(String.init)
+            guard parts.count == 2 else { continue }
             let stored: Any? = (value as? String) == Self.absent ? nil : value
-            FinderPreferences.write(stored, key: key, domain: domain)
-            restored.append(FinderSetting(key: key, domain: domain, value: stored))
-            if domain != FinderPreferences.desktopServicesDomain { finderChanged = true }
+            FinderPreferences.write(stored, key: parts[1], domain: parts[0])
+            if parts[0] != FinderPreferences.desktopServicesDomain { finderChanged = true }
         }
         Self.originals = [:]
         needsRestart = false
-        guard finderChanged else { return }
-        let quitting = Self.askFinderToQuit()
-        guard waits else {
-            Self.finishRelaunch(of: quitting, keeping: restored) { _ in }
-            return
-        }
-        for _ in 0..<30 where !Self.hasQuit(quitting) { usleep(100_000) }
-        if Self.hasQuit(quitting) { Self.openFinder(keeping: restored, replacing: quitting) }
+        if finderChanged { Self.relaunchFinder() }
     }
 
     // MARK: Library folder

@@ -220,27 +220,6 @@ enum SystemCaptureScanTests {
     }
 }
 
-enum MenuBarPopoverClickTests {
-    static func run(_ suite: TestSuite) {
-        var clicks = MenuBarPopoverClicks<String>()
-        suite.expect(clicks.opens("volume", shown: nil, at: 10), "a first click opens the control")
-        suite.expect(!clicks.opens("volume", shown: "volume", at: 11), "a click on the open control closes it")
-        suite.expect(clicks.opens("brightness", shown: "volume", at: 12),
-                     "one click goes from an open control to another")
-
-        clicks.noteClosed("volume", at: 20)
-        suite.expect(!clicks.opens("volume", shown: nil, at: 20.1),
-                     "the press that closed the popover does not open it again")
-        suite.expect(clicks.opens("volume", shown: nil, at: 20.2), "the click after that one opens it")
-
-        clicks.noteClosed("volume", at: 30)
-        suite.expect(clicks.opens("brightness", shown: nil, at: 30.1),
-                     "a press that closed one control still opens another")
-        clicks.noteClosed("volume", at: 40)
-        suite.expect(clicks.opens("volume", shown: nil, at: 41), "a control closed a while ago opens on the first click")
-    }
-}
-
 /// Restarting Finder, with a Finder that may be busy copying files.
 enum FinderRestartTests {
     final class Queue {
@@ -249,46 +228,41 @@ enum FinderRestartTests {
         func advance() { let due = delayed; delayed = []; due.forEach { $0() } }
     }
 
+    final class Finder {
+        let isBusy: Bool
+        var isTerminated = false
+        init(isBusy: Bool = false) { self.isBusy = isBusy }
+        func terminate() { if !isBusy { isTerminated = true } }
+    }
+
     class State {
         let queue = Queue()
         var needsRestart = true
-        var originals: [String: Any] = ["library": ["hidden": true], "com.apple.finder|ShowPathbar": false]
-        var checksBeforeQuitting = 0
-        var asked = 0
-        var opened: [[String]] = []
-        func read(_ key: String, domain: String) -> Any? { "\(domain) \(key)" }
-        func askFinderToQuit() -> [pid_t] { asked += 1; return [50] }
-        func hasQuit(_ processes: [pid_t]) -> Bool {
-            guard checksBeforeQuitting > 0 else { return true }
-            checksBeforeQuitting -= 1
-            return false
-        }
-        func openFinder(keeping settings: [FinderSetting], replacing processes: [pid_t]) {
-            opened.append(settings.map { "\($0.domain) \($0.key) \($0.value ?? "none")" })
-        }
+        var running = [Finder()]
+        var opened = 0
+        func finders() -> [Finder] { running.filter { !$0.isTerminated } }
+        func openApplication(at url: URL, configuration: Void) { opened += 1 }
     }
 
     static func run(_ suite: TestSuite) {
         let ready = Service()
         ready.restartFinder()
+        ready.running.append(Finder())
         ready.queue.advance()
-        suite.expect(ready.opened == [["com.apple.finder ShowPathbar com.apple.finder ShowPathbar"]]
-                     && !ready.needsRestart && ready.queue.delayed.isEmpty,
-                     "Finder comes back once, with the chosen settings written again before it reads them")
+        suite.expect(ready.running[0].isTerminated && ready.opened == 0 && !ready.needsRestart,
+                     "Finder is asked to leave and macOS brings it back")
 
-        let slow = Service()
-        slow.checksBeforeQuitting = 3
-        slow.restartFinder()
-        for _ in 0..<4 { slow.queue.advance() }
-        suite.expect(slow.asked == 1 && slow.opened.count == 1 && !slow.needsRestart,
-                     "a Finder that takes a moment to close is asked once and still comes back")
+        let gone = Service()
+        gone.restartFinder()
+        gone.queue.advance()
+        suite.expect(gone.opened == 1 && !gone.needsRestart, "a Finder nobody brought back is opened again")
 
         let busy = Service()
-        busy.checksBeforeQuitting = 1000
+        busy.running = [Finder(isBusy: true)]
         busy.restartFinder()
-        for _ in 0..<30 { busy.queue.advance() }
-        suite.expect(busy.opened.isEmpty && busy.needsRestart && busy.queue.delayed.isEmpty,
-                     "a Finder busy with a copy is left alone and the restart stays on offer")
+        busy.queue.advance()
+        suite.expect(!busy.running[0].isTerminated && busy.opened == 0 && busy.needsRestart,
+                     "a Finder copying files is left alone and the restart stays on offer")
     }
 }
 

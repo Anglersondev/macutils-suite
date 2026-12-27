@@ -213,7 +213,7 @@ enum SelfUninstall {
     /// Finder gets back every preference Finder your way changed, and the
     /// screenshot thumbnail comes back as it was.
     private static func restoreSystemPreferences() {
-        FinderTweaksService.shared.restoreOriginals(waits: true)
+        FinderTweaksService.shared.restoreOriginals()
         SystemCaptureService.restoreOriginalThumbnail()
     }
 
