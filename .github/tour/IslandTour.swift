@@ -93,12 +93,12 @@ enum IslandTour {
         }
         // What the closed island costs, idle and counting.
         var mark = 0.0
-        step(3) { mark = cpu() }
-        step(20) { print("CPU idle 20s:", cpu() - mark); timer.start(mode: .timer, minutes: 15) }
-        step(3) { mark = cpu() }
-        step(20) { print("CPU timer strip 20s:", cpu() - mark); timer.cancel(); player.tourPlay(title: "Golden Hour Drive", artist: "Demo Artist", elapsed: 74, duration: 214) }
-        step(3) { mark = cpu() }
-        step(20) { print("CPU music strip 20s:", cpu() - mark); exit(0) }
+        step(20) { mark = cpu() }
+        step(3) { print("CPU idle 20s:", cpu() - mark); timer.start(mode: .timer, minutes: 15) }
+        step(20) { mark = cpu() }
+        step(3) { print("CPU timer strip 20s:", cpu() - mark); timer.cancel(); player.tourPlay(title: "Golden Hour Drive", artist: "Demo Artist", elapsed: 74, duration: 214) }
+        step(20) { mark = cpu() }
+        step(3) { print("CPU music strip 20s:", cpu() - mark); exit(0) }
         func run(_ index: Int) {
             guard index < steps.count else { return }
             steps[index].1()
