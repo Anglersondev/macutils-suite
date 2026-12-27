@@ -415,8 +415,9 @@ enum FanControlPolicy {
         let cpu: [Double]
         if TemperatureSensorSelector.hasCPUCoreSet(platform: platform) {
             cpu = preferredCPU.map(\.value)
-        } else if platform == .generic {
-            cpu = validCPU.map(\.value)
+        } else if platform == .generic || platform == .intel {
+            // On an Intel Mac whose cores do not answer, the package does.
+            cpu = (preferredCPU.isEmpty ? validCPU : preferredCPU).map(\.value)
         } else {
             cpu = []
         }
