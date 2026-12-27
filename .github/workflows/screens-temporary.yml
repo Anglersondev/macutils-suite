@@ -1,0 +1,53 @@
+# Temporary: renders the app for a design review. Removed before merge.
+name: Screens (temporary)
+on:
+  push:
+    branches: [claude/project-thread-ohv9h0]
+permissions:
+  contents: read
+jobs:
+  screens:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: ./build.sh
+      - name: Capture
+        run: |
+          mkdir -p shots
+          D=dev.anglerson.macutilssuite
+          APP="$PWD/build/stage/MacUtils Suite.app"
+          ls -lh build/MacUtilsSuite build/symbols; du -sh "$APP"
+          defaults write $D hasOnboarded -bool true
+          defaults write $D appLanguage pt-BR
+          defaults write $D whatsNewSeenVersion 1.1.1
+          for mode in light dark; do
+            [ $mode = dark ] && osascript -e 'tell app "System Events" to tell appearance preferences to set dark mode to true' || true
+            open "$APP"; sleep 12
+            screencapture -x shots/$mode-0-launch.png
+            open "$APP"; sleep 6
+            screencapture -x shots/$mode-1-settings.png
+            osascript -e 'tell app "System Events" to tell process "MacUtilsSuite" to get {name, position, size} of windows' || true
+            n=2
+            for y in 1 2 3 4 5 6 7; do
+              osascript -e 'tell app "System Events" to key code 125' || true
+            done
+            for q in "Recursos" "Mouse" "Janela" "Pausas" "Monitor" "Mixer" "Limpeza"; do
+              osascript -e 'tell app "System Events" to keystroke "f" using command down' \
+                        -e 'delay 0.5' -e 'tell app "System Events" to keystroke "a" using command down' \
+                        -e "tell app \"System Events\" to keystroke \"$q\"" -e 'delay 1' \
+                        -e 'tell app "System Events" to key code 36' || true
+              sleep 2
+              screencapture -x "shots/$mode-$n-$q.png"; n=$((n+1))
+            done
+            osascript -e 'tell app "System Events" to tell process "MacUtilsSuite" to set size of window 1 to {700, 480}' || true
+            sleep 2; screencapture -x shots/$mode-9-small.png
+            pkill -x MacUtilsSuite; sleep 3
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
