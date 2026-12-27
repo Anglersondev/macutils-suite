@@ -9,6 +9,7 @@ import Foundation
 enum NotchQuickActionTests {
     static func run(_ suite: TestSuite) {
         addedTimeContracts(suite)
+        addedTimeLayoutContracts(suite)
         startAgainContracts(suite)
         tickContracts(suite)
         durationContracts(suite)
@@ -66,11 +67,25 @@ enum NotchQuickActionTests {
         cycle.finishIfDue(at: 1_800)
         suite.expect(cycle.cycleFinished && !cycle.canAdd(minutes: 5, at: 1_800),
                      "a session already counted moves on instead of growing")
-        for width in stride(from: CGFloat(200), through: 900, by: 20) {
-            let short = NotchTimerSupport.addedMinutes(width: width, showsHours: false)
-            let hours = NotchTimerSupport.addedMinutes(width: width, showsHours: true)
-            suite.expect(hours.count <= short.count && short.allSatisfy([1, 5].contains),
-                         "the wider clock never leaves room for more buttons: \(width)")
+    }
+
+    /// The buttons that add time give way before the clock is cut.
+    private static func addedTimeLayoutContracts(_ suite: TestSuite) {
+        for language in AppLanguage.allCases {
+            let locale = Locale(identifier: language.rawValue)
+            func choices(_ width: CGFloat, hours: Bool) -> [Int] {
+                NotchTimerSupport.ActiveRow.addedMinutes(width: width, showsHours: hours, locale: locale)
+            }
+            suite.expect(choices(NotchLayout.timerContentWidth, hours: false).contains(5),
+                         "the timer's own width always has room to add five minutes, in \(language.rawValue)")
+            suite.expect(choices(200, hours: false).isEmpty && choices(600, hours: true) == [1, 5],
+                         "a row with no room adds nothing and a wide one adds either, in \(language.rawValue)")
+            var last = 0
+            for width in stride(from: CGFloat(200), through: 600, by: 10) {
+                let short = choices(width, hours: false).count, long = choices(width, hours: true).count
+                suite.expect(long <= short && short >= last, "more width never offers less, in \(language.rawValue) at \(width)")
+                last = short
+            }
         }
     }
 

@@ -284,6 +284,35 @@ enum NotchTimerSupport {
         static let padding: CGFloat = 10
     }
 
+    /// The running timer's row: its round button, the buttons that add time
+    /// and its clock, which keeps its size.
+    enum ActiveRow {
+        static let button: CGFloat = 52
+        static let spacing: CGFloat = 12
+        static let clockSize: CGFloat = 62
+        static let addSpacing: CGFloat = 6
+        static let addLabelSize: CGFloat = 13
+        static let addPadding: CGFloat = 9
+        static let addHeight: CGFloat = 32
+
+        static func addLabel(_ minutes: Int, locale: Locale) -> String {
+            "+" + NotchTimerSupport.compactText(TimeInterval(minutes * 60), locale: locale)
+        }
+
+        /// The minutes the row has room to add: both, the longer alone, or none.
+        static func addedMinutes(width: CGFloat, showsHours: Bool, locale: Locale) -> [Int] {
+            func measured(_ text: String, _ font: NSFont) -> CGFloat {
+                (text as NSString).size(withAttributes: [.font: font]).width.rounded(.up)
+            }
+            let clock = measured(showsHours ? "0:00:00" : "00:00", .monospacedDigitSystemFont(ofSize: clockSize, weight: .thin))
+            let room = width - button - clock - spacing * 2
+            let font = NSFont.monospacedDigitSystemFont(ofSize: addLabelSize, weight: .semibold)
+            return [[1, 5], [5]].first { choices in
+                choices.reduce(-addSpacing) { $0 + addSpacing + measured(addLabel($1, locale: locale), font) + addPadding * 2 } <= room
+            } ?? []
+        }
+    }
+
     static let timerLimit: TimeInterval = 180 * 60
     /// A stopwatch keeps counting; its clock saturates at the widest reading
     /// the surface fits, two hour digits.
@@ -413,12 +442,6 @@ enum NotchTimerSupport {
 
     /// Lengths a new timer starts with from its tile's menu.
     static let quickMinutes = [5, 10, 15, 25, 30, 45, 60]
-    /// What the timer's page adds to a running one, while there is room
-    /// beside its clock.
-    static func addedMinutes(width: CGFloat, showsHours: Bool) -> [Int] {
-        width >= (showsHours ? 460 : 390) ? [1, 5] : width >= (showsHours ? 400 : 330) ? [5] : []
-    }
-
     /// Seconds until the reading next crosses a whole second. A tick every
     /// second from there lands just after each change; ticks spaced from the
     /// display refresh instead drift across a boundary and skip a value.
