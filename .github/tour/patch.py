@@ -50,4 +50,10 @@ extension NotchCalendarService {
     func tourCountdown(_ event: NotchCalendarEvent?) { countdown = event.map { NotchCalendarCountdown(event: $0, ongoing: false) } }
 }
 ''')
+sub(R + "Services/Notch/NotchTimerService.swift", [], '''
+extension NotchTimerService {
+    func tourFinish() { session.finishIfDue(at: .greatestFiniteMagnitude) }
+    func tourShorten(_ seconds: Double) { session.pause(at: now + seconds); session.resume(at: now) }
+}
+''')
 open(R + "Support/IslandTour.swift", "w").write(open(".github/tour/IslandTour.swift").read())

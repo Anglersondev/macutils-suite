@@ -70,9 +70,17 @@ enum IslandTour {
             }
             step { timer.start(mode: .timer, minutes: 15); island.open(.timer) }
             shot("\(mode)-16-timer-running")
-            step { island.open(.controls) }
+            step { timer.tourShorten(280) }
+            shot("\(mode)-16b-timer-later")
+            step { timer.tourFinish(); island.open(.timer) }
+            shot("\(mode)-16c-timer-finished")
+            step { timer.cancel(); timer.start(mode: .timer, minutes: 90); island.open(.timer) }
+            shot("\(mode)-16d-timer-hours")
+            step { timer.cancel(); timer.start(mode: .stopwatch, minutes: 0); island.open(.timer) }
+            shot("\(mode)-16e-stopwatch")
+            step { timer.cancel(); timer.start(mode: .timer, minutes: 15); KeepAwakeManager.shared.activate(minutes: 60); island.open(.controls) }
             shot("\(mode)-17-controls-timer")
-            step(1.2) { island.collapse() }
+            step(1.2) { KeepAwakeManager.shared.deactivate(reason: .manual); island.collapse() }
             shot("\(mode)-18-strip-timer")
             step { timer.cancel(); timer.start(mode: .pomodoro, minutes: 15); island.open(.timer) }
             shot("\(mode)-19-pomodoro-running")
@@ -82,8 +90,11 @@ enum IslandTour {
             step(1.2) { NotchCalendarService.shared.tourCountdown(nil); KeepAwakeManager.shared.activate(minutes: 60) }
             shot("\(mode)-21-strip-awake")
             step(1.2) { KeepAwakeManager.shared.deactivate(reason: .manual) }
-            step { island.show(NotchNotice(event: .battery, title: "Bateria fraca", detail: "20%", symbol: "battery.25percent")) }
+            step { island.show(NotchNotice(event: .battery, title: "Bateria fraca", detail: "20% · 1h12", symbol: "battery.25", tone: .warning)) }
             shot("\(mode)-22-notice-battery")
+            step(4.5) {}
+            step { island.show(NotchNotice(event: .battery, title: "Carregando", detail: "48%", symbol: "battery.100.bolt", tone: .positive)) }
+            shot("\(mode)-22b-notice-charging")
             step(4.5) { _ = island.showBrightness(0.6) }
             step(0.4) { _ = island.showBrightness(0.65) }
             shot("\(mode)-23-notice-brightness")
