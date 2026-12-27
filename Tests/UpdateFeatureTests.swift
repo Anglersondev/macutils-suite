@@ -991,10 +991,12 @@ enum UpdateFeatureTests {
                     isAvailable: { _ in false }).isEmpty,
                "a main page with no installed utilities is not suggested")
 
-        let images = ["MacUtilsSuite-1.2-intel.dmg", "MacUtilsSuite-1.2.dmg", "MacUtilsSuite-1.2.zip"]
+        let images = ["MacUtilsSuite-1.2-intel.DMG", "MacUtilsSuite-1.2.dmg", "MacUtilsSuite-1.2.zip"]
         suite.expect(UpdateServiceSupport.diskImageIndex(in: images, intel: false) == 1
                 && UpdateServiceSupport.diskImageIndex(in: images, intel: true) == 0,
                "each Mac updates from the disk image made for its processor, whatever their order")
+        suite.expect(images.first { $0.hasSuffix(".dmg") } == "MacUtilsSuite-1.2.dmg",
+               "version 1.1.1, which takes the first .dmg, still gets the Apple silicon app")
         suite.expect(UpdateServiceSupport.diskImageIndex(in: ["MacUtilsSuite-1.2.dmg"], intel: true) == nil,
                "an Intel Mac is not offered an Apple silicon update")
 

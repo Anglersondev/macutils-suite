@@ -103,7 +103,7 @@ jobs:
         if: matrix.task == 'app'
         run: |
           ./Tools/make-dmg.sh
-          ls -l dist/*-intel.dmg
+          ls -l dist/*-intel.DMG
 
       - name: Unit tests
         if: matrix.task == 'tests'

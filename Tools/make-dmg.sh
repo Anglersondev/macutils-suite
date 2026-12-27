@@ -35,10 +35,13 @@ xattr -cr "$APP"
 codesign --verify --deep --strict "$APP"
 
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")"
-# The updater tells the two apart by this suffix.
-ARCH_SUFFIX=""
-[[ "$(lipo -archs "$APP/Contents/MacOS/MacUtilsSuite")" == "x86_64" ]] && ARCH_SUFFIX="-intel"
-OUT="dist/MacUtilsSuite-$VERSION$ARCH_SUFFIX.dmg"
+# The updater tells the two apart by this suffix. The capitals matter: version
+# 1.1.1 and older install the first asset ending in ".dmg", GitHub lists assets
+# by name, and "-intel" comes first, so with ".dmg" every Mac with Apple silicon
+# would install the Intel app.
+SUFFIX=".dmg"
+[[ "$(lipo -archs "$APP/Contents/MacOS/MacUtilsSuite")" == "x86_64" ]] && SUFFIX="-intel.DMG"
+OUT="dist/MacUtilsSuite-$VERSION$SUFFIX"
 
 echo "▸ Rendering installer background…"
 swift -module-cache-path "${TMPDIR%/}/macutils-dmg-swift-cache" Tools/MakeDMGBackground.swift build/dmg-background.png "$VERSION"
@@ -136,7 +139,9 @@ MOUNT=""
 echo "▸ Compressing…"
 mkdir -p dist
 rm -f "$OUT"
-hdiutil convert "$RW" -format UDZO -imagekey zlib-level=9 -o "$OUT" -quiet
+# hdiutil adds its own extension to a name that does not end in ".dmg".
+hdiutil convert "$RW" -format UDZO -imagekey zlib-level=9 -o "$WORK/image.dmg" -quiet
+mv "$WORK/image.dmg" "$OUT"
 
 # The updater inside the app installs a disk image only when it carries the
 # signature of whoever signed the app, so the image is signed the same way.

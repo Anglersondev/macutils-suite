@@ -3,6 +3,7 @@ build/
 dist/
 .build/
 *.dmg
+*.DMG
 
 # Signing material: never commit private keys or notary credentials
 *.p12

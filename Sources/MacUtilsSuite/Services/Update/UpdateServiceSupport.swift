@@ -143,10 +143,12 @@ enum UpdateServiceSupport {
     static let runsOnIntel = false
     #endif
 
-    /// The disk image made for this Mac. The Intel one carries `-intel` in its
-    /// name; a release without one has nothing an Intel Mac can open.
+    /// The disk image made for this Mac. The Intel one ends in `-intel.DMG`
+    /// (make-dmg.sh says why); a release without one has nothing an Intel Mac
+    /// can open.
     static func diskImageIndex(in names: [String], intel: Bool = runsOnIntel) -> Int? {
-        names.firstIndex { $0.hasSuffix(".dmg") && $0.hasSuffix("-intel.dmg") == intel }
+        names.map { $0.lowercased() }
+            .firstIndex { $0.hasSuffix(".dmg") && $0.hasSuffix("-intel.dmg") == intel }
     }
 
     // MARK: - Release Candidate Selection
