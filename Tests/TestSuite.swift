@@ -27,6 +27,16 @@ final class TestSuite {
                "\(label): got \(actual), expected \(expected) within \(tol)", file: file, line: line)
     }
 
+    /// How long a check that encodes video may take before it counts as stuck.
+    /// An Intel Mac in a virtual machine encodes on its processor alone.
+    static func encodingDeadline(_ seconds: Double) -> DispatchTime {
+        #if arch(x86_64)
+        return .now() + seconds * 4
+        #else
+        return .now() + seconds
+        #endif
+    }
+
     func run(_ name: String, _ body: () -> Void) {
         let before = checks
         let previousFailures = failures.count

@@ -229,9 +229,9 @@ enum NotchClipboardPageTests {
         for compact in [true, false] {
             let picture = Page().thumbnail(Color.white.aspectRatio(1.5, contentMode: .fit), compact: compact)
                 .frame(width: 100, height: 40, alignment: .topLeading)
-            let renderer = ImageRenderer(content: picture)
-            renderer.scale = 2
-            let corners = renderer.cgImage.map { image in
+            // Drawn by the processor: `cgImage` needs a graphics card, which the
+            // virtual Intel Mac the tests also run on has only in part.
+            let corners = bitmap(of: picture, width: 100, height: 40).map { image in
                 [alpha(image, x: 0, y: 0), alpha(image, x: 119, y: 0), alpha(image, x: 119, y: 79), alpha(image, x: 60, y: 40)]
             }
             suite.expect(corners == [0, 0, 0, 255],
@@ -246,6 +246,16 @@ enum NotchClipboardPageTests {
             suite.expect(page.dwell == nil && page.hoveredID == nil,
                          "the clipboard page reads \"\(stored)\" as comfortable entries, which never open on hover")
         }
+    }
+
+    /// The view at two pixels a point.
+    @MainActor private static func bitmap(of view: some View, width: Int, height: Int) -> CGImage? {
+        guard let context = CGContext(data: nil, width: width * 2, height: height * 2, bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.scaleBy(x: 2, y: 2)
+        ImageRenderer(content: view).render(rasterizationScale: 2) { _, draw in draw(context) }
+        return context.makeImage()
     }
 
     /// The opacity of one pixel, counted from the image's top left.
