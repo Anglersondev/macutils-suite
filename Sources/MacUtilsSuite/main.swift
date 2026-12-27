@@ -85,6 +85,12 @@ if let i = CommandLine.arguments.firstIndex(of: "--mini-player-check") {
     click(CGPoint(x: f.midX, y: f.maxY - 16)); log("tab click unfolds"); shot("6-aberto-de-novo")
     service.close(); wait(0.5); log("closed")
     service.show(URL(string: "https://www.youtube.com/")!); wait(10); log("reopened, size and place kept"); shot("7-youtube")
+    service.load(URL(string: "http://127.0.0.1:8123/")!); wait(3)
+    f = service.panel!.frame
+    drag(CGPoint(x: f.maxX - 118, y: f.maxY - 16), CGPoint(x: NSScreen.screens[0].frame.midX + f.maxX - 118 - f.midX, y: f.maxY - 16)); log("open bar slides to center")
+    service.toggleVideoOnly(); wait(1); log("video only \(service.videoOnly)"); shot("8-so-video")
+    f = service.panel!.frame
+    click(CGPoint(x: f.maxX - 118, y: f.maxY - 16), 2); log("double-click folds")
     exit(0)
 }
 #if MACUTILSSUITE_DEVELOPMENT
