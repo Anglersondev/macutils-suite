@@ -160,8 +160,7 @@ final class SystemCaptureService: ObservableObject {
     private func scan() {
         guard let folder = DispatchQueue.main.sync(execute: { self.folder }) else { return }
         let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
-        var newest: (url: URL, temporary: SystemCaptureTemporaryFile?, date: Date)?
-        let temporaryImages = UserDefaults.standard.bool(forKey: DefaultsKey.systemCapturesTemporaryImages)
+        var newest: (url: URL, date: Date)?
         for name in names where !known.contains(name) && !name.hasPrefix(".") {
             known.insert(name)
             let url = folder.appendingPathComponent(name)
@@ -169,24 +168,26 @@ final class SystemCaptureService: ObservableObject {
             let values = try? url.resourceValues(forKeys: [.creationDateKey, .isRegularFileKey, .isSymbolicLinkKey])
             guard values?.isRegularFile == true, values?.isSymbolicLink == false,
                   let created = values?.creationDate, created >= armedAt.addingTimeInterval(-2) else { continue }
-
-            // App exports use the generic screenshot marker too. The extra
-            // native type keeps explicit saves and imported images outside this lifecycle.
-            let temporary: SystemCaptureTemporaryFile?
-            if temporaryImages,
-               UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true,
-               getxattr(url.path, Self.nativeCaptureAttribute, nil, 0, 0, XATTR_NOFOLLOW) > 0 {
-                temporary = try? SystemCaptureTemporaryFile(moving: url)
-            } else {
-                temporary = nil
-            }
-            if newest == nil || created > newest!.date { newest = (temporary?.url ?? url, temporary, created) }
+            if newest == nil || created > newest!.date { newest = (url, created) }
         }
+        // Only the capture the panel shows may leave the folder, because the
+        // panel is the one way to keep it. ⌘⇧3 on two displays saves two files
+        // at once, and the other one has to stay where macOS put it.
+        let temporary = newest.flatMap { Self.temporaryFile(for: $0.url) }
         // Use the names that actually remain, so a subsequent capture can
         // immediately reuse the name of one just moved into temporary storage.
         known.formIntersection((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? names)
         guard let capture = newest else { return }
-        DispatchQueue.main.async { [weak self] in self?.present(capture.url, temporary: capture.temporary) }
+        DispatchQueue.main.async { [weak self] in self?.present(temporary?.url ?? capture.url, temporary: temporary) }
+    }
+
+    /// App exports use the generic screenshot marker too. The extra native
+    /// type keeps explicit saves and imported images outside this lifecycle.
+    private static func temporaryFile(for url: URL) -> SystemCaptureTemporaryFile? {
+        guard UserDefaults.standard.bool(forKey: DefaultsKey.systemCapturesTemporaryImages),
+              UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true,
+              getxattr(url.path, nativeCaptureAttribute, nil, 0, 0, XATTR_NOFOLLOW) > 0 else { return nil }
+        return try? SystemCaptureTemporaryFile(moving: url)
     }
 
     private static func isScreenCapture(_ url: URL) -> Bool {

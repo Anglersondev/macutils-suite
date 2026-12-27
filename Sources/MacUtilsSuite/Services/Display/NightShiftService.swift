@@ -6,8 +6,8 @@ import Combine
 import ObjectiveC
 
 /// Night Shift through CoreBrightness, the framework Control Center uses.
-/// Loaded only when the feature is installed and something asks, and read
-/// only on demand: nothing here runs while no one looks.
+/// Loaded only when the feature is installed and something asks. macOS says
+/// when it changes, so nothing here polls.
 final class NightShiftService: ObservableObject {
     static let shared = NightShiftService()
 
@@ -28,6 +28,20 @@ final class NightShiftService: ObservableObject {
         client = made
         isSupported = made != nil && Self.classSupportsReduction()
         refresh()
+        observeChanges()
+    }
+
+    /// The schedule and Control Center turn Night Shift on and off too. The
+    /// menu bar icon stays on screen, so it has to hear about those.
+    private func observeChanges() {
+        guard let client, isSupported else { return }
+        typealias SetBlock = @convention(c) (AnyObject, Selector, @escaping @convention(block) () -> Void) -> Void
+        let selector = NSSelectorFromString("setStatusNotificationBlock:")
+        guard client.responds(to: selector) else { return }
+        let call = unsafeBitCast(client.method(for: selector), to: SetBlock.self)
+        call(client, selector) { [weak self] in
+            DispatchQueue.main.async { self?.refresh() }
+        }
     }
 
     /// `+[CBBlueLightClient supportsBlueLightReduction]`, false when absent.

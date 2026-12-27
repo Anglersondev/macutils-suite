@@ -152,3 +152,195 @@ enum ScreenTranslateModelTests {
         suite.expect(model.translatedText == "Salut" && model.saved == ["fr"], "the chosen language answers")
     }
 }
+
+/// The watched screenshots folder, with real files marked the way macOS marks
+/// the ones it saves. Nothing is captured and no panel opens.
+enum SystemCaptureScanTests {
+    final class Queue {
+        func async(execute work: @escaping () -> Void) { work() }
+    }
+
+    class State {
+        static let captureAttribute = "com.apple.metadata:kMDItemIsScreenCapture"
+        static let nativeCaptureAttribute = "com.apple.metadata:kMDItemScreenCaptureType"
+        static var temporaryImages = true
+        let queue = Queue()
+        var folder: URL?
+        var known: Set<String> = []
+        var armedAt = Date(timeIntervalSinceNow: -60)
+        var shown: [(url: URL, temporary: SystemCaptureTemporaryFile?)] = []
+        func present(_ url: URL, temporary: SystemCaptureTemporaryFile?) { shown.append((url, temporary)) }
+    }
+
+    private static func save(_ name: String, in folder: URL, secondsAgo: TimeInterval) throws {
+        let url = folder.appendingPathComponent(name)
+        try Data(name.utf8).write(to: url)
+        try FileManager.default.setAttributes([.creationDate: Date(timeIntervalSinceNow: -secondsAgo)],
+                                              ofItemAtPath: url.path)
+        for attribute in [State.captureAttribute, State.nativeCaptureAttribute] {
+            _ = setxattr(url.path, attribute, "1", 1, 0, 0)
+        }
+    }
+
+    static func run(_ suite: TestSuite) {
+        let files = FileManager.default
+        let folder = files.temporaryDirectory.appendingPathComponent("captures-\(UUID().uuidString)", isDirectory: true)
+        defer { try? files.removeItem(at: folder) }
+        do {
+            try files.createDirectory(at: folder, withIntermediateDirectories: true)
+            let service = Service()
+            service.folder = folder
+            State.temporaryImages = true
+
+            try save("Main display.png", in: folder, secondsAgo: 4)
+            try save("Second display.png", in: folder, secondsAgo: 2)
+            service.scan()
+            suite.expect(service.shown.count == 1
+                         && service.shown.first?.url.lastPathComponent == "Second display.png"
+                         && service.shown.first?.temporary != nil,
+                         "two displays captured at once open one panel, for the last file saved")
+            suite.expect(files.fileExists(atPath: folder.appendingPathComponent("Main display.png").path),
+                         "a screenshot the panel does not show stays in the folder")
+
+            service.shown = []
+            suite.expect(!files.fileExists(atPath: folder.appendingPathComponent("Second display.png").path),
+                         "the screenshot on the panel is kept only when it is saved")
+            service.scan()
+            suite.expect(service.shown.isEmpty, "a screenshot left in the folder is not announced again")
+
+            State.temporaryImages = false
+            try save("Kept.png", in: folder, secondsAgo: 1)
+            service.scan()
+            suite.expect(service.shown.count == 1 && service.shown.first?.temporary == nil
+                         && files.fileExists(atPath: folder.appendingPathComponent("Kept.png").path),
+                         "with the option off, macOS keeps every file it saved")
+        } catch {
+            suite.expect(false, "the screenshots folder could be prepared: \(error)")
+        }
+    }
+}
+
+enum MenuBarPopoverClickTests {
+    static func run(_ suite: TestSuite) {
+        var clicks = MenuBarPopoverClicks<String>()
+        suite.expect(clicks.opens("volume", shown: nil, at: 10), "a first click opens the control")
+        suite.expect(!clicks.opens("volume", shown: "volume", at: 11), "a click on the open control closes it")
+        suite.expect(clicks.opens("brightness", shown: "volume", at: 12),
+                     "one click goes from an open control to another")
+
+        clicks.noteClosed("volume", at: 20)
+        suite.expect(!clicks.opens("volume", shown: nil, at: 20.1),
+                     "the press that closed the popover does not open it again")
+        suite.expect(clicks.opens("volume", shown: nil, at: 20.2), "the click after that one opens it")
+
+        clicks.noteClosed("volume", at: 30)
+        suite.expect(clicks.opens("brightness", shown: nil, at: 30.1),
+                     "a press that closed one control still opens another")
+        clicks.noteClosed("volume", at: 40)
+        suite.expect(clicks.opens("volume", shown: nil, at: 41), "a control closed a while ago opens on the first click")
+    }
+}
+
+/// Restarting Finder, with a Finder that may be busy copying files.
+enum FinderRestartTests {
+    final class Queue {
+        var delayed: [() -> Void] = []
+        func asyncAfter(deadline: DispatchTime, execute work: @escaping () -> Void) { delayed.append(work) }
+        func advance() { let due = delayed; delayed = []; due.forEach { $0() } }
+    }
+
+    class State {
+        let queue = Queue()
+        var needsRestart = true
+        var originals: [String: Any] = ["library": ["hidden": true], "com.apple.finder|ShowPathbar": false]
+        var checksBeforeQuitting = 0
+        var asked = 0
+        var opened: [[String]] = []
+        func read(_ key: String, domain: String) -> Any? { "\(domain) \(key)" }
+        func askFinderToQuit() -> [pid_t] { asked += 1; return [50] }
+        func hasQuit(_ processes: [pid_t]) -> Bool {
+            guard checksBeforeQuitting > 0 else { return true }
+            checksBeforeQuitting -= 1
+            return false
+        }
+        func openFinder(keeping settings: [FinderSetting], replacing processes: [pid_t]) {
+            opened.append(settings.map { "\($0.domain) \($0.key) \($0.value ?? "none")" })
+        }
+    }
+
+    static func run(_ suite: TestSuite) {
+        let ready = Service()
+        ready.restartFinder()
+        ready.queue.advance()
+        suite.expect(ready.opened == [["com.apple.finder ShowPathbar com.apple.finder ShowPathbar"]]
+                     && !ready.needsRestart && ready.queue.delayed.isEmpty,
+                     "Finder comes back once, with the chosen settings written again before it reads them")
+
+        let slow = Service()
+        slow.checksBeforeQuitting = 3
+        slow.restartFinder()
+        for _ in 0..<4 { slow.queue.advance() }
+        suite.expect(slow.asked == 1 && slow.opened.count == 1 && !slow.needsRestart,
+                     "a Finder that takes a moment to close is asked once and still comes back")
+
+        let busy = Service()
+        busy.checksBeforeQuitting = 1000
+        busy.restartFinder()
+        for _ in 0..<30 { busy.queue.advance() }
+        suite.expect(busy.opened.isEmpty && busy.needsRestart && busy.queue.delayed.isEmpty,
+                     "a Finder busy with a copy is left alone and the restart stays on offer")
+    }
+}
+
+enum NightShiftChangeTests {
+    final class Client: NSObject {
+        var changed: (() -> Void)?
+        @objc(setStatusNotificationBlock:) func setStatusNotificationBlock(_ block: @escaping () -> Void) { changed = block }
+    }
+
+    class State {
+        var client: NSObject? = Client()
+        var isSupported = true
+        var refreshes = 0
+        func refresh() { refreshes += 1 }
+    }
+
+    static func run(_ suite: TestSuite) {
+        let service = Service()
+        service.observeChanges()
+        (service.client as? Client)?.changed?()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        suite.expect(service.refreshes == 1, "Night Shift changed by the schedule is read again without polling")
+
+        let older = Service()
+        older.client = NSObject()
+        older.observeChanges()
+        suite.expect(older.refreshes == 0, "a system without the notice keeps Night Shift working on demand")
+    }
+}
+
+enum PresentationCoverTests {
+    class State {
+        var isActive = true
+        var coversIcons = true
+        var covers = 1
+        var displays = 1
+        func removeCovers() { covers = 0 }
+        func showCovers() { covers = displays }
+    }
+
+    static func run(_ suite: TestSuite) {
+        let service = Service()
+        service.displays = 0
+        service.screensChanged()
+        service.displays = 2
+        service.screensChanged()
+        suite.expect(service.covers == 2, "the desktop icons stay hidden after every display went away and came back")
+
+        let uncovered = Service()
+        uncovered.coversIcons = false
+        uncovered.covers = 0
+        uncovered.screensChanged()
+        suite.expect(uncovered.covers == 0, "a presentation that shows the desktop icons never covers them")
+    }
+}

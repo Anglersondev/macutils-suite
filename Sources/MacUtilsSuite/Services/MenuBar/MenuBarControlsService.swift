@@ -55,6 +55,27 @@ enum MenuBarControl: String, CaseIterable, Identifiable {
     }
 }
 
+/// What a click on a control with a popover does. The popover is transient,
+/// so the press itself can close it before the click arrives. Without the
+/// memory of that, the click would open it straight back and the icon could
+/// never close what it opened.
+struct MenuBarPopoverClicks<Control: Equatable> {
+    static var pressWindow: TimeInterval { 0.35 }
+    private var lastClosed: (control: Control, uptime: TimeInterval)?
+
+    mutating func noteClosed(_ control: Control, at uptime: TimeInterval) {
+        lastClosed = (control, uptime)
+    }
+
+    /// True when the click opens the control, false when it only closes it.
+    mutating func opens(_ control: Control, shown: Control?, at uptime: TimeInterval) -> Bool {
+        defer { lastClosed = nil }
+        if let shown { return shown != control }
+        guard let lastClosed, lastClosed.control == control else { return true }
+        return uptime - lastClosed.uptime > Self.pressWindow
+    }
+}
+
 /// Menu bar controls. One status item per control the user turned on, made
 /// only while wanted. Switches redraw from their service's published state;
 /// the others build their panel section in a popover on click and drop it
@@ -66,6 +87,7 @@ final class MenuBarControlsService: NSObject, NSPopoverDelegate {
     private var observers: [MenuBarControl: AnyCancellable] = [:]
     private var popover: NSPopover?
     private var popoverControl: MenuBarControl?
+    private var popoverClicks = MenuBarPopoverClicks<MenuBarControl>()
     /// Set once the service exists, so feature changes can skip it until then.
     private(set) static var isLoaded = false
 
@@ -93,7 +115,6 @@ final class MenuBarControlsService: NSObject, NSPopoverDelegate {
             button.action = #selector(clicked(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
             button.identifier = NSUserInterfaceItemIdentifier(control.rawValue)
-            button.setAccessibilityLabel(control.title(MenuBarControlsStrings.localized(L10n.shared.language)))
         }
         items[control] = item
         observe(control)
@@ -108,14 +129,16 @@ final class MenuBarControlsService: NSObject, NSPopoverDelegate {
     }
 
     private func observe(_ control: MenuBarControl) {
-        let publisher: AnyPublisher<Void, Never>?
+        // The tooltip and the VoiceOver label follow the app's language.
+        let language = L10n.shared.$language.map { _ in () }
+        let state: AnyPublisher<Void, Never>
         switch control {
-        case .keepAwake: publisher = KeepAwakeManager.shared.$isActive.map { _ in () }.eraseToAnyPublisher()
-        case .mic: publisher = MicMuteService.shared.$isMuted.map { _ in () }.eraseToAnyPublisher()
-        case .nightShift: publisher = NightShiftService.shared.$isOn.map { _ in () }.eraseToAnyPublisher()
-        case .volume, .brightness, .quickToggles: publisher = nil
+        case .keepAwake: state = KeepAwakeManager.shared.$isActive.map { _ in () }.eraseToAnyPublisher()
+        case .mic: state = MicMuteService.shared.$isMuted.map { _ in () }.eraseToAnyPublisher()
+        case .nightShift: state = NightShiftService.shared.$isOn.map { _ in () }.eraseToAnyPublisher()
+        case .volume, .brightness, .quickToggles: state = Empty().eraseToAnyPublisher()
         }
-        observers[control] = publisher?
+        observers[control] = state.merge(with: language)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in self?.redraw(control) }
     }
@@ -134,7 +157,9 @@ final class MenuBarControlsService: NSObject, NSPopoverDelegate {
         let image = NSImage(systemSymbolName: control.symbol(on: isOn(control)), accessibilityDescription: nil)
         image?.isTemplate = true
         button.image = image
-        button.toolTip = control.title(MenuBarControlsStrings.localized(L10n.shared.language))
+        let title = control.title(MenuBarControlsStrings.localized(L10n.shared.language))
+        button.toolTip = title
+        button.setAccessibilityLabel(title)
     }
 
     @objc private func clicked(_ sender: NSStatusBarButton) {
@@ -164,10 +189,11 @@ final class MenuBarControlsService: NSObject, NSPopoverDelegate {
     // MARK: Popover
 
     private func togglePopover(for control: MenuBarControl, from button: NSStatusBarButton) {
-        if let popover, popover.isShown {
-            popover.performClose(nil)
-            return
-        }
+        let opens = popoverClicks.opens(control, shown: self.popover?.isShown == true ? popoverControl : nil,
+                                        at: ProcessInfo.processInfo.systemUptime)
+        // One popover at a time: another control's leaves for this one.
+        self.popover?.close()
+        guard opens else { return }
         let popover = NSPopover()
         popover.behavior = .transient
         popover.animates = false
@@ -182,7 +208,14 @@ final class MenuBarControlsService: NSObject, NSPopoverDelegate {
     }
 
     func popoverDidClose(_ notification: Notification) {
-        popover?.contentViewController = nil
+        guard let closed = notification.object as? NSPopover else { return }
+        closed.contentViewController = nil
+        // The notice for the previous popover can arrive after the next one
+        // opened, and must not take that one down with it.
+        guard closed === popover else { return }
+        if let popoverControl {
+            popoverClicks.noteClosed(popoverControl, at: ProcessInfo.processInfo.systemUptime)
+        }
         popover = nil
         popoverControl = nil
     }

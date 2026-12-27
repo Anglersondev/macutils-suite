@@ -45,6 +45,8 @@ final class PresentationModeService: ObservableObject {
     private lazy var dockHold = DockAutohideHold(markerKey: DefaultsKey.presentationRestoreDockAutohide,
                                                  heldValue: true)
     private var covers: [NSWindow] = []
+    /// Whether this session hides the desktop icons.
+    private var coversIcons = false
     private var hiddenApps: [NSRunningApplication] = []
     private var displayAssertion: IOPMAssertionID?
     private var observers: [NSObjectProtocol] = []
@@ -87,9 +89,8 @@ final class PresentationModeService: ObservableObject {
         let defaults = UserDefaults.standard
         isActive = true
 
-        if defaults.bool(forKey: DefaultsKey.presentationHideDesktopIcons) {
-            showCovers()
-        }
+        coversIcons = defaults.bool(forKey: DefaultsKey.presentationHideDesktopIcons)
+        if coversIcons { showCovers() }
         // The Dock preview may be holding the Dock open right now; taking
         // over then would restore the wrong value later.
         if defaults.bool(forKey: DefaultsKey.presentationHideDock),
@@ -107,9 +108,7 @@ final class PresentationModeService: ObservableObject {
         let center = NotificationCenter.default
         observers.append(center.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
                                             object: nil, queue: .main) { [weak self] _ in
-            guard let self, self.isActive, !self.covers.isEmpty else { return }
-            self.removeCovers()
-            self.showCovers()
+            self?.screensChanged()
         })
         observers.append(center.addObserver(forName: NSApplication.willTerminateNotification,
                                             object: nil, queue: .main) { [weak self] _ in
@@ -192,6 +191,14 @@ final class PresentationModeService: ObservableObject {
             window.orderFrontRegardless()
             covers.append(window)
         }
+    }
+
+    /// Asks what was wanted, not what is up: unplugging the only display
+    /// leaves no covers for a moment, and they have to return.
+    private func screensChanged() {
+        guard isActive, coversIcons else { return }
+        removeCovers()
+        showCovers()
     }
 
     private func removeCovers() {
