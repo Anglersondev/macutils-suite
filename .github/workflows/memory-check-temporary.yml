@@ -171,11 +171,11 @@ jobs:
           defaults write $D appLanguage pt-BR
           # Opening an app can wait forever on a runner, so nothing waits for it.
           for app in Safari "Google Chrome" TextEdit; do
-            (perl -e 'alarm 40; exec @ARGV' open -g -a "$app" > /dev/null 2>&1 || true) &
+            (perl -e 'alarm 40; exec { $ARGV[0] } @ARGV' open -g -a "$app" > /dev/null 2>&1 || true) &
           done
           sleep 45
           ps -Aceo pid,comm | grep -E "Safari$|Google Chrome$|TextEdit$" || true
-          TOUR="$PWD/shots" perl -e 'alarm 400; exec @ARGV' \
+          TOUR="$PWD/shots" perl -e 'alarm 400; exec { $ARGV[0] } @ARGV' \
             "$PWD/build/stage/MacUtils Suite.app/Contents/MacOS/MacUtilsSuite" > tour.log 2>&1 &
           PID=$!
           for i in $(seq 1 410); do kill -0 $PID 2>/dev/null || break; sleep 1; done
