@@ -79,8 +79,10 @@ jobs:
                       steps.append((1, {
                           NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
                           self.settingsWindow?.close()
+                          self.popover.appearance = NSApp.appearance
                           self.showPopover()
                       }))
+                      steps.append((1, { MenuPanelFocus.shared.focus(.utilities) }))
                       steps.append((3, {}))
                       steps.append((1, {
                           self.shoot(self.popover.contentViewController?.view.window, out + "/" + name)
@@ -88,14 +90,20 @@ jobs:
                       }))
                   }
                   var start = 0.0
-                  steps.append((5, { start = cpu() }))
-                  steps.append((20, { log("idle 20 s, installed: \\\\(cpu() - start) s of CPU")
-                      UserDefaults.standard.set(false, forKey: AppFeature.memoryRelief.availabilityKey)
-                      MemoryReliefService.syncWithPreferences() }))
-                  steps.append((5, { start = cpu() }))
-                  steps.append((20, { log("idle 20 s, not installed: \\\\(cpu() - start) s of CPU")
-                      UserDefaults.standard.set(true, forKey: AppFeature.memoryRelief.availabilityKey)
-                      MemoryReliefService.syncWithPreferences() }))
+                  func idle(_ installed: Bool) {
+                      steps.append((1, {
+                          UserDefaults.standard.set(installed, forKey: AppFeature.memoryRelief.availabilityKey)
+                          MemoryReliefService.syncWithPreferences()
+                      }))
+                      steps.append((2, { start = cpu() }))
+                      steps.append((20, { log("idle 20 s, installed=\\(installed): \\(cpu() - start) s of CPU") }))
+                  }
+                  steps.append((25, {
+                      for app in NSWorkspace.shared.runningApplications where app.activationPolicy != .prohibited {
+                          log("running " + String(describing: app.localizedName) + " \\(app.processIdentifier) policy \\(app.activationPolicy.rawValue) launched \\(app.isFinishedLaunching)")
+                      }
+                  }))
+                  idle(false); idle(true); idle(false); idle(true)
                   page("light", NSSize(width: 860, height: 900), dark: false)
                   steps.append((1, { list("start") }))
                   steps.append((12, {
@@ -106,7 +114,7 @@ jobs:
                   steps.append((1, { scroll(false) }))
                   steps.append((1, { self.shoot(self.settingsWindow, out + "/quit") }))
                   steps.append((1, {
-                      guard let app = service.apps.first(where: { $0.name.contains("Chrome") }) else { log("no Chrome"); return }
+                      guard let app = service.apps.first(where: { $0.canQuit }) else { log("nothing to restart"); return }
                       log("restart " + app.name); service.restart(app)
                   }))
                   steps.append((40, { list("after restart " + String(describing: service.outcome)) }))
@@ -115,7 +123,7 @@ jobs:
                       log("before " + String(describing: service.before) + " failed \\\\(service.displayReadingFailed)")
                       let task = Process()
                       task.executableURL = URL(fileURLWithPath: "/usr/bin/defaults")
-                      task.arguments = ["write", "com.apple.universalaccess", "reduceTransparency", "-bool", "true"]
+                      task.arguments = ["write", "com.apple.universalaccess", "reduceTransparency", "-bool", "false"]
                       try? task.run()
                       task.waitUntilExit()
                       log("reduceTransparency write status \\\\(task.terminationStatus)")
@@ -175,16 +183,17 @@ jobs:
           done
           sleep 45
           ps -Aceo pid,comm | grep -E "Safari$|Google Chrome$|TextEdit$" || true
-          TOUR="$PWD/shots" perl -e 'alarm 400; exec { $ARGV[0] } @ARGV' \
+          TOUR="$PWD/shots" perl -e 'alarm 500; exec { $ARGV[0] } @ARGV' \
             "$PWD/build/stage/MacUtils Suite.app/Contents/MacOS/MacUtilsSuite" > tour.log 2>&1 &
           PID=$!
-          for i in $(seq 1 410); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+          for i in $(seq 1 510); do kill -0 $PID 2>/dev/null || break; sleep 1; done
           kill -9 $PID 2>/dev/null || true
       - name: Results
         if: always()
         timeout-minutes: 5
         run: |
           tail -200 tour.log || true
+          ps -Aceo pid,rss,comm | grep -E "Chrome|TextEdit|Safari" || true
           cd shots; ls
           for f in *.png; do sips -s format jpeg -s formatOptions 75 "$f" --out "${f%.png}.jpg" >/dev/null; rm "$f"; done
           du -sh .
