@@ -169,7 +169,10 @@ private final class SpeedTestTimeBoxScheduler {
             callback.action()
             completed.signal()
         }
-        return completed.wait(timeout: .now() + 1) == .success
+        // The download's callback starts the upload, whose body takes a slow
+        // machine over a second to fill. Giving up on it would run the
+        // upload's own callback next, before its request is made.
+        return completed.wait(timeout: .now() + 5 * TestSuite.patience) == .success
     }
 }
 
