@@ -276,7 +276,7 @@ struct MemoryReliefStrings {
         appsTitle: "Apps qui utilisent le plus de RAM",
         appsCaption: "Chaque app est comptée avec ses processus auxiliaires. Elle est quittée normalement et peut donc proposer d’enregistrer votre travail.",
         background: "Arrière-plan",
-        lastUsedFormat: "Dernière utilisation : %@",
+        lastUsedFormat: "Dernière utilisation\u{00A0}: %@",
         quit: "Quitter",
         restart: "Relancer",
         freedFormat: "%1$@ a rendu %2$@ de mémoire.",
