@@ -510,8 +510,8 @@ enum SettingsWindowSupport {
     /// The layout's design size; the window can only grow from here.
     static let minContentWidth: Double = 700
     static let minContentHeight: Double = 450
-    static let preferredContentWidth: Double = 704
-    static let preferredContentHeight: Double = 458
+    static let preferredContentWidth: Double = 860
+    static let preferredContentHeight: Double = 600
     /// Settings opens on the Space the user is looking at rather than on the
     /// Space it was last shown on. As an auxiliary window it can also join
     /// another app's full-screen Space; without that, opening it from the menu

@@ -33,10 +33,16 @@ DEV=0
 INSTALL=0
 TEST=0
 TEST_ARGS=()
+# Built for the Mac it runs on; --intel makes the Intel app on any Mac. The
+# hardware answers, because a shell under Rosetta calls itself Intel.
+HOST_ARCH=x86_64
+[[ "$(sysctl -n hw.optional.arm64 2>/dev/null)" == "1" ]] && HOST_ARCH=arm64
+ARCH="$HOST_ARCH"
 for arg in "$@"; do
     case "$arg" in
         --dev)     DEV=1 ;;
         --install) INSTALL=1 ;;
+        --intel)   ARCH=x86_64 ;;
         --test)    TEST=1 ;;
         --test-suite=*) TEST=1; TEST_ARGS+=("--suite=${arg#*=}") ;;
         --list-tests) TEST=1; TEST_ARGS+=(--list) ;;
@@ -63,7 +69,10 @@ FAN_HELPER_ID="$APP_BUNDLE_ID.fan-control"
 # Sources/NowPlayingAdapter. Staged under Contents/Frameworks, signed on its own.
 NOW_PLAYING_ADAPTER_ID="$APP_BUNDLE_ID.now-playing"
 NOW_PLAYING_ADAPTER="libMacUtilsSuiteNowPlaying.dylib"
-TARGET="arm64-apple-macosx14.0"
+TARGET="$ARCH-apple-macosx14.0"
+# Intel objects sit apart, so switching between the two never mixes them.
+OBJECT_SUFFIX=""
+[[ "$ARCH" == "x86_64" ]] && OBJECT_SUFFIX="-intel"
 BUILD_JOBS="$(getconf _NPROCESSORS_ONLN)"
 ENTITLEMENTS="Resources/MacUtilsSuite.entitlements"
 LEGACY_IDENTITY="Anglerson Local Signing"
@@ -302,7 +311,7 @@ xcrun clang -O3 -std=c99 -target "$TARGET" -isysroot "$SDK" \
 
 if (( TEST )); then
     python3 Tests/generate_sources.py
-    TEST_OBJECT_DIR="build/objects/tests"
+    TEST_OBJECT_DIR="build/objects/tests$OBJECT_SUFFIX"
     mkdir -p "$TEST_OBJECT_DIR"
     TEST_SOURCES=(
         Sources/MacUtilsSuite/Services/Media/MediaSupport.swift
@@ -728,7 +737,7 @@ if (( ! DEV )); then
     # changed since, and a fresh checkout has none.
     find build -mindepth 1 -maxdepth 1 ! -name objects -exec rm -rf {} + 2>/dev/null || true
 fi
-APP_OBJECT_DIR="build/objects/$EXECUTABLE"
+APP_OBJECT_DIR="build/objects/$EXECUTABLE$OBJECT_SUFFIX"
 mkdir -p build "$APP_OBJECT_DIR"
 APP_OUTPUT_FILE_MAP="$APP_OBJECT_DIR/output-file-map.json"
 write_swift_output_file_map "$APP_OUTPUT_FILE_MAP" "$APP_OBJECT_DIR" "${APP_SOURCES[@]}"
@@ -739,13 +748,23 @@ write_swift_output_file_map "$APP_OUTPUT_FILE_MAP" "$APP_OBJECT_DIR" "${APP_SOUR
 # Translate from screen uses the on-device translation that macOS 15 brought;
 # a weak link keeps the app opening on macOS 14, where the tool says so instead.
 WEAK_FRAMEWORK_FLAGS=(-Xlinker -weak_framework -Xlinker Translation)
+LINK_SIZE_FLAGS=()
+(( DEV )) || LINK_SIZE_FLAGS=(-Xlinker -dead_strip)
 swiftc "${APP_OPTIMIZATION_FLAGS[@]}" -incremental -enable-batch-mode -j "$BUILD_JOBS" \
-    -output-file-map "$APP_OUTPUT_FILE_MAP" "${WEAK_FRAMEWORK_FLAGS[@]}" \
+    -output-file-map "$APP_OUTPUT_FILE_MAP" "${WEAK_FRAMEWORK_FLAGS[@]}" "${LINK_SIZE_FLAGS[@]}" \
     -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" "${VM_STATISTICS_COMPAT_FLAGS[@]}" "${HID_EVENT_SYSTEM_FLAGS[@]}" \
     "${CORE_AUDIO_TAP_FLAGS[@]}" "${GIF_CODEC_FLAGS[@]}" \
     "${BUILD_VARIANT_FLAGS[@]}" \
     "${APP_SOURCES[@]}" "${GIF_CODEC_OBJECTS[@]}" -o "build/$EXECUTABLE"
 xcrun dyld_info -imports "build/$EXECUTABLE" | awk -f Tests/AudioTapImports.awk
+if (( ! DEV )); then
+    # More than half of the executable was the names of its own functions,
+    # which only a debugger reads. The full copy stays in build/symbols, to
+    # put names back on a crash report from this exact build.
+    mkdir -p build/symbols
+    cp "build/$EXECUTABLE" "build/symbols/$EXECUTABLE-$ARCH"
+    xcrun strip -rSTx "build/$EXECUTABLE"
+fi
 
 echo "▸ Compiling Finder New File extension…"
 swiftc -O -parse-as-library -application-extension -emit-executable \
@@ -766,7 +785,11 @@ swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" "${BUILD_VARIAN
     Sources/MacUtilsSuite/Services/FanControl/FanControlHardware.swift \
     Sources/FanControlHelper/main.swift \
     -o "build/$FAN_HELPER_ID"
-"build/$FAN_HELPER_ID" --selftest
+if [[ "$ARCH" == "$HOST_ARCH" ]] || arch -x86_64 /usr/bin/true 2>/dev/null; then
+    "build/$FAN_HELPER_ID" --selftest
+else
+    echo "  helper selftest skipped: this Mac cannot run Intel code (no Rosetta)"
+fi
 
 echo "▸ Compiling Now Playing adapter…"
 swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" -emit-library \

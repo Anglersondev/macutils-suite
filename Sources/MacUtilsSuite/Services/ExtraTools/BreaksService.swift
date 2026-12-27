@@ -133,9 +133,15 @@ final class BreaksService: ObservableObject {
                                               idle: Self.idleSeconds(), length: length)
         let left = BreaksSupport.minutesLeft(active: activeSeconds, intervalMinutes: interval)
         if minutesLeft != left { minutesLeft = left }
-        if BreaksSupport.isDue(active: activeSeconds, intervalMinutes: interval) {
+        if BreaksSupport.isDue(active: activeSeconds, intervalMinutes: interval), !Self.isPresenting {
             showRegularReminder(start: reminderStyle == .fullScreen)
         }
+    }
+
+    /// A reminder would land on the screen being shown to others. It waits,
+    /// still due, and comes at the first look after the presentation.
+    private static var isPresenting: Bool {
+        PresentationModeService.isLoaded && PresentationModeService.shared.isActive
     }
 
     private func restartCount() {

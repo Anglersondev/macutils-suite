@@ -35,7 +35,10 @@ xattr -cr "$APP"
 codesign --verify --deep --strict "$APP"
 
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")"
-OUT="dist/MacUtilsSuite-$VERSION.dmg"
+# The updater tells the two apart by this suffix.
+ARCH_SUFFIX=""
+[[ "$(lipo -archs "$APP/Contents/MacOS/MacUtilsSuite")" == "x86_64" ]] && ARCH_SUFFIX="-intel"
+OUT="dist/MacUtilsSuite-$VERSION$ARCH_SUFFIX.dmg"
 
 echo "▸ Rendering installer background…"
 swift -module-cache-path "${TMPDIR%/}/macutils-dmg-swift-cache" Tools/MakeDMGBackground.swift build/dmg-background.png "$VERSION"

@@ -14,6 +14,7 @@ enum CPUTemperaturePlatform: Equatable {
     case appleM4MaxFamily
     case appleM5Family
     case unmappedAppleSilicon
+    case intel
     case generic
 }
 
@@ -81,6 +82,7 @@ enum TemperatureSensorSelector {
         // Preserve the established Tp/Te reading path for this supported chip
         // until a verified per-core map is available.
         if brand == "Apple A18 Pro" { return .generic }
+        if brand.contains("Intel") { return .intel }
         switch appleSiliconGeneration(in: brand) {
         case 1: return .appleM1Family
         case 2: return .appleM2Family
@@ -178,7 +180,7 @@ enum TemperatureSensorSelector {
         case .appleM1Family, .appleM2Family, .appleM3Family, .appleM4Family,
              .appleM4ProFamily, .appleM4MaxFamily, .appleM5Family:
             return true
-        case .unmappedAppleSilicon, .generic: return false
+        case .unmappedAppleSilicon, .intel, .generic: return false
         }
     }
 
@@ -196,6 +198,8 @@ enum TemperatureSensorSelector {
             return appleM4ProMaxCPUCoreKeys.contains(key)
         case .appleM5Family:
             return appleM5CPUCoreKeys.contains(key)
+        case .intel:
+            return isIntelCPUCoreKey(key)
         case .unmappedAppleSilicon, .generic:
             return false
         }
@@ -203,9 +207,32 @@ enum TemperatureSensorSelector {
 
     static func isCPUTemperatureKey(_ key: String,
                                     platform: CPUTemperaturePlatform) -> Bool {
+        // Intel firmware names its families in capitals: Tp and Te are the
+        // power supply and other parts there.
+        if platform == .intel {
+            return isIntelCPUCoreKey(key) || intelCPUPackageKeys.contains(key)
+        }
         if key.hasPrefix("Tp") || key.hasPrefix("Te") { return true }
         return platform == .appleM3Family && key.hasPrefix("Tf")
     }
+
+    static func isGPUTemperatureKey(_ key: String, platform: CPUTemperaturePlatform) -> Bool {
+        platform == .intel
+            ? intelGPUKeys.contains(key)
+            : key.hasPrefix("Tg")
+    }
+
+    /// TC0C, TC1C… (or TC0c, TC1c…): one digital sensor per core.
+    private static func isIntelCPUCoreKey(_ key: String) -> Bool {
+        let characters = Array(key)
+        return characters.count == 4 && key.hasPrefix("TC")
+            && ("0"..."9").contains(characters[2]) && (characters[3] == "C" || characters[3] == "c")
+    }
+
+    /// The die and package sensors, for the Intel Macs whose cores do not answer.
+    private static let intelCPUPackageKeys: Set<String> = ["TC0D", "TC0E", "TC0F", "TC0P", "TCAD"]
+    /// The discrete card's die, then the graphics inside the processor.
+    private static let intelGPUKeys: Set<String> = ["TG0D", "TG1D", "TGDD", "TG0P", "TCGC", "TCGc"]
 
     static func stabilizedTemperature(_ reading: Double?,
                                       cache: inout CachedSensorReading?,

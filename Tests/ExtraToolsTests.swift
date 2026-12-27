@@ -93,6 +93,19 @@ enum ExtraToolsTests {
                      "right on the last tile stays put")
         suite.expect(WindowOverviewLayout.move(from: 2, count: 0, columns: 3, dx: 1, dy: 0) == 0,
                      "an empty grid has nothing to select")
+        // Rows on screen: [0 1] [2] [3 4 5] [6 7].
+        func grouped(_ index: Int, _ dy: Int) -> Int {
+            WindowOverviewLayout.move(from: index, groupSizes: [2, 1, 5], columns: 3, dx: 0, dy: dy)
+        }
+        suite.expect(grouped(0, 1) == 2 && grouped(1, 1) == 2, "down enters the next app, not the third tile on")
+        suite.expect(grouped(2, 1) == 3 && grouped(3, -1) == 2, "down and up cross apps one row at a time")
+        suite.expect(grouped(5, 1) == 7, "a shorter row takes its last tile")
+        suite.expect(grouped(7, 1) == 7 && grouped(1, -1) == 1, "the grid's edges stay put")
+        suite.expect(WindowOverviewLayout.move(from: 1, groupSizes: [2, 1], columns: 3, dx: 1, dy: 0) == 2,
+                     "right walks into the next app")
+        suite.expect(ShortcutCheatsheetSupport.holdWasUndisturbed(for: 1, sinceLastInput: 5)
+                        && !ShortcutCheatsheetSupport.holdWasUndisturbed(for: 1, sinceLastInput: 0.4),
+                     "Command held with Tab is the switcher, not the cheat sheet")
     }
 
     private static func ruler(_ suite: TestSuite) {
@@ -194,6 +207,7 @@ enum ExtraToolsTests {
                          "\(language.rawValue) maps to a language macOS translates")
         }
         suite.expect(ScreenTranslateSupport.target(forAppLanguage: "sk") == "en", "Slovak falls back to English")
+        suite.expect(ScreenTranslateSupport.target(forAppLanguage: "nl") == "nl", "Dutch translates to Dutch")
         suite.expect(ScreenTranslateSupport.target(forAppLanguage: "zh-HK") == "zh-Hant",
                      "Hong Kong Chinese translates to Traditional Chinese")
         suite.expect(ScreenTranslateSupport.resolvedTarget(saved: "ja", appLanguage: "pt-BR") == "ja",

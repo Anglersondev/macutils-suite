@@ -259,7 +259,7 @@ final class WindowOverviewModel: ObservableObject {
     }
 
     func moveSelection(dx: Int, dy: Int) {
-        selection = WindowOverviewLayout.move(from: selection, count: tiles.count,
+        selection = WindowOverviewLayout.move(from: selection, groupSizes: groups.map(\.tiles.count),
                                               columns: columns, dx: dx, dy: dy)
     }
 
