@@ -154,7 +154,7 @@ extension AppFeature {
              .bluetoothSleep, .keepAwake, .quickLauncher, .quickToggles, .quitApps, .colorPicker,
              .screenOCR, .cleaningMode, .mediaTools, .cleaner, .uninstaller, .homebrew, .screenshot,
              .cameraPreview, .scratchpad, .commandBar, .screenRecorder, .wallpaper, .fanControl,
-             .diskImageInstaller, .killProcess, .portManager, .finderTweaks, .nightShift, .displayResolution, .menuBarHider, .menuBarControls, .systemCaptures,
+             .diskImageInstaller, .killProcess, .portManager, .memoryRelief, .finderTweaks, .nightShift, .displayResolution, .menuBarHider, .menuBarControls, .systemCaptures,
              .windowOverview, .focusModes, .presentationMode, .screenTranslate, .floatingWindow, .screenRuler:
             return .idle
         case .shortcutCheatsheet:

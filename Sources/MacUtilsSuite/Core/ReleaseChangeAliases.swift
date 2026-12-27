@@ -150,6 +150,7 @@ enum ReleaseChangeAliases {
         case .wallpaper: return [.exact("Wallpaper"), "wallpaper gallery", "wallpapers"]
         case .killProcess: return ["kill process", "force kill", "process tree"]
         case .portManager: return ["port manager"]
+        case .memoryRelief: return ["free up ram"]
         case .focusModes: return ["focus modes"]
         case .presentationMode: return ["presentation mode"]
         case .screenTranslate: return ["translate from screen", "screen translate"]

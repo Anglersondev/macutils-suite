@@ -437,6 +437,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Core/ShortcutCheatsheetStrings.swift
         Sources/MacUtilsSuite/Core/ScreenRulerStrings.swift
         Sources/MacUtilsSuite/Core/BreaksStrings.swift
+        Sources/MacUtilsSuite/Core/MemoryReliefStrings.swift
         Sources/MacUtilsSuite/Core/MenuBarHiderStrings.swift
         Sources/MacUtilsSuite/Core/FinderNewFileSupport.swift
         Sources/FinderNewFileExtension/FinderNewFileExtension.swift
@@ -465,6 +466,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Services/QuickTools/ScratchpadSupport.swift
         Sources/MacUtilsSuite/Services/QuickTools/ScratchpadStore.swift
         Sources/MacUtilsSuite/Services/KillProcess/KillProcessSupport.swift
+        Sources/MacUtilsSuite/Services/MemoryRelief/MemoryReliefSupport.swift
         Sources/MacUtilsSuite/Services/Recorder/RecorderSupport.swift
         Sources/MacUtilsSuite/Services/Recorder/RecorderSampleTiming.swift
         Sources/MacUtilsSuite/Services/Recorder/RecorderWriter.swift

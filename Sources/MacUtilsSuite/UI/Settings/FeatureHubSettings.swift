@@ -1531,6 +1531,7 @@ extension AppFeature {
         case .uninstaller: return s.uninstallerName
         case .killProcess: return FeatureStrings.killProcess(language).pageTitle
         case .portManager: return FeatureStrings.portManager(language).title
+        case .memoryRelief: return MemoryReliefStrings.localized(language).title
         case .focusModes: return FocusModesStrings.localized(language).title
         case .presentationMode: return PresentationModeStrings.localized(language).title
         case .screenTranslate: return ScreenTranslateStrings.localized(language).title
@@ -1640,6 +1641,7 @@ extension AppFeature {
         case .uninstaller: return hub.descUninstaller
         case .killProcess: return FeatureStrings.killProcess(L10n.shared.language).hubDescription
         case .portManager: return FeatureStrings.portManager(L10n.shared.language).hubDescription
+        case .memoryRelief: return MemoryReliefStrings.localized(L10n.shared.language).hubDescription
         case .focusModes: return FocusModesStrings.localized(L10n.shared.language).hubDescription
         case .presentationMode: return PresentationModeStrings.localized(L10n.shared.language).hubDescription
         case .screenTranslate: return ScreenTranslateStrings.localized(L10n.shared.language).hubDescription

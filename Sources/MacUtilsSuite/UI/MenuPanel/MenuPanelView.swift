@@ -552,7 +552,7 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
     // are migrated once without disturbing the rest of the user's layout.
     case screenshot, quickLauncher, appUpdates, cleaner, homebrew, media, clipboard, windowLayout,
          uninstaller, cleanURL, cleaning, screenOCR, colorPicker, cameraPreview, scratchpad,
-         commandBar, screenRecorder, portManager, windowOverview, focusModes, presentationMode,
+         commandBar, screenRecorder, portManager, memoryRelief, windowOverview, focusModes, presentationMode,
          screenTranslate, floatingWindow, shortcutCheatsheet, screenRuler, breaks
 
     var id: String { rawValue }
@@ -579,6 +579,7 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
         case .scratchpad: return .scratchpad
         case .commandBar: return .commandBar
         case .portManager: return .portManager
+        case .memoryRelief: return .memoryRelief
         case .windowOverview: return .windowOverview
         case .focusModes: return .focusModes
         case .presentationMode: return .presentationMode
@@ -606,6 +607,7 @@ struct UtilitiesSection: View {
     @State private var showRecentCapturesPanel = false
     @State private var showWindowLayoutPanel = false
     @State private var showPortManagerPanel = false
+    @State private var showMemoryReliefPanel = false
     @AppStorage(DefaultsKey.panelUtilityCleaning) private var showCleaning = true
     @AppStorage(DefaultsKey.panelUtilityURLCleaner) private var showCleanURL = true
     @AppStorage(DefaultsKey.panelUtilityUninstaller) private var showUninstallerAction = true
@@ -624,6 +626,7 @@ struct UtilitiesSection: View {
     @AppStorage(DefaultsKey.panelUtilityCommandBar) private var showCommandBar = true
     @AppStorage(DefaultsKey.panelUtilityScreenRecorder) private var showScreenRecorder = true
     @AppStorage(DefaultsKey.panelUtilityPortManager) private var showPortManager = true
+    @AppStorage(DefaultsKey.panelUtilityMemoryRelief) private var showMemoryRelief = true
     @AppStorage(DefaultsKey.panelUtilityWindowOverview) private var showWindowOverview = true
     @AppStorage(DefaultsKey.panelUtilityFocusModes) private var showFocusModes = true
     @AppStorage(DefaultsKey.panelUtilityPresentationMode) private var showPresentationMode = true
@@ -690,6 +693,11 @@ struct UtilitiesSection: View {
                     PanelInteractionState.shared.viewKeepsPopoverOpen = false
                     showPortManagerPanel = false
                 }
+            } else if showMemoryReliefPanel {
+                PanelMemoryReliefView {
+                    PanelInteractionState.shared.viewKeepsPopoverOpen = false
+                    showMemoryReliefPanel = false
+                }
             } else {
                 PanelRowGroup(items: items(editing: editing), showsDragHandles: editing) { item in
                     PanelReorderableItem(item: item,
@@ -731,6 +739,7 @@ struct UtilitiesSection: View {
         if showWindowLayoutPanel { return .windowLayout }
         if showAppUpdatesPanel { return .appUpdates }
         if showPortManagerPanel { return .portManager }
+        if showMemoryReliefPanel { return .memoryRelief }
         return nil
     }
 
@@ -741,6 +750,7 @@ struct UtilitiesSection: View {
         showUninstaller || showCleanerPanel || showURLCleaner || showHomebrewPanel
             || showMediaPanel || showClipboardPanel || showRecentCapturesPanel
             || showWindowLayoutPanel || showAppUpdatesPanel || showPortManagerPanel
+            || showMemoryReliefPanel
     }
 
     /// Homebrew browsing behaves like an ordinary popover. Other hosted tools
@@ -796,6 +806,7 @@ struct UtilitiesSection: View {
         case .screenshot: return showScreenshot
         case .screenRecorder: return showScreenRecorder
         case .portManager: return showPortManager
+        case .memoryRelief: return showMemoryRelief
         case .windowOverview: return showWindowOverview
         case .focusModes: return showFocusModes
         case .presentationMode: return showPresentationMode
@@ -1048,6 +1059,14 @@ struct UtilitiesSection: View {
                                 showsDragHandle: true,
                                 visibility: $showPortManager,
                                 action: { showPortManagerPanel = true })
+        case .memoryRelief:
+            UtilityActionButton(title: MemoryReliefStrings.localized(l10n.language).title,
+                                caption: MemoryReliefStrings.localized(l10n.language).panelCaption,
+                                systemImage: AppFeature.memoryRelief.symbolName,
+                                isEditing: editing,
+                                showsDragHandle: true,
+                                visibility: $showMemoryRelief,
+                                action: { showMemoryReliefPanel = true })
         case .windowOverview:
             UtilityActionButton(title: WindowOverviewStrings.localized(l10n.language).title,
                                 caption: WindowOverviewStrings.localized(l10n.language).panelCaption,
@@ -1218,6 +1237,7 @@ struct UtilitiesSection: View {
         showQuickLauncher = true
         showCommandBar = true
         showPortManager = true
+        showMemoryRelief = true
         showWindowOverview = true
         showFocusModes = true
         showPresentationMode = true
