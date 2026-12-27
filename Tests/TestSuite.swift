@@ -36,6 +36,8 @@ final class TestSuite {
         let elapsed = ProcessInfo.processInfo.systemUptime - started
         let status = failures.count == previousFailures ? "OK" : "FAILED"
         print("\(name): \(status) (\(checks - before) checks, \(String(format: "%.2f", elapsed))s)")
+        // A crash in a later group would otherwise hide what failed in this one.
+        failures.dropFirst(previousFailures).forEach { print("  - \($0)") }
         // Preserve the last completed group if the runner is interrupted.
         fflush(stdout)
     }
