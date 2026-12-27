@@ -30,7 +30,7 @@ final class CommandBarFileSearch {
     var onResult: (() -> Void)?
 
     private var cache: [String: [String]] = [:]
-    private var inFlight: Set<String> = []
+    private var inFlight = CommandBarFileSearchSupport.Runs()
     private var pendingWorkItem: DispatchWorkItem?
     private var generation = 0
     private var currentQuery: String?
@@ -68,13 +68,14 @@ final class CommandBarFileSearch {
         currentQuery = query
         guard !scopes.isEmpty,
               CommandBarFileSearchSupport.expression(for: query) != nil,
-              cache[query] == nil, !inFlight.contains(query)
+              cache[query] == nil,
+              !inFlight.isLive(query, generation: currentCancellationGeneration)
         else { return }
         // The newest query is the only one worth waiting for: a search whose
         // text the person has already typed past must never land.
         pendingWorkItem?.cancel()
         stopActiveQuery()
-        let runCancellationGeneration = activeQueryLock.withLock { cancellationGeneration }
+        let runCancellationGeneration = currentCancellationGeneration
         let workItem = DispatchWorkItem { [weak self] in
             self?.execute(query: query, scopes: scopes, patterns: patterns,
                           cancellationGeneration: runCancellationGeneration)
@@ -84,26 +85,32 @@ final class CommandBarFileSearch {
     }
 
     /// A search waits out its debounce or is going.
-    var isAwaiting: Bool { pendingWorkItem != nil || !inFlight.isEmpty }
+    var isAwaiting: Bool {
+        pendingWorkItem != nil || inFlight.hasLive(generation: currentCancellationGeneration)
+    }
+
+    private var currentCancellationGeneration: Int {
+        activeQueryLock.withLock { cancellationGeneration }
+    }
 
     private func execute(query: String, scopes: [String], patterns: [String],
                          cancellationGeneration runCancellationGeneration: Int) {
         guard let expression = CommandBarFileSearchSupport.expression(for: query) else { return }
         pendingWorkItem = nil
         let runGeneration = generation
-        inFlight.insert(query)
+        inFlight.begin(query, generation: runCancellationGeneration)
         searchQueue.async { [weak self] in
             guard let self else { return }
             let found = self.search(expression: expression,
                                     scopes: scopes,
                                     cancellationGeneration: runCancellationGeneration)
             let paths = CommandBarFileSearchSupport.offerable(
-                paths: found,
+                paths: CommandBarFileSearchSupport.ordered(found, query: query),
                 patterns: patterns,
                 isPackage: { Self.isPackage(atPath: $0) })
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.generation == runGeneration else { return }
-                self.inFlight.remove(query)
+                self.inFlight.finish(query, generation: runCancellationGeneration)
                 guard self.activeQueryLock.withLock({
                     self.cancellationGeneration == runCancellationGeneration
                 }) else { return }
@@ -119,7 +126,7 @@ final class CommandBarFileSearch {
     /// query object never outlives it.
     private func search(expression: String,
                         scopes: [String],
-                        cancellationGeneration runGeneration: Int) -> [String] {
+                        cancellationGeneration runGeneration: Int) -> [CommandBarFileSearchSupport.FoundFile] {
         let liveScopes = scopes.filter(Self.isSearchableDirectory)
         guard !liveScopes.isEmpty else { return [] }
         guard let query = MDQueryCreate(kCFAllocatorDefault, expression as CFString, nil, nil)
@@ -139,22 +146,19 @@ final class CommandBarFileSearch {
         MDQuerySetSearchScope(query, liveScopes as CFArray, 0)
         guard MDQueryExecute(query, CFOptionFlags(kMDQuerySynchronous.rawValue)) else { return [] }
         let count = MDQueryGetResultCount(query)
-        var paths: [String] = []
-        paths.reserveCapacity(min(count, CommandBarFileSearchSupport.candidateLimit))
+        let names = [kMDItemPath, kMDItemLastUsedDate, kMDItemContentModificationDate] as CFArray
+        var files: [CommandBarFileSearchSupport.FoundFile] = []
+        files.reserveCapacity(min(count, CommandBarFileSearchSupport.candidateLimit))
         for index in 0..<count {
             guard let raw = MDQueryGetResultAtIndex(query, index) else { continue }
             let item = unsafeBitCast(raw, to: MDItem.self)
-            guard let path = MDItemCopyAttribute(item, kMDItemPath) as? String else { continue }
-            paths.append(path)
+            guard let values = MDItemCopyAttributes(item, names) as? [String: Any],
+                  let path = values[kMDItemPath as String] as? String else { continue }
+            let dates = [kMDItemLastUsedDate, kMDItemContentModificationDate]
+                .compactMap { values[$0 as String] as? Date }
+            files.append(.init(path: path, lastTouched: dates.max()))
         }
-        // A name a person recognizes first, then the path, so two Macs with
-        // the same files answer in the same order.
-        return paths.sorted {
-            let left = ($0 as NSString).lastPathComponent
-            let right = ($1 as NSString).lastPathComponent
-            let byName = left.localizedCaseInsensitiveCompare(right)
-            return byName == .orderedSame ? $0 < $1 : byName == .orderedAscending
-        }
+        return files
     }
 
     /// Stops the synchronous Spotlight query itself, not merely its callback.

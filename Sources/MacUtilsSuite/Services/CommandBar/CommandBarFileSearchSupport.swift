@@ -114,6 +114,57 @@ enum CommandBarFileSearchSupport {
         return result
     }
 
+    // MARK: - Which file is meant
+
+    struct FoundFile: Equatable {
+        let path: String
+        /// When the file was last opened or changed, whichever is later.
+        let lastTouched: Date?
+    }
+
+    /// Found files with the likeliest first: how well the name answers, then
+    /// how recently the file was touched, then the name. This order decides
+    /// both which files survive `resultLimit` and how equal matches are listed.
+    static func ordered(_ files: [FoundFile], query: String) -> [String] {
+        let wanted = CommandBarSearch.normalized(query)
+        func quality(_ name: String) -> Int {
+            if name == wanted || (name as NSString).deletingPathExtension == wanted { return 3 }
+            if name.hasPrefix(wanted) { return 2 }
+            return name.contains(" " + wanted) ? 1 : 0
+        }
+        return files.map { file in
+            let name = CommandBarSearch.normalized((file.path as NSString).lastPathComponent)
+            return (path: file.path, name: name, quality: quality(name),
+                    touched: file.lastTouched ?? .distantPast)
+        }
+        .sorted {
+            if $0.quality != $1.quality { return $0.quality > $1.quality }
+            if $0.touched != $1.touched { return $0.touched > $1.touched }
+            return $0.name == $1.name ? $0.path < $1.path : $0.name < $1.name
+        }
+        .map(\.path)
+    }
+
+    /// The searches going on, each tagged with the cancellation count it
+    /// started under. A cancelled one never answers, so typing its text again
+    /// has to start a new search instead of waiting for it.
+    struct Runs {
+        private var generations: [String: Int] = [:]
+
+        mutating func begin(_ query: String, generation: Int) { generations[query] = generation }
+
+        /// A newer search for the same text keeps its own entry.
+        mutating func finish(_ query: String, generation: Int) {
+            if generations[query] == generation { generations[query] = nil }
+        }
+
+        mutating func removeAll() { generations.removeAll() }
+
+        func isLive(_ query: String, generation: Int) -> Bool { generations[query] == generation }
+
+        func hasLive(generation: Int) -> Bool { generations.values.contains(generation) }
+    }
+
     // MARK: - What never comes back
 
     /// Whether a path can be offered at all, before any preference is read.
