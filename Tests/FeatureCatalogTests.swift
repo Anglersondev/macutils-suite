@@ -1511,51 +1511,47 @@ enum FeatureCatalogTests {
         suite.expect(FanControlPolicy.restoreReason(now: watchdogEnd,
                                               endsAt: watchdogEnd,
                                               heartbeatAge: 0,
-                                              verificationFailures: 0,
-                                              thermalState: .nominal) == .timeLimit,
+                                              verificationFailures: 0) == .timeLimit,
                "the watchdog still honors a deadline from a legacy helper request")
         suite.expect(FanControlPolicy.restoreReason(now: watchdogEnd,
                                               endsAt: nil,
                                               heartbeatAge: 0,
-                                              verificationFailures: 0,
-                                              thermalState: .nominal) == nil,
+                                              verificationFailures: 0) == nil,
                "current manual and curve control have no arbitrary time limit")
         suite.expect(FanControlPolicy.restoreReason(now: Date(timeIntervalSince1970: 1_900),
                                               endsAt: watchdogEnd,
                                               heartbeatAge: FanControlPolicy.heartbeatLimit + 0.1,
-                                              verificationFailures: 0,
-                                              thermalState: .nominal) == .heartbeatLost,
+                                              verificationFailures: 0) == .heartbeatLost,
                "the watchdog restores when the app heartbeat stops")
         suite.expect(FanControlPolicy.restoreReason(now: Date(timeIntervalSince1970: 1_900),
                                               endsAt: watchdogEnd,
                                               heartbeatAge: 0,
-                                              verificationFailures: FanControlPolicy.verificationFailureLimit,
-                                              thermalState: .nominal) == .hardwareChanged,
+                                              verificationFailures: FanControlPolicy.verificationFailureLimit) == .hardwareChanged,
                "the watchdog restores after repeated hardware verification failures")
         suite.expect(FanControlPolicy.restoreReason(now: Date(timeIntervalSince1970: 1_900),
                                               endsAt: watchdogEnd,
                                               heartbeatAge: 0,
                                               verificationFailures: 0,
-                                              temperatureFailures: FanControlPolicy.temperatureFailureLimit,
-                                              thermalState: .nominal) == .temperatureUnavailable,
+                                              temperatureFailures: FanControlPolicy.temperatureFailureLimit) == .temperatureUnavailable,
                "a curve returns control after repeated missing temperature readings")
+        for (state, expected) in [(ProcessInfo.ThermalState.nominal, 30), (.fair, 30), (.serious, 100), (.critical, 100)] {
+            suite.expect(FanControlPolicy.pressuredCoolingLevel(30, thermalState: state) == expected,
+                   "only serious thermal pressure raises the selected control, and to full speed")
+        }
+        let automatic = FanControlConfiguration.automatic
+        let automaticLevels = [45.0, 60, 75, 85, 92, 100].map {
+            FanControlPolicy.interpolatedCoolingLevel(points: automatic.curves[0].points, temperature: $0)
+        }
+        suite.expect(FanControlPolicy.validConfiguration(automatic) && automatic.mode == .curve
+                && automaticLevels == [0, 0, 40, 75, 100, 100],
+               "the automatic curve is quiet while cool and at full speed before 100 °C")
+        suite.expect(!FanControlPolicy.validConfiguration(FanControlConfiguration(mode: .automatic, manualLevel: 100,
+                                                                                 curves: [])),
+               "the app's standing choice is never a request the helper accepts")
         suite.expect(FanControlPolicy.restoreReason(now: Date(timeIntervalSince1970: 1_900),
                                               endsAt: watchdogEnd,
                                               heartbeatAge: 0,
-                                              verificationFailures: 0,
-                                              thermalState: .serious) == .thermalPressure,
-               "the watchdog returns control to the system under thermal pressure")
-        suite.expect(FanControlPolicy.restoreReason(now: Date(timeIntervalSince1970: 1_900),
-                                              endsAt: watchdogEnd,
-                                              heartbeatAge: 0,
-                                              verificationFailures: 0,
-                                              thermalState: .fair) == nil,
-               "a fair thermal state does not cancel the user's selected control")
-        suite.expect(FanControlPolicy.restoreReason(now: Date(timeIntervalSince1970: 1_900),
-                                              endsAt: watchdogEnd,
-                                              heartbeatAge: 0,
-                                              verificationFailures: 0,
-                                              thermalState: .nominal) == nil,
+                                              verificationFailures: 0) == nil,
                "a healthy maximum-cooling session remains active")
 
         for language in AppLanguage.allCases {

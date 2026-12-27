@@ -12,10 +12,6 @@ enum FanControlResumeContract {
     enum Environment {
         static var available = true
     }
-    enum ProcessInfo {
-        static let processInfo = Thermal()
-        final class Thermal { var thermalState = Foundation.ProcessInfo.ThermalState.nominal }
-    }
     enum AppFeature {
         case fanControl
         var isAvailable: Bool { Environment.available }
@@ -181,6 +177,8 @@ enum FanControlResumeContract {
         var observing = true
         var isWorking = false
         var resumeFailures = 0
+        var controlStartedAt: Date?
+        var resumeIsScheduled: Bool { !scheduledResumes.isEmpty }
         var scheduledResumes: [TimeInterval] = []
         var applied: [FanControlConfiguration] = []
         var onResume: ((FanControlConfiguration) -> Void)?
@@ -236,7 +234,6 @@ enum FanControlResumeContract {
             }
             Service.shared = Service()
             service.connection = Invalidating()
-            ProcessInfo.processInfo.thermalState = .nominal
         }
         var storedResume: String? { defaults.string(forKey: DefaultsKey.fanControlResumeConfiguration) }
 
@@ -440,12 +437,6 @@ enum FanControlResumeContract {
         service.retryResume()
         suite.expect(service.applied.isEmpty, "a retry does nothing once the control is running again")
         reset()
-        ProcessInfo.processInfo.thermalState = .serious
-        service.retryResume()
-        suite.expect(service.applied.isEmpty
-                        && service.scheduledResumes == [FanControlResumePolicy.retryDelays[0]],
-                     "under thermal pressure a retry waits instead of fighting the system")
-        reset()
         service.isWorking = true
         service.retryResume()
         suite.expect(service.applied.isEmpty && service.scheduledResumes.count == 1,
@@ -457,26 +448,9 @@ enum FanControlResumeContract {
                      "a stale active snapshot during restoration does not lose the retry")
         service.isWorking = false
         service.snapshot = .empty
-        for _ in 0..<20 {
-            ProcessInfo.processInfo.thermalState = .critical
-            service.retryResume()
-        }
-        ProcessInfo.processInfo.thermalState = .fair
         service.retryResume()
         suite.expect(service.applied == [manual] && service.resumeFailures == 0,
-                     "waiting for restoration and thermal pressure preserves the full retry budget")
-        reset()
-        ProcessInfo.processInfo.thermalState = .critical
-        service.workspaceWillSleep()
-        service.workspaceDidWake()
-        suite.expect(service.applied.isEmpty && service.scheduledResumes.count == 1,
-                     "a wake under thermal pressure defers even its initial application")
-        ProcessInfo.processInfo.thermalState = .fair
-        service.workspaceDidWake()
-        suite.expect(service.applied.isEmpty && service.scheduledResumes.count == 1,
-                     "a duplicate wake cannot skip the pending thermal delay")
-        service.retryResume()
-        suite.expect(service.applied == [manual], "the deferred retry can apply when thermal pressure has eased")
+                     "waiting for restoration preserves the full retry budget")
         reset()
         service.resumeDidFail(retryableRefusal)
         service.forgetResume()
@@ -484,6 +458,8 @@ enum FanControlResumeContract {
         service.retryResume()
         suite.expect(storedResume == nil && service.applied.isEmpty,
                      "selecting System then Manual cannot bring back an unapplied curve")
+
+        checkAutomatic(suite, reset: { reset(resume: false, stored: nil) })
 
         var active = FanControlSnapshot.empty
         active.isCooling = true
@@ -844,6 +820,138 @@ enum FanControlResumeContract {
                 checkRepeatedEvent(suite, event: event, beforeReply: beforeReply)
             }
         }
+        reset()
+    }
+
+    /// The automatic mode is a standing choice: it needs no Apply, no resume
+    /// switch and no stored session, and every way back to the system ends in
+    /// another attempt.
+    private static func checkAutomatic(_ suite: TestSuite, reset: () -> Void) {
+        var service: Service { Service.shared }
+        let defaults = UserDefaults.standard
+        let automatic = FanControlConfiguration.automatic
+        let refusal = FanControlResponse.failure(.controlFailed, retryableApply: true)
+        var running = FanControlSnapshot.empty
+        running.isCooling = true
+        running.configuration = automatic
+        func select() {
+            reset()
+            defaults.values[DefaultsKey.fanControlMode] = FanControlMode.automatic.rawValue
+        }
+        func engage() {
+            service.statusResponse = .success(running, supportsOwnedRestore: true)
+            service.sendConfiguration(automatic, resuming: true)
+        }
+
+        select()
+        service.startAutomatic()
+        suite.expect(service.applied == [automatic], "choosing the automatic mode starts it without an Apply")
+        select()
+        Service.recoverIfNeeded()
+        suite.expect(service.applied == [automatic], "opening the app starts the automatic mode with resume off")
+        select()
+        service.workspaceWillSleep()
+        service.workspaceDidWake()
+        suite.expect(service.applied == [automatic], "waking starts the automatic mode again")
+        select()
+        Environment.available = false
+        Service.recoverIfNeeded()
+        suite.expect(service.applied.isEmpty, "a feature removed from the hub never starts the automatic mode")
+        select()
+        service.accessState = .requiresApproval
+        Service.recoverIfNeeded()
+        suite.expect(service.applied.isEmpty && service.events.isEmpty,
+                     "opening the app never asks for helper approval on its own")
+
+        for reason: FanControlStopReason in [.heartbeatLost, .hardwareChanged, .temperatureUnavailable, .thermalPressure] {
+            select()
+            engage()
+            suite.expect(service.snapshot.isCooling && service.proxy.writes == [automatic] && !service.resumeIsScheduled,
+                         "an engaged automatic mode schedules nothing")
+            var stopped = FanControlSnapshot.empty
+            stopped.stopReason = reason
+            service.statusResponse = .success(stopped)
+            service.poll()
+            service.requestStatus()
+            suite.expect(service.scheduledResumes == [FanControlResumePolicy.retryDelays[0]]
+                            && !defaults.bool(forKey: DefaultsKey.fanControlRecoveryNeeded) && service.observing,
+                         "a session ended by \(reason.rawValue) is taken over again, once")
+            service.scheduledResumes.removeAll()
+            service.retryResume()
+            suite.expect(service.applied == [automatic], "the retry engages the automatic curve")
+        }
+
+        select()
+        engage()
+        service.connection.map(service.connectionLost)
+        suite.expect(service.awaitingSystemControl && !service.resumeIsScheduled,
+                     "a lost helper is confirmed idle before the automatic mode writes again")
+        service.connection = Invalidating()
+        service.statusResponse = .success(.empty)
+        service.requestStatus()
+        suite.expect(!service.awaitingSystemControl && service.scheduledResumes.count == 1,
+                     "confirmed system control leads back to the automatic mode")
+
+        select()
+        for _ in FanControlResumePolicy.retryDelays { service.resumeDidFail(refusal) }
+        service.resumeDidFail(refusal)
+        service.resumeDidFail(refusal)
+        let slow = FanControlResumePolicy.automaticRetryDelay
+        suite.expect(service.scheduledResumes == FanControlResumePolicy.retryDelays + [slow, slow]
+                        && service.interruption == .resumeFailed,
+                     "the automatic mode slows its retries down but never gives up")
+
+        for (held, failures) in [(1.0, 4), (FanControlResumePolicy.steadySession, 1)] {
+            select()
+            service.resumeFailures = 3
+            engage()
+            service.controlStartedAt = Date(timeIntervalSinceNow: -held)
+            service.statusResponse = .success(.empty)
+            service.poll()
+            suite.expect(service.resumeFailures == failures,
+                         "only a session that lasted \(held)s decides whether retries start over")
+        }
+
+        select()
+        engage()
+        service.statusResponse = .success(.empty)
+        service.poll()
+        defaults.values[DefaultsKey.fanControlMode] = FanControlMode.system.rawValue
+        service.forgetResume()
+        service.requestStatus()
+        service.retryResume()
+        suite.expect(!service.resumeIsScheduled && service.applied.isEmpty,
+                     "going back to System stops the automatic mode for good")
+
+        select()
+        var noFans = FanControlSnapshot.empty
+        noFans.stopReason = nil
+        service.statusResponse = .failure(.noFans, snapshot: noFans)
+        service.sendConfiguration(automatic, resuming: true)
+        service.requestStatus()
+        suite.expect(!service.resumeIsScheduled, "a Mac without fans is never retried")
+
+        select()
+        defaults.values[DefaultsKey.fanControlHelperVersion] = "registered before the update"
+        var idle = FanControlResponse.success(.empty)
+        idle.supportsUnregisterPreparation = true
+        service.statusResponse = idle
+        // The idle status closes the connection; the reservation opens another.
+        service.proxy.onPrepareForUnregister = { Service.shared.connection = Invalidating() }
+        Service.recoverIfNeeded()
+        deliverRegistrationCallbacks()
+        suite.expect(Service.appService.unregisterCalls == 1 && Service.appService.registerCalls == 1
+                        && !Service.helperAwaitsRegistration && service.scheduledResumes.count == 1,
+                     "after an update the helper is replaced and the automatic mode starts with the panel closed")
+
+        select()
+        service.panelIsVisible = false
+        engage()
+        for _ in 0..<6 { service.poll() }
+        suite.expect(service.proxy.heartbeats == 3, "a closed panel halves the heartbeats")
+        service.panelIsVisible = true
+        for _ in 0..<6 { service.poll() }
+        suite.expect(service.proxy.heartbeats == 9, "an open panel reads every second")
         reset()
     }
 

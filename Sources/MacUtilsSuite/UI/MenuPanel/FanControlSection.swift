@@ -53,7 +53,11 @@ struct FanControlSection: View {
             get: { FanControlMode(rawValue: modeRaw) ?? .system },
             set: { selection in
                 modeRaw = selection.rawValue
-                if selection == .system { service.forgetResume() }
+                switch selection {
+                case .system: service.forgetResume()
+                case .automatic: service.startAutomatic()
+                case .manual, .curve: break
+                }
             }
         )
     }
@@ -123,6 +127,12 @@ struct FanControlCardContent: View {
                 switch mode {
                 case .system:
                     EmptyView()
+                case .automatic:
+                    Text(curveCanRun(FanControlConfiguration.automatic.curves)
+                         ? strings.automaticCaption : strings.curveUnavailable)
+                        .font(.system(size: 9.5))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 case .manual:
                     manualControl
                 case .curve:
@@ -131,7 +141,7 @@ struct FanControlCardContent: View {
                                           snapshot: snapshot,
                                           temperatureUnit: temperatureUnit,
                                           disabled: isWorking)
-                    if !curveCanRun {
+                    if !curveCanRun(curves) {
                         Text(strings.curveUnavailable)
                             .font(.system(size: 9.5))
                             .foregroundStyle(.secondary)
@@ -142,7 +152,7 @@ struct FanControlCardContent: View {
 
             action
 
-            if canConfigure, mode != .system {
+            if canConfigure, mode == .manual || mode == .curve {
                 Toggle(strings.resumeAfterRestart, isOn: $resume)
                     .font(.system(size: 10.5, weight: .medium))
                     .toggleStyle(.switch)
@@ -193,6 +203,7 @@ struct FanControlCardContent: View {
     private var modePicker: some View {
         Picker(strings.mode, selection: $mode) {
             Text(strings.systemControl).tag(FanControlMode.system)
+            Text(strings.automatic).tag(FanControlMode.automatic)
             Text(strings.manualControl).tag(FanControlMode.manual)
             Text(strings.customCurve).tag(FanControlMode.curve)
         }
@@ -316,6 +327,8 @@ struct FanControlCardContent: View {
                         .disabled(isWorking)
                         .frame(maxWidth: .infinity)
                 }
+            case .automatic:
+                EmptyView()
             case .manual:
                 Button(strings.applyManual) {
                     coolingLevel = selectedCoolingLevel
@@ -331,7 +344,7 @@ struct FanControlCardContent: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
-                .disabled(isWorking || systemControlUnconfirmed || !curveCanRun)
+                .disabled(isWorking || systemControlUnconfirmed || !curveCanRun(curves))
                 .frame(maxWidth: .infinity)
             }
         }
@@ -342,19 +355,20 @@ struct FanControlCardContent: View {
         guard snapshot.isCooling else { return strings.systemControl }
         let level = snapshot.coolingLevel ?? FanControlPolicy.defaultCoolingLevel
         switch snapshot.configuration?.mode ?? .manual {
-        case .system:
+        case .system, .automatic:
             return strings.systemControl
         case .manual:
             return "\(strings.manualControl) · \(level)%"
         case .curve:
             let activeCurves = snapshot.configuration?.curves ?? []
+            let name = snapshot.configuration == .automatic ? strings.automatic : strings.customCurve
             let temperature = activeCurves.count == 1
                 ? snapshot.temperatures?.first { $0.source == activeCurves[0].sensor }?.celsius
                 : nil
             if let temperature {
-                return "\(strings.customCurve) · \(MetricFormat.temperature(temperature, unit: temperatureUnit)) · \(level)%"
+                return "\(name) · \(MetricFormat.temperature(temperature, unit: temperatureUnit)) · \(level)%"
             }
-            return "\(strings.customCurve) · \(level)%"
+            return "\(name) · \(level)%"
         }
     }
 
@@ -373,6 +387,9 @@ struct FanControlCardContent: View {
         if accessState == .requiresApproval { return strings.approvalCaption }
         if systemControlUnconfirmed { return strings.awaitingSystemControl }
         guard !snapshot.isCooling else { return nil }
+        if mode == .automatic {
+            return interruption == nil && snapshot.stopReason == nil ? nil : strings.automaticRetrying
+        }
         switch interruption {
         case .dismissed: return nil
         case .applyFailed: return strings.applyFailed
@@ -391,6 +408,8 @@ struct FanControlCardContent: View {
         default:
             break
         }
+        // The automatic mode is already trying again, so nothing is asked of anyone.
+        guard mode != .automatic else { return false }
         switch interruption {
         case .stopped, .applyFailed, .resumeFailed: return !snapshot.isCooling
         case .dismissed, .none: return false
@@ -420,7 +439,7 @@ struct FanControlCardContent: View {
         )
     }
 
-    private var curveCanRun: Bool {
+    private func curveCanRun(_ curves: [FanControlCurve]) -> Bool {
         guard FanControlPolicy.validCurves(curves) else { return false }
         let available = snapshot.availableTemperatureSources
         return curves.allSatisfy { available.contains($0.sensor) }

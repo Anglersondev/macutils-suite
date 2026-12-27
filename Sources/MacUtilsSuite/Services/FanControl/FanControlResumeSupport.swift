@@ -72,9 +72,11 @@ enum FanControlResumePolicy {
         retryDelays.indices.contains(failures) ? retryDelays[failures] : nil
     }
 
-    /// The helper itself hands the fans back under serious thermal pressure,
-    /// so a resume waits for it to ease instead of fighting that stop.
-    static func defersResume(thermalState: ProcessInfo.ThermalState) -> Bool {
-        thermalState == .serious || thermalState == .critical
-    }
+    /// The automatic mode never gives up for good: once the quick retries are
+    /// spent it keeps trying at this pace, so a hot Mac gets its fans back.
+    static let automaticRetryDelay: TimeInterval = 60
+
+    /// A session that held at least this long was working, so its end starts
+    /// over with quick retries. Shorter ones keep backing off.
+    static let steadySession: TimeInterval = 120
 }

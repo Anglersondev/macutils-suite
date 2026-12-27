@@ -19,6 +19,9 @@ enum FanControlMode: String, Codable, Sendable {
     case system
     case manual
     case curve
+    /// A standing choice kept by the app. The helper only ever receives the
+    /// built-in curve it stands for, so this value never crosses XPC.
+    case automatic
 }
 
 enum FanControlTemperatureSource: String, Codable, CaseIterable, Identifiable, Sendable {
@@ -63,6 +66,19 @@ struct FanControlConfiguration: Codable, Equatable, Sendable {
             FanControlCurvePoint(temperature: 70, coolingLevel: 100),
         ]
     )
+
+    /// The built-in curve behind the automatic mode. It stays at the minimum
+    /// speed while the Mac is cool and reaches full speed before the chip gets
+    /// to the 100 °C where macOS starts slowing it down.
+    static let automatic = curve([FanControlCurve(
+        sensor: .hottestSoC,
+        points: [
+            FanControlCurvePoint(temperature: 60, coolingLevel: 0),
+            FanControlCurvePoint(temperature: 75, coolingLevel: 40),
+            FanControlCurvePoint(temperature: 85, coolingLevel: 75),
+            FanControlCurvePoint(temperature: 92, coolingLevel: 100),
+        ]
+    )])
 
     static func manual(level: Int) -> FanControlConfiguration {
         FanControlConfiguration(mode: .manual, manualLevel: level,
@@ -122,6 +138,7 @@ enum FanControlStopReason: String, Codable, Equatable, Sendable {
     case appDisconnected
     case heartbeatLost
     case hardwareChanged
+    /// Only helpers from earlier releases stop for this. Kept to decode them.
     case thermalPressure
     case temperatureUnavailable
     case recovery
@@ -235,7 +252,17 @@ enum FanControlPolicy {
             return validCoolingLevel(configuration.manualLevel)
         case .curve:
             return validCurves(configuration.curves)
+        case .automatic:
+            return false
         }
+    }
+
+    /// Serious thermal pressure asks for more airflow, never less. Full speed
+    /// is the most the hardware offers, so no choice of the user's, however
+    /// quiet, may hold the fans below it until the pressure eases.
+    static func pressuredCoolingLevel(_ level: Int,
+                                      thermalState: ProcessInfo.ThermalState) -> Int {
+        thermalState == .serious || thermalState == .critical ? maximumCoolingLevel : level
     }
 
     static func validCurves(_ curves: [FanControlCurve]) -> Bool {
@@ -470,15 +497,11 @@ enum FanControlPolicy {
                               endsAt: Date?,
                               heartbeatAge: TimeInterval,
                               verificationFailures: Int,
-                              temperatureFailures: Int = 0,
-                              thermalState: ProcessInfo.ThermalState) -> FanControlStopReason? {
+                              temperatureFailures: Int = 0) -> FanControlStopReason? {
         if let endsAt, now >= endsAt { return .timeLimit }
         if heartbeatAge > heartbeatLimit { return .heartbeatLost }
         if verificationFailures >= verificationFailureLimit { return .hardwareChanged }
         if temperatureFailures >= temperatureFailureLimit { return .temperatureUnavailable }
-        if thermalState == .serious || thermalState == .critical {
-            return .thermalPressure
-        }
         return nil
     }
 }

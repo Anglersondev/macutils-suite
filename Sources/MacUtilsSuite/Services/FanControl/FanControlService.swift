@@ -45,6 +45,7 @@ final class FanControlService: ObservableObject {
     private var observingWorkspace = false
     private var resumeAttempt: DispatchWorkItem?
     private var resumeFailures = 0
+    private var controlStartedAt: Date?
     // Only an accepted Apply on this connection establishes ownership.
     private var supportsOwnedRestore: Bool?
     private var activeConfiguration: FanControlConfiguration?
@@ -105,6 +106,10 @@ final class FanControlService: ObservableObject {
             // A previous process cannot own this connection. Observe its helper's recovery.
             if shared.awaitingSystemControl { shared.startTimerIfNeeded() }
             else { shared.observeFailedHandoff(nil) }
+        } else if automaticIsSelected, helperAwaitsRegistration {
+            // Nobody has to open the panel for the automatic mode to survive
+            // an update: the swap below ends in a status that starts it.
+            shared.refresh()
         } else if let configuration = resumableConfiguration {
             _ = shared.beginResume(configuration)
         } else if let stored = UserDefaults.standard.string(forKey: DefaultsKey.fanControlResumeConfiguration),
@@ -244,7 +249,9 @@ final class FanControlService: ObservableObject {
                 UserDefaults.standard.removeObject(forKey: DefaultsKey.fanControlResumeConfiguration)
                 UserDefaults.standard.removeObject(forKey: DefaultsKey.fanControlInterruptedStop)
                 UserDefaults.standard.removeObject(forKey: DefaultsKey.fanControlDismissedStop)
-                self.resumeFailures = 0
+                // The automatic mode counts a session as good only once it lasts.
+                if !Self.automaticIsSelected { self.resumeFailures = 0 }
+                self.controlStartedAt = Date()
                 self.interruption = nil
                 if resuming, self.supportsOwnedRestore != true {
                     self.disconnectForRecovery()
@@ -272,6 +279,16 @@ final class FanControlService: ObservableObject {
         }
         UserDefaults.standard.removeObject(forKey: DefaultsKey.fanControlResumeConfiguration)
         cancelResumeRetry()
+    }
+
+    /// Choosing the automatic mode is the whole consent: it starts now and
+    /// comes back by itself after a launch, a wake or an interruption.
+    func startAutomatic() {
+        guard !isWorking, !awaitingSystemControl else { return }
+        refreshAccessState()
+        guard accessState == .enabled else { authorize(); return }
+        if Self.helperAwaitsRegistration { refresh() }
+        else { _ = beginResume(.automatic) }
     }
 
     private func dismissStop(_ reason: FanControlStopReason?) {
@@ -505,9 +522,17 @@ final class FanControlService: ObservableObject {
         cancelResumeRetry(keepingInterruption: interruptedStop != nil)
     }
 
+    private static var automaticIsSelected: Bool {
+        AppFeature.fanControl.isAvailable
+            && UserDefaults.standard.string(forKey: DefaultsKey.fanControlMode) == FanControlMode.automatic.rawValue
+    }
+
     /// The manual speed or curve to bring back when the app opens or the Mac
     /// wakes, while resume is on and the user has not returned to System.
     private static var resumableConfiguration: FanControlConfiguration? {
+        if automaticIsSelected {
+            return UserDefaults.standard.bool(forKey: DefaultsKey.fanControlRecoveryNeeded) ? nil : .automatic
+        }
         // Picking System in the card is a return to System too, even when a
         // safety stop had already handed the fans back and left no button.
         guard !UserDefaults.standard.bool(forKey: DefaultsKey.fanControlRecoveryNeeded),
@@ -532,7 +557,7 @@ final class FanControlService: ObservableObject {
     /// A launch or wake starts over with the full retry budget.
     private func beginResume(_ configuration: FanControlConfiguration) -> Bool {
         cancelResumeRetry()
-        guard !isWorking, !FanControlResumePolicy.defersResume(thermalState: ProcessInfo.processInfo.thermalState) else {
+        guard !isWorking else {
             startObservingSystemState()
             scheduleResumeAttempt(after: FanControlResumePolicy.retryDelays[0])
             return true
@@ -551,6 +576,10 @@ final class FanControlService: ObservableObject {
     /// card still showed the curve, so a hot Mac kept its fans at idle speed.
     private func resumeDidFail(_ refusal: FanControlResponse) {
         guard Self.resumableConfiguration != nil else { return }
+        if Self.automaticIsSelected, refusal.error == .controlFailed {
+            scheduleResumeRetry()
+            return
+        }
         guard refusal.retryableApply == true, refusal.error == .controlFailed, refusal.localStopReason == nil else {
             interruption = .resumeFailed
             return
@@ -562,6 +591,10 @@ final class FanControlService: ObservableObject {
     private func scheduleResumeRetry() {
         guard let delay = FanControlResumePolicy.retryDelay(afterFailures: resumeFailures) else {
             interruption = .resumeFailed
+            if Self.automaticIsSelected {
+                scheduleResumeAttempt(after: FanControlResumePolicy.automaticRetryDelay)
+                return
+            }
             Self.log.error("Fan control resume gave up; the fans stay with the system")
             return
         }
@@ -569,10 +602,23 @@ final class FanControlService: ObservableObject {
         scheduleResumeAttempt(after: delay)
     }
 
+    /// Any confirmed return to the system, whatever ended the session, leads
+    /// back to the automatic curve while that mode stays selected.
+    private func continueAutomatic() {
+        guard Self.automaticIsSelected, !Self.helperAwaitsRegistration, !workspaceIsSleeping,
+              !awaitingSystemControl, !snapshot.isCooling, !resumeIsScheduled else { return }
+        if let controlStartedAt,
+           Date().timeIntervalSince(controlStartedAt) >= FanControlResumePolicy.steadySession {
+            resumeFailures = 0
+        }
+        controlStartedAt = nil
+        startObservingSystemState()
+        scheduleResumeRetry()
+    }
+
     private func retryResume() {
         guard !workspaceIsSleeping, let configuration = Self.resumableConfiguration else { return }
-        guard !isWorking,
-              !FanControlResumePolicy.defersResume(thermalState: ProcessInfo.processInfo.thermalState) else {
+        guard !isWorking else {
             scheduleResumeAttempt(after: FanControlResumePolicy.retryDelays[0])
             return
         }
@@ -597,11 +643,15 @@ final class FanControlService: ObservableObject {
             // Status confirms automatic control. Its last stop is global to all clients.
             isWorking = false
             finishSystemHandoff()
+            continueAutomatic()
             return
         }
         UserDefaults.standard.removeObject(forKey: DefaultsKey.fanControlRecoveryNeeded)
         stopIdleWorkIfPossible()
+        continueAutomatic()
     }
+
+    private var resumeIsScheduled: Bool { resumeAttempt != nil }
 
     private func scheduleResumeAttempt(after delay: TimeInterval) {
         resumeAttempt?.cancel()
@@ -819,7 +869,8 @@ final class FanControlService: ObservableObject {
     /// when the running daemon can reserve itself against another client's Apply.
     private func replaceRegistrationIfNeeded(after response: FanControlResponse) {
         let current = Self.helperVersion
-        guard panelIsVisible, Self.helperAwaitsRegistration, registrationAttemptedVersion != current,
+        guard panelIsVisible || Self.automaticIsSelected,
+              Self.helperAwaitsRegistration, registrationAttemptedVersion != current,
               response.supportsUnregisterPreparation == true, !response.snapshot.isCooling,
               !UserDefaults.standard.bool(forKey: DefaultsKey.fanControlRecoveryNeeded) else { return }
         prepareForUnregister { reserved in
@@ -829,7 +880,7 @@ final class FanControlService: ObservableObject {
                 return
             }
             guard reserved else { return }
-            guard self.panelIsVisible, AppFeature.fanControl.isAvailable,
+            guard self.panelIsVisible || Self.automaticIsSelected, AppFeature.fanControl.isAvailable,
                   let reservation = self.connection else {
                 self.releaseUnregisterConnection()
                 return
@@ -839,7 +890,8 @@ final class FanControlService: ObservableObject {
     }
 
     private func repairStoppedRegistrationIfNeeded() -> Bool {
-        guard panelIsVisible, AppFeature.fanControl.isAvailable, Self.helperAwaitsRegistration,
+        guard panelIsVisible || Self.automaticIsSelected,
+              AppFeature.fanControl.isAvailable, Self.helperAwaitsRegistration,
               registrationAttemptedVersion != Self.helperVersion,
               connection == nil, requestInFlight == nil, !isWorking, !hadActiveControl,
               !snapshot.isCooling, !UserDefaults.standard.bool(forKey: DefaultsKey.fanControlRecoveryNeeded),
@@ -908,7 +960,7 @@ final class FanControlService: ObservableObject {
                     try Self.appService.register()
                     UserDefaults.standard.set(current, forKey: DefaultsKey.fanControlHelperVersion)
                     self.refreshAccessState()
-                    if self.panelIsVisible {
+                    if self.panelIsVisible || Self.automaticIsSelected {
                         if self.accessState == .enabled { self.requestStatus() }
                         else { self.refreshLocalProbe() }
                     }
@@ -1141,7 +1193,9 @@ final class FanControlService: ObservableObject {
             }
             recoveryPollInterval = min(recoveryPollInterval * 2, 60)
         } else if snapshot.isCooling {
-            heartbeat()
+            // Each heartbeat reads every sensor. Out of sight, one every two
+            // seconds keeps the session with five to spare.
+            if panelIsVisible || !tickCount.isMultiple(of: 2) { heartbeat() }
         } else if panelIsVisible, error != .controlFailed, tickCount.isMultiple(of: 2) {
             refresh()
         }
