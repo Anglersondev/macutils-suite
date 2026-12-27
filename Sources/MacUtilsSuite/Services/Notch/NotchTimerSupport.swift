@@ -101,6 +101,8 @@ struct NotchTimerSession: Equatable {
     private(set) var mode: NotchTimerMode = .timer
     private(set) var phase: NotchTimerPhase = .timer
     private(set) var duration: TimeInterval = 300
+    /// The whole of the running countdown, with the time added to it.
+    private(set) var length: TimeInterval = 300
     private(set) var anchor: TimeInterval?
     private(set) var pausedReading: TimeInterval?
     private(set) var completed = false
@@ -124,6 +126,12 @@ struct NotchTimerSession: Equatable {
         return pausedReading ?? (completed || countsUp ? 0 : duration)
     }
 
+    /// The share of a countdown still ahead, for the ring around its button.
+    func fractionLeft(at now: TimeInterval) -> Double? {
+        guard hasSession, !countsUp, length > 0 else { return nil }
+        return min(1, max(0, reading(at: now) / length))
+    }
+
     mutating func start(mode: NotchTimerMode, minutes: Int, now: TimeInterval,
                         configuration: NotchPomodoroConfiguration = NotchPomodoroConfiguration()) {
         guard !hasSession, now.isFinite else { return }
@@ -144,6 +152,7 @@ struct NotchTimerSession: Equatable {
             duration = 0
             anchor = now
         }
+        length = duration
     }
 
     @discardableResult mutating func finishIfDue(at now: TimeInterval) -> Bool {
@@ -179,8 +188,38 @@ struct NotchTimerSession: Equatable {
         phase = nextPhase
         duration = Double(phase == .focus ? configuration.focusMinutes
             : phase == .longBreak ? configuration.longBreakMinutes : configuration.shortBreakMinutes) * 60
+        length = duration
         completed = false
         anchor = now + duration
+    }
+
+    /// Whether a plain timer that rang, or a cycle that ended, can run once
+    /// more. A Pomodoro between phases has its own next step.
+    var canStartAgain: Bool { completed && !canStartNext && !countsUp }
+
+    /// The same timer or cycle from its start, however much time was added.
+    mutating func startAgain(at now: TimeInterval, configuration: NotchPomodoroConfiguration = NotchPomodoroConfiguration()) {
+        guard canStartAgain, now.isFinite else { return }
+        let mode = mode, minutes = Int((duration / 60).rounded())
+        cancel()
+        start(mode: mode, minutes: minutes, now: now, configuration: configuration)
+    }
+
+    /// More time for a countdown, running, paused or already over. A phase
+    /// of a Pomodoro that ended counted its session, so it moves on instead.
+    /// The clock reads three hours at most, and so does what is added to.
+    func canAdd(minutes: Int, at now: TimeInterval) -> Bool {
+        guard hasSession, !countsUp, minutes > 0, now.isFinite, !completed || mode == .timer else { return false }
+        return reading(at: now) + Double(minutes) * 60 <= NotchTimerSupport.timerLimit
+    }
+
+    mutating func add(minutes: Int, at now: TimeInterval) {
+        guard canAdd(minutes: minutes, at: now) else { return }
+        let more = Double(minutes) * 60
+        length = completed ? more : length + more
+        if let pausedReading { self.pausedReading = pausedReading + more }
+        else { anchor = now + reading(at: now) + more }
+        completed = false
     }
 
     mutating func cancel() { self = Self() }
@@ -312,7 +351,72 @@ enum NotchTimerSupport {
     static func compactText(for session: NotchTimerSession, at now: TimeInterval, locale: Locale) -> String {
         let reading = session.reading(at: now)
         if session.countsUp { return compactStopwatchText(reading) }
-        return reading >= 3600 ? compactHoursText(reading) : compactText(reading, locale: locale)
+        // The hour holds until the reading is 59 minutes, so it never passes
+        // through a third shape, "1h", for the second between the two.
+        return reading > 3599 ? compactHoursText(max(3600, reading)) : compactText(reading, locale: locale)
+    }
+
+    /// The reading at which the closed island's text next changes, from
+    /// `reading` on. Only a stopwatch's first hour and a countdown's last
+    /// minute show seconds; everything else changes once a minute.
+    static func nextCompactChange(after reading: TimeInterval, countsUp: Bool) -> TimeInterval? {
+        guard reading.isFinite, reading >= 0 else { return nil }
+        if countsUp {
+            guard reading < stopwatchLimit else { return nil }
+            return reading < 3600 ? reading.rounded(.down) + 1 : ((reading / 60).rounded(.down) + 1) * 60
+        }
+        guard reading > 0 else { return nil }
+        if reading > 3660 { return ((reading / 60).rounded(.up) - 1) * 60 }
+        if reading > 3599 { return 3599 }
+        if reading > 59 { return ((reading + 1) / 60).rounded(.up) * 60 - 61 }
+        return reading.rounded(.up) - 1
+    }
+
+    /// The moments the closed island draws a running clock again: the last
+    /// one, already behind `date`, then each change of its text. The island
+    /// can show a timer for hours, and has nothing new to draw in most of
+    /// those seconds.
+    static func compactTicks(for session: NotchTimerSession, at now: TimeInterval, date: Date) -> AnySequence<Date> {
+        let countsUp = session.countsUp
+        let start = session.reading(at: now)
+        return AnySequence {
+            var reading: TimeInterval? = start
+            var first = true
+            return AnyIterator {
+                if first { first = false; return date }
+                guard let current = reading, let next = nextCompactChange(after: current, countsUp: countsUp) else { return nil }
+                reading = next
+                // A moment past the change: a wake that comes early would draw
+                // the old text and keep it for a whole minute.
+                return date.addingTimeInterval(abs(next - start) + compactTickDelay)
+            }
+        }
+    }
+
+    static let compactTickDelay: TimeInterval = 0.02
+
+    /// A length of time in the closed island's shapes, "42m" and "1h35",
+    /// however long it is.
+    static func durationText(_ duration: TimeInterval, locale: Locale) -> String {
+        guard duration.isFinite, duration >= 3600 else { return compactText(duration, locale: locale) }
+        let minutes = Int(min(duration / 60, 5999))
+        return hoursText(hours: minutes / 60, minutes: minutes % 60)
+    }
+
+    /// A length of time as VoiceOver and help say it: "5 minutes".
+    static func spokenDuration(_ duration: TimeInterval, locale: Locale) -> String {
+        let seconds = duration.isFinite ? min(max(0, duration), stopwatchLimit) : 0
+        let units: Set<Duration.UnitsFormatStyle.Unit> = seconds >= 3600 ? [.hours, .minutes] : [seconds >= 60 ? .minutes : .seconds]
+        return Duration.seconds(seconds.rounded(.up)).formatted(.units(
+            allowed: units, width: .wide, fractionalPart: .hide(rounded: .down)).locale(locale))
+    }
+
+    /// Lengths a new timer starts with from its tile's menu.
+    static let quickMinutes = [5, 10, 15, 25, 30, 45, 60]
+    /// What the timer's page adds to a running one, while there is room
+    /// beside its clock.
+    static func addedMinutes(width: CGFloat, showsHours: Bool) -> [Int] {
+        width >= (showsHours ? 460 : 390) ? [1, 5] : width >= (showsHours ? 400 : 330) ? [5] : []
     }
 
     /// Seconds until the reading next crosses a whole second. A tick every

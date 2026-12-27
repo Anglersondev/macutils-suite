@@ -23,6 +23,7 @@ enum NotchActivityTests {
         NotchAccessoryConnectionTests.run(suite)
         PeripheralBatteryLifecycleTests.run(suite)
         gateContracts(suite)
+        NotchQuickActionTests.run(suite)
     }
 
     /// Keep Awake as an activity: off until turned on, gated like the others,

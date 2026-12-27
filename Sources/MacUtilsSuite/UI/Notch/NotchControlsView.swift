@@ -426,6 +426,9 @@ struct NotchActionTile: View {
     /// A shorter title for a narrow tile or the line under a reading.
     /// Help and VoiceOver keep the full title.
     var compactTitle: String?
+    /// Narrower letters for a whole title under a reading, when the language
+    /// has no shorter one.
+    var condensesTitle = false
     var active = false
     var accent: NotchTileAccent = .selection
     let action: () -> Void
@@ -471,6 +474,10 @@ struct NotchActionTile: View {
                 ViewThatFits(in: .horizontal) {
                     readingTitle(title)
                     if let compactTitle { readingTitle(compactTitle) }
+                    if condensesTitle {
+                        readingTitle(title).fontWidth(.condensed)
+                        readingTitle(title).fontWidth(.compressed)
+                    }
                 }
             }
             .lineLimit(1)
@@ -570,6 +577,43 @@ private struct NotchTimerTile: View {
             // off on a narrow tile; the module's own title stands in.
             compactTitle: active ? NotchControlItem.timer.title(l10n) : nil,
             active: active, accent: .timer) { service.select(.timer) }
+            .contextMenu {
+                menu
+                Divider()
+                NotchIslandContextMenu()
+            }
+    }
+
+    /// The usual lengths a secondary click away, and a running clock's own
+    /// controls, without leaving the page the tile is on.
+    @ViewBuilder private var menu: some View {
+        let text = FeatureStrings.notchActivities(l10n.language)
+        let quick = NotchQuickActionStrings.localized(l10n.language)
+        let locale = Locale(identifier: l10n.language.rawValue)
+        let session = timer.session
+        if session.isRunning || session.isPaused {
+            Button(session.isPaused ? text.resume : l10n.s.actionPause, action: timer.pauseOrResume)
+            ForEach([1, 5], id: \.self) { minutes in
+                if session.canAdd(minutes: minutes, at: timer.now) {
+                    Button(String(format: quick.addTime, NotchTimerSupport.spokenDuration(Double(minutes) * 60, locale: locale))) {
+                        timer.add(minutes: minutes)
+                    }
+                }
+            }
+            Button(l10n.s.mediaCancel, action: timer.cancel)
+        } else {
+            if session.canStartAgain { Button(quick.startAgain, action: timer.startAgain) }
+            if session.canStartNext { Button(text.start + " " + text.phase(session.nextPhase), action: timer.startNext) }
+            if session.completed {
+                Button(l10n.s.supportIntroDoneButton, action: timer.cancel)
+                Divider()
+            }
+            ForEach(NotchTimerSupport.quickMinutes, id: \.self) { minutes in
+                Button(NotchTimerSupport.spokenDuration(Double(minutes) * 60, locale: locale)) {
+                    timer.startTimer(minutes: minutes)
+                }
+            }
+        }
     }
 
     /// The compact strip's marks, without the circle the tile already draws.
@@ -607,10 +651,40 @@ private struct NotchCalendarTile: View {
 private struct NotchAwakeButton: View {
     @ObservedObject private var service = KeepAwakeManager.shared
     @ObservedObject private var l10n = L10n.shared
+
     var body: some View {
+        // A timed session shows the time it has left, as the timer's tile
+        // does. The reading changes once a minute, so it wakes only then.
+        if service.isActive, let end = service.endDate {
+            TimelineView(.periodic(from: NotchKeepAwakeSupport.tickStart(until: end, now: Date()), by: 60)) { context in
+                tile(reading: NotchKeepAwakeSupport.compactText(until: end, now: context.date,
+                                                                locale: Locale(identifier: l10n.language.rawValue)))
+            }
+        } else {
+            tile(reading: nil)
+        }
+    }
+
+    private func tile(reading: String?) -> some View {
         NotchActionTile(symbol: service.isActive ? "cup.and.saucer.fill" : "cup.and.saucer",
-                        title: l10n.s.keepAwakeTitle, active: service.isActive,
-                        accent: .awake, action: service.toggle)
+                        title: l10n.s.keepAwakeTitle, reading: reading, readingCountsDown: true,
+                        condensesTitle: true, active: service.isActive, accent: .awake, action: service.toggle)
+            .contextMenu {
+                // The menu bar panel's choices of how long, and a way to stop.
+                ForEach(DurationPicker.choices, id: \.self) { minutes in
+                    Button {
+                        service.activate(minutes: minutes)
+                    } label: {
+                        if service.isActive, service.sessionMinutes == minutes {
+                            Label(DurationPicker.title(for: minutes, l10n.s), systemImage: "checkmark")
+                        } else {
+                            Text(DurationPicker.title(for: minutes, l10n.s))
+                        }
+                    }
+                }
+                Divider()
+                NotchIslandContextMenu()
+            }
     }
 }
 

@@ -47,7 +47,7 @@ struct NotchSystemView: View {
         }
         if AppFeature.monitorPower.isAvailable, let power = snapshot.power, power.hasBattery {
             cards.append(Card(kind: .battery, title: l10n.s.batteryLabel,
-                              symbol: power.externalConnected ? "battery.100percent.bolt" : "battery.100percent",
+                              symbol: NotchRestingBattery.symbol(for: power),
                               value: power.chargePercent.map { "\($0)%" },
                               level: power.chargePercent.map { Double($0) / 100 },
                               wantsAttention: !power.externalConnected && (power.chargePercent ?? 100) <= 20))
@@ -145,7 +145,10 @@ struct NotchSystemView: View {
                 }
             }
             .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 8)
+            // Names stay level across a row, whatever each card has under its
+            // reading, and hold still as a first reading brings its meter.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .frame(height: NotchLayout.systemCardHeight)
             .modifier(NotchControlSurface(cornerRadius: 18))
         }

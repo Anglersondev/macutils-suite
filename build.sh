@@ -382,6 +382,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Services/Notch/NotchNotificationReaderCore.swift
         Sources/MacUtilsSuite/Services/Notch/NotchCalendarSupport.swift
         Sources/MacUtilsSuite/Services/Notch/NotchKeepAwakeSupport.swift
+        Sources/MacUtilsSuite/Services/Notch/NotchPowerSupport.swift
         Sources/MacUtilsSuite/Services/Notch/NotchSupport.swift
         Sources/MacUtilsSuite/Services/Notch/NotchMenuBarSpace.swift
         Sources/MacUtilsSuite/Services/Notch/NotchAudioLevelSupport.swift
@@ -683,6 +684,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Core/PointerDisplayStrings.swift
         Sources/MacUtilsSuite/Core/GraphScaleStrings.swift
         Sources/MacUtilsSuite/Core/NotchLowBatteryStrings.swift
+        Sources/MacUtilsSuite/Core/NotchQuickActionStrings.swift
         Sources/MacUtilsSuite/Services/CleaningMode/CleaningUnlockCounter.swift
         Sources/MacUtilsSuite/Services/CleaningMode/CleaningMouseReleaseGate.swift
         Sources/MacUtilsSuite/Services/Display/ExtraBrightnessSupport.swift

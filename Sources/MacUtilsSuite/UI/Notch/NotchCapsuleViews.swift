@@ -72,14 +72,7 @@ struct NotchCapsuleNoticeView: View {
     let size: CGSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var tint: Color {
-        switch notice.event {
-        // A warning reads as one in any agent's color; other AI notices wear it.
-        case .agents: return notice.symbol.hasPrefix("exclamationmark") ? .orange : notice.agent?.tint ?? .white
-        case .timer: return .orange
-        default: return .white
-        }
-    }
+    private var tint: Color { notice.tint }
 
     var body: some View {
         NotchCapsuleRow(size: size, geometry: geometry) {
@@ -345,8 +338,8 @@ struct NotchCapsuleTimerStrip: View {
             HStack(spacing: CapsuleLayout.markGap(companion)) {
                 mark
                 if timer.session.isRunning {
-                    TimelineView(.periodic(from: Date(timeIntervalSinceNow: NotchTimerSupport.tickScheduleOffset(
-                        for: timer.session, at: timer.now)), by: 1)) { _ in reading }
+                    TimelineView(.explicit(NotchTimerSupport.compactTicks(for: timer.session, at: timer.now,
+                                                                          date: Date()))) { _ in reading }
                 } else {
                     reading
                 }

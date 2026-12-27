@@ -278,6 +278,10 @@ final class NotchMusicService: ObservableObject {
             trackEnds.send()
         }
         updateArtwork(reading.artwork, tint: reading.tint, playback: reading.playback)
+        // A failed command is about the song it was sent to. The next song, or
+        // the player answering after all, takes the message off the page.
+        if commandFailed, playback?.commandContext != reading.playback?.commandContext
+            || playback?.isPlaying != reading.playback?.isPlaying { commandFailed = false }
         playback = reading.playback
         sources = reading.sources
         NotchPreferredPlayer.remember(reading.playback, in: reading.sources)

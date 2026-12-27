@@ -287,6 +287,7 @@ struct NotchMusicView: View {
                         .font(.system(size: 13))
                         .foregroundStyle(service.commandFailed ? .orange : .secondary)
                         .lineLimit(1)
+                        .minimumScaleFactor(service.commandFailed ? 0.8 : 1)
                 }
             } accessory: {
                 // Which player the buttons drive, by its icon, when there is a choice.
@@ -529,6 +530,11 @@ private struct NotchMusicTransport: View {
     private var text: RadialMenuFeatureStrings { FeatureStrings.radialMenu(l10n.language) }
     private var height: CGFloat { compact ? 36 : 44 }
     private var showsPlaying: Bool { requestedPlaying ?? playback.isPlaying }
+    @State private var lastJump: NotchPlaybackJump?
+    private var jumps: Bool {
+        NotchPlaybackJump.replacesSkips(duration: playback.duration, canSeek: service.canSeek,
+                                        skips: !service.lacksTrackSkipping(.previous) || !service.lacksTrackSkipping(.next))
+    }
 
     var body: some View {
         if !playback.canSendCommandsDirectly, service.automationAvailability?.access != .granted {
@@ -556,13 +562,17 @@ private struct NotchMusicTransport: View {
     /// them, as on the lock screen. Play and pause stand out by size.
     private var transportButtons: some View {
         HStack(spacing: slot == nil ? (compact ? 12 : 18) : 0) {
-            if !service.lacksTrackSkipping(.previous) {
+            if jumps {
+                jumpButton(forward: false).frame(width: slot)
+            } else if !service.lacksTrackSkipping(.previous) {
                 playbackButton("backward.fill", title: text.mediaPrevious, command: .previous).frame(width: slot)
             } else if let slot {
                 Color.clear.frame(width: slot)
             }
             toggleButton.frame(width: slot)
-            if !service.lacksTrackSkipping(.next) {
+            if jumps {
+                jumpButton(forward: true).frame(width: slot)
+            } else if !service.lacksTrackSkipping(.next) {
                 playbackButton("forward.fill", title: text.mediaNext, command: .next).frame(width: slot)
             } else if let slot {
                 Color.clear.frame(width: slot)
@@ -606,6 +616,27 @@ private struct NotchMusicTransport: View {
         .accessibilityLabel(text.mediaPlayPause)
         .help(service.automationAvailability?.access == .consent
               ? FeatureStrings.notchMusicExtras(l10n.language).allowPlayback : text.mediaPlayPause)
+    }
+
+    /// Fifteen seconds back or ahead. A swipe still changes the recording.
+    private func jumpButton(forward: Bool) -> some View {
+        let strings = NotchQuickActionStrings.localized(l10n.language)
+        let title = forward ? strings.forward15 : strings.back15
+        return Button {
+            let jump = NotchPlaybackJump(forward: forward, in: playback, after: lastJump, now: Date())
+            lastJump = jump
+            service.seek(to: jump.target, in: playback.track, context: playback.commandContext)
+        } label: {
+            Image(systemName: forward ? "goforward.15" : "gobackward.15")
+                .font(.system(size: compact ? 17 : 21, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: height, height: height)
+                .contentShape(Circle())
+        }
+        .buttonStyle(NotchButtonStyle(cornerRadius: height / 2))
+        .disabled(service.commandPending)
+        .accessibilityLabel(title)
+        .help(title)
     }
 
     private func playbackButton(_ symbol: String, title: String, command: NotchMusicService.Command) -> some View {

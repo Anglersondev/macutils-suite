@@ -57,6 +57,36 @@ final class NotchTimerService: ObservableObject {
         NotchService.shared.reactMascot(.ready)
     }
 
+    /// The timer that rang runs once more from the page that says so.
+    func startAgain() {
+        guard !suspended, NotchTimerSupport.isEnabled(), session.canStartAgain else { return }
+        alert.stop()
+        session.startAgain(at: now, configuration: .load())
+        scheduleCompletion()
+        NotchService.shared.reactMascot(.ready)
+    }
+
+    func add(minutes: Int) {
+        guard !suspended, NotchTimerSupport.isEnabled() else { return }
+        finishIfDue()
+        guard session.canAdd(minutes: minutes, at: now) else { return }
+        alert.stop()
+        // A last-seconds watch ends with them; the new end has its own.
+        NotchService.shared.endMascotCountdown(retreating: true)
+        session.add(minutes: minutes, at: now)
+        scheduleCompletion()
+    }
+
+    /// A new timer of a set length replaces a finished one, never one that
+    /// still runs. The page remembers the length, as its ruler does.
+    func startTimer(minutes: Int) {
+        guard !suspended, NotchTimerSupport.isEnabled() else { return }
+        if session.completed { cancel() }
+        guard !session.hasSession else { return }
+        UserDefaults.standard.set(NotchTimerSupport.timerMinutes(minutes), forKey: DefaultsKey.notchTimerMinutes)
+        start(mode: .timer, minutes: minutes)
+    }
+
     func cancel() {
         alert.stop()
         completionTask?.cancel(); completionTask = nil
