@@ -385,45 +385,6 @@ enum NotchTimerSupport {
         return reading > 3599 ? compactHoursText(max(3600, reading)) : compactText(reading, locale: locale)
     }
 
-    /// The reading at which the closed island's text next changes, from
-    /// `reading` on. Only a stopwatch's first hour and a countdown's last
-    /// minute show seconds; everything else changes once a minute.
-    static func nextCompactChange(after reading: TimeInterval, countsUp: Bool) -> TimeInterval? {
-        guard reading.isFinite, reading >= 0 else { return nil }
-        if countsUp {
-            guard reading < stopwatchLimit else { return nil }
-            return reading < 3600 ? reading.rounded(.down) + 1 : ((reading / 60).rounded(.down) + 1) * 60
-        }
-        guard reading > 0 else { return nil }
-        if reading > 3660 { return ((reading / 60).rounded(.up) - 1) * 60 }
-        if reading > 3599 { return 3599 }
-        if reading > 59 { return ((reading + 1) / 60).rounded(.up) * 60 - 61 }
-        return reading.rounded(.up) - 1
-    }
-
-    /// The moments the closed island draws a running clock again: the last
-    /// one, already behind `date`, then each change of its text. The island
-    /// can show a timer for hours, and has nothing new to draw in most of
-    /// those seconds.
-    static func compactTicks(for session: NotchTimerSession, at now: TimeInterval, date: Date) -> AnySequence<Date> {
-        let countsUp = session.countsUp
-        let start = session.reading(at: now)
-        return AnySequence {
-            var reading: TimeInterval? = start
-            var first = true
-            return AnyIterator {
-                if first { first = false; return date }
-                guard let current = reading, let next = nextCompactChange(after: current, countsUp: countsUp) else { return nil }
-                reading = next
-                // A moment past the change: a wake that comes early would draw
-                // the old text and keep it for a whole minute.
-                return date.addingTimeInterval(abs(next - start) + compactTickDelay)
-            }
-        }
-    }
-
-    static let compactTickDelay: TimeInterval = 0.02
-
     /// A length of time in the closed island's shapes, "42m" and "1h35",
     /// however long it is.
     static func durationText(_ duration: TimeInterval, locale: Locale) -> String {
@@ -442,6 +403,7 @@ enum NotchTimerSupport {
 
     /// Lengths a new timer starts with from its tile's menu.
     static let quickMinutes = [5, 10, 15, 25, 30, 45, 60]
+
     /// Seconds until the reading next crosses a whole second. A tick every
     /// second from there lands just after each change; ticks spaced from the
     /// display refresh instead drift across a boundary and skip a value.

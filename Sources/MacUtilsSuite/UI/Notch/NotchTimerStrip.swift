@@ -64,8 +64,8 @@ struct NotchTimerStrip: View {
                                 ?? FeatureStrings.notchActivities(l10n.language).phase(timer.session.phase))
             Color.clear.frame(width: geometry.compactActivityCameraGap)
             if timer.session.isRunning {
-                TimelineView(.explicit(NotchTimerSupport.compactTicks(for: timer.session, at: timer.now,
-                                                                      date: Date()))) { _ in reading }
+                TimelineView(.periodic(from: Date(timeIntervalSinceNow: NotchTimerSupport.tickScheduleOffset(
+                    for: timer.session, at: timer.now)), by: 1)) { _ in reading }
             } else {
                 reading
             }
@@ -103,10 +103,7 @@ struct NotchTimerStrip: View {
             .contentShape(Rectangle())
         }
         .accessibilityLabel(FeatureStrings.notchActivities(l10n.language).phase(timer.session.phase))
-        // The reading is drawn once a minute, so VoiceOver says no seconds
-        // the strip does not show.
-        .accessibilityValue(timer.session.countsUp ? text : NotchTimerSupport.spokenDuration(
-            timer.session.reading(at: now), locale: Locale(identifier: l10n.language.rawValue)))
+        .accessibilityValue(NotchTimerSupport.clockText(for: timer.session, at: now))
     }
 }
 

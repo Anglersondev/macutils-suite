@@ -318,15 +318,8 @@ struct NotchTimerView: View {
     private var pomodoroSettings: some View {
         let readouts = NotchPomodoroOption.allCases.filter { $0 != .focus }
         return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) {
-                ForEach(readouts) { readout($0).frame(maxWidth: .infinity, alignment: .leading) }
-            }
-            HStack(spacing: 0) {
-                ForEach(Array(readouts.enumerated()), id: \.element) { index, option in
-                    if index > 0 { Spacer(minLength: 2) }
-                    readout(option).fontWidth(.condensed)
-                }
-            }
+            spread(readouts)
+            spread(readouts).fontWidth(.condensed)
             ScrollView(.horizontal) {
                 HStack(spacing: 14) {
                     ForEach(readouts) { readout($0) }
@@ -334,6 +327,16 @@ struct NotchTimerView: View {
             }
             // With a mouse connected, only this keeps the bar off the row.
             .scrollIndicators(.never)
+        }
+    }
+
+    /// Each as wide as its name, so a long one is not cut to the others' share.
+    private func spread(_ readouts: [NotchPomodoroOption]) -> some View {
+        HStack(spacing: 0) {
+            ForEach(readouts) { option in
+                if option != readouts.first { Spacer(minLength: 2) }
+                readout(option)
+            }
         }
     }
 

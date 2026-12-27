@@ -4,14 +4,13 @@
 import Foundation
 
 /// The island's quick actions and what it says about the battery: more time
-/// and a second run for a timer, the jumps inside a long recording, how often
-/// a closed timer wakes, and which change of the Mac's power is news.
+/// and a second run for a timer, the jumps inside a long recording, and which
+/// change of the Mac's power is news.
 enum NotchQuickActionTests {
     static func run(_ suite: TestSuite) {
         addedTimeContracts(suite)
         addedTimeLayoutContracts(suite)
         startAgainContracts(suite)
-        tickContracts(suite)
         durationContracts(suite)
         jumpContracts(suite)
         powerContracts(suite)
@@ -112,55 +111,14 @@ enum NotchQuickActionTests {
                      "a new cycle begins with its first focus session")
     }
 
-    /// The closed island draws a clock only when its text changes, and never
-    /// misses a change.
-    private static func tickContracts(_ suite: TestSuite) {
-        let locale = Locale(identifier: "en-US")
-        let date = Date(timeIntervalSinceReferenceDate: 800_000_000)
-        for (mode, minutes, span) in [(NotchTimerMode.timer, 64, 64.0 * 60), (.timer, 150, 9_000), (.stopwatch, 1, 3_900)] {
-            var session = NotchTimerSession()
-            session.start(mode: mode, minutes: minutes, now: 0)
-            let start = 0.37
-            let ticks = NotchTimerSupport.compactTicks(for: session, at: start, date: date)
-                .prefix { $0.timeIntervalSince(date) < span }.map { $0.timeIntervalSince(date) + start }
-            suite.expect(ticks.first == start, "a timeline draws its first entry at once: \(mode)")
-            var shown = "", drawn = 0, late = 0
-            var next = ticks.makeIterator()
-            var upcoming = next.next()
-            for step in stride(from: start, to: span - 0.5, by: 0.25) {
-                while let tick = upcoming, tick <= step {
-                    shown = NotchTimerSupport.compactText(for: session, at: tick, locale: locale)
-                    drawn += 1
-                    upcoming = next.next()
-                }
-                let reading = session.reading(at: step)
-                let sinceChange = reading.truncatingRemainder(dividingBy: 1)
-                // Right at a change the tick follows it by a moment.
-                guard sinceChange > 0.05, sinceChange < 0.95 else { continue }
-                if shown != NotchTimerSupport.compactText(for: session, at: step, locale: locale) { late += 1 }
-            }
-            suite.expect(late == 0, "the closed island always shows the current reading: \(mode) \(minutes), \(late) late")
-            let seconds = mode == .stopwatch ? 3_600 : 60
-            suite.expect(drawn <= seconds + Int(span / 60) + 2,
-                         "it wakes once a minute wherever the reading has no seconds: \(mode) \(minutes), \(drawn) draws")
-        }
-        for (reading, expected) in [(7_199.5, 7_140), (3_660.5, 3_660), (3_659.5, 3_599), (3_599.5, 3_599), (3_599, 3_539),
-                                    (61, 59), (59.5, 59), (59, 58), (1, 0), (0.4, 0)] as [(TimeInterval, TimeInterval)] {
-            let next = NotchTimerSupport.nextCompactChange(after: reading, countsUp: false)
-            suite.expect(next == expected, "a countdown at \(reading) next changes at \(expected), not \(String(describing: next))")
-        }
-        for reading in [0, -1, .nan, .infinity] as [TimeInterval] {
-            suite.expect(NotchTimerSupport.nextCompactChange(after: reading, countsUp: false) == nil,
-                         "a countdown with nothing left never wakes again: \(reading)")
-        }
-        suite.expect(NotchTimerSupport.nextCompactChange(after: 59.2, countsUp: true) == 60
-               && NotchTimerSupport.nextCompactChange(after: 3_600, countsUp: true) == 3_660
-               && NotchTimerSupport.nextCompactChange(after: 400_000, countsUp: true) == nil,
-               "a stopwatch wakes each second for an hour, then each minute, until its clock is full")
-    }
-
     private static func durationContracts(_ suite: TestSuite) {
         let locale = Locale(identifier: "en-US")
+        var hour = NotchTimerSession()
+        hour.start(mode: .timer, minutes: 61, now: 0)
+        let shapes = stride(from: 58.5, through: 62.5, by: 0.5).map {
+            NotchTimerSupport.compactText(for: hour, at: $0, locale: locale)
+        }
+        suite.expect(Set(shapes) == ["1h00", "59m"], "the hour gives way to 59m with no other shape between them: \(shapes)")
         suite.expect(NotchTimerSupport.durationText(42 * 60, locale: locale) == "42m"
                && NotchTimerSupport.durationText(5_700, locale: locale) == "1h35"
                && NotchTimerSupport.durationText(11 * 3_600, locale: locale) == "11h00",
