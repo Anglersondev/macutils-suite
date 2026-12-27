@@ -2566,11 +2566,38 @@ enum NotchTests {
         full.setShown(awake, true)
         suite.expect(full == beforeFull && full.freeSide == nil, "a full layout keeps its buttons and offers no place")
         let visible = CGRect(x: 0, y: 40, width: 1440, height: 820)
-        let corner = CGRect(x: 984, y: 56, width: 440, height: 290)
-        let grown = MiniPlayerSupport.resized(corner, in: visible)
-        suite.expect(grown.size == MiniPlayerSupport.large && grown.maxX == corner.maxX && grown.minY == corner.minY
-               && MiniPlayerSupport.resized(grown, in: visible).size == MiniPlayerSupport.small,
-               "the mini player grows from its corner and returns to its small size")
+        let centered = MiniPlayerSupport.docked(MiniPlayerSupport.small, at: 0.5, in: visible)
+        suite.expect(centered.maxY == visible.maxY && centered.midX == visible.midX && centered.size == MiniPlayerSupport.small
+               && MiniPlayerSupport.docked(MiniPlayerSupport.tab, at: 0.5, in: visible).maxY == visible.maxY,
+               "the mini player hangs from the top of the screen, open or folded")
+        suite.expect([0.0, 1.0, .nan].allSatisfy { visible.contains(MiniPlayerSupport.docked(MiniPlayerSupport.large, at: $0, in: visible)) }
+               && MiniPlayerSupport.position(of: centered, in: visible) == 0.5,
+               "it stays whole at either end of the top edge and remembers its place")
+        let taller = MiniPlayerSupport.resized(centered, edge: .bottomRight, by: CGSize(width: 100, height: -80), in: visible)
+        let wider = MiniPlayerSupport.resized(centered, edge: .left, by: CGSize(width: -60, height: 50), in: visible)
+        suite.expect(taller.minX == centered.minX && taller.maxY == centered.maxY
+               && taller.width == centered.width + 100 && taller.height == centered.height + 80
+               && wider.maxX == centered.maxX && wider.width == centered.width + 60 && wider.height == centered.height,
+               "dragging an edge resizes it freely with the top and the other side still")
+        let least = MiniPlayerSupport.resized(centered, edge: .bottomLeft, by: CGSize(width: 5000, height: 5000), in: visible)
+        let most = MiniPlayerSupport.resized(centered, edge: .bottomRight, by: CGSize(width: 5000, height: -5000), in: visible)
+        suite.expect(least.size == MiniPlayerSupport.minimum && least.maxY == visible.maxY && visible.contains(most),
+               "a resize stops at the smallest size and at the edges of the screen")
+        let page = MiniPlayerSupport.small
+        suite.expect(MiniPlayerSupport.edge(at: CGPoint(x: page.width / 2, y: 4), in: page) == .bottom
+               && MiniPlayerSupport.edge(at: CGPoint(x: page.width - 4, y: 4), in: page) == .bottomRight
+               && MiniPlayerSupport.edge(at: CGPoint(x: 2, y: 150), in: page) == .left
+               && MiniPlayerSupport.edge(at: CGPoint(x: 200, y: 150), in: page) == nil
+               && MiniPlayerSupport.edge(at: CGPoint(x: 2, y: page.height - 5), in: page) == nil,
+               "only the frame around the page resizes it")
+        let display = CGRect(x: 0, y: 0, width: 1440, height: 900)
+        suite.expect(MiniPlayerSupport.area(screen: display, visible: display, safeTop: 0, barThickness: 24).maxY == 876
+               && MiniPlayerSupport.area(screen: display, visible: display, safeTop: 32, barThickness: 24).maxY == 868
+               && MiniPlayerSupport.area(screen: display, visible: visible, safeTop: 32, barThickness: 24) == visible,
+               "it stays below the menu bar and the camera, also with a menu bar that hides")
+        suite.expect(MiniPlayerSupport.otherSize(than: MiniPlayerSupport.small) == MiniPlayerSupport.large
+               && MiniPlayerSupport.otherSize(than: MiniPlayerSupport.large) == MiniPlayerSupport.small,
+               "one click still switches between the two ready sizes")
         let hiddenBefore = defaults.object(forKey: DefaultsKey.notchHiddenControls)
         let miniOn = MiniPlayerSupport.isOn(in: defaults)
         defaults.set("miniPlayer", forKey: DefaultsKey.notchHiddenControls)
@@ -2580,7 +2607,7 @@ enum NotchTests {
         if let hiddenBefore { defaults.set(hiddenBefore, forKey: DefaultsKey.notchHiddenControls) }
         else { defaults.removeObject(forKey: DefaultsKey.notchHiddenControls) }
         let tight = CGRect(x: 0, y: 0, width: 640, height: 400)
-        suite.expect(tight.contains(MiniPlayerSupport.resized(CGRect(x: 100, y: 50, width: 440, height: 290), in: tight)),
+        suite.expect(tight.contains(MiniPlayerSupport.docked(MiniPlayerSupport.large, at: 0.9, in: tight)),
                "a small display holds the whole mini player")
         suite.expect(["https://www.tiktok.com/", "about:blank", "blob:https://a.b/1"].allSatisfy { MiniPlayerSupport.allows(URL(string: $0)) }
                && ["snssdk1233://x", "file:///etc/hosts", "instagram://user"].allSatisfy { !MiniPlayerSupport.allows(URL(string: $0)) }

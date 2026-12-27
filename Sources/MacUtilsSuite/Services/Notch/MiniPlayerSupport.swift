@@ -10,9 +10,23 @@ enum MiniPlayerSupport {
         ("https://www.instagram.com/", "Instagram"),
         ("https://www.tiktok.com/", "TikTok"),
     ]
-    static let small = CGSize(width: 440, height: 290)
-    static let large = CGSize(width: 860, height: 530)
-    static let minimum = CGSize(width: 300, height: 200)
+    static let barHeight: CGFloat = 32
+    /// The frame around the page, where the window is dragged to another size.
+    static let sideMargin: CGFloat = 5
+    static let bottomMargin: CGFloat = 12
+    // Both sizes give a widescreen video the whole page area.
+    static let small = CGSize(width: 442, height: 287)
+    static let large = CGSize(width: 858, height: 521)
+    static let minimum = CGSize(width: 320, height: 200)
+    /// Folded, only a tab with the bar stays at the top of the screen.
+    static let tab = CGSize(width: 280, height: barHeight)
+
+    enum Edge: Equatable {
+        case left, right, bottom, bottomLeft, bottomRight
+        var movesLeft: Bool { self == .left || self == .bottomLeft }
+        var movesRight: Bool { self == .right || self == .bottomRight }
+        var movesBottom: Bool { self != .left && self != .right }
+    }
 
     /// Its card in the island's Controls settings turns the whole mini player
     /// off: its tile, its floating button and its place in the player's menu.
@@ -35,15 +49,90 @@ enum MiniPlayerSupport {
 
     static func isLarge(_ size: CGSize) -> Bool { size.width >= (small.width + large.width) / 2 }
 
-    /// The other size, held at the corner nearest the window's own and kept on screen.
-    static func resized(_ frame: CGRect, in visible: CGRect) -> CGRect {
-        let target = isLarge(frame.size) ? small : large
-        let size = CGSize(width: min(target.width, visible.width), height: min(target.height, visible.height))
-        let x = frame.midX > visible.midX ? frame.maxX - size.width : frame.minX
-        let y = frame.midY > visible.midY ? frame.maxY - size.height : frame.minY
-        return CGRect(x: min(max(x, visible.minX), visible.maxX - size.width),
-                      y: min(max(y, visible.minY), visible.maxY - size.height), width: size.width, height: size.height)
+    static func otherSize(than size: CGSize) -> CGSize { isLarge(size) ? small : large }
+
+    /// Where the player may go: under the menu bar and the camera, also when
+    /// the menu bar hides itself and the island still sits at the top.
+    static func area(screen: CGRect, visible: CGRect, safeTop: CGFloat, barThickness: CGFloat) -> CGRect {
+        let hidden = visible.maxY >= screen.maxY - 1
+        let top = min(visible.maxY, screen.maxY - max(safeTop, hidden ? barThickness : 0))
+        return CGRect(x: visible.minX, y: visible.minY, width: visible.width, height: max(0, top - visible.minY))
     }
+
+    /// `size` hanging from the top of `area`, centered on `position`, which
+    /// goes from 0 at the left to 1 at the right, and kept inside it.
+    static func docked(_ size: CGSize, at position: Double, in area: CGRect) -> CGRect {
+        let width = min(size.width, area.width), height = min(size.height, area.height)
+        let center = area.minX + area.width * (position.isFinite ? position : 0.5)
+        return CGRect(x: min(max(center - width / 2, area.minX), area.maxX - width), y: area.maxY - height,
+                      width: width, height: height)
+    }
+
+    static func position(of frame: CGRect, in area: CGRect) -> Double {
+        area.width > 0 ? min(max((frame.midX - area.minX) / area.width, 0), 1) : 0.5
+    }
+
+    /// `start` after its edge moved by `offset`, in screen coordinates. The top
+    /// and the opposite side stay where they are.
+    static func resized(_ start: CGRect, edge: Edge, by offset: CGSize, in area: CGRect) -> CGRect {
+        var frame = start
+        if edge.movesLeft || edge.movesRight {
+            let room = edge.movesLeft ? start.maxX - area.minX : area.maxX - start.minX
+            let width = start.width + (edge.movesLeft ? -offset.width : offset.width)
+            frame.size.width = min(max(width, minimum.width), max(room, start.width))
+            if edge.movesLeft { frame.origin.x = start.maxX - frame.width }
+        }
+        if edge.movesBottom {
+            frame.size.height = min(max(start.height - offset.height, minimum.height), max(area.height, start.height))
+            frame.origin.y = start.maxY - frame.height
+        }
+        return frame
+    }
+
+    /// The edge under a point of the window, measured from its lower left
+    /// corner, or nil over the bar and the page.
+    static func edge(at point: CGPoint, in size: CGSize) -> Edge? {
+        let corner: CGFloat = 40
+        if point.y <= bottomMargin {
+            return point.x <= corner ? .bottomLeft : point.x >= size.width - corner ? .bottomRight : .bottom
+        }
+        guard point.y < size.height - barHeight else { return nil }
+        if point.x <= sideMargin { return point.y <= corner ? .bottomLeft : .left }
+        if point.x >= size.width - sideMargin { return point.y <= corner ? .bottomRight : .right }
+        return nil
+    }
+
+    enum Playback: String { case none, playing, paused }
+
+    /// Reports when the page's sound or video starts and stops, so the folded
+    /// tab shows the right button. Nothing runs between those moments.
+    static let playbackMessage = "miniPlayerPlayback"
+    static let playbackObserverScript = """
+        (() => {
+          const report = () => {
+            const media = [...document.querySelectorAll('video, audio')].filter(m => m.currentSrc || m.srcObject);
+            const playing = media.some(m => !m.paused && !m.ended);
+            window.webkit.messageHandlers.\(playbackMessage).postMessage(playing ? 'playing' : media.length ? 'paused' : 'none');
+          };
+          for (const name of ['play', 'pause', 'ended', 'emptied', 'loadedmetadata']) document.addEventListener(name, report, true);
+          // A video taken off the page stops without telling the document.
+          document.addEventListener('play', e => e.target.addEventListener('pause', report, { once: true }), true);
+        })()
+        """
+
+    /// Pauses everything that plays, or resumes what was paused last.
+    static let playPauseScript = """
+        (() => {
+          const key = '__macutilsPaused';
+          const media = [...document.querySelectorAll('video, audio')];
+          const playing = media.filter(m => !m.paused && !m.ended);
+          if (playing.length) { window[key] = playing; playing.forEach(m => m.pause()); return; }
+          const area = m => { const r = m.getBoundingClientRect(); return r.width * r.height; };
+          const last = (window[key] || []).filter(m => m.isConnected);
+          const next = last.length ? last : media.filter(m => m.currentSrc || m.srcObject).sort((a, b) => area(b) - area(a)).slice(0, 1);
+          next.forEach(m => { const started = m.play(); if (started) started.catch(() => {}); });
+        })()
+        """
 
     /// Lets the page's largest video cover the window, with the system's own
     /// controls, and puts the page back as it was.
