@@ -142,7 +142,7 @@ struct MemoryReliefView: View {
                 .controlSize(.small)
                 .padding(.leading, settingsRowTextInset)
             Divider()
-            SettingsRow(symbol: "restart", title: strings.guideRestart, caption: strings.guideRestartCaption) {
+            SettingsRow(symbol: "power", title: strings.guideRestart, caption: strings.guideRestartCaption) {
                 MemoryReliefTag(text: strings.tagHelps, color: .green)
             }
             Divider()
