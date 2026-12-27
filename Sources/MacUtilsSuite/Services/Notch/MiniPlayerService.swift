@@ -41,6 +41,9 @@ final class MiniPlayerService: NSObject, ObservableObject, NSWindowDelegate, WKN
         }
         panel?.orderFrontRegardless()
         panel?.makeKey()
+        // The page takes the keyboard, not the address, which would keep the
+        // text it had when it took it.
+        panel?.makeFirstResponder(webView)
     }
 
     func toggle() { isOpen ? close() : show() }
@@ -91,7 +94,7 @@ final class MiniPlayerService: NSObject, ObservableObject, NSWindowDelegate, WKN
         content?.holdsPage = true
         collapsed = value
         content?.showsGrip = !value
-        if value { panel.makeFirstResponder(nil) }
+        panel.makeFirstResponder(value ? nil : webView)
         place(animated: true) { [weak self] in
             guard let self, !self.collapsed else { return }
             self.content?.holdsPage = false
