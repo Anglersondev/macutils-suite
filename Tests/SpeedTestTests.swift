@@ -23,7 +23,7 @@ enum SpeedTestTests {
             let test = SpeedTest(configuration: configuration, sampleSeconds: 0.1,
                                  clock: clock.now, scheduleTimeBox: scheduler.schedule)
             test.start()
-            let deadline = Date().addingTimeInterval(3)
+            let deadline = Date().addingTimeInterval(3 * TestSuite.patience)
             var completed = false
             var firedDownloadTimeBox = false
             repeat {

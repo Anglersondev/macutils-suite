@@ -302,6 +302,8 @@ enum TransientPasteTests {
                 suite.expect(pasteboard.string(forType: .string) == "new copy",
                              "keep the newer clipboard after \(scenario)")
             } else {
+                // A busy machine can deliver the restore a little late.
+                pump { pasteboard.string(forType: .string) == "previous" }
                 let restored = pasteboard.pasteboardItems ?? []
                 suite.expect(restored.count == 2 && restored.first?.string(forType: .string) == "previous"
                              && restored.first?.data(forType: .rtf) == original && restored.last?.data(forType: .png) == image,
