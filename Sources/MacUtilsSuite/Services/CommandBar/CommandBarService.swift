@@ -275,6 +275,8 @@ final class CommandBarService: ObservableObject {
     /// The selected row's id, so a rebuilt list keeps the selection on the
     /// same command instead of on the same position.
     private var selectedID: String?
+    /// Whether the person moved to that row, rather than the list opening on it.
+    private var selectionWasChosen = false
     /// What the ranking last ran on, to tell a keystroke apart from a list
     /// rebuilt underneath by a background load.
     private var lastRankedQuery: String?
@@ -1165,7 +1167,7 @@ final class CommandBarService: ObservableObject {
             }
         case .killProcess:
             return AppFeature.killProcess.isAvailable
-        case .quitApps, .uninstallApps, .answers, .calculator, .selection, .files:
+        case .quitApps, .uninstallApps, .answers, .calculator, .selection, .files, .webSearch:
             return false
         }
     }
@@ -1193,7 +1195,7 @@ final class CommandBarService: ObservableObject {
         case .clipboard:
             rows = CommandBarCatalog.clipboardBrowseEntries(limit: limit, bar: bar, paste: pasteClipboardEntry)
         case .killProcess: rows = killProcessEntries
-        case .quitApps, .answers, .calculator, .selection, .files:
+        case .quitApps, .answers, .calculator, .selection, .files, .webSearch:
             rows = []
         }
         return rows.filter { !hidden.contains($0.stableKey) }
@@ -1230,6 +1232,7 @@ final class CommandBarService: ObservableObject {
         case .files: return bar.sourceFiles
         case .links: return bar.linksTitle
         case .killProcess: return FeatureStrings.killProcess(L10n.shared.language).pageTitle
+        case .webSearch: return bar.sourceWebSearch
         }
     }
 
@@ -1261,6 +1264,8 @@ final class CommandBarService: ObservableObject {
     /// never shows. Resolving reads the home folder, which is far too much to
     /// do on a keystroke and never changes between two of them.
     private var fileScopeCache: [String] = []
+    /// File search is on but has no folder yet, so the bar can offer one.
+    private var fileScopesAreUnset = false
     private var fileIgnoreCache: [String] = []
     private var fileSearchPreferenceSignature: String?
     private var fileScopeLoadGeneration = 0
@@ -1300,6 +1305,7 @@ final class CommandBarService: ObservableObject {
                 + CommandBarFileSearchSupport.decodeList(ignoresRaw)
             : []
         let saved = CommandBarFileSearchSupport.decodeList(scopesRaw)
+        fileScopesAreUnset = enabled && saved.isEmpty
         guard enabled, !saved.isEmpty else { return }
         let home = NSHomeDirectory()
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
@@ -1315,6 +1321,15 @@ final class CommandBarService: ObservableObject {
                 if self.isVisible { self.refreshResults() }
             }
         }
+    }
+
+    /// The person took the offer to look for files: the home folder becomes the
+    /// saved list, which Settings shows and can narrow, and the same text is
+    /// searched again.
+    private func searchHomeFiles() {
+        UserDefaults.standard.set("~", forKey: DefaultsKey.commandBarFileScopes)
+        reloadFileSearchCaches()
+        refreshResults()
     }
 
     func isPinned(_ entry: CommandBarEntry) -> Bool {
@@ -1685,7 +1700,9 @@ final class CommandBarService: ObservableObject {
             lastRankedQuery = trimmed
             if queryChanged {
                 selectedIndex = 0
+                selectionWasChosen = false
             } else if let keepID = selectedID,
+                      CommandBarFallback.keepsSelection(id: keepID, wasChosen: selectionWasChosen),
                       let index = rows.firstIndex(where: { $0.id == keepID }) {
                 selectedIndex = index
             } else {
@@ -1827,7 +1844,8 @@ final class CommandBarService: ObservableObject {
         case .snippets: return bar.kindSnippet
         case .folders: return bar.kindFolder
         case .actions, .apps, .menus, .windows, .quitApps, .uninstallApps, .settingsPages,
-             .macSettings, .clipboard, .emoji, .calculator, .selection, .files, .killProcess:
+             .macSettings, .clipboard, .emoji, .calculator, .selection, .files, .killProcess,
+             .webSearch:
             return entry.subtitle.isEmpty ? bar.everythingTitle : entry.subtitle
         }
     }
@@ -1840,7 +1858,7 @@ final class CommandBarService: ObservableObject {
     private static let kindLimits: [(prefix: String, limit: Int)] = [
         ("app.", 5), ("window.", 4), ("quit.", 3), ("menu.", 5), ("emoji.", 6),
         ("settings.", 4), ("macsettings.", 4), ("clipboard.", 4), ("snippet.", 4),
-        ("file.", 4),
+        ("file.", 6),
         // Every switch answers to the same verb, so searching that verb would
         // otherwise fill the list with twenty rows that all read alike.
         ("toggle.", 5),
@@ -2005,6 +2023,7 @@ final class CommandBarService: ObservableObject {
         // rather than waited on: the answer lands a moment later and refreshes
         // the list, the way a saved script's answer does.
         var fileRows: [CommandBarEntry] = []
+        var filesPending = false
         if isEnabled(.files), !fileScopeCache.isEmpty {
             if let paths = fileSearch.cachedPaths(for: trimmed) {
                 fileSearch.cancelPending()
@@ -2013,6 +2032,7 @@ final class CommandBarService: ObservableObject {
                 fileSearch.schedule(query: trimmed,
                                     scopes: fileScopeCache,
                                     patterns: fileIgnoreCache)
+                filesPending = fileSearch.isAwaiting
             }
         } else {
             fileSearch.cancelPending()
@@ -2165,7 +2185,19 @@ final class CommandBarService: ObservableObject {
                 rowTitles: result.map(\.title), query: trimmed))
             if result.count > 12 { result.removeLast() }
         }
-        return result
+        let closing = CommandBarFallback.rowIDs(
+            query: trimmed,
+            foundRows: result.count,
+            isAnswered: answer != nil || openURL != nil || scriptAnswer != nil,
+            filesPending: filesPending,
+            offersFiles: fileScopesAreUnset,
+            offersWeb: isEnabled(.webSearch) && !hidden.contains(CommandBarFallback.webRowID))
+            .compactMap { id in
+                id == CommandBarFallback.webRowID
+                    ? CommandBarCatalog.webSearchEntry(for: trimmed, bar: bar)
+                    : CommandBarCatalog.searchFilesEntry(bar: bar) { [weak self] in self?.searchHomeFiles() }
+            }
+        return result.prefix(12 - closing.count) + closing
     }
 
     // MARK: - Selection
@@ -2231,6 +2263,7 @@ final class CommandBarService: ObservableObject {
         guard rows.indices.contains(index) else { return }
         selectedIndex = index
         selectedID = rows[index].id
+        selectionWasChosen = true
     }
 
     /// Hover selection, ignored until the pointer really moves. SwiftUI
@@ -2314,7 +2347,8 @@ final class CommandBarService: ObservableObject {
     /// offering the panel at all instead of opening an empty one.
     var canOpenActions: Bool {
         guard case .search = mode, let entry = selectedEntry, !entry.isAnswer,
-              entriesByID[entry.id] != nil else { return false }
+              entriesByID[entry.id] != nil
+                || CommandBarPreferences.source(ofRowID: entry.id) == .files else { return false }
         return !actions(for: entry).isEmpty
     }
 
@@ -2353,6 +2387,14 @@ final class CommandBarService: ObservableObject {
                                      title: bar.actionRevealInFinder,
                                      symbolName: "folder") { [weak self] in
                 self?.revealInFinder(entry)
+            })
+        }
+        if CommandBarPreferences.source(ofRowID: entry.id) == .files, let path = entry.revealPath {
+            actions.append(RowAction(id: "copyPath",
+                                     title: FeatureStrings.killProcess(L10n.shared.language).copyPath,
+                                     symbolName: "doc.on.doc") { [weak self] in
+                self?.hide()
+                CommandBarCatalog.copyPath(path)
             })
         }
         if let process = killProcessEntry(for: entry), !process.isProtected {

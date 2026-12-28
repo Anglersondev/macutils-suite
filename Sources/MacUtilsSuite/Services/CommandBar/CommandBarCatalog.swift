@@ -1831,6 +1831,34 @@ enum CommandBarCatalog {
             run: { _ in NSWorkspace.shared.open(url) })
     }
 
+    /// Closes a typed list with the same words on the web. Running it is what
+    /// sends them; showing the row sends nothing.
+    static func webSearchEntry(for query: String, bar: CommandBarFeatureStrings) -> CommandBarEntry? {
+        guard let url = CommandBarFallback.webSearchURL(for: query) else { return nil }
+        return CommandBarEntry(
+            id: CommandBarFallback.webRowID,
+            title: String(format: bar.webSearchFormat, query),
+            subtitle: "Google",
+            icon: .symbol("globe"),
+            countsUsage: false,
+            run: { _ in NSWorkspace.shared.open(url) })
+    }
+
+    /// Offers file search to someone who never named a folder for it.
+    static func searchFilesEntry(bar: CommandBarFeatureStrings,
+                                 turnOn: @escaping () -> Void) -> CommandBarEntry {
+        CommandBarEntry(
+            id: CommandBarFallback.searchFilesRowID,
+            title: bar.filesTurnOn,
+            subtitle: bar.filesTurnOnCaption,
+            icon: .symbol("doc.text.magnifyingglass"),
+            countsUsage: false,
+            keepsBarOpen: true,
+            run: { _ in turnOn() })
+    }
+
+    static func copyPath(_ path: String) { copyAnswer(path) }
+
     // MARK: - Clipboard history
 
     /// Rows for history items matching the query, capped so pasted text never

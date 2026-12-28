@@ -268,7 +268,7 @@ struct CommandBarView: View {
             }
             TextField(fieldPlaceholder, text: $service.query)
                 .textFieldStyle(.plain)
-                .font(.system(size: 16))
+                .font(.system(size: 18))
                 .focused($searchFocused)
                 .disableAutocorrection(true)
                 .accessibilityLabel(text.pageTitle)
@@ -1373,6 +1373,15 @@ struct CommandBarView: View {
                 .font(.system(size: 9, weight: .semibold, design: .rounded))
                 .foregroundStyle(.tertiary)
             Spacer()
+            if case .search = service.mode, service.selectedEntry?.canRevealInFinder == true {
+                Text("⌘↩")
+                    .font(.system(size: 9, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.tertiary)
+                Text(text.actionRevealInFinder)
+                    .font(.system(size: 9))
+                    .foregroundStyle(.tertiary)
+                    .padding(.trailing, 4)
+            }
             if service.canOpenActions {
                 Text("⌘K")
                     .font(.system(size: 9, weight: .semibold, design: .rounded))
@@ -1468,8 +1477,13 @@ private struct CommandBarMascot: View {
     @State private var cue: NotchMascotCue?
     @State private var cueID = 0
 
+    /// The rows that offer somewhere else to look are not something found.
+    private var foundSomething: Bool {
+        service.rows.contains { !CommandBarFallback.isFallback($0.id) }
+    }
+
     private var mood: NotchMascotMood {
-        NotchMascotSupport.commandBarMood(query: service.query, hasResults: !service.rows.isEmpty,
+        NotchMascotSupport.commandBarMood(query: service.query, hasResults: foundSomething,
                                           searching: service.awaitsAnswers)
     }
 
@@ -1485,7 +1499,7 @@ private struct CommandBarMascot: View {
             // After the look, so results arriving with a keystroke win.
             .onChange(of: mood) { old, new in
                 guard NotchMascotSupport.celebrates(from: old, to: new, query: service.query,
-                                                    hasResults: !service.rows.isEmpty) else { return }
+                                                    hasResults: foundSomething) else { return }
                 cue = .celebrate
                 cueID += 1
             }

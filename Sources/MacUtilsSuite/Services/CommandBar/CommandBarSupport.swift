@@ -429,10 +429,12 @@ enum CommandBarSearch {
         // every pass.
         let haystackIsASCII = haystack.utf8.allSatisfy { $0 < 0x80 }
 
+        let initials = initialsMatch(title: normalizedTitle, query: normalizedQuery)
         var score = 0
         for token in tokens {
-            guard let tokenScore = bestTokenScore(token, in: words, haystack: haystack,
-                                                  ascii: haystackIsASCII && token.isASCII) else {
+            let literal = bestTokenScore(token, in: words, haystack: haystack,
+                                         ascii: haystackIsASCII && token.isASCII)
+            guard let tokenScore = [literal, initials?.tokenScore].compactMap({ $0 }).max() else {
                 return nil
             }
             score += tokenScore
@@ -442,7 +444,7 @@ enum CommandBarSearch {
             score += 1200
         } else if normalizedTitle.hasPrefix(normalizedQuery) {
             score += 900
-        } else if normalizedTitle.contains(normalizedQuery) {
+        } else if initials == .whole || normalizedTitle.contains(normalizedQuery) {
             score += 700
         } else if !normalizedKeywords.isEmpty, normalizedKeywords.contains(normalizedQuery) {
             score += 350
@@ -529,9 +531,40 @@ enum CommandBarSearch {
     private static func matchTier(title: String, keywords: String, query: String) -> Int {
         if title == query { return 5 }
         if title.hasPrefix(query) { return 4 }
-        if title.contains(query) { return 3 }
+        if title.contains(query) || initialsMatch(title: title, query: query) == .whole { return 3 }
         if !keywords.isEmpty, keywords.contains(query) { return 2 }
         return 1
+    }
+
+    /// How the letters typed line up with the first letters of a title's words.
+    enum InitialsMatch {
+        /// Every word is accounted for: "vsc" for Visual Studio Code.
+        case whole
+        /// The first words are, and more follow: "vs" for the same app.
+        case leading
+
+        /// Whole initials sit between a word being typed and a finished one;
+        /// leading ones stay under both, because they say less.
+        fileprivate var tokenScore: Int { self == .whole ? 100 : 60 }
+    }
+
+    /// Whether a short query with no spaces spells the initials of a title of
+    /// two words or more. Both come already folded. Words that start with a
+    /// symbol, like the "&" in a name, are skipped: nobody types them.
+    static func initialsMatch(title: String, query: String) -> InitialsMatch? {
+        // The first letter alone rules out almost every row, and costs nothing.
+        guard title.first == query.first, (2...6).contains(query.count),
+              !query.contains(" "), title.contains(" ") else { return nil }
+        var remaining = query[...]
+        var words = 0
+        for word in title.split(separator: " ") {
+            guard let first = word.first, first.isLetter || first.isNumber else { continue }
+            guard let wanted = remaining.first else { return .leading }
+            guard first == wanted else { return nil }
+            remaining = remaining.dropFirst()
+            words += 1
+        }
+        return remaining.isEmpty && words > 1 ? .whole : nil
     }
 
     private static func bestTokenScore(_ token: QueryToken, in words: [Substring],
@@ -620,6 +653,13 @@ enum CommandBarSearch {
         for token in normalized(query).split(separator: " ").map(Array.init) where !token.isEmpty {
             guard let start = firstIndex(of: token, in: folded) else { continue }
             for position in start..<(start + token.count) { offsets.insert(position) }
+        }
+        let foldedQuery = normalized(query)
+        if offsets.isEmpty, initialsMatch(title: normalized(title), query: foldedQuery) != nil {
+            let starts = folded.indices.filter {
+                ($0 == 0 || folded[$0 - 1] == " ") && (folded[$0].isLetter || folded[$0].isNumber)
+            }
+            offsets.formUnion(starts.prefix(foldedQuery.count))
         }
         return offsets
     }
@@ -717,6 +757,48 @@ enum CommandBarSearch {
             }
         }
         return true
+    }
+}
+
+/// The rows that close a typed list: they offer somewhere else to look, and
+/// never compete with what the Mac itself found.
+enum CommandBarFallback {
+    static let webRowID = "web.search"
+    static let searchFilesRowID = "action.searchFiles"
+
+    /// Below this a query is still being started, not looked up.
+    static let shortestQuery = 2
+
+    /// The offer to look for files only shows on a short list, so it is there
+    /// when something was not found and out of the way when it was.
+    static let fileOfferRowLimit = 3
+
+    static func isFallback(_ id: String) -> Bool {
+        id == webRowID || id == searchFilesRowID
+    }
+
+    /// Whether a list rebuilt under the same text keeps the selected row. A
+    /// closing row leads only while nothing else has arrived, so unless the
+    /// person moved onto it, Return must follow what was found since.
+    static func keepsSelection(id: String, wasChosen: Bool) -> Bool {
+        wasChosen || !isFallback(id)
+    }
+
+    /// Which closing rows a typed query gets. An answer, an address or a
+    /// script's output already is what was asked for. While files are still
+    /// being looked up the web stays out, or a quick Return would send a file
+    /// name to a search engine.
+    static func rowIDs(query: String, foundRows: Int, isAnswered: Bool,
+                       filesPending: Bool, offersFiles: Bool, offersWeb: Bool) -> [String] {
+        guard query.count >= shortestQuery, !isAnswered else { return [] }
+        var ids: [String] = []
+        if offersFiles, foundRows <= fileOfferRowLimit { ids.append(searchFilesRowID) }
+        if offersWeb, !filesPending { ids.append(webRowID) }
+        return ids
+    }
+
+    static func webSearchURL(for query: String) -> URL? {
+        URL(string: "https://www.google.com/search?q=" + CommandBarLinks.escaped(query))
     }
 }
 

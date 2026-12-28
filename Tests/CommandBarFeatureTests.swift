@@ -609,7 +609,7 @@ enum CommandBarFeatureTests {
         suite.expect(CommandBarSource.allCases.map(\.rawValue) == [
             "actions", "apps", "menus", "windows", "quitApps", "uninstallApps", "settingsPages",
             "macSettings", "snippets", "clipboard", "emoji", "folders", "answers", "calculator",
-            "selection", "links", "files", "killProcess",
+            "selection", "links", "files", "killProcess", "webSearch",
         ], "source ids are stable (they persist inside the disabled list)")
         // The four rows that open another category are built as the app's
         // own actions, but they carry that category's prefix, so a filter on
@@ -1092,6 +1092,37 @@ enum CommandBarFeatureTests {
             patterns: ["node_modules"],
             isPackage: { _ in false }) == ["/x/a.md", "/x/c.md"],
                "one path is one row, and what is filtered stays filtered")
+        let day: TimeInterval = 86_400
+        let foundFiles: [CommandBarFileSearchSupport.FoundFile] = [
+            .init(path: "/x/2023 report.pdf", lastTouched: Date(timeIntervalSince1970: 9 * day)),
+            .init(path: "/x/prereport.txt", lastTouched: Date(timeIntervalSince1970: 10 * day)),
+            .init(path: "/x/report-old.pdf", lastTouched: Date(timeIntervalSince1970: day)),
+            .init(path: "/x/report-new.pdf", lastTouched: Date(timeIntervalSince1970: 5 * day)),
+            .init(path: "/x/report-unknown.pdf", lastTouched: nil),
+            .init(path: "/x/Report.pdf", lastTouched: nil),
+        ]
+        suite.expect(CommandBarFileSearchSupport.ordered(foundFiles, query: "Report") == [
+            "/x/Report.pdf", "/x/report-new.pdf", "/x/report-old.pdf", "/x/report-unknown.pdf",
+            "/x/2023 report.pdf", "/x/prereport.txt",
+        ], "the file named what was typed leads, and equally good names go by how recently they were used")
+        let manyFiles = (0..<(CommandBarFileSearchSupport.resultLimit + 50)).map {
+            CommandBarFileSearchSupport.FoundFile(path: "/x/a\($0) zeta.txt", lastTouched: nil)
+        } + [.init(path: "/x/zeta.txt", lastTouched: nil)]
+        suite.expect(CommandBarFileSearchSupport.offerable(
+            paths: CommandBarFileSearchSupport.ordered(manyFiles, query: "zeta"),
+            patterns: [], isPackage: { _ in false }).first == "/x/zeta.txt",
+               "the cap on found files never drops the one named exactly what was typed")
+        var fileRuns = CommandBarFileSearchSupport.Runs()
+        fileRuns.begin("abc", generation: 1)
+        suite.expect(fileRuns.isLive("abc", generation: 1) && fileRuns.hasLive(generation: 1)
+                && !fileRuns.isLive("abc", generation: 2) && !fileRuns.hasLive(generation: 2),
+               "a cancelled file search is not waited for when its text is typed again")
+        fileRuns.begin("abc", generation: 2)
+        fileRuns.finish("abc", generation: 1)
+        suite.expect(fileRuns.isLive("abc", generation: 2),
+               "a cancelled file search that ends late leaves the new one for the same text running")
+        fileRuns.finish("abc", generation: 2)
+        suite.expect(!fileRuns.hasLive(generation: 2), "a finished file search is no longer awaited")
         suite.expect(CommandBarFileSearchSupport.shouldPublishResult(for: "new", currentQuery: "new")
                 && !CommandBarFileSearchSupport.shouldPublishResult(
                     for: "old", currentQuery: "new")
@@ -2333,6 +2364,56 @@ enum CommandBarFeatureTests {
         suite.expect(CommandBarSearch.rankedIndexes(candidates: aliasBeforeLearning, matching: "pass")
                 .first == 0,
                "an explicit alias remains stronger than learned query behavior")
+
+        // MARK: Initials
+        let initialed = [
+            CommandBarCandidate(index: 0, title: "Avscan"),
+            CommandBarCandidate(index: 1, title: "Visual Studio Code"),
+            CommandBarCandidate(index: 2, title: "VSCO"),
+            CommandBarCandidate(index: 3, title: "Virtual Sound Card Tools"),
+            CommandBarCandidate(index: 4, title: "Notes"),
+        ]
+        suite.expect(CommandBarSearch.rankedIndexes(candidates: initialed, matching: "vsc") == [2, 1, 0, 3],
+               "whole initials find an app under a name that starts with the letters and above one that only holds them")
+        suite.expect(CommandBarSearch.initialsMatch(title: "google chrome", query: "gc") == .whole
+                && CommandBarSearch.initialsMatch(title: "visual studio code", query: "vs") == .leading
+                && CommandBarSearch.initialsMatch(title: "black & white", query: "bw") == .whole
+                && CommandBarSearch.initialsMatch(title: "google chrome", query: "gd") == nil
+                && CommandBarSearch.initialsMatch(title: "google chrome", query: "gch") == nil
+                && CommandBarSearch.initialsMatch(title: "google", query: "g") == nil,
+               "initials need two words or more and never guess at a letter")
+        suite.expect(CommandBarSearch.highlightOffsets(title: "Google Chrome", query: "gc") == [0, 7]
+                && CommandBarSearch.highlightOffsets(title: "Google Chrome", query: "chr") == [7, 8, 9],
+               "a row found by its initials marks them, and a literal match keeps its own letters")
+
+        // MARK: The rows that close a typed list
+        func closing(_ query: String = "report", found: Int = 0, answered: Bool = false,
+                     pending: Bool = false, files: Bool = false, web: Bool = true) -> [String] {
+            CommandBarFallback.rowIDs(query: query, foundRows: found, isAnswered: answered,
+                                      filesPending: pending, offersFiles: files, offersWeb: web)
+        }
+        suite.expect(closing() == ["web.search"] && closing(found: 9) == ["web.search"]
+                && closing("r").isEmpty && closing(answered: true, files: true).isEmpty
+                && closing(web: false).isEmpty,
+               "the web closes a typed search, but not an answer, a single letter or a switched-off source")
+        suite.expect(closing(pending: true).isEmpty,
+               "the web is not offered while files are still being looked up")
+        suite.expect(closing(files: true) == ["action.searchFiles", "web.search"]
+                && closing(found: 4, files: true) == ["web.search"],
+               "file search is offered only when little was found")
+        suite.expect(CommandBarPreferences.source(ofRowID: CommandBarFallback.webRowID) == .webSearch,
+               "the web row belongs to the source that switches it off")
+        suite.expect(!CommandBarFallback.keepsSelection(id: "web.search", wasChosen: false)
+                && CommandBarFallback.keepsSelection(id: "web.search", wasChosen: true)
+                && CommandBarFallback.keepsSelection(id: "app.x", wasChosen: false),
+               "Return follows a result that arrives late unless the person moved onto the closing row")
+        suite.expect(CommandBarFallback.webSearchURL(for: "a&b c+ç")?.absoluteString
+                == "https://www.google.com/search?q=a%26b%20c%2B%C3%A7",
+               "what was typed reaches the web search whole")
+        for language in AppLanguage.allCases {
+            suite.expect(FeatureStrings.commandBar(language).webSearchFormat.components(separatedBy: "%@").count == 2,
+                   "the web row names what was typed in \(language)")
+        }
 
         // Two rows with one id is undefined behaviour in a SwiftUI list, and
         // the list is stitched from six providers plus whatever was saved.
