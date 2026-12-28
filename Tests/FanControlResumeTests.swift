@@ -997,7 +997,7 @@ enum FanControlResumeContract {
         }
         func renderCard(apply: ((FanControlConfiguration) -> Void)? = nil) -> NSHostingView<FanControlCardContent> {
             let card = FanControlCardContent(
-                strings: strings, betaLabel: "Beta", snapshot: service.snapshot, fallbackFanSpeeds: [],
+                strings: strings, snapshot: service.snapshot, fallbackFanSpeeds: [],
                 accessState: service.accessState, error: service.error, isWorking: service.isWorking,
                 systemControlUnconfirmed: service.awaitingSystemControl, interruption: service.interruption,
                 mode: mode, coolingLevel: .constant(defaults.values[DefaultsKey.fanControlCoolingLevel] as? Int ?? 100),

@@ -25,7 +25,6 @@ struct FanControlSection: View {
     var body: some View {
         PanelSection(.fanControl, title: strings.title, collapsible: collapsible) {
             FanControlCardContent(strings: strings,
-                                  betaLabel: l10n.s.betaBadge,
                                   snapshot: service.snapshot,
                                   fallbackFanSpeeds: fallbackFanSpeeds,
                                   accessState: service.accessState,
@@ -83,7 +82,6 @@ struct FanControlSection: View {
 
 struct FanControlCardContent: View {
     let strings: FanControlFeatureStrings
-    let betaLabel: String
     let snapshot: FanControlSnapshot
     let fallbackFanSpeeds: [Double]
     let accessState: FanControlService.AccessState
@@ -241,16 +239,8 @@ struct FanControlCardContent: View {
                 .frame(width: 24)
 
             VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 5) {
-                    Text(strings.title)
-                        .font(.system(size: 12, weight: .semibold))
-                    Text(betaLabel)
-                        .font(.system(size: 7.5, weight: .bold))
-                        .foregroundStyle(Color.white)
-                        .padding(.horizontal, 4)
-                        .padding(.vertical, 1)
-                        .background(Capsule().fill(Color.accentColor))
-                }
+                Text(strings.title)
+                    .font(.system(size: 12, weight: .semibold))
                 Text(statusText)
                     .font(.system(size: 10).monospacedDigit())
                     .foregroundStyle(cooling ? Color.cyan : Color.secondary)

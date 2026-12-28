@@ -398,15 +398,10 @@ struct MonitorSettings: View {
     private var fanControlCard: some View {
         let fanStrings = FeatureStrings.fanControl(l10n.language)
         return SettingsCard {
-            SettingsRow(symbol: "fanblades.fill", title: fanStrings.title, badge: l10n.s.betaBadge,
+            SettingsRow(symbol: "fanblades.fill", title: fanStrings.title,
                         caption: fanStrings.settingsCaption) {
                 Toggle(fanStrings.showInPanel, isOn: $showFanControl).labelsHidden()
             }
-            Text(l10n.s.betaFeatureWarning)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.leading, settingsRowTextInset)
         }
     }
 }

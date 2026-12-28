@@ -139,7 +139,7 @@ GROUPS = [
         ("Disks", "Free space and disk activity."),
         ("Power", "Battery level, health, power draw and charging."),
         ("Connected Devices", "External USB devices, and the battery of your mouse, keyboard and headphones."),
-        ("Fan Control", "Fan speed readings, plus an Automatic mode and curves on Macs that accept the helper (beta)."),
+        ("Fan Control", "Fan speed readings, plus an Automatic mode and curves on Macs that accept the helper."),
     ]),
 ]
 

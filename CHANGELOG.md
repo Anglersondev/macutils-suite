@@ -28,6 +28,7 @@ The fans can cool the Mac by themselves, the mini player stays fixed at the top 
 
 - The mini player is fixed to the top of the screen, under the menu bar, and slides along the edge. It used to open in the lower corner.
 - Mini player is now its own item to install, in Settings, Features, Dynamic Island. If your island already showed it, it stays installed.
+- Fan Control is no longer marked as a beta.
 - When macOS reports serious heat, Fan Control runs the fans at full speed until it eases. It used to give control back to the system and wait for Apply.
 - Settings opens in a larger window on a new install, and its pages no longer cut off or stretch in narrow and wide windows.
 - Command Bar lists up to 6 files, ordered by match and last use.
