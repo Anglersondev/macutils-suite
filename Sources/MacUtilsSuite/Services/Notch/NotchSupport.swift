@@ -1350,7 +1350,8 @@ enum NotchControlItem: String, CaseIterable, Identifiable {
         case .recording: return .feature(.screenRecorder)
         case .commandBar: return .feature(.commandBar)
         case .scratchpad: return .feature(.scratchpad)
-        case .panel, .miniPlayer: return .none
+        case .miniPlayer: return .feature(.notchMiniPlayer)
+        case .panel: return .none
         case .mixer: return .page(.mixer, feature: .mixer)
         case .speedTest: return .page(.system, feature: .monitorNetwork)
         case .music: return .page(.music, feature: nil)
@@ -1372,7 +1373,8 @@ enum NotchControlItem: String, CaseIterable, Identifiable {
         case .speedTest: return AppFeature.monitorNetwork.isAvailable(in: defaults) && NotchSupport.modules(in: defaults).contains(.system)
         case .commandBar: return AppFeature.commandBar.isAvailable(in: defaults)
         case .scratchpad: return AppFeature.scratchpad.isAvailable(in: defaults)
-        case .panel, .miniPlayer: return true
+        case .miniPlayer: return MiniPlayerSupport.isOn(in: defaults)
+        case .panel: return true
         case .music: return NotchSupport.modules(in: defaults).contains(.music)
         case .timer: return NotchSupport.modules(in: defaults).contains(.timer)
         case .calendar: return NotchSupport.modules(in: defaults).contains(.calendar)
@@ -1418,7 +1420,6 @@ enum NotchQuickAction: Hashable, Identifiable {
     func isAvailable(in defaults: UserDefaults = .standard) -> Bool {
         switch self {
         case .module(let module): return NotchSupport.modules(in: defaults).contains(module)
-        case .control(.miniPlayer): return MiniPlayerSupport.isOn(in: defaults)
         case .control(let item): return item.isAvailable(in: defaults)
         default: return true
         }

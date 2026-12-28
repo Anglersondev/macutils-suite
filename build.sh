@@ -348,6 +348,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Core/NotchWatchStrings.swift
         Sources/MacUtilsSuite/Services/Notch/NotchWatchSupport.swift
         Sources/MacUtilsSuite/Core/NotchMascotStrings.swift
+        Sources/MacUtilsSuite/Core/NotchMiniPlayerStrings.swift
         Sources/MacUtilsSuite/Services/Notch/NotchMascotSupport.swift
         Sources/MacUtilsSuite/Services/CommandBar/CommandBarDropletMotion.swift
         Sources/MacUtilsSuite/Services/Notch/NotchFileToolsSupport.swift

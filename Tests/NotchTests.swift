@@ -2357,7 +2357,7 @@ enum NotchTests {
                      "a saved island choice stays configured even if the master switch was never used")
 
         suite.expect(!NotchSupport.isEnabled(in: defaults), "notch is opt-in")
-        suite.expect(NotchSupport.controls(in: defaults) == [.volume, .brightness, .music, .mixer, .keepAwake, .timer, .calendar, .miniPlayer],
+        suite.expect(NotchSupport.controls(in: defaults) == [.volume, .brightness, .music, .mixer, .keepAwake, .timer, .calendar],
                "home defaults prioritize playback and everyday system controls")
         defaults.set(false, forKey: DefaultsKey.notchTimerEnabled)
         defaults.set(false, forKey: DefaultsKey.notchCalendarEnabled)
@@ -2598,14 +2598,33 @@ enum NotchTests {
         suite.expect(MiniPlayerSupport.otherSize(than: MiniPlayerSupport.small) == MiniPlayerSupport.large
                && MiniPlayerSupport.otherSize(than: MiniPlayerSupport.large) == MiniPlayerSupport.small,
                "one click still switches between the two ready sizes")
-        let hiddenBefore = defaults.object(forKey: DefaultsKey.notchHiddenControls)
-        let miniOn = MiniPlayerSupport.isOn(in: defaults)
-        defaults.set("miniPlayer", forKey: DefaultsKey.notchHiddenControls)
-        suite.expect(miniOn && !MiniPlayerSupport.isOn(in: defaults)
+        let miniKey = AppFeature.notchMiniPlayer.availabilityKey
+        suite.expect(!AppFeature.notchMiniPlayer.installedByDefault && !MiniPlayerSupport.isOn(in: defaults)
+               && !NotchSupport.controls(in: defaults).contains(.miniPlayer)
                && !NotchQuickAction.control(.miniPlayer).isAvailable(in: defaults),
-               "the mini player is optional, and its card in Settings takes its button away too")
-        if let hiddenBefore { defaults.set(hiddenBefore, forKey: DefaultsKey.notchHiddenControls) }
-        else { defaults.removeObject(forKey: DefaultsKey.notchHiddenControls) }
+               "the mini player leaves no tile or button until it is installed")
+        defaults.set(true, forKey: miniKey)
+        suite.expect(MiniPlayerSupport.isOn(in: defaults) && NotchSupport.controls(in: defaults).contains(.miniPlayer)
+               && NotchQuickAction.control(.miniPlayer).isAvailable(in: defaults),
+               "installing the mini player brings its tile and its button")
+        defaults.removeObject(forKey: miniKey)
+        for (onboarded, island, hiddenList, installed, listAfter) in [
+            (true, true, "panel,miniPlayer", false, "panel"), (true, true, "panel", true, "panel"),
+            (true, false, "panel", false, "panel"), (false, true, "panel", nil, "panel"),
+        ] as [(Bool, Bool, String, Bool?, String)] {
+            let name = "dev.anglerson.macutilssuite.tests.mini-player-migration"
+            guard let fresh = UserDefaults(suiteName: name) else { continue }
+            fresh.removePersistentDomain(forName: name)
+            fresh.set(onboarded, forKey: DefaultsKey.hasOnboarded)
+            fresh.set(island, forKey: DefaultsKey.notchEnabled)
+            fresh.set(hiddenList, forKey: DefaultsKey.notchHiddenControls)
+            Defaults.migrateMiniPlayerAvailability(in: fresh)
+            Defaults.migrateMiniPlayerAvailability(in: fresh)
+            suite.expect(fresh.persistentDomain(forName: name)?[miniKey] as? Bool == installed
+                   && fresh.string(forKey: DefaultsKey.notchHiddenControls) == listAfter,
+                   "an island that showed the mini player keeps it, and one that hid it can install it later")
+            fresh.removePersistentDomain(forName: name)
+        }
         let tight = CGRect(x: 0, y: 0, width: 640, height: 400)
         suite.expect(tight.contains(MiniPlayerSupport.docked(MiniPlayerSupport.large, at: 0.9, in: tight)),
                "a small display holds the whole mini player")
@@ -2734,7 +2753,7 @@ enum NotchTests {
         suite.expect(!NotchSupport.modules(in: defaults).contains(.mixer)
                && !NotchSupport.controls(in: defaults).contains(.volume), "mixer availability gates its module and volume control")
         defaults.set(true, forKey: AppFeature.mixer.availabilityKey)
-        suite.expect(NotchControlItem.allCases.filter { $0.setupRequirement == .none } == [.panel, .miniPlayer],
+        suite.expect(NotchControlItem.allCases.filter { $0.setupRequirement == .none } == [.panel],
                      "every unavailable island control with a setup path has a navigation target")
         suite.expect(NotchControlItem.allCases.filter(\.isLevel) == [.volume, .brightness, .keyboardLight]
                      && !NotchQuickAction.optionalActions.contains(.control(.keyboardLight)),
@@ -2786,7 +2805,7 @@ enum NotchTests {
                "shortcut ordering tolerates duplicate and obsolete identifiers")
         suite.expect(!controls.contains(.volume) && !controls.contains(.screenshot), "individual controls can be hidden")
         defaults.set("", forKey: DefaultsKey.notchHiddenControls)
-        suite.expect(NotchSupport.controls(in: defaults).suffix(2) == [.scratchpad, .miniPlayer]
+        suite.expect(NotchSupport.controls(in: defaults).last == .scratchpad
                && NotchQuickAction(id: NotchQuickAction.control(.scratchpad).id) == .control(.scratchpad)
                && NotchQuickAction.optionalActions.contains(.control(.scratchpad)),
                "the scratchpad shortcut can be shown among the controls and placed as a floating button")

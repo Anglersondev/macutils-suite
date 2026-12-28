@@ -28,10 +28,10 @@ enum MiniPlayerSupport {
         var movesBottom: Bool { self != .left && self != .right }
     }
 
-    /// Its card in the island's Controls settings turns the whole mini player
-    /// off: its tile, its floating button and its place in the player's menu.
+    /// It is an extension of the island, installed in Features. Without it
+    /// the island has no tile, floating button or menu item for the player.
     static func isOn(in defaults: UserDefaults = .standard) -> Bool {
-        NotchSupport.controls(in: defaults).contains(.miniPlayer)
+        AppFeature.notchMiniPlayer.isAvailable(in: defaults)
     }
 
     /// The page it opens on: the player chosen in the island when that is one

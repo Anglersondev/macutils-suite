@@ -425,6 +425,10 @@ final class FeatureRuntime: ObservableObject {
         .notchMascot: {
             if AppFeature.notch.isAvailable { NotchService.shared.syncWithPreferences() }
         },
+        .notchMiniPlayer: {
+            if !MiniPlayerSupport.isOn() { MiniPlayerService.shared.close() }
+            if AppFeature.notch.isAvailable { NotchService.shared.syncWithPreferences() }
+        },
         .scratchpad: { ScratchpadService.shared.syncWithPreferences() },
         .commandBar: { CommandBarService.shared.syncWithPreferences() },
         .cleaner: {

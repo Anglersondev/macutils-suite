@@ -2288,6 +2288,7 @@ enum Defaults {
         migrateSwitcherPreviewSize(in: defaults)
         migrateSwitcherPreviewExcludedApps(in: defaults)
         migrateNotchWatchAvailability(in: defaults)
+        migrateMiniPlayerAvailability(in: defaults)
         defaults.register(defaults: registeredDefaults)
         defaults.register(defaults: AppFeature.availabilityDefaults)
         activateBetaChannelIfRunningBeta(in: defaults)
@@ -2556,6 +2557,24 @@ enum Defaults {
               defaults.object(forKey: AppFeature.notch.availabilityKey) as? Bool == false
         else { return }
         defaults.set(false, forKey: AppFeature.notchWatch.availabilityKey)
+    }
+
+    /// The mini player was a tile among the island's controls before it could
+    /// be installed on its own. An island that showed it keeps it, and one
+    /// that hid it leaves it out, with the tile ready for a later install.
+    static func migrateMiniPlayerAvailability(in defaults: UserDefaults) {
+        guard defaults.object(forKey: AppFeature.notchMiniPlayer.availabilityKey) == nil,
+              defaults.bool(forKey: DefaultsKey.hasOnboarded)
+        else { return }
+        let tile = NotchControlItem.miniPlayer.rawValue
+        let saved = defaults.string(forKey: DefaultsKey.notchHiddenControls)?.split(separator: ",").map(String.init)
+        let hidden = saved?.contains(tile) == true
+        let usesIsland = defaults.bool(forKey: DefaultsKey.notchEnabled)
+            && defaults.object(forKey: AppFeature.notch.availabilityKey) as? Bool != false
+        defaults.set(usesIsland && !hidden, forKey: AppFeature.notchMiniPlayer.availabilityKey)
+        if hidden, let saved {
+            defaults.set(saved.filter { $0 != tile }.joined(separator: ","), forKey: DefaultsKey.notchHiddenControls)
+        }
     }
 
     /// Linear scrolling reached development builds installed, before new
