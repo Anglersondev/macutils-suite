@@ -350,8 +350,7 @@ enum FanControlRecoveryContract {
                         && blindCurve.temperatureFailures == 0 && blindCurve.hardware?.updates == [100],
                      "a fresh sample before the limit lets the curve follow the current temperature again")
 
-        let stopReasons: [FanControlStopReason] = [.heartbeatLost, .timeLimit, .thermalPressure,
-                                                   .temperatureUnavailable]
+        let stopReasons: [FanControlStopReason] = [.heartbeatLost, .timeLimit, .temperatureUnavailable]
         for reason in stopReasons {
             let stopping = Controller()
             stopping.hardware?.controlIntact = false
@@ -361,8 +360,6 @@ enum FanControlRecoveryContract {
             case .timeLimit:
                 stopping.endsAt = .distantFuture
                 stopping.endsAtUptime = ProcessInfo.processInfo.systemUptime
-            case .thermalPressure:
-                ProcessInfo.processInfo.thermalState = .serious
             case .temperatureUnavailable:
                 stopping.hardware?.temperatures = []
                 stopping.temperatureFailures = FanControlPolicy.temperatureFailureLimit - 1
@@ -370,11 +367,41 @@ enum FanControlRecoveryContract {
                 break
             }
             stopping.watchdogTick()
-            ProcessInfo.processInfo.thermalState = .nominal
             suite.expect(stopping.lastStopReason == reason && !stopping.isCooling
                             && stopping.hardware?.updates.isEmpty == true && stopping.hardware?.restores == 1,
                          "\(reason.rawValue) stops a session before the watchdog can reassert manual control")
         }
+
+        for configuration in [FanControlConfiguration.manual(level: 30), .automatic] {
+            let pressured = Controller()
+            pressured.activeConfiguration = configuration
+            pressured.coolingLevel = 30
+            pressured.hardware?.temperatures = [.init(source: .hottestSoC, celsius: 65)]
+            for state in [Foundation.ProcessInfo.ThermalState.serious, .critical] {
+                ProcessInfo.processInfo.thermalState = state
+                pressured.watchdogTick()
+            }
+            suite.expect(pressured.isCooling && pressured.hardware?.updates == [100]
+                            && pressured.coolingLevel == 100 && pressured.hardware?.restores == 0
+                            && pressured.activeConfiguration == configuration,
+                         "thermal pressure drives the fans to full speed instead of ending the session")
+            ProcessInfo.processInfo.thermalState = .fair
+            pressured.watchdogTick()
+            let expected = configuration.mode == .manual ? 30 : 20
+            suite.expect(pressured.isCooling && pressured.coolingLevel == expected,
+                         "the chosen control returns once the pressure eases: got \(pressured.coolingLevel ?? -1)")
+            ProcessInfo.processInfo.thermalState = .nominal
+        }
+        ProcessInfo.processInfo.thermalState = .serious
+        let hotStart = Controller()
+        hotStart.isCooling = false
+        hotStart.owner = nil
+        hotStart.ownership.marker = false
+        hotStart.hardware?.isManual = false
+        let hotReply = hotStart.applyConfiguration(session: UUID(), configuration: .manual(level: 30), duration: nil)
+        suite.expect(hotReply.succeeded && hotStart.hardware?.updates == [100],
+                     "a session can start under thermal pressure, already at full speed")
+        ProcessInfo.processInfo.thermalState = .nominal
 
         let recovering = Controller()
         recovering.hardware?.writeError = .operationFailed

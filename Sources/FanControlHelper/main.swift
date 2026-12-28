@@ -335,19 +335,23 @@ private final class FanControlController {
     private func requestedLevel(for configuration: FanControlConfiguration,
                                 hardware: FanControlHardware,
                                 previousLevel: Int? = nil) -> Int? {
+        let level: Int?
         switch configuration.mode {
-        case .system:
-            return nil
+        case .system, .automatic:
+            level = nil
         case .manual:
-            return configuration.manualLevel
+            level = configuration.manualLevel
         case .curve:
             let sample = hardware.readTemperatures()
-            return FanControlPolicy.curveCoolingLevel(
+            level = FanControlPolicy.curveCoolingLevel(
                 curves: configuration.curves,
                 temperatures: sample.readings,
                 gpuPoweredDown: sample.gpuPoweredDown,
                 previousLevel: previousLevel
             )
+        }
+        return level.map {
+            FanControlPolicy.pressuredCoolingLevel($0, thermalState: ProcessInfo.processInfo.thermalState)
         }
     }
 
@@ -439,7 +443,8 @@ private final class FanControlController {
             return
         }
         var level = coolingLevel
-        if let configuration = activeConfiguration, configuration.mode == .curve {
+        // A manual speed is evaluated too: thermal pressure can raise it for a while.
+        if let configuration = activeConfiguration {
             if let hardware, let requested = requestedLevel(for: configuration, hardware: hardware,
                                                            previousLevel: coolingLevel) {
                 temperatureFailures = 0
@@ -487,7 +492,7 @@ private final class FanControlController {
             if controlIntact { verificationFailures += 1 }
             log.error("Fan control write failed (\(self.verificationFailures, privacy: .public) of \(FanControlPolicy.verificationFailureLimit, privacy: .public))")
         }
-        // SMC retries can take time. Recheck deadlines and thermal pressure.
+        // SMC retries can take time. Recheck deadlines.
         if let reason = watchdogStopReason() { _ = performRestore(reason: reason) }
     }
 
@@ -504,8 +509,7 @@ private final class FanControlController {
             endsAt: endsAt,
             heartbeatAge: max(0, nowUptime - lastHeartbeatUptime),
             verificationFailures: verificationFailures,
-            temperatureFailures: temperatureFailures,
-            thermalState: ProcessInfo.processInfo.thermalState
+            temperatureFailures: temperatureFailures
         )
     }
 

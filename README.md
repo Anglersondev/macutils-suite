@@ -131,7 +131,7 @@ You can install, switch off or remove each tool at any time in **Settings › Fe
 - **CPU temperatures.** The menu bar shows the CPU average by default. Choose the hottest reading in Monitor settings, or open the CPU detail to compare both. Temperature alerts use the peak when available. Open the sensor list to see individual readings.
 - **Memory** used, app memory and pressure, with a colored pressure dot in the menu bar.
 - **Alerts** when CPU load stays high, the CPU or battery runs hot, memory pressure climbs or the battery runs low.
-- **Fan control** (beta) with fan speed readings, automatic curves and maximum cooling. Manual control and curves require the MacUtils Suite helper in macOS **System Settings → General → Login Items & Extensions → Background App Activity**. The helper returns control to macOS when it disconnects.
+- **Fan control** (beta) with fan speed readings, an Automatic mode that cools the Mac on its own, custom curves and maximum cooling. Automatic mode, manual control and curves require the MacUtils Suite helper in macOS **System Settings → General → Login Items & Extensions → Background App Activity**. The helper returns control to macOS when it disconnects.
 - **Process list that explains itself.** Each system process has a line on what it does and whether a high reading is expected.
 - **Battery, power and charging**, battery of your mouse, keyboard and headphones, and connected devices.
 
