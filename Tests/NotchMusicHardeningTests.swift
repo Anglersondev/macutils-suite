@@ -440,6 +440,13 @@ enum NotchMusicHardeningTests {
         suite.expect(service.playback == next && service.gapWork == nil && service.trackChanges.announcedOver == [current],
                      "the next song replaces the held one at once, announced while the old one is still shown")
         suite.expect(service.send(.next), "the next song's controls work at once")
+        service.commandFailed = true
+        service.receive(reading(next))
+        suite.expect(service.commandFailed, "the same song's next reading keeps the failure on the page")
+        let following = controllable("following")
+        service.receive(reading(following))
+        suite.expect(!service.commandFailed, "the next song takes the last one's failure off the page")
+        service.receive(reading(next))
         Contract.DispatchQueue.main.drain()
         suite.expect(service.playback == next, "the ended gap cannot clear the next song later")
         service.receive(reading(nil, sources: [other]))

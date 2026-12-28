@@ -18,6 +18,8 @@ struct NotchNotice: Equatable {
     var notificationID: UUID? = nil
     /// The agent an AI notice is about, which tints its mark.
     var agent: AgentProvider? = nil
+    /// Good news or a warning, which colors its symbol.
+    var tone: Tone? = nil
     /// With the companion on, it takes the symbol's place in the notice and
     /// plays this, so the notice itself is its reaction.
     var mascot: NotchMascotReaction? = nil
@@ -26,6 +28,8 @@ struct NotchNotice: Equatable {
     var minimumWings = NotchNoticeWings.zero
     /// A centered preview must still cover the point on the banner that opened it.
     var minimumPreviewWidth: CGFloat = 0
+
+    enum Tone { case positive, warning }
 
     enum ClickTarget: Hashable {
         case event(NotchEvent, title: String, detail: String?)
@@ -2594,13 +2598,22 @@ final class NotchService: ObservableObject {
             }
             return
         }
-        open(selectedNotice.event == .download ? .downloads : selectedNotice.event == .timer ? .timer
-             : selectedNotice.event == .accessory ? .system : selectedNotice.event == .systemNotification ? .notifications
-             : selectedNotice.event == .clipboard ? .clipboard : selectedNotice.event == .agents ? .agents
-             : selectedNotice.event == .track ? .music : selectedNotice.event == .microphone ? .mixer
-             : selectedNotice.event == .watch ? .watch : .controls)
+        if selectedNotice.event != .battery || !openBattery() {
+            open(selectedNotice.event == .download ? .downloads : selectedNotice.event == .timer ? .timer
+                 : selectedNotice.event == .accessory ? .system : selectedNotice.event == .systemNotification ? .notifications
+                 : selectedNotice.event == .clipboard ? .clipboard : selectedNotice.event == .agents ? .agents
+                 : selectedNotice.event == .track ? .music : selectedNotice.event == .microphone ? .mixer
+                 : selectedNotice.event == .watch ? .watch : .controls)
+        }
         // The notice grows into the page it led to, and stays gone after it closes.
         if expanded, (notice ?? departingNotice)?.clickTarget == selectedNotice.clickTarget { dismissNotice() }
+    }
+
+    /// News of the battery leads to its details, where the System page has them.
+    private func openBattery() -> Bool {
+        guard modules.contains(.system), metricIsAvailable(.battery) else { return false }
+        open(.system, metric: .battery)
+        return true
     }
 
     /// Skipping through songs, or a title that lands before its artist, shows
@@ -5232,19 +5245,31 @@ final class NotchService: ObservableObject {
         let before = power
         let next = sampler.sample()
         power = next
-        let pluggedIn = !before.externalConnected && next.externalConnected
-        let low = (next.chargePercent ?? 100) <= 20 && (before.chargePercent ?? 0) > 20
-        guard before.externalConnected != next.externalConnected || low
-                || (before.isCharging && !next.isCharging && next.chargePercent == 100) else { return }
+        func reading(_ power: PowerReading) -> NotchPowerEvent.Reading {
+            NotchPowerEvent.Reading(percent: power.chargePercent, isCharging: power.isCharging,
+                                    externalConnected: power.externalConnected)
+        }
+        guard let event = NotchPowerEvent.between(reading(before), reading(next), levels: NotchPowerEvent.levels()) else { return }
         let text = FeatureStrings.notch(L10n.shared.language)
-        let title = low ? text.lowBattery : next.externalConnected
-            ? (next.isCharging ? text.charging : next.chargePercent == 100
-                ? text.charged : L10n.shared.s.powerPluggedIn) : text.onBattery
-        let charged = next.externalConnected && before.isCharging && !next.isCharging && next.chargePercent == 100
-        let reaction = NotchMascotSupport.powerReaction(pluggedIn: pluggedIn, charged: charged, low: low)
+        let title: String
+        switch event {
+        case .charging: title = text.charging
+        case .charged: title = text.charged
+        case .pluggedIn: title = L10n.shared.s.powerPluggedIn
+        case .unplugged: title = text.onBattery
+        case .low: title = text.lowBattery
+        }
+        // A warning also says how long is left, once macOS has an estimate.
+        let left = event == .low ? next.timeRemainingSeconds.map {
+            NotchTimerSupport.durationText($0, locale: Locale(identifier: L10n.shared.language.rawValue))
+        } : nil
+        let reaction = NotchMascotSupport.powerReaction(
+            pluggedIn: !before.externalConnected && next.externalConnected, charged: event == .charged, low: event == .low)
         show(NotchNotice(event: .battery, title: title,
-                         detail: next.chargePercent.map { "\($0)%" } ?? "",
-                         symbol: next.externalConnected ? "battery.100percent.bolt" : "battery.25percent",
+                         detail: [next.chargePercent.map { "\($0)%" }, left].compactMap { $0 }.joined(separator: " · "),
+                         symbol: BatteryPowerSupport.menuBarSymbol(percent: next.chargePercent ?? 100, isCharging: next.isCharging,
+                                                                   externalConnected: next.externalConnected),
+                         tone: event == .low ? .warning : next.externalConnected ? .positive : nil,
                          mascot: reaction))
         if let reaction { reactMascot(reaction) }
     }

@@ -72,14 +72,7 @@ struct NotchCapsuleNoticeView: View {
     let size: CGSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var tint: Color {
-        switch notice.event {
-        // A warning reads as one in any agent's color; other AI notices wear it.
-        case .agents: return notice.symbol.hasPrefix("exclamationmark") ? .orange : notice.agent?.tint ?? .white
-        case .timer: return .orange
-        default: return .white
-        }
-    }
+    private var tint: Color { notice.tint }
 
     var body: some View {
         NotchCapsuleRow(size: size, geometry: geometry) {

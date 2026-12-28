@@ -19,6 +19,7 @@ struct NotchTimerView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.notchBand) private var band
     private var text: NotchActivityStrings { FeatureStrings.notchActivities(l10n.language) }
+    private var quickText: NotchQuickActionStrings { .localized(l10n.language) }
 
     var body: some View {
         Group {
@@ -53,24 +54,30 @@ struct NotchTimerView: View {
     }
 
     /// The ruler's row, whatever the mode: the timer and the Pomodoro's
-    /// focus set on the ruler beside their clock, the stopwatch's clock
-    /// alone in that row. The Pomodoro adds one quiet line of readouts.
+    /// focus set on the ruler beside their clock, the stopwatch ready to run
+    /// in that row. The Pomodoro adds one quiet line of readouts.
     private var setup: some View {
         let rulerHeight = NotchLayout.timerRulerHeight(mode: mode, height: size.height)
         let locale = Locale(identifier: l10n.language.rawValue)
         return VStack(spacing: NotchLayout.timerRowSpacing) {
-            HStack(spacing: 12) {
-                switch mode {
-                case .timer:
-                    NotchTimerRuler(minutes: timerMinutes, label: text.timer, locale: locale)
-                        .frame(height: rulerHeight)
-                case .pomodoro:
-                    NotchTimerRuler(minutes: binding(.focus), label: text.focus, locale: locale)
-                        .frame(height: rulerHeight)
-                case .stopwatch:
-                    Spacer(minLength: 0)
+            Group {
+                if mode == .stopwatch {
+                    // With no length to set, the stopwatch waits as it runs:
+                    // its button and its clock where they stay once it starts.
+                    HStack(spacing: NotchTimerSupport.ActiveRow.spacing) {
+                        roundButton(symbol: "play.fill", title: text.start, action: start)
+                        Spacer(minLength: 0)
+                        clock(setupClock, size: NotchTimerSupport.ActiveRow.clockSize)
+                    }
+                } else {
+                    HStack(spacing: 12) {
+                        NotchTimerRuler(minutes: mode == .pomodoro ? binding(.focus) : timerMinutes,
+                                        label: mode == .pomodoro ? text.focus : text.timer, locale: locale)
+                            .id(mode)
+                            .frame(height: rulerHeight)
+                        clock(setupClock, size: 26)
+                    }
                 }
-                clock(setupClock, size: 26)
             }
             .frame(height: rulerHeight)
             if mode == .pomodoro {
@@ -80,9 +87,11 @@ struct NotchTimerView: View {
         }
     }
 
+    private func start() { service.start(mode: mode, minutes: timerMinutes.wrappedValue) }
+
     /// A small capsule in the top row, in the ruler's orange.
     private var startButton: some View {
-        Button { service.start(mode: mode, minutes: timerMinutes.wrappedValue) } label: {
+        Button(action: start) {
             Text(text.start)
                 .font(.system(size: NotchTimerSupport.StartButton.labelSize, weight: .semibold))
                 .lineLimit(1)
@@ -182,18 +191,22 @@ struct NotchTimerView: View {
         }
     }
 
-    /// The primary button and the clock; the phase and the way out are in
-    /// the top row.
+    /// The primary button, a little more time and the clock; the phase and
+    /// the way out are in the top row.
     private var activeTimer: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: NotchTimerSupport.ActiveRow.spacing) {
             if !service.session.completed {
                 roundButton(symbol: service.session.isPaused ? "play.fill" : "pause.fill",
                             title: service.session.isPaused ? text.resume : l10n.s.actionPause,
                             action: service.pauseOrResume)
+                    .overlay { ring }
             } else if service.session.canStartNext {
                 roundButton(symbol: "play.fill", title: text.start + " " + text.phase(service.session.nextPhase),
                             action: service.startNext)
+            } else if service.session.canStartAgain {
+                roundButton(symbol: "arrow.counterclockwise", title: quickText.startAgain, action: service.startAgain)
             }
+            addedTime
             Spacer(minLength: 0)
             if service.session.isRunning {
                 TimelineView(.periodic(from: Date(timeIntervalSinceNow: NotchTimerSupport.tickScheduleOffset(
@@ -203,6 +216,60 @@ struct NotchTimerView: View {
             }
         }
         .frame(height: NotchLayout.timer(mode: service.session.mode, hasSession: true, height: size.height))
+    }
+
+    /// What is left of a countdown, around the button that pauses it.
+    @ViewBuilder private var ring: some View {
+        if !service.session.countsUp {
+            if service.session.isRunning {
+                TimelineView(.periodic(from: Date(timeIntervalSinceNow: NotchTimerSupport.tickScheduleOffset(
+                    for: service.session, at: service.now)), by: 1)) { _ in ringArc }
+            } else {
+                ringArc
+            }
+        }
+    }
+
+    private var ringArc: some View {
+        Circle()
+            .trim(from: 0, to: service.session.fractionLeft(at: service.now) ?? 0)
+            .stroke(.orange, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+            .rotationEffect(.degrees(-90))
+            .padding(1.5)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    /// More time without starting over, as a phone's timer offers. The clock
+    /// keeps its size, so a narrow island offers fewer.
+    @ViewBuilder private var addedTime: some View {
+        let session = service.session
+        let locale = Locale(identifier: l10n.language.rawValue)
+        let choices = NotchTimerSupport.ActiveRow.addedMinutes(
+            width: size.width, showsHours: session.reading(at: service.now) >= 3600, locale: locale)
+            .filter { session.canAdd(minutes: $0, at: service.now) }
+        if !choices.isEmpty {
+            HStack(spacing: NotchTimerSupport.ActiveRow.addSpacing) {
+                ForEach(choices, id: \.self) { minutes in
+                    let length = TimeInterval(minutes * 60)
+                    let title = String(format: quickText.addTime, NotchTimerSupport.spokenDuration(length, locale: locale))
+                    Button { service.add(minutes: minutes) } label: {
+                        Text(NotchTimerSupport.ActiveRow.addLabel(minutes, locale: locale))
+                            .font(.system(size: NotchTimerSupport.ActiveRow.addLabelSize, weight: .semibold)).monospacedDigit()
+                            .lineLimit(1)
+                            .foregroundStyle(.orange)
+                            .padding(.horizontal, NotchTimerSupport.ActiveRow.addPadding)
+                            .frame(height: NotchTimerSupport.ActiveRow.addHeight)
+                            .background(Color.orange.opacity(0.16), in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(NotchButtonStyle(cornerRadius: NotchTimerSupport.ActiveRow.addHeight / 2))
+                    .accessibilityLabel(title)
+                    .help(title)
+                }
+            }
+            .fixedSize()
+        }
     }
 
     private var phaseTitle: String {
@@ -237,7 +304,7 @@ struct NotchTimerView: View {
 
     private var reading: some View {
         let value = NotchTimerSupport.clockText(for: service.session, at: service.now)
-        return clock(value, size: 62)
+        return clock(value, size: NotchTimerSupport.ActiveRow.clockSize)
             .modifier(NotchRollingDigits(value: value, countsDown: !service.session.countsUp))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(phaseTitle)
@@ -246,20 +313,30 @@ struct NotchTimerView: View {
 
     /// The breaks and the sessions as readouts in the ruler's own language:
     /// the name small and dim, the value in orange, the usual values behind
-    /// a native menu. They spread across a wide island and run sideways past
-    /// a narrow one.
+    /// a native menu. They spread across a wide island, narrow their names
+    /// where a language needs it, and run sideways past an island with less.
     private var pomodoroSettings: some View {
         let readouts = NotchPomodoroOption.allCases.filter { $0 != .focus }
         return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) {
-                ForEach(readouts) { readout($0).frame(maxWidth: .infinity, alignment: .leading) }
-            }
+            spread(readouts)
+            spread(readouts).fontWidth(.condensed)
             ScrollView(.horizontal) {
                 HStack(spacing: 14) {
                     ForEach(readouts) { readout($0) }
                 }
             }
-            .scrollIndicators(.hidden)
+            // With a mouse connected, only this keeps the bar off the row.
+            .scrollIndicators(.never)
+        }
+    }
+
+    /// Each as wide as its name, so a long one is not cut to the others' share.
+    private func spread(_ readouts: [NotchPomodoroOption]) -> some View {
+        HStack(spacing: 0) {
+            ForEach(readouts) { option in
+                if option != readouts.first { Spacer(minLength: 2) }
+                readout(option)
+            }
         }
     }
 
@@ -335,11 +412,11 @@ struct NotchTimerView: View {
             Image(systemName: symbol)
                 .font(.system(size: 23, weight: .semibold))
                 .foregroundStyle(.orange)
-                .frame(width: 52, height: 52)
+                .frame(width: NotchTimerSupport.ActiveRow.button, height: NotchTimerSupport.ActiveRow.button)
                 .background(Color.orange.opacity(0.28), in: Circle())
                 .contentShape(Circle())
         }
-        .buttonStyle(NotchButtonStyle(cornerRadius: 26))
+        .buttonStyle(NotchButtonStyle(cornerRadius: NotchTimerSupport.ActiveRow.button / 2))
         .accessibilityLabel(title)
         .help(title)
     }

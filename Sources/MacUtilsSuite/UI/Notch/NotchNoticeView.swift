@@ -4,6 +4,24 @@
 
 import SwiftUI
 
+extension NotchNotice {
+    /// Its symbol's color, beside a camera and in the capsule alike.
+    var tint: Color {
+        switch tone {
+        case .positive: return .green
+        case .warning: return .red
+        case nil: break
+        }
+        switch event {
+        // A warning reads as one in any agent's color; other AI notices wear it.
+        case .agents: return symbol.hasPrefix("exclamationmark") ? .orange : agent?.tint ?? .white
+        // The timer's notice keeps the orange its strip and page wear.
+        case .timer: return .orange
+        default: return .white
+        }
+    }
+}
+
 /// Feedback keeps the central camera area clear on physical and simulated notches.
 struct NotchNoticeView: View {
     let notice: NotchNotice
@@ -14,15 +32,7 @@ struct NotchNoticeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var wings: NotchNoticeWings { notice.wings(in: geometry) }
-    private var tint: Color {
-        switch notice.event {
-        // A warning reads as one in any agent's color; other AI notices wear it.
-        case .agents: return notice.symbol.hasPrefix("exclamationmark") ? .orange : notice.agent?.tint ?? .white
-        // The timer's notice keeps the orange its strip and page wear.
-        case .timer: return .orange
-        default: return .white
-        }
-    }
+    private var tint: Color { notice.tint }
     /// The words of a timer's notice share its orange too.
     private var textTint: Color { notice.event == .timer ? .orange : .white }
     /// With the companion on, it stands in for the symbol, and reacts unless

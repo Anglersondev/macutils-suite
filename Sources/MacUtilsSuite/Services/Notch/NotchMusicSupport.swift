@@ -98,6 +98,41 @@ struct NotchPlayback: Equatable {
     }
 }
 
+/// Moving inside a long recording, such as a podcast, a set or a video. The
+/// player's skip buttons would leave it, which nobody wants by accident an
+/// hour in, so the island offers a jump of a few seconds in their place, as
+/// a phone does for a podcast.
+struct NotchPlaybackJump: Equatable {
+    static let seconds: TimeInterval = 15
+    /// Longer than nearly every song.
+    static let longRecording: TimeInterval = 20 * 60
+    /// Too short to jump inside, even where there is no other song to skip to.
+    static let shortRecording: TimeInterval = 60
+
+    static func replacesSkips(duration: TimeInterval, canSeek: Bool, skips: Bool) -> Bool {
+        guard canSeek, duration.isFinite else { return false }
+        return duration >= (skips ? longRecording : shortRecording)
+    }
+
+    /// Where the last jump asked to go. The player takes a moment to say it
+    /// got there, and presses meanwhile add to the jump, not to where it was.
+    private(set) var target: TimeInterval
+    private let context: NotchPlaybackContext?
+    private let requestedAt: Date
+    static let answerTime: TimeInterval = 1
+
+    init(forward: Bool, in playback: NotchPlayback, after last: NotchPlaybackJump?, now: Date) {
+        var start = playback.position(at: now)
+        if let last, last.context == playback.commandContext, last.requestedAt > playback.sampledAt {
+            let waited = now.timeIntervalSince(last.requestedAt)
+            if waited >= 0, waited < Self.answerTime { start = last.target }
+        }
+        target = min(playback.duration, max(0, start + (forward ? Self.seconds : -Self.seconds)))
+        context = playback.commandContext
+        requestedAt = now
+    }
+}
+
 /// Keeps one decoded cover in memory. Metadata-only updates of the same song
 /// retain it; a new song gets a short grace period while its artwork arrives.
 /// The deadline never moves with repeated missing-artwork replies.

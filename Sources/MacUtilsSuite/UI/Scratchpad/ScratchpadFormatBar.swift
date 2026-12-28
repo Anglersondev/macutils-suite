@@ -38,7 +38,7 @@ struct ScratchpadFormatBar: View {
                 ForEach(ScratchpadMark.allCases, id: \.self) { markButton($0) }
             }
         }
-        .scrollIndicators(.hidden)
+        .scrollIndicators(.never)
     }
 
     private func markButton(_ mark: ScratchpadMark) -> some View {

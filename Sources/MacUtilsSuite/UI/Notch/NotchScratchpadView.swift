@@ -232,7 +232,7 @@ struct NotchScratchpadView: View {
                     ForEach(pad.pads) { entry in tab(entry).id(entry.id) }
                 }
             }
-            .scrollIndicators(.hidden)
+            .scrollIndicators(.never)
             .frame(height: 28)
             .onAppear {
                 guard let selected = pad.selectedPadID else { return }
