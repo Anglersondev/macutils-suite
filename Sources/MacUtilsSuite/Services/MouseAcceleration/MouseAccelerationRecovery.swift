@@ -5,13 +5,60 @@
 import Darwin
 import Foundation
 import HIDEventSystem
+import IOKit.hidsystem
+
+/// macOS's own switch for a pointer without acceleration. It is one value for
+/// every mouse, and only the system parameter reaches them: the same key set on
+/// a single device is ignored.
+enum MouseLinearScaling {
+    static let isSupported = read() != nil
+
+    static func read() -> MouseAccelerationStoredValue? {
+        withHandle { read($0) }
+    }
+
+    /// The tracking speed macOS hands to every mouse that connects.
+    static func systemAcceleration() -> MouseAccelerationStoredValue? {
+        withHandle { read($0, key: MouseAccelerationSupport.mouseAccelerationKey) }
+    }
+
+    /// Always writes, even when the value already matches: a mouse that just
+    /// connected starts from the saved preference, not from this parameter.
+    static func write(_ value: MouseAccelerationStoredValue) -> Bool {
+        withHandle { handle -> Bool? in
+            let stored: CFTypeRef = value.isBoolean
+                ? (value.rawValue == 0 ? kCFBooleanFalse : kCFBooleanTrue)
+                : value.rawValue as CFNumber
+            let key = MouseAccelerationSupport.linearScalingKey as CFString
+            guard IOHIDSetCFTypeParameter(handle, key, stored) == KERN_SUCCESS else { return false }
+            return read(handle)?.rawValue == value.rawValue
+        } ?? false
+    }
+
+    private static func withHandle<T>(_ body: (NXEventHandle) -> T?) -> T? {
+        let handle = NXOpenEventStatus()
+        guard handle != 0 else { return nil }
+        defer { NXCloseEventStatus(handle) }
+        return body(handle)
+    }
+
+    private static func read(_ handle: NXEventHandle,
+                             key: String = MouseAccelerationSupport.linearScalingKey) -> MouseAccelerationStoredValue? {
+        var value: Unmanaged<CFTypeRef>?
+        guard IOHIDCopyCFTypeParameter(handle, key as CFString, &value) == KERN_SUCCESS,
+              let stored = value?.takeRetainedValue(),
+              let number = stored as? NSNumber else { return nil }
+        return MouseAccelerationStoredValue(rawValue: number.int64Value,
+                                            isBoolean: CFGetTypeID(stored) == CFBooleanGetTypeID())
+    }
+}
 
 enum MouseAccelerationRecovery {
     private static let journalName = "MouseAccelerationRecovery.json"
 
     static func restorePending() -> Bool {
         guard let journal = loadJournal() else { return false }
-        guard !journal.entries.isEmpty else { return true }
+        guard !journal.isEmpty else { return true }
         let client = IOHIDEventSystemClientCreateSimpleClient(kCFAllocatorDefault)
         return restorePending(using: client)
     }
@@ -33,12 +80,52 @@ enum MouseAccelerationRecovery {
             guard let service = service(for: entry,
                                         in: services,
                                         servicesByID: servicesByID,
-                                        reservedRegistryIDs: reservedRegistryIDs) else { continue }
+                                        reservedRegistryIDs: reservedRegistryIDs) else {
+                // A mouse that left took its values with it, and a returning one
+                // starts from the system's. Keeping its entry would hold the
+                // recovery open, and with it the uninstall, until a restart.
+                if hasLeft(registryID: entry.registryID) {
+                    journal.remove(registryID: entry.registryID)
+                }
+                continue
+            }
             if setAndVerify(entry.original, key: entry.key, on: service) {
                 journal.remove(registryID: entry.registryID)
             }
         }
-        return writeJournal(journal) && journal.entries.isEmpty
+        // After the mice: with it off first, a chosen speed would act as an
+        // acceleration level for a moment.
+        if !preservingConnectedEntries, let original = journal.linearScalingOriginal,
+           MouseLinearScaling.write(original) {
+            journal.linearScalingOriginal = nil
+        }
+        return writeJournal(journal) && journal.isEmpty
+    }
+
+    /// Turns linear scaling on for a chosen speed, saving the system's value first.
+    static func enableLinearScaling(in journal: inout MouseAccelerationRecoveryJournal) -> Bool {
+        guard let current = MouseLinearScaling.read() else { return false }
+        if journal.linearScalingOriginal == nil, current.rawValue != 1 {
+            var updated = journal
+            updated.linearScalingOriginal = current
+            guard writeJournal(updated) else { return false }
+            journal = updated
+        }
+        return MouseLinearScaling.write(.init(rawValue: 1, isBoolean: current.isBoolean))
+    }
+
+    static func restoreLinearScaling(in journal: inout MouseAccelerationRecoveryJournal) {
+        guard let original = journal.linearScalingOriginal, MouseLinearScaling.write(original) else { return }
+        var updated = journal
+        updated.linearScalingOriginal = nil
+        if writeJournal(updated) { journal = updated }
+    }
+
+    private static func hasLeft(registryID: UInt64) -> Bool {
+        let service = IOServiceGetMatchingService(kIOMainPortDefault, IORegistryEntryIDMatching(registryID))
+        guard service != IO_OBJECT_NULL else { return true }
+        IOObjectRelease(service)
+        return false
     }
 
     static func journalForMutation() -> MouseAccelerationRecoveryJournal? {
@@ -67,7 +154,7 @@ enum MouseAccelerationRecovery {
         guard let url = journalURL,
               FileManager.default.fileExists(atPath: url.path) else { return false }
         guard let journal = loadJournal() else { return true }
-        return !journal.entries.isEmpty
+        return !journal.isEmpty
     }
 
     static func services(using client: IOHIDEventSystemClient) -> [IOHIDServiceClient]? {
@@ -104,26 +191,41 @@ enum MouseAccelerationRecovery {
 
     static func captureEntry(for service: IOHIDServiceClient,
                              registryID: UInt64,
-                             identity: MouseAccelerationDeviceIdentity) -> MouseAccelerationRecoveryEntry? {
-        if let value = storedValue(for: MouseAccelerationSupport.linearScalingKey, on: service) {
+                             identity: MouseAccelerationDeviceIdentity,
+                             forSpeed: Bool) -> MouseAccelerationRecoveryEntry? {
+        // A chosen speed lives in the acceleration key, and by then linear
+        // scaling is this app's own value, not one to give back.
+        if !forSpeed,
+           let value = storedValue(for: MouseAccelerationSupport.linearScalingKey, on: service) {
             return MouseAccelerationRecoveryEntry(registryID: registryID,
                                                   identity: identity,
                                                   key: MouseAccelerationSupport.linearScalingKey,
                                                   original: value)
         }
         let key = accelerationKey(for: service)
-        guard let value = storedValue(for: key, on: service) else { return nil }
+        guard var value = storedValue(for: key, on: service) else { return nil }
+        if key == MouseAccelerationSupport.mouseAccelerationKey, value.rawValue < 0,
+           let system = MouseLinearScaling.systemAcceleration() {
+            value = MouseAccelerationSupport.original(live: value, system: system)
+        }
         return MouseAccelerationRecoveryEntry(registryID: registryID,
                                               identity: identity,
                                               key: key,
                                               original: value)
     }
 
+    static func liveValue(for entry: MouseAccelerationRecoveryEntry,
+                          on service: IOHIDServiceClient) -> MouseAccelerationStoredValue? {
+        storedValue(for: entry.key, on: service)
+    }
+
     static func applyTarget(for entry: MouseAccelerationRecoveryEntry,
+                            speed: Double,
                             to service: IOHIDServiceClient) -> Bool {
         setAndVerify(MouseAccelerationSupport.targetValue(
                          for: entry.key,
-                         originalIsBoolean: entry.original.isBoolean
+                         originalIsBoolean: entry.original.isBoolean,
+                         speed: speed
                      ),
                      key: entry.key,
                      on: service)
@@ -162,7 +264,7 @@ enum MouseAccelerationRecovery {
     @discardableResult
     private static func writeJournal(_ journal: MouseAccelerationRecoveryJournal) -> Bool {
         guard let url = journalURL else { return false }
-        if journal.entries.isEmpty {
+        if journal.isEmpty {
             if FileManager.default.fileExists(atPath: url.path) {
                 do {
                     try FileManager.default.removeItem(at: url)

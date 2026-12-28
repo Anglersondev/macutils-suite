@@ -640,6 +640,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Core/SuperKeyStrings.swift
         Sources/MacUtilsSuite/Core/KeyRemapStrings.swift
         Sources/MacUtilsSuite/Core/MouseHIDStrings.swift
+        Sources/MacUtilsSuite/Core/MouseLinearSpeedStrings.swift
         Sources/MacUtilsSuite/Core/MonitorExtraStrings.swift
         Sources/MacUtilsSuite/Core/CPUTemperatureMode.swift
         Sources/MacUtilsSuite/Core/InputSourceSelection.swift

@@ -24,6 +24,7 @@
 - Free Up RAM shows the apps using the most memory, quits or restarts them and measures what came back
 - The mini player is fixed to the top of the screen, takes any size and folds into a tab that keeps playing
 - Settings can back themselves up to the user's own iCloud Drive
+- The pointer speed can be chosen from 0.1× to 10× while mouse acceleration is off
 - The app takes about 44 MB on disk, down from about 101 MB
 - First version for Intel Macs, as a separate beta download
 

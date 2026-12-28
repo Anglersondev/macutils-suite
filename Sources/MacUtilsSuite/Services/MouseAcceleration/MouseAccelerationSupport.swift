@@ -41,12 +41,17 @@ struct MouseAccelerationRecoveryEntry: Codable, Equatable {
     let registryID: UInt64
     let identity: MouseAccelerationDeviceIdentity
     let key: String
-    let original: MouseAccelerationStoredValue
+    var original: MouseAccelerationStoredValue
 }
 
 struct MouseAccelerationRecoveryJournal: Codable, Equatable {
     let bootTime: Int64
     var entries: [MouseAccelerationRecoveryEntry]
+    /// The system's own linear scaling value, kept while a chosen speed needs
+    /// it on. Absent from journals written before speeds existed.
+    var linearScalingOriginal: MouseAccelerationStoredValue?
+
+    var isEmpty: Bool { entries.isEmpty && linearScalingOriginal == nil }
 
     func entry(registryID: UInt64,
                identity: MouseAccelerationDeviceIdentity) -> MouseAccelerationRecoveryEntry? {
@@ -115,14 +120,74 @@ enum MouseAccelerationSupport {
         return value
     }
 
+    /// Pointer speed while acceleration is off. 1 is the mouse's own movement.
+    static let speedRange = 0.1...10.0
+    static let defaultSpeed = 1.0
+    static let speedStep = 0.05
+    static let speedPresets = [0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
+
+    /// Two decimals inside the range. Anything unreadable is the normal speed,
+    /// so a damaged setting can never leave the pointer stuck or flying.
+    static func sanitizedSpeed(_ value: Double) -> Double {
+        guard value.isFinite, value > 0 else { return defaultSpeed }
+        let limited = min(max(value, speedRange.lowerBound), speedRange.upperBound)
+        return (limited * 100).rounded() / 100
+    }
+
+    /// The slider is logarithmic: 1× sits in the middle and halving takes as
+    /// much travel as doubling.
+    static func sliderPosition(for speed: Double) -> Double {
+        log10(sanitizedSpeed(speed))
+    }
+
+    static func speed(atSliderPosition position: Double) -> Double {
+        let speed = sanitizedSpeed(pow(10, min(max(position, -1), 1)))
+        return abs(speed - defaultSpeed) <= 0.03 ? defaultSpeed : speed
+    }
+
+    /// Accepts both decimal marks, with or without the × sign.
+    static func speed(fromText text: String) -> Double? {
+        let cleaned = text.replacingOccurrences(of: "×", with: "")
+            .replacingOccurrences(of: ",", with: ".")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let value = Double(cleaned), value.isFinite, value > 0 else { return nil }
+        return sanitizedSpeed(value)
+    }
+
+    /// The tracking speed someone chose in System Settings after this app took
+    /// over, which is then what turning the feature off must give back.
+    static func newerOriginal(live: MouseAccelerationStoredValue,
+                              applied: MouseAccelerationStoredValue,
+                              original: MouseAccelerationStoredValue) -> MouseAccelerationStoredValue? {
+        guard !live.isBoolean, live.rawValue >= 0, live != applied, live != original else { return nil }
+        return live
+    }
+
+    /// A mouse found already without acceleration, with nothing saved about it,
+    /// was most likely left that way by a lost recovery. The system's own
+    /// tracking speed is the one to give back, unless it is off there too.
+    static func original(live: MouseAccelerationStoredValue,
+                         system: MouseAccelerationStoredValue) -> MouseAccelerationStoredValue {
+        guard live.rawValue < 0, system.rawValue >= 0, !system.isBoolean else { return live }
+        return system
+    }
+
     static func isRestorableKey(_ key: String) -> Bool {
         key == linearScalingKey || key == pointerAccelerationKey || key == mouseAccelerationKey
     }
 
+    /// `speed` must stay 1 unless linear scaling is on: without it macOS reads
+    /// the same number as an acceleration level.
     static func targetValue(for key: String,
-                            originalIsBoolean: Bool) -> MouseAccelerationStoredValue {
+                            originalIsBoolean: Bool,
+                            speed: Double = defaultSpeed) -> MouseAccelerationStoredValue {
         if key == linearScalingKey {
             return MouseAccelerationStoredValue(rawValue: 1, isBoolean: originalIsBoolean)
+        }
+        // Linear scaling only covers the mouse key, never the generic one.
+        if key == mouseAccelerationKey, speed != defaultSpeed {
+            return MouseAccelerationStoredValue(rawValue: Int64((speed * 65_536).rounded()),
+                                                isBoolean: false)
         }
         return MouseAccelerationStoredValue(rawValue: -1, isBoolean: false)
     }

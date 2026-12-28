@@ -85,7 +85,7 @@ Open a wheel of your favorite actions around the pointer, or type in the command
 | Key remapping | Mouse and trackpad |
 | --- | --- |
 | ![Key remapping with an on-screen keyboard and rules that show the desktop and open Mission Control](docs/assets/key-remapping.webp) | ![Mouse and trackpad settings with tracking speed, acceleration and extra buttons](docs/assets/mouse-settings.webp) |
-| Give any key another key, a shortcut or an action. | Reverse the wheel, turn off acceleration and use every button. |
+| Give any key another key, a shortcut or an action. | Reverse the wheel, turn off acceleration, choose the pointer speed and use every button. |
 
 ### Set it up in a minute
 
@@ -162,7 +162,7 @@ You can install, switch off or remove each tool at any time in **Settings › Fe
 
 - **Mouse button actions.** Give any button or side wheel a keyboard shortcut or pick a system action from a list: Show Desktop, Mission Control, Launchpad, switch Spaces, Spotlight, lock screen, screenshots, media keys, browser tabs, window layouts, open an app or a website. It also recognises side buttons that a mouse sends as keys or media commands, which most tools cannot see.
 - **Reverse the mouse wheel** without touching the trackpad direction, **smooth scrolling**, linear scrolling, scroll speed, horizontal scroll and scroll to zoom.
-- **Pointer tools.** Acceleration off, back and forward on the side buttons, three finger middle click, focus follows mouse, per-app exceptions.
+- **Pointer tools.** Acceleration off with a pointer speed from 0.1× to 10×, back and forward on the side buttons, three finger middle click, focus follows mouse, per-app exceptions.
 - **DPI sensitivity estimate.** Enter your current and desired mouse DPI to see the ratio and preview an approximate macOS tracking speed before applying it.
 - **Key remapping.** Map a key or combination to another key, a shortcut or an action such as Mission Control. The action picker also offers window layouts, app tools, websites and apps. Fn–Delete can be recorded as Forward Delete on either side of a rule. Changes take effect when Settings loses focus, without restarting the app.
 - **Super Key.** Caps Lock or a right modifier becomes a hyper key.

@@ -17,6 +17,7 @@ The fans can cool the Mac by themselves, the mini player stays fixed at the top 
 - Dynamic Island timer: a ring for the time left, buttons for 1 or 5 more minutes, and a button to start it again.
 - Dynamic Island music: skip 15 seconds back or forward in long recordings and videos.
 - Dynamic Island controls: secondary click on Timer or Keep Awake offers common durations.
+- Mouse: choose the pointer speed while mouse acceleration is off, from 0.1× to 10×. Use the slider, type a value, pick a ready-made speed or work it out from your mouse's DPI, in Settings, Mouse & Trackpad. The slider is also in the menu bar panel.
 - A version for Intel Macs, as a separate download. It has not been tested on a physical Intel Mac yet.
 
 ### Performance
@@ -36,6 +37,8 @@ The fans can cool the Mac by themselves, the mini player stays fixed at the top 
 ### Fixed
 
 - Fan Control no longer freezes after an app update when macOS keeps the old fan helper. It registers the helper again by itself, and keeps showing fan speeds if macOS blocks it.
+- Turning off mouse acceleration stays in effect after you change the tracking speed in System Settings. It used to come back on until the mouse reconnected.
+- A Bluetooth mouse that disconnected and came back no longer blocks the app's own uninstaller.
 - Screenshot detection no longer deletes one of the two files when you capture two displays at once.
 - Finder options no longer interrupt a copy in progress when Finder restarts.
 - Screen recordings that end on a still screen keep their full length on Macs that encode slowly.

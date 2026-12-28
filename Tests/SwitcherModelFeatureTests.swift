@@ -2584,7 +2584,7 @@ enum SwitcherModelFeatureTests {
         suite.expect(plistVersion == "1.1.2",
                "bumping the app version requires re-deciding the support prompt pin above")
         let plistBuild = (releasePlist?["CFBundleVersion"] as? String) ?? ""
-        suite.expect(plistBuild == "13",
+        suite.expect(plistBuild == "14",
                "every app version needs its own incremented bundle build")
         suite.expect(UpdateHighlightsInfo.releaseVersion == "3.4.0",
                "the stable release has its own tour marker without changing the installed version")
@@ -2670,6 +2670,8 @@ enum SwitcherModelFeatureTests {
         suite.expect(registeredDefaults[DefaultsKey.mouseAccelerationDisabled] as? Bool == false
                 && registeredDefaults[DefaultsKey.panelControlMouseAcceleration] as? Bool == true,
                "mouse acceleration control is opt-in and visible in the panel when installed")
+        suite.expect(registeredDefaults[DefaultsKey.mouseLinearSpeed] as? Double == 1,
+               "turning acceleration off keeps the mouse's own speed until another is chosen")
         suite.expect(registeredDefaults[DefaultsKey.spacesOrderEnabled] as? Bool == false
                 && registeredDefaults[DefaultsKey.panelControlSpacesOrder] as? Bool == true
                 && registeredDefaults[DefaultsKey.spacesOrderRestore] == nil

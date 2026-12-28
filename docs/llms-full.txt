@@ -24,6 +24,7 @@
 - Free Up RAM shows the apps using the most memory, quits or restarts them and measures what came back
 - The mini player is fixed to the top of the screen, takes any size and folds into a tab that keeps playing
 - Settings can back themselves up to the user's own iCloud Drive
+- The pointer speed can be chosen from 0.1× to 10× while mouse acceleration is off
 - The app takes about 44 MB on disk, down from about 101 MB
 - First version for Intel Macs, as a separate beta download
 
@@ -62,7 +63,7 @@ Make any mouse, trackpad or keyboard behave the way you expect.
 - Smooth scrolling: Adds smooth motion to a stepped mouse wheel.
 - Linear scrolling: Each wheel step moves the same distance at any speed.
 - Scroll faster while holding a key: Hold a key to multiply the scroll distance.
-- Disable mouse acceleration: Moves the pointer by the same amount however fast you move the mouse.
+- Disable mouse acceleration: Moves the pointer by the same amount however fast you move the mouse, at any speed from 0.1× to 10×.
 - Side buttons: Use the side buttons for Back and Forward.
 - Mouse button shortcuts: Assign shortcuts, system actions, apps or websites to extra buttons and side wheels.
 - Trackpad middle click: Click with three fingers for a middle click.
@@ -179,7 +180,7 @@ Readings in the menu bar, with history graphs and alerts one click away.
 - Menu bar system monitor (often Stats, iStat Menus): CPU, GPU, memory, network, disk and battery readings, temperatures, graphs and alerts. Keep the other app if: you need years of history.
 - Window snapping (often Rectangle, Magnet): Shortcuts, edge snapping, gestures, a visual organizer and saved layouts. Keep the other app if: you only want snapping and nothing else.
 - App and window switcher (often AltTab): Live previews of every window, including other desktops. Keep the other app if: you rely on its detailed appearance options.
-- Mouse settings (often Mos, LinearMouse, SteerMouse): Reverse and smooth scrolling, acceleration off, actions for extra buttons. Keep the other app if: you need a separate profile for each mouse.
+- Mouse settings (often Mos, LinearMouse, SteerMouse): Reverse and smooth scrolling, acceleration off with a pointer speed of your choice, actions for extra buttons. Keep the other app if: you need a separate profile for each mouse.
 - Clipboard history (often Maccy, Paste): Local history with search and paste as plain text. Keep the other app if: you want your clipboard synced between devices.
 - Keep awake (often Amphetamine, Caffeine): Timers, schedules, and triggers for power, displays and apps. Keep the other app if: you use complex trigger combinations.
 - Monitor brightness (often MonitorControl): Brightness of supported external monitors, plus extra brightness on XDR displays. Keep the other app if: your monitor works better with it.

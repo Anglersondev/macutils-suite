@@ -15,7 +15,6 @@ Defaults.register()
 let configuredFeatureKeys = SettingsBackup.applyConfigFileAtLaunch()
 NotchControlItem.keyboardLightIsSupported = { BrightnessService.keyboardLightIsSupported }
 MouseAccelerationGuard.runIfRequestedAndExit()
-MouseAccelerationService.recoverPendingAtLaunch()
 
 if CommandLine.arguments.contains("--selftest") {
     SelfTest.runAndExit()
@@ -23,6 +22,9 @@ if CommandLine.arguments.contains("--selftest") {
 if CommandLine.arguments.contains("--sensors") {
     SensorDump.runAndExit()
 }
+// After the diagnostics: they can run beside the open app, and recovering
+// there would hand the mouse its acceleration back under it.
+MouseAccelerationService.recoverPendingAtLaunch()
 if CommandLine.arguments.contains("--uninstall") {
     Uninstaller.runAndExit()
 }

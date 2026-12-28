@@ -47,7 +47,7 @@ GROUPS = [
         ("Smooth scrolling", "Adds smooth motion to a stepped mouse wheel."),
         ("Linear scrolling", "Each wheel step moves the same distance at any speed."),
         ("Scroll faster while holding a key", "Hold a key to multiply the scroll distance."),
-        ("Disable mouse acceleration", "Moves the pointer by the same amount however fast you move the mouse."),
+        ("Disable mouse acceleration", "Moves the pointer by the same amount however fast you move the mouse, at any speed from 0.1× to 10×."),
         ("Side buttons", "Use the side buttons for Back and Forward."),
         ("Mouse button shortcuts", "Assign shortcuts, system actions, apps or websites to extra buttons and side wheels."),
         ("Trackpad middle click", "Click with three fingers for a middle click."),
@@ -178,6 +178,7 @@ NEWS = [
     "Free Up RAM shows the apps using the most memory, quits or restarts them and measures what came back",
     "The mini player is fixed to the top of the screen, takes any size and folds into a tab that keeps playing",
     "Settings can back themselves up to the user's own iCloud Drive",
+    "The pointer speed can be chosen from 0.1× to 10× while mouse acceleration is off",
     "The app takes about 44 MB on disk, down from about 101 MB",
     "First version for Intel Macs, as a separate beta download",
 ]
@@ -189,7 +190,7 @@ COMPARE = [
      "You only want snapping and nothing else."),
     ("App and window switcher", "AltTab", "Live previews of every window, including other desktops.",
      "You rely on its detailed appearance options."),
-    ("Mouse settings", "Mos, LinearMouse, SteerMouse", "Reverse and smooth scrolling, acceleration off, actions for extra buttons.",
+    ("Mouse settings", "Mos, LinearMouse, SteerMouse", "Reverse and smooth scrolling, acceleration off with a pointer speed of your choice, actions for extra buttons.",
      "You need a separate profile for each mouse."),
     ("Clipboard history", "Maccy, Paste", "Local history with search and paste as plain text.",
      "You want your clipboard synced between devices."),
@@ -401,7 +402,7 @@ def home():
 <ul><li>YouTube, YouTube Music, Instagram, TikTok or a link you paste</li><li>Show the whole page or only the video</li><li>Installs on its own, inside Dynamic Island</li></ul></div></div>
 <div class="show flip">{img("key-remapping", "Key remapping with an on-screen keyboard and rules that show the desktop and open Mission Control", 1600, 1160)}
 <div><h2>Give keys and buttons a new job</h2><p>Record a key, then pick another key, a shortcut or an action such as Mission Control. Extra mouse buttons and side wheels work the same way.</p>
-<ul><li>Reverse the mouse wheel and keep the trackpad as it is</li><li>Turn off mouse acceleration</li><li>Use Caps Lock as a hyper key</li></ul></div></div>
+<ul><li>Reverse the mouse wheel and keep the trackpad as it is</li><li>Turn off mouse acceleration and still choose the pointer speed</li><li>Use Caps Lock as a hyper key</li></ul></div></div>
 <div class="show">{img("radial-menu-command-bar", "The radial menu with media, screenshot and folder actions, next to the command bar converting 100 km to miles", 2080, 1000)}
 <div><h2>Reach any action in a second</h2><p>Open a wheel of your favorite actions around the pointer, or type in the command bar to find apps, convert units and do the math.</p></div></div>
 <div class="show flip">{img("features-dark", "Features page in dark mode, with 91 of 98 tools installed and three ready-made bundles", 1600, 1160)}

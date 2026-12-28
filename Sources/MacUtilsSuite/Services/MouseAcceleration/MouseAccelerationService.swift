@@ -16,6 +16,9 @@ final class MouseAccelerationService {
     private var hidManager: IOHIDManager?
     private var reapplySchedule = MouseAccelerationReapplySchedule()
     private var reapplyWork: DispatchWorkItem?
+    private var speedWork: DispatchWorkItem?
+    /// The speed the mice were last set to, to tell our value from a new one.
+    private var appliedSpeed: Double?
     private var recoveryGuard: MouseAccelerationGuard.Handle?
     private var lifecycleObservers: [NSObjectProtocol] = []
     private var sessionIsActive = false
@@ -35,6 +38,20 @@ final class MouseAccelerationService {
         }
         installLifecycleObservers()
         startIfAllowed()
+    }
+
+    /// Follows the speed slider while it moves. Only the newest value counts,
+    /// so a drag costs a few writes instead of one per pixel.
+    func speedChanged() {
+        guard client != nil, speedWork == nil else { return }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.speedWork = nil
+            guard self.client != nil, self.featureWanted else { return }
+            self.applyLinearMode()
+        }
+        speedWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: work)
     }
 
     /// Restores every value owned by this feature before its process goes away.
@@ -73,6 +90,9 @@ final class MouseAccelerationService {
     @discardableResult
     private func pauseAndRestore() -> Bool {
         stopDeviceObservation()
+        speedWork?.cancel()
+        speedWork = nil
+        appliedSpeed = nil
         if let client {
             _ = MouseAccelerationRecovery.restorePending(using: client)
         } else if MouseAccelerationRecovery.hasPendingEntries() {
@@ -97,11 +117,27 @@ final class MouseAccelerationService {
             return
         }
 
+        // Without linear scaling the pointer still loses its acceleration and
+        // only the chosen speed is left out.
+        let wanted = MouseAccelerationSupport.sanitizedSpeed(
+            defaults.double(forKey: DefaultsKey.mouseLinearSpeed))
+        let usesSpeed = wanted != MouseAccelerationSupport.defaultSpeed
+            && ensureRecoveryGuard()
+            && MouseAccelerationRecovery.enableLinearScaling(in: &journal)
+        let speed = usesSpeed ? wanted : MouseAccelerationSupport.defaultSpeed
+
         for service in services where MouseAccelerationRecovery.isMouse(service) {
             guard let id = MouseAccelerationRecovery.registryID(of: service),
                   let identity = MouseAccelerationRecovery.identity(of: service) else { continue }
 
-            let entry: MouseAccelerationRecoveryEntry
+            // Its own switch leaves no room for a speed, so hand it back first.
+            if usesSpeed, let old = journal.entry(registryID: id, identity: identity),
+               old.key == MouseAccelerationSupport.linearScalingKey {
+                guard MouseAccelerationRecovery.restore(old, on: service),
+                      MouseAccelerationRecovery.remove(registryID: id, from: &journal) else { continue }
+            }
+
+            var entry: MouseAccelerationRecoveryEntry
             if let existing = journal.entry(registryID: id, identity: identity) {
                 entry = existing
             } else {
@@ -113,7 +149,8 @@ final class MouseAccelerationService {
                       let captured = MouseAccelerationRecovery.captureEntry(
                           for: service,
                           registryID: id,
-                          identity: identity
+                          identity: identity,
+                          forSpeed: usesSpeed
                       ),
                       MouseAccelerationRecovery.record(captured, in: &journal) else {
                     continue
@@ -125,7 +162,17 @@ final class MouseAccelerationService {
                 pauseAndRestore()
                 return
             }
-            guard MouseAccelerationRecovery.applyTarget(for: entry, to: service) else {
+            if let appliedSpeed,
+               let live = MouseAccelerationRecovery.liveValue(for: entry, on: service),
+               let newer = MouseAccelerationSupport.newerOriginal(
+                   live: live,
+                   applied: MouseAccelerationSupport.targetValue(
+                       for: entry.key, originalIsBoolean: entry.original.isBoolean, speed: appliedSpeed),
+                   original: entry.original) {
+                entry.original = newer
+                _ = MouseAccelerationRecovery.record(entry, in: &journal)
+            }
+            guard MouseAccelerationRecovery.applyTarget(for: entry, speed: speed, to: service) else {
                 if MouseAccelerationRecovery.restore(entry, on: service) {
                     _ = MouseAccelerationRecovery.remove(registryID: id, from: &journal)
                 }
@@ -133,7 +180,10 @@ final class MouseAccelerationService {
             }
         }
 
-        if journal.entries.isEmpty, let recoveryGuard {
+        if !usesSpeed { MouseAccelerationRecovery.restoreLinearScaling(in: &journal) }
+        appliedSpeed = speed
+
+        if journal.isEmpty, let recoveryGuard {
             _ = recoveryGuard.stop()
             self.recoveryGuard = nil
         }
@@ -239,6 +289,14 @@ final class MouseAccelerationService {
                                object: nil, queue: .main) { [weak self] _ in
                 self?.systemIsAwake = true
                 self?.startIfAllowed()
+            },
+            // Moving the tracking speed in System Settings turns acceleration
+            // back on for every mouse, and nothing announces it.
+            center.addObserver(forName: NSWorkspace.didDeactivateApplicationNotification,
+                               object: nil, queue: .main) { [weak self] note in
+                let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+                guard app?.bundleIdentifier == "com.apple.systempreferences" else { return }
+                self?.scheduleDeviceReapplication()
             },
         ]
         sessionIsActive = Self.currentSessionIsActive()

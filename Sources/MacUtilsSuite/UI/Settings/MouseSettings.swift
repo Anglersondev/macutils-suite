@@ -31,6 +31,7 @@ struct MouseSettings: View {
     @AppStorage(DefaultsKey.smoothScrollEnabled) private var smoothScrollEnabled = false
     @AppStorage(DefaultsKey.smoothScrollStep) private var smoothScrollStep = SmoothScrollSupport.defaultStep
     @AppStorage(DefaultsKey.mouseAccelerationDisabled) private var mouseAccelerationDisabled = false
+    @AppStorage(DefaultsKey.mouseLinearSpeed) private var mouseLinearSpeed = MouseAccelerationSupport.defaultSpeed
     @AppStorage(DefaultsKey.linearScrollEnabled) private var linearScrollEnabled = false
     @AppStorage(DefaultsKey.linearScrollLines) private var linearScrollLines =
         ScrollWheelSupport.defaultLinesPerNotch
@@ -143,7 +144,12 @@ struct MouseSettings: View {
 
     private var pointerSpeedCard: some View {
         SettingsCard(title: l10n.s.mouseTrackingSpeed) {
-            if let pointerSpeed, !mouseAccelerationDisabled {
+            if accelerationIsOff {
+                if MouseLinearScaling.isSupported {
+                    MouseLinearSpeedControls()
+                    dpiControls
+                }
+            } else if let pointerSpeed {
                 Slider(value: Binding(get: { self.pointerSpeed ?? pointerSpeed },
                                       set: { self.pointerSpeed = $0 }),
                        in: MouseSensitivitySupport.speedRange, step: 0.0625) {
@@ -171,11 +177,17 @@ struct MouseSettings: View {
         }
     }
 
+    /// The switch only counts while its tool is installed.
+    private var accelerationIsOff: Bool {
+        mouseAccelerationDisabled && AppFeature.mouseAcceleration.isAvailable
+    }
+
     private var dpiControls: some View {
         let portuguese = l10n.language == .ptBR
         let estimate = dpiBaseSpeed.flatMap {
-            MouseSensitivitySupport.estimate(currentDPI: currentDPI, desiredDPI: desiredDPI,
-                                             baseSpeed: $0)
+            accelerationIsOff
+                ? MouseSensitivitySupport.linear(currentDPI: currentDPI, desiredDPI: desiredDPI, baseSpeed: $0)
+                : MouseSensitivitySupport.estimate(currentDPI: currentDPI, desiredDPI: desiredDPI, baseSpeed: $0)
         }
         return DisclosureGroup(portuguese ? "Simular sensibilidade por DPI" : "Estimate sensitivity from DPI",
                                isExpanded: $showsDPI) {
@@ -203,14 +215,22 @@ struct MouseSettings: View {
                 }
                 Button(portuguese ? "Usar no controle" : "Set slider to estimate") {
                     guard let estimate else { return }
-                    pointerSpeed = estimate.speed
+                    if accelerationIsOff {
+                        mouseLinearSpeed = estimate.speed
+                    } else {
+                        pointerSpeed = estimate.speed
+                    }
                 }
                 .disabled(estimate == nil)
             }
             .padding(.top, 5)
         }
         .onChange(of: showsDPI) { _, expanded in
-            if expanded { dpiBaseSpeed = savedPointerSpeed }
+            if expanded { dpiBaseSpeed = accelerationIsOff ? mouseLinearSpeed : savedPointerSpeed }
+        }
+        // The two speeds have different scales, so one is never the other's base.
+        .onChange(of: accelerationIsOff) { _, off in
+            dpiBaseSpeed = off ? mouseLinearSpeed : savedPointerSpeed
         }
     }
 
@@ -235,7 +255,7 @@ struct MouseSettings: View {
         let readable = IOHIDGetMouseAcceleration(handle, &speed) == KERN_SUCCESS
             && MouseSensitivitySupport.speedRange.contains(speed)
         pointerSpeed = readable ? speed : nil
-        if savedPointerSpeed != pointerSpeed { dpiBaseSpeed = pointerSpeed }
+        if savedPointerSpeed != pointerSpeed, !accelerationIsOff { dpiBaseSpeed = pointerSpeed }
         savedPointerSpeed = pointerSpeed
     }
 

@@ -722,6 +722,7 @@ enum SettingsFeatureTests {
                 && backupKeys.contains(DefaultsKey.panelControlMouseClickDebounce),
                "mouse click debounce preferences travel with the settings backup")
         suite.expect(backupKeys.contains(DefaultsKey.mouseAccelerationDisabled)
+                && backupKeys.contains(DefaultsKey.mouseLinearSpeed)
                 && backupKeys.contains(DefaultsKey.panelControlMouseAcceleration),
                "mouse acceleration preferences travel with the settings backup")
         suite.expect(backupKeys.contains(DefaultsKey.spacesOrderEnabled)

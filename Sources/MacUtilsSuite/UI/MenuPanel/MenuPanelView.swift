@@ -1353,6 +1353,7 @@ struct QuickControlsSection: View {
     @AppStorage(DefaultsKey.mouseSpacesGestureEnabled) private var spacesEnabled = false
     @AppStorage(DefaultsKey.superKeyEnabled) private var superKeyEnabled = false
     @AppStorage(DefaultsKey.mouseAccelerationDisabled) private var mouseAccelerationDisabled = false
+    @AppStorage(DefaultsKey.mouseLinearSpeed) private var mouseLinearSpeed = MouseAccelerationSupport.defaultSpeed
     @AppStorage(DefaultsKey.linearScrollEnabled) private var linearScrollEnabled = false
     @AppStorage(DefaultsKey.smoothScrollEnabled) private var smoothScrollEnabled = false
     @AppStorage(DefaultsKey.mouseClickDebounceEnabled) private var mouseClickDebounceEnabled = false
@@ -2002,16 +2003,32 @@ struct QuickControlsSection: View {
                     requestAccessibilityIfNeeded(enabled)
                 }
         case .mouseAcceleration:
-            PanelToggleRow(title: l10n.s.mouseAccelerationName,
-                           caption: l10n.s.mouseAccelerationCaption,
-                           systemImage: "cursorarrow.rays",
-                           isOn: $mouseAccelerationDisabled,
-                           isEditing: editing,
-                           showsDragHandle: true,
-                           visibility: $showMouseAcceleration)
-                .onChange(of: mouseAccelerationDisabled) { _, _ in
-                    MouseAccelerationService.shared.syncWithPreferences()
+            VStack(alignment: .leading, spacing: 0) {
+                PanelToggleRow(title: l10n.s.mouseAccelerationName,
+                               caption: l10n.s.mouseAccelerationCaption,
+                               systemImage: "cursorarrow.rays",
+                               isOn: $mouseAccelerationDisabled,
+                               isEditing: editing,
+                               showsDragHandle: true,
+                               visibility: $showMouseAcceleration)
+                    .onChange(of: mouseAccelerationDisabled) { _, _ in
+                        MouseAccelerationService.shared.syncWithPreferences()
+                    }
+                if mouseAccelerationDisabled, !editing, MouseLinearScaling.isSupported {
+                    HStack(spacing: 8) {
+                        MouseLinearSpeedSlider()
+                            .controlSize(.small)
+                            .foregroundStyle(.secondary)
+                        Text(MouseLinearSpeedSlider.readout(mouseLinearSpeed, language: l10n.language))
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .frame(width: 42, alignment: .trailing)
+                    }
+                    .padding(.leading, PanelRowMetrics.iconWidth + PanelRowMetrics.iconSpacing)
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 8)
                 }
+            }
         case .spacesOrder:
             PanelToggleRow(title: l10n.s.spacesOrderName,
                            caption: l10n.s.spacesOrderCaption,
