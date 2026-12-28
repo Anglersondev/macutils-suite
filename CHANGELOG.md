@@ -1,26 +1,17 @@
 # Changelog
 
-## [1.1.3] - 2026-12-28
-
-### Summary
-
-Your settings can back themselves up to iCloud Drive and come back after you reinstall the app.
-
-### Added
-
-- Settings can back themselves up to your iCloud Drive. Turn it on in Settings, Advanced, and use Restore from iCloud after reinstalling the app or on another Mac. It is off until you choose it, and your Scratchpad notes and clipboard history are never included.
-
 ## [1.1.2] - 2026-12-28
 
 ### Summary
 
-The fans can cool the Mac by themselves, the mini player stays fixed at the top of the screen, and the new Free Up RAM shows which apps to quit. The app takes less than half the space on disk, and there is a first version for Intel Macs.
+The fans can cool the Mac by themselves, the mini player stays fixed at the top of the screen, and the new Free Up RAM shows which apps to quit. The app takes less than half the space on disk, your settings can back themselves up to iCloud Drive, and there is a first version for Intel Macs.
 
 ### Added
 
 - Fan Control has an Automatic mode. Choose it once and the fans speed up as the Mac heats up, reaching full speed at 92 °C. It starts again after a restart, a wake or an app update.
 - Free Up RAM, an optional tool: see memory pressure and the apps using the most memory, quit or restart them, and read how much memory came back. There is no "clean memory" button, because those do not help.
 - Mini player: fold it into a small tab that keeps playing, or drag its edges to any size. It remembers its size and place.
+- Settings can back themselves up to your iCloud Drive. Turn it on in Settings, Advanced, and use Restore from iCloud after reinstalling the app or on another Mac. It is off until you choose it, and your Scratchpad notes and clipboard history are never included.
 - Command Bar finds apps and commands by their initials, such as "vsc" for Visual Studio Code, and can search the web for what you typed. Nothing is sent until you choose that row.
 - Command Bar offers to look for files in your home folder when a search finds little, and found files have actions such as Copy Path.
 - Dynamic Island timer: a ring for the time left, buttons for 1 or 5 more minutes, and a button to start it again.

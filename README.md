@@ -9,7 +9,7 @@
 System monitor, window manager, Dynamic Island, clipboard history, key remapping, screenshots with OCR and volume per app.<br>
 Install only the tools you want. Free, open source and made for Apple silicon, with a first version for Intel.
 
-[![Download MacUtils Suite](https://img.shields.io/badge/Download_for_Mac-1.1.3-2f6fde?style=for-the-badge&logo=apple)](https://github.com/Anglersondev/macutils-suite/releases/latest)
+[![Download MacUtils Suite](https://img.shields.io/badge/Download_for_Mac-1.1.2-2f6fde?style=for-the-badge&logo=apple)](https://github.com/Anglersondev/macutils-suite/releases/latest)
 
 ![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
 ![Apple silicon](https://img.shields.io/badge/Apple%20silicon-M1%20or%20newer-111)
@@ -104,30 +104,26 @@ Open a wheel of your favorite actions around the pointer, or type in the command
 
 The song, artist and cover in these pictures are made up. The rest is the app itself, in English. The pictures were taken in version 1.1.1, so a few details look different now.
 
-## What's new in 1.1.3
-
-- **Settings backup in iCloud Drive.** Turn it on in **Settings › Advanced** and your settings are saved in your own iCloud Drive whenever they change. After reinstalling, or on another Mac, choose **Restore from iCloud** in the same place. It is off until you turn it on. Scratchpad notes and clipboard history are never included.
-
-### Also new in 1.1.2
+## What's new in 1.1.2
 
 - **Fans that start by themselves.** The new Automatic mode in Fan Control speeds the fans up as the Mac heats up, with full speed at 92 °C, and starts again after a restart or a wake.
 - **Free Up RAM.** A new optional tool that shows the heaviest apps, quits or restarts them and measures the memory that came back.
 - **Mini player at the top.** It is now fixed under the menu bar, folds into a small tab that keeps playing, and takes any size. It is also its own item to install, in **Settings › Features › Dynamic Island**.
+- **Settings backup in iCloud Drive.** Turn it on in **Settings › Advanced** and your settings are saved in your own iCloud Drive whenever they change. After reinstalling, or on another Mac, choose **Restore from iCloud** in the same place. It is off until you turn it on. Scratchpad notes and clipboard history are never included.
 - **A better Command Bar.** Find apps by their initials, search the web, and find files in your home folder.
 - **Dynamic Island.** A timer with a ring and extra minutes, 15 second skips in long videos, quick menus, and fixes for music errors, battery notices and Pomodoro.
 - **Lighter.** About 44 MB on disk, down from about 101 MB.
 - **Intel Macs (beta).** A separate download, not tested on a physical Intel Mac yet.
 - **Fixes** in screenshots of two displays, Finder options, screen recording, Window Grid, Modes, Breaks, Night Shift and Presentation Mode.
 
-On 1.1.1 or 1.1.2, the app offers the update by itself. Your settings stay. Coming from 1.1.1, the fan helper changed, so macOS may ask you to allow it again in **System Settings › General › Login Items & Extensions**.
+On 1.1.1, the app offers the update by itself. Your settings stay. The fan helper changed, so macOS may ask you to allow it again in **System Settings › General › Login Items & Extensions**.
 
 ### Versions
 
 | Version | Date | Summary |
 | --- | --- | --- |
-| **[1.1.3](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.1.3)** (latest) | 2026-12-28 | Settings backup in iCloud Drive |
-| [1.1.2](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.1.2) (previous) | 2026-12-28 | Automatic fans, Free Up RAM, mini player at the top, a lighter app and an Intel beta |
-| [1.1.1](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.1.1) | 2026-12-21 | Dock preview choices, plain-text paste, new languages and many fixes |
+| **[1.1.2](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.1.2)** (latest) | 2026-12-28 | Automatic fans, Free Up RAM, mini player at the top, iCloud settings backup, a lighter app and an Intel beta |
+| [1.1.1](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.1.1) (previous) | 2026-12-21 | Dock preview choices, plain-text paste, new languages and many fixes |
 | [1.1](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.1) | 2026-12-17 | Lower idle energy use |
 | [1.0](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.0) (first) | 2026-12-10 | First release |
 
@@ -314,15 +310,12 @@ You need the Xcode Command Line Tools. There are no third-party dependencies.
 - **Privado.** Sem conta, anúncios ou rastreamento. O monitor e o gerenciador de janelas funcionam localmente.
 - **Em português**, e em mais 17 idiomas.
 
-**Novidades da 1.1.3**
-
-- **Backup no iCloud Drive:** ligue em **Ajustes › Avançado** e suas configurações são salvas sozinhas no seu iCloud Drive. Depois de reinstalar, ou em outro Mac, use **Restaurar do iCloud** no mesmo lugar. Notas do Rascunho e histórico da área de transferência ficam de fora.
-
-**Da 1.1.2**
+**Novidades da 1.1.2**
 
 - **Ventoinhas automáticas:** escolha **Automático** uma vez e elas aceleram conforme o Mac esquenta, até o máximo em 92 °C.
 - **Liberar RAM:** mostra os apps que mais pesam, encerra ou reinicia cada um e mede quanto voltou.
 - **Mini player fixo em cima:** recolhe numa abinha sem parar o vídeo e fica do tamanho que você quiser. Agora ele é um item para instalar em **Ajustes › Recursos › Dynamic Island**.
+- **Backup no iCloud Drive:** ligue em **Ajustes › Avançado** e suas configurações são salvas sozinhas no seu iCloud Drive. Depois de reinstalar, ou em outro Mac, use **Restaurar do iCloud** no mesmo lugar. Notas do Rascunho e histórico da área de transferência ficam de fora.
 - **Barra de comandos:** acha apps pelas iniciais e pesquisa na web.
 - **Dynamic Island:** timer com anel e mais minutos, pulo de 15 segundos e avisos de bateria corrigidos.
 - **Mais leve:** cerca de 44 MB no disco, contra 101 MB antes. Há também uma versão beta para Macs Intel.
