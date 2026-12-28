@@ -10,6 +10,7 @@ import Foundation
 enum DefaultsKey {
     static let language = "appLanguage"                   // AppLanguage.rawValue
     static let appearance = "appAppearance"               // AppAppearance.rawValue
+    static let settingsCloudBackupEnabled = "settingsCloudBackupEnabled"  // Settings copy in iCloud Drive
     static let liquidGlassEnabled = "liquidGlassEnabled"  // Liquid Glass in windows and panels on macOS 26+
     static let notchLiquidGlassEnabled = "notchLiquidGlassEnabled" // Dynamic Island glass, independently controlled
     static let clamshellPreferred = "clamshellPreferred"  // apply closed-lid mode to every session
@@ -1374,6 +1375,7 @@ enum Defaults {
 
     static let registeredDefaults: [String: Any] = [
         DefaultsKey.appearance: AppAppearance.fallback.rawValue,
+        DefaultsKey.settingsCloudBackupEnabled: false,
         DefaultsKey.liquidGlassEnabled: false,
         DefaultsKey.featureHubLayout: "list",
         DefaultsKey.monitorMenuBarLayout: "list",

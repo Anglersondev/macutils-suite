@@ -1143,6 +1143,7 @@ enum SettingsFeatureTests {
 
         // MARK: Settings file (issue #497)
         SettingsFileTests.run(suite)
+        SettingsCloudBackupTests.run(suite)
         let configHome = URL(fileURLWithPath: "/Users/someone", isDirectory: true)
         let configPath: ([String: String], Bool) -> String = {
             SettingsBackupSupport.configFileURL(environment: $0, home: configHome, isDeveloperBuild: $1).path

@@ -417,6 +417,7 @@ if (( TEST )); then
         Sources/MacUtilsSuite/Core/ShortcutSettingsStrings.swift
         Sources/MacUtilsSuite/Core/SwitcherShortcutStrings.swift
         Sources/MacUtilsSuite/Core/SettingsBackupSupport.swift
+        Sources/MacUtilsSuite/Core/SettingsCloudBackupSupport.swift
         Sources/MacUtilsSuite/Core/BackupStrings.swift
         Sources/MacUtilsSuite/Core/SnippetStrings.swift
         Sources/MacUtilsSuite/Core/AlertSoundStrings.swift

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Settings can back themselves up to your iCloud Drive. Turn it on in Settings, Advanced, and use Restore from iCloud after reinstalling the app or on another Mac. It is off until you choose it, and your Scratchpad notes and clipboard history are never included.
+
 ## [1.1.2] - 2026-12-28
 
 ### Summary

@@ -20,9 +20,68 @@ struct AdvancedSettings: View {
     @State private var pendingImport: [String: Any]?
     @State private var showImportConfirm = false
     @State private var showConfigFileConfirm = false
+    @State private var pendingImportIsFromCloud = false
+    @State private var cloudReading = false
+    @ObservedObject private var cloud = SettingsCloudBackup.shared
+    @AppStorage(DefaultsKey.settingsCloudBackupEnabled) private var cloudEnabled = false
 
     private var backup: BackupFeatureStrings {
         FeatureStrings.backup(l10n.language)
+    }
+
+    @ViewBuilder private var cloudRows: some View {
+        Toggle(isOn: Binding(get: { cloudEnabled }, set: { cloud.setEnabled($0) })) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(backup.cloudToggle)
+                Text(cloud.isDriveAvailable ? backup.cloudDescription : backup.cloudUnavailable)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .disabled(!cloud.isDriveAvailable && !cloudEnabled)
+        .onAppear { cloud.refresh() }
+        if cloudEnabled, cloud.failed {
+            Text(backup.exportFailed)
+                .font(.caption)
+                .foregroundStyle(.orange)
+        } else if cloudEnabled, let date = cloud.lastBackup {
+            Text(String(format: backup.cloudLastFormat, dateText(date)))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if !cloud.entries.isEmpty {
+            Menu {
+                ForEach(cloud.entries) { entry in
+                    Button("\(entry.name) (\(dateText(entry.date)))") { restore(entry) }
+                }
+            } label: {
+                Label(backup.cloudRestoreButton, systemImage: "icloud.and.arrow.down")
+            }
+            .fixedSize()
+            .disabled(cloudReading)
+        }
+    }
+
+    private func dateText(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened,
+                                        locale: Locale(identifier: l10n.language.rawValue)))
+    }
+
+    private func restore(_ entry: SettingsCloudBackup.Entry) {
+        exported = nil
+        importFailed = false
+        cloudReading = true
+        cloud.read(entry) { settings in
+            cloudReading = false
+            guard let settings else {
+                importFailed = true
+                return
+            }
+            pendingImport = settings
+            pendingImportIsFromCloud = true
+            showImportConfirm = true
+        }
     }
 
     var body: some View {
@@ -45,6 +104,7 @@ struct AdvancedSettings: View {
                         guard let url = SettingsBackup.runImportPanel() else { return }
                         if let settings = SettingsBackup.readSettings(at: url) {
                             pendingImport = settings
+                            pendingImportIsFromCloud = false
                             showImportConfirm = true
                         } else {
                             importFailed = true
@@ -75,6 +135,7 @@ struct AdvancedSettings: View {
                         .font(.caption)
                         .foregroundStyle(.orange)
                 }
+                cloudRows
             }
 
             Section(l10n.s.advancedResetSection) {
@@ -151,7 +212,9 @@ struct AdvancedSettings: View {
         .alert(backup.importConfirmTitle, isPresented: $showImportConfirm) {
             Button(l10n.s.uninstallerCancel, role: .cancel) { pendingImport = nil }
             Button(backup.importAction) {
-                if let pendingImport {
+                if let pendingImport, pendingImportIsFromCloud {
+                    cloud.keepCurrentBeforeRestore { SettingsBackup.applyAndRelaunch(settings: pendingImport) }
+                } else if let pendingImport {
                     SettingsBackup.applyAndRelaunch(settings: pendingImport)
                 }
             }

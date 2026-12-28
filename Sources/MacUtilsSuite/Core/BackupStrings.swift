@@ -24,6 +24,11 @@ struct BackupFeatureStrings {
     let configFileConfirmTitle: String
     let configFileConfirmFormat: String
     let configFileAction: String
+    let cloudToggle: String
+    let cloudDescription: String
+    let cloudUnavailable: String
+    let cloudLastFormat: String
+    let cloudRestoreButton: String
 }
 
 extension FeatureStrings {
@@ -68,7 +73,12 @@ extension BackupFeatureStrings {
         configFileButton: "설정 파일에 저장…",
         configFileConfirmTitle: "설정 파일에 저장할까요?",
         configFileConfirmFormat: "현재 설정 전체가 %@에 기록되며, 파일이 이미 있으면 대체됩니다. MacUtils Suite는 실행할 때마다 이 파일을 적용하므로 여기에서 설정을 변경한 후에는 다시 저장하세요.",
-        configFileAction: "저장"
+        configFileAction: "저장",
+        cloudToggle: "iCloud Drive에 자동 백업",
+        cloudDescription: "텍스트 스니펫을 포함한 설정이 바뀔 때마다 iCloud Drive의 MacUtils Suite 폴더에 저장합니다. 앱을 제거해도 사본은 그대로 남습니다.",
+        cloudUnavailable: "자동 백업을 사용하려면 시스템 설정에서 iCloud Drive를 켜세요.",
+        cloudLastFormat: "마지막 백업: %@",
+        cloudRestoreButton: "iCloud에서 복원"
     )
     static let uk = BackupFeatureStrings(
         title: "Резервна копія",
@@ -86,7 +96,12 @@ extension BackupFeatureStrings {
         configFileButton: "Зберегти у файл налаштувань…",
         configFileConfirmTitle: "Зберегти у файл налаштувань?",
         configFileConfirmFormat: "Усі поточні налаштування буде записано в %@; якщо файл уже є, його буде замінено. MacUtils Suite застосовує його під час кожного запуску, тож після зміни налаштувань тут збережіть знову.",
-        configFileAction: "Зберегти"
+        configFileAction: "Зберегти",
+        cloudToggle: "Автоматично зберігати копію в iCloud Drive",
+        cloudDescription: "Зберігає налаштування, зокрема текстові сніпети, у папці MacUtils Suite в iCloud Drive після кожної зміни. Копія залишиться там, якщо видалити програму.",
+        cloudUnavailable: "Щоб користуватися автоматичним копіюванням, увімкніть iCloud Drive у Системних параметрах.",
+        cloudLastFormat: "Остання копія: %@",
+        cloudRestoreButton: "Відновити з iCloud"
     )
 }
 
@@ -107,7 +122,12 @@ extension BackupFeatureStrings {
         configFileButton: "Save to settings file…",
         configFileConfirmTitle: "Save to the settings file?",
         configFileConfirmFormat: "Your current settings are written to %@ as a complete snapshot, replacing that file if it exists. MacUtils Suite applies it at each launch, so save again after changing settings here.",
-        configFileAction: "Save"
+        configFileAction: "Save",
+        cloudToggle: "Back up to iCloud Drive automatically",
+        cloudDescription: "Saves your settings, including your text snippets, in the MacUtils Suite folder of your iCloud Drive whenever they change. The copy stays there if you uninstall the app.",
+        cloudUnavailable: "Turn on iCloud Drive in System Settings to use automatic backup.",
+        cloudLastFormat: "Last backup: %@",
+        cloudRestoreButton: "Restore from iCloud"
     )
 
     static let nl = BackupFeatureStrings(
@@ -126,7 +146,12 @@ extension BackupFeatureStrings {
         configFileButton: "Bewaar in instellingenbestand…",
         configFileConfirmTitle: "Bewaren in het instellingenbestand?",
         configFileConfirmFormat: "Je huidige instellingen worden als volledige momentopname naar %@ geschreven. Als het bestand al bestaat, wordt het vervangen. MacUtils Suite past het bestand bij elke start toe. Bewaar daarom opnieuw nadat je hier instellingen hebt gewijzigd.",
-        configFileAction: "Bewaar"
+        configFileAction: "Bewaar",
+        cloudToggle: "Automatisch reservekopie maken in iCloud Drive",
+        cloudDescription: "Bewaart je instellingen, inclusief je tekstfragmenten, bij elke wijziging in de map MacUtils Suite in iCloud Drive. De kopie blijft daar staan als je de app verwijdert.",
+        cloudUnavailable: "Schakel iCloud Drive in Systeeminstellingen in om automatische reservekopieën te gebruiken.",
+        cloudLastFormat: "Laatste reservekopie: %@",
+        cloudRestoreButton: "Herstel vanuit iCloud"
     )
 
     static let ptBR = BackupFeatureStrings(
@@ -145,7 +170,12 @@ extension BackupFeatureStrings {
         configFileButton: "Salvar no arquivo de configurações…",
         configFileConfirmTitle: "Salvar no arquivo de configurações?",
         configFileConfirmFormat: "Suas configurações atuais são gravadas por completo em %@, substituindo esse arquivo se ele existir. O MacUtils Suite aplica esse arquivo sempre que é aberto, então salve de novo depois de alterar as configurações aqui.",
-        configFileAction: "Salvar"
+        configFileAction: "Salvar",
+        cloudToggle: "Fazer backup automático no iCloud Drive",
+        cloudDescription: "Salva suas configurações, incluindo seus snippets de texto, na pasta MacUtils Suite do iCloud Drive sempre que elas mudam. A cópia continua lá se você desinstalar o app.",
+        cloudUnavailable: "Ative o iCloud Drive nos Ajustes do Sistema para usar o backup automático.",
+        cloudLastFormat: "Último backup: %@",
+        cloudRestoreButton: "Restaurar do iCloud"
     )
 
     static let tr = BackupFeatureStrings(
@@ -164,7 +194,12 @@ extension BackupFeatureStrings {
         configFileButton: "Ayar dosyasına kaydet…",
         configFileConfirmTitle: "Ayar dosyasına kaydedilsin mi?",
         configFileConfirmFormat: "Geçerli ayarlarınızın tamamı %@ dosyasına yazılır; dosya varsa değiştirilir. MacUtils Suite bu dosyayı her açılışta uygular; burada ayar değiştirdikten sonra yeniden kaydedin.",
-        configFileAction: "Kaydet"
+        configFileAction: "Kaydet",
+        cloudToggle: "iCloud Drive’a otomatik yedekle",
+        cloudDescription: "Metin parçacıkların dahil ayarlarını, her değiştiklerinde iCloud Drive’daki MacUtils Suite klasörüne kaydeder. Uygulamayı kaldırsan bile kopya orada kalır.",
+        cloudUnavailable: "Otomatik yedekleme için Sistem Ayarları’nda iCloud Drive’ı aç.",
+        cloudLastFormat: "Son yedekleme: %@",
+        cloudRestoreButton: "iCloud’dan geri yükle"
     )
 
     static let ru = BackupFeatureStrings(
@@ -183,7 +218,12 @@ extension BackupFeatureStrings {
         configFileButton: "Сохранить в файл настроек…",
         configFileConfirmTitle: "Сохранить в файл настроек?",
         configFileConfirmFormat: "Все текущие настройки будут записаны в %@; если файл уже есть, он будет заменён. MacUtils Suite применяет его при каждом запуске, поэтому после изменения настроек здесь сохраните снова.",
-        configFileAction: "Сохранить"
+        configFileAction: "Сохранить",
+        cloudToggle: "Автоматически сохранять копию в iCloud Drive",
+        cloudDescription: "Сохраняет настройки, включая текстовые сниппеты, в папку MacUtils Suite в iCloud Drive при каждом изменении. Копия останется там, если удалить приложение.",
+        cloudUnavailable: "Чтобы использовать автоматическое копирование, включите iCloud Drive в Системных настройках.",
+        cloudLastFormat: "Последняя копия: %@",
+        cloudRestoreButton: "Восстановить из iCloud"
     )
 
     static let es = BackupFeatureStrings(
@@ -202,7 +242,12 @@ extension BackupFeatureStrings {
         configFileButton: "Guardar en el archivo de ajustes…",
         configFileConfirmTitle: "¿Guardar en el archivo de ajustes?",
         configFileConfirmFormat: "Todos tus ajustes actuales se escriben en %@ y reemplazan ese archivo si ya existe. MacUtils Suite lo aplica cada vez que se abre, así que vuelve a guardar después de cambiar los ajustes aquí.",
-        configFileAction: "Guardar"
+        configFileAction: "Guardar",
+        cloudToggle: "Copia de seguridad automática en iCloud Drive",
+        cloudDescription: "Guarda tus ajustes, incluidos tus fragmentos de texto, en la carpeta MacUtils Suite de iCloud Drive cada vez que cambian. La copia sigue ahí si desinstalas la app.",
+        cloudUnavailable: "Activa iCloud Drive en Ajustes del Sistema para usar la copia automática.",
+        cloudLastFormat: "Última copia: %@",
+        cloudRestoreButton: "Restaurar desde iCloud"
     )
 
     static let ca = BackupFeatureStrings(
@@ -221,7 +266,12 @@ extension BackupFeatureStrings {
         configFileButton: "Desa a l’arxiu de configuració…",
         configFileConfirmTitle: "Vols desar-ho a l’arxiu de configuració?",
         configFileConfirmFormat: "La configuració actual s’escriu a %@ com una còpia completa i substitueix aquest arxiu si ja existeix. El MacUtils Suite l’aplica cada vegada que s’obre, així que torna a desar-la després de canviar la configuració aquí.",
-        configFileAction: "Desa"
+        configFileAction: "Desa",
+        cloudToggle: "Còpia de seguretat automàtica a l’iCloud Drive",
+        cloudDescription: "Desa la configuració, inclosos els fragments de text, a la carpeta MacUtils Suite de l’iCloud Drive cada vegada que canvia. La còpia continua allà si desinstal·les l’app.",
+        cloudUnavailable: "Activa l’iCloud Drive a la Configuració del Sistema per fer servir la còpia automàtica.",
+        cloudLastFormat: "Última còpia: %@",
+        cloudRestoreButton: "Restaura des de l’iCloud"
     )
 
     static let sk = BackupFeatureStrings(
@@ -240,7 +290,12 @@ extension BackupFeatureStrings {
         configFileButton: "Uložiť do súboru nastavení…",
         configFileConfirmTitle: "Uložiť do súboru nastavení?",
         configFileConfirmFormat: "Všetky aktuálne nastavenia sa zapíšu do %@ a nahradia tento súbor, ak už existuje. MacUtils Suite ho použije pri každom spustení, preto po zmene nastavení tu uložte znova.",
-        configFileAction: "Uložiť"
+        configFileAction: "Uložiť",
+        cloudToggle: "Automaticky zálohovať do iCloud Drivu",
+        cloudDescription: "Pri každej zmene uloží vaše nastavenia vrátane textových fragmentov do priečinka MacUtils Suite v iCloud Drive. Kópia tam zostane aj po odinštalovaní aplikácie.",
+        cloudUnavailable: "Ak chcete používať automatické zálohovanie, zapnite iCloud Drive v Systémových nastaveniach.",
+        cloudLastFormat: "Posledná záloha: %@",
+        cloudRestoreButton: "Obnoviť z iCloudu"
     )
 
     static let cs = BackupFeatureStrings(
@@ -259,7 +314,12 @@ extension BackupFeatureStrings {
         configFileButton: "Uložit do souboru nastavení…",
         configFileConfirmTitle: "Uložit do souboru nastavení?",
         configFileConfirmFormat: "Všechna aktuální nastavení se zapíšou do %@ a nahradí tento soubor, pokud už existuje. MacUtils Suite ho použije při každém spuštění, proto po změně nastavení zde uložte znovu.",
-        configFileAction: "Uložit"
+        configFileAction: "Uložit",
+        cloudToggle: "Automaticky zálohovat na iCloud Drive",
+        cloudDescription: "Při každé změně uloží vaše nastavení včetně textových fragmentů do složky MacUtils Suite na iCloud Drivu. Kopie tam zůstane i po odinstalování aplikace.",
+        cloudUnavailable: "Chcete-li používat automatické zálohování, zapněte iCloud Drive v Nastavení systému.",
+        cloudLastFormat: "Poslední záloha: %@",
+        cloudRestoreButton: "Obnovit z iCloudu"
     )
 
     static let de = BackupFeatureStrings(
@@ -278,7 +338,12 @@ extension BackupFeatureStrings {
         configFileButton: "In Einstellungsdatei sichern…",
         configFileConfirmTitle: "In der Einstellungsdatei sichern?",
         configFileConfirmFormat: "Alle aktuellen Einstellungen werden in %@ geschrieben und ersetzen diese Datei, falls sie existiert. MacUtils Suite wendet sie bei jedem Start an, sichere daher erneut, nachdem du hier Einstellungen änderst.",
-        configFileAction: "Sichern"
+        configFileAction: "Sichern",
+        cloudToggle: "Automatisch in iCloud Drive sichern",
+        cloudDescription: "Sichert deine Einstellungen samt Textbausteinen bei jeder Änderung im Ordner „MacUtils Suite“ in iCloud Drive. Die Kopie bleibt dort, wenn du die App deinstallierst.",
+        cloudUnavailable: "Aktiviere iCloud Drive in den Systemeinstellungen, um die automatische Sicherung zu nutzen.",
+        cloudLastFormat: "Letzte Sicherung: %@",
+        cloudRestoreButton: "Aus iCloud wiederherstellen"
     )
 
     static let fr = BackupFeatureStrings(
@@ -297,7 +362,12 @@ extension BackupFeatureStrings {
         configFileButton: "Enregistrer dans le fichier de réglages…",
         configFileConfirmTitle: "Enregistrer dans le fichier de réglages\u{00A0}?",
         configFileConfirmFormat: "Tous vos réglages actuels sont écrits dans %@ et remplacent ce fichier s’il existe. MacUtils Suite l’applique à chaque ouverture\u{00A0}: enregistrez de nouveau après avoir modifié les réglages ici.",
-        configFileAction: "Enregistrer"
+        configFileAction: "Enregistrer",
+        cloudToggle: "Sauvegarder automatiquement dans iCloud Drive",
+        cloudDescription: "Enregistre vos réglages, y compris vos extraits de texte, dans le dossier MacUtils Suite d’iCloud Drive à chaque modification. La copie y reste si vous désinstallez l’app.",
+        cloudUnavailable: "Activez iCloud Drive dans Réglages Système pour utiliser la sauvegarde automatique.",
+        cloudLastFormat: "Dernière sauvegarde : %@",
+        cloudRestoreButton: "Restaurer depuis iCloud"
     )
 
     static let it = BackupFeatureStrings(
@@ -316,7 +386,12 @@ extension BackupFeatureStrings {
         configFileButton: "Salva nel file delle impostazioni…",
         configFileConfirmTitle: "Salvare nel file delle impostazioni?",
         configFileConfirmFormat: "Tutte le impostazioni attuali vengono scritte in %@, sostituendo il file se esiste già. MacUtils Suite lo applica a ogni avvio, quindi salva di nuovo dopo aver modificato le impostazioni qui.",
-        configFileAction: "Salva"
+        configFileAction: "Salva",
+        cloudToggle: "Backup automatico su iCloud Drive",
+        cloudDescription: "Salva le impostazioni, compresi i frammenti di testo, nella cartella MacUtils Suite di iCloud Drive a ogni modifica. La copia resta lì se disinstalli l’app.",
+        cloudUnavailable: "Attiva iCloud Drive in Impostazioni di Sistema per usare il backup automatico.",
+        cloudLastFormat: "Ultimo backup: %@",
+        cloudRestoreButton: "Ripristina da iCloud"
     )
 
     static let ja = BackupFeatureStrings(
@@ -335,7 +410,12 @@ extension BackupFeatureStrings {
         configFileButton: "設定ファイルに保存…",
         configFileConfirmTitle: "設定ファイルに保存しますか?",
         configFileConfirmFormat: "現在のすべての設定が%@に書き込まれます。ファイルがすでにある場合は置き換えられます。MacUtils Suiteは起動するたびにこのファイルを適用するため、ここで設定を変更したら再度保存してください。",
-        configFileAction: "保存"
+        configFileAction: "保存",
+        cloudToggle: "iCloud Driveに自動でバックアップ",
+        cloudDescription: "テキストスニペットを含む設定を、変更のたびにiCloud Driveの「MacUtils Suite」フォルダに保存します。アプリをアンインストールしてもコピーは残ります。",
+        cloudUnavailable: "自動バックアップを使うには、システム設定でiCloud Driveをオンにしてください。",
+        cloudLastFormat: "前回のバックアップ: %@",
+        cloudRestoreButton: "iCloudから復元"
     )
 
     static let zhHans = BackupFeatureStrings(
@@ -354,7 +434,12 @@ extension BackupFeatureStrings {
         configFileButton: "存储到设置文件…",
         configFileConfirmTitle: "要存储到设置文件吗？",
         configFileConfirmFormat: "当前的全部设置将写入 %@，如果该文件已存在则会被替换。MacUtils Suite 每次启动时都会应用该文件，因此在这里更改设置后请重新存储。",
-        configFileAction: "存储"
+        configFileAction: "存储",
+        cloudToggle: "自动备份到 iCloud 云盘",
+        cloudDescription: "设置（包括文本片段）每次更改后，都会存储到 iCloud 云盘的“MacUtils Suite”文件夹。卸载 App 后，副本仍会保留。",
+        cloudUnavailable: "若要使用自动备份，请在“系统设置”中打开 iCloud 云盘。",
+        cloudLastFormat: "上次备份：%@",
+        cloudRestoreButton: "从 iCloud 恢复"
     )
 
     static let zhTW = BackupFeatureStrings(
@@ -373,7 +458,12 @@ extension BackupFeatureStrings {
         configFileButton: "儲存到設定檔…",
         configFileConfirmTitle: "要儲存到設定檔嗎?",
         configFileConfirmFormat: "目前的所有設定會寫入 %@,若該檔案已存在則會被取代。MacUtils Suite 每次啟動時都會套用此檔案,因此在這裡更改設定後請再次儲存。",
-        configFileAction: "儲存"
+        configFileAction: "儲存",
+        cloudToggle: "自動備份到 iCloud 雲碟",
+        cloudDescription: "設定（包括文字片段）每次變更後，都會儲存到 iCloud 雲碟的「MacUtils Suite」檔案夾。解除安裝 App 後，備份仍會保留。",
+        cloudUnavailable: "若要使用自動備份，請在「系統設定」中開啟 iCloud 雲碟。",
+        cloudLastFormat: "上次備份：%@",
+        cloudRestoreButton: "從 iCloud 回復"
     )
 
     static let zhHK = BackupFeatureStrings(
@@ -392,6 +482,11 @@ extension BackupFeatureStrings {
         configFileButton: "儲存到設定檔…",
         configFileConfirmTitle: "要儲存到設定檔嗎?",
         configFileConfirmFormat: "而家所有設定會寫入 %@,如果檔案已經存在就會被取代。MacUtils Suite 每次啟動都會套用呢個檔案,所以喺呢度改完設定之後要再儲存一次。",
-        configFileAction: "儲存"
+        configFileAction: "儲存",
+        cloudToggle: "自動備份到 iCloud 雲碟",
+        cloudDescription: "設定（包括文字片段）每次更改後，都會儲存到 iCloud 雲碟的「MacUtils Suite」資料夾。解除安裝 App 後，備份仍會保留。",
+        cloudUnavailable: "如要使用自動備份，請在「系統設定」中開啟 iCloud 雲碟。",
+        cloudLastFormat: "上次備份：%@",
+        cloudRestoreButton: "從 iCloud 還原"
     )
 }

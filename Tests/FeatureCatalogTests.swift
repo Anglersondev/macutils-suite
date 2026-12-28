@@ -2046,6 +2046,8 @@ enum FeatureCatalogTests {
                    "every backup description accounts for the Scratchpad text (\(language.rawValue))")
             expectFormat(FeatureStrings.backup(language).configFileConfirmFormat, ["@"],
                          "\(language.rawValue) settings file confirmation names the path")
+            expectFormat(FeatureStrings.backup(language).cloudLastFormat, ["@"],
+                         "\(language.rawValue) iCloud backup line carries its date")
             suite.expect(FeatureStrings.appUpdates(language).updateSelectedFormat.contains("%d")
                     && FeatureStrings.appUpdates(language).lastCheckFormat.contains("%@")
                     && FeatureStrings.appUpdates(language).nextCheckFormat.contains("%@")
