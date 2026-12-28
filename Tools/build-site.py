@@ -165,11 +165,21 @@ FAQ = [
     ("Does it collect my data?",
      "No. There is no telemetry, analytics or tracking. The app checks GitHub for updates, which you can turn off, and connects elsewhere only for features that need it, such as the speed test, lyrics or Homebrew. The privacy page lists every connection."),
     ("Can it control the fans?",
-     "Yes, on Macs that accept its helper. In Automatic mode the fans speed up as the Mac heats up and reach full speed at 92 °C. You can also set a speed or a temperature curve. All of them need a helper that some Macs block, because the app is not signed with an Apple Developer ID. On those Macs, macOS keeps control of the fans."),
+     "Yes, on Macs that accept its helper. In Automatic mode the fans speed up as the Mac heats up and reach full speed at 92 °C. You can also set a speed or a temperature curve. All of them need a helper that some Macs block, because the app is not signed with an Apple Developer ID. On those Macs, macOS keeps control of the fans. If the Fan Control card shows Allow control, for example after an update, click it once."),
     ("Can I back up my settings?",
      "Yes. In Settings, Advanced, you can turn on automatic backup to your own iCloud Drive, then choose Restore from iCloud after reinstalling or on another Mac. You can also export the settings to a file. Scratchpad notes and clipboard history are never included."),
     ("How do I uninstall it?",
      "Open Settings, Advanced, Uninstall. That removes the app, its helper and its settings, and puts back the macOS preferences it changed."),
+]
+
+# The main news of this version, for llms.txt. CHANGELOG.md has the full list.
+NEWS = [
+    "Fan Control has an Automatic mode that speeds the fans up as the Mac heats up, and is no longer a beta",
+    "Free Up RAM shows the apps using the most memory, quits or restarts them and measures what came back",
+    "The mini player is fixed to the top of the screen, takes any size and folds into a tab that keeps playing",
+    "Settings can back themselves up to the user's own iCloud Drive",
+    "The app takes about 44 MB on disk, down from about 101 MB",
+    "First version for Intel Macs, as a separate beta download",
 ]
 
 COMPARE = [
@@ -346,11 +356,11 @@ APP = {
     "description": "Free, open-source Mac app with 98 optional tools for system monitoring, window management, mouse and keyboard settings, clipboard history, screenshots, sound and Finder.",
     "applicationCategory": "UtilitiesApplication", "applicationSubCategory": "System monitor and window manager",
     "operatingSystem": "macOS 14 or later", "processorRequirements": "Apple silicon (M1 or later)",
-    "softwareVersion": VERSION, "datePublished": "2026-12-10", "dateModified": RELEASED, "downloadUrl": DMG, "installUrl": SITE + "install/",
+    "softwareVersion": VERSION, "datePublished": "2026-12-10", "dateModified": RELEASED, "fileSize": "22 MB", "downloadUrl": DMG, "installUrl": SITE + "install/",
     "releaseNotes": f"{REPO}/releases/tag/v{VERSION}", "license": "https://www.gnu.org/licenses/gpl-3.0.html",
     "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
     "author": {"@id": SITE + "#author"}, "publisher": {"@id": SITE + "#author"}, "image": SITE + "assets/og.jpg",
-    "screenshot": [SITE + f"assets/{n}.webp" for n in ("hero", "menu-bar-system-monitor", "window-switcher", "dynamic-island", "key-remapping", "features")],
+    "screenshot": [SITE + f"assets/{n}.webp" for n in ("hero", "menu-bar-system-monitor", "free-up-ram", "window-switcher", "dynamic-island", "mini-player", "key-remapping", "features")],
     "featureList": [g[1] for g in GROUPS], "sameAs": [REPO],
 }
 
@@ -377,18 +387,24 @@ def home():
 <div class="show">{img("menu-bar-system-monitor", "MacUtils Suite menu bar panel in light and dark mode, with CPU and GPU temperature, usage graphs and memory pressure", 1600, 1480)}
 <div><h2>See what your Mac is doing</h2><p>Keep CPU, memory, temperatures and network speed in the menu bar. Click for graphs, memory pressure and the apps behind the numbers.</p>
 <ul><li>Choose and order the readings you want</li><li>Average and hottest CPU temperature</li><li>Alerts for high load, heat and low battery</li><li>Fans that speed up by themselves as the Mac heats up, on Macs that accept the helper</li></ul></div></div>
-<div class="show flip">{img("window-switcher", "Window switcher settings with three layouts: window previews, large icons and a simple list", 1600, 1160)}
+<div class="show flip">{img("free-up-ram", "Free Up RAM with the memory pressure, a plain answer on whether the Mac needs memory, and the apps using the most RAM", 1600, 1160)}
+<div><h2>Free up RAM without the placebo</h2><p>See if your Mac needs memory at all, and which apps hold the most. Quit or restart them, then read how much came back.</p>
+<ul><li>A plain answer before you close anything</li><li>Each app counted together with its helper processes</li><li>What helps and what does not, explained</li></ul></div></div>
+<div class="show">{img("window-switcher", "Window switcher settings with three layouts: window previews, large icons and a simple list", 1600, 1160)}
 <div><h2>Put every window where you want it</h2><p>Switch between windows with live previews. Snap them with a shortcut or by dragging to a screen edge, then save the layout and bring it back later.</p>
 <ul><li>Halves, thirds, quarters, grids and columns</li><li>Window previews in the Dock</li><li>A green button that maximizes</li></ul></div></div>
-<div class="show">{img("dynamic-island", "Four sections of the Dynamic Island on a Mac: now playing, controls, system readings and a timer", 2080, 1200)}
+<div class="show flip">{img("dynamic-island", "Four sections of the Dynamic Island on a Mac: now playing, controls, system readings and a timer", 2080, 1200)}
 <div><h2>Put the notch to work</h2><p>The optional Dynamic Island shows music, your next event, timers, downloads and system readings. It also works on displays without a notch.</p>
 <ul><li>With nothing playing, it opens YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL or Apple Music</li><li>Or choose another app or a custom link, with more options coming soon</li><li>An optional mini player keeps a YouTube, Instagram or TikTok video at the top, over your other windows</li><li>Lyrics and the songs that come next</li><li>A shelf for files you are moving</li></ul></div></div>
+<div class="show">{img("mini-player", "The mini player open under the menu bar, and folded into a small tab that keeps playing", 2080, 1000)}
+<div><h2>Keep a video at the top of the screen</h2><p>The optional mini player stays over your other windows. Drag its edges to any size, slide it along the top, or fold it into a small tab that keeps playing.</p>
+<ul><li>YouTube, YouTube Music, Instagram, TikTok or a link you paste</li><li>Show the whole page or only the video</li><li>Installs on its own, inside Dynamic Island</li></ul></div></div>
 <div class="show flip">{img("key-remapping", "Key remapping with an on-screen keyboard and rules that show the desktop and open Mission Control", 1600, 1160)}
 <div><h2>Give keys and buttons a new job</h2><p>Record a key, then pick another key, a shortcut or an action such as Mission Control. Extra mouse buttons and side wheels work the same way.</p>
 <ul><li>Reverse the mouse wheel and keep the trackpad as it is</li><li>Turn off mouse acceleration</li><li>Use Caps Lock as a hyper key</li></ul></div></div>
 <div class="show">{img("radial-menu-command-bar", "The radial menu with media, screenshot and folder actions, next to the command bar converting 100 km to miles", 2080, 1000)}
 <div><h2>Reach any action in a second</h2><p>Open a wheel of your favorite actions around the pointer, or type in the command bar to find apps, convert units and do the math.</p></div></div>
-<div class="show flip">{img("features-dark", "Features page in dark mode, with 88 tools installed and three ready-made bundles", 1600, 1160)}
+<div class="show flip">{img("features-dark", "Features page in dark mode, with 91 of 98 tools installed and three ready-made bundles", 1600, 1160)}
 <div><h2>Keep it as small as you like</h2><p>Start with a bundle or pick tools one by one. A tool you remove leaves the menus and settings, and is not loaded the next time the app opens.</p></div></div>
 </div></section>
 
@@ -419,6 +435,7 @@ PICTURES = {  # group: (file, description, width, height)
     "windows": ("window-layout", "Window layout settings with the window organizer and the window grid", 1600, 1160),
     "input": ("mouse-settings", "Mouse and trackpad settings with tracking speed, acceleration and extra buttons", 1600, 1160),
     "dynamic-island": ("dynamic-island-settings", "Dynamic Island settings with a preview of the player, and YouTube Music chosen to open when nothing is playing", 1600, 1303),
+    "tools": ("free-up-ram", "Free Up RAM with the memory pressure and the apps using the most RAM", 1600, 1160),
     "monitor": ("monitor-settings", "Monitor settings with CPU, temperature, memory and network in the menu bar", 1600, 1160),
 }
 
@@ -503,9 +520,11 @@ def install():
 
 def llms():
     out = [f"# MacUtils Suite\n\n> Free, open-source Mac app (GPL-3.0-or-later) that puts 98 optional tools in the menu bar: system monitor, window manager, mouse and keyboard settings, clipboard history, screenshots with OCR, volume per app, Finder extras and a Dynamic Island for the notch. For Apple silicon Macs with macOS 14 or later, with a beta for Intel.\n",
-           f"- Current version: {VERSION}\n- Price: free, no account, ads or subscription\n- Requires: Apple silicon (M1 or later), macOS 14 or later. Intel: beta, separate download\n- Languages: 18\n- Developer: Anglerson\n- Based on: Vorssaint Utils (GPL-3.0)\n- Signed but not notarized: macOS asks for Open Anyway on the first launch\n- Fan control, including Automatic mode, needs a helper that some Macs block\n",
+           f"- Current version: {VERSION}, released {RELEASED}\n- Price: free, no account, ads or subscription\n- Requires: Apple silicon (M1 or later), macOS 14 or later. Intel: beta, separate download\n- Languages: 18\n- Developer: Anglerson\n- Based on: Vorssaint Utils (GPL-3.0)\n- Signed but not notarized: macOS asks for Open Anyway on the first launch\n- Fan control, including Automatic mode, needs a helper that some Macs block\n",
            "## Pages\n",
            f"- [Home]({SITE}): overview, screenshots and questions\n- [All 98 tools]({SITE}features/): every tool with a one-line description\n- [Compare]({SITE}compare/): which single-purpose apps it can replace, and when not to\n- [Install]({SITE}install/): install, permissions, updates and uninstall\n",
+           f"## New in {VERSION}\n",
+           "".join(f"- {x}\n" for x in NEWS),
            "## Reference\n",
            f"- [Source code]({REPO})\n- [Releases]({REPO}/releases)\n- [Changelog]({REPO}/blob/main/CHANGELOG.md)\n- [Privacy]({REPO}/blob/main/docs/PRIVACY.md): every network connection the app can make\n- [Permissions]({REPO}/blob/main/docs/PERMISSIONS.md)\n- [Troubleshooting]({REPO}/blob/main/docs/TROUBLESHOOTING.md)\n"]
     short = "\n".join(out)

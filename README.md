@@ -46,6 +46,8 @@ CPU, memory, temperatures, network, disk and battery in the menu bar. One click 
 
 <img src="docs/assets/menu-bar-system-monitor.webp" width="760" alt="Menu bar panel in light and dark mode, with CPU and GPU temperature, usage graphs and memory pressure">
 
+<img src="docs/assets/free-up-ram.webp" width="760" alt="Free Up RAM with the memory pressure, a plain answer on whether the Mac needs memory, and the apps using the most RAM with Quit and Restart buttons">
+
 ### Put the notch to work
 
 An optional Dynamic Island with music, controls, system readings, timers, calendar and a shelf for files. It also works on displays without a notch.
@@ -62,6 +64,8 @@ With nothing playing, it opens the player you choose:
 More options are coming soon. Click the player's name in the island to change it, or use **Settings › Dynamic Island › Content › Now Playing**.
 
 **Mini player.** Watch a video in a small window fixed to the top of the screen, over your other windows. Drag its edges to any size, slide it along the top, or fold it into a small tab that keeps playing. It opens YouTube, YouTube Music, Instagram, TikTok or any link you paste, and can show only the video. Some sites ask you to sign in. It is an optional extension: install **Mini player** in **Settings › Features › Dynamic Island**, then open it from Controls in the island.
+
+<img src="docs/assets/mini-player.webp" width="860" alt="The mini player open under the menu bar, and folded into a small tab that keeps playing">
 
 <img src="docs/assets/dynamic-island.webp" width="860" alt="Four sections of the Dynamic Island on a Mac: now playing, controls, system readings and a timer">
 
@@ -102,11 +106,11 @@ Open a wheel of your favorite actions around the pointer, or type in the command
 
 </details>
 
-The song, artist and cover in these pictures are made up. The rest is the app itself, in English. The pictures were taken in version 1.1.1, so a few details look different now.
+These pictures show version 1.1.2 in English. The song, its cover, the video and the app list in Free Up RAM are made up for the pictures.
 
 ## What's new in 1.1.2
 
-- **Fans that start by themselves.** The new Automatic mode in Fan Control speeds the fans up as the Mac heats up, with full speed at 92 °C, and starts again after a restart or a wake.
+- **Fans that start by themselves.** The new Automatic mode in Fan Control speeds the fans up as the Mac heats up, with full speed at 92 °C, and starts again after a restart or a wake. Fan Control is no longer marked as a beta.
 - **Free Up RAM.** A new optional tool that shows the heaviest apps, quits or restarts them and measures the memory that came back.
 - **Mini player at the top.** It is now fixed under the menu bar, folds into a small tab that keeps playing, and takes any size. It is also its own item to install, in **Settings › Features › Dynamic Island**.
 - **Settings backup in iCloud Drive.** Turn it on in **Settings › Advanced** and your settings are saved in your own iCloud Drive whenever they change. After reinstalling, or on another Mac, choose **Restore from iCloud** in the same place. It is off until you turn it on. Scratchpad notes and clipboard history are never included.
@@ -114,9 +118,9 @@ The song, artist and cover in these pictures are made up. The rest is the app it
 - **Dynamic Island.** A timer with a ring and extra minutes, 15 second skips in long videos, quick menus, and fixes for music errors, battery notices and Pomodoro.
 - **Lighter.** About 44 MB on disk, down from about 101 MB.
 - **Intel Macs (beta).** A separate download, not tested on a physical Intel Mac yet.
-- **Fixes** in screenshots of two displays, Finder options, screen recording, Window Grid, Modes, Breaks, Night Shift and Presentation Mode.
+- **Fixes** in Fan Control after an app update, screenshots of two displays, Finder options, screen recording, Window Grid, Modes, Breaks, Night Shift and Presentation Mode.
 
-On 1.1.1, the app offers the update by itself. Your settings stay. The fan helper changed, so macOS may ask you to allow it again in **System Settings › General › Login Items & Extensions**.
+On 1.1.1, the app offers the update by itself. Your settings stay. The fan helper changed, so you may need to click **Allow control** in the Fan Control card once, and macOS may ask you to allow it in **System Settings › General › Login Items & Extensions**.
 
 ### Versions
 
@@ -312,7 +316,7 @@ You need the Xcode Command Line Tools. There are no third-party dependencies.
 
 **Novidades da 1.1.2**
 
-- **Ventoinhas automáticas:** escolha **Automático** uma vez e elas aceleram conforme o Mac esquenta, até o máximo em 92 °C.
+- **Ventoinhas automáticas:** escolha **Automático** uma vez e elas aceleram conforme o Mac esquenta, até o máximo em 92 °C. O controle das ventoinhas saiu do beta. Se o cartão mostrar **Permitir controle** depois de atualizar, clique nele uma vez.
 - **Liberar RAM:** mostra os apps que mais pesam, encerra ou reinicia cada um e mede quanto voltou.
 - **Mini player fixo em cima:** recolhe numa abinha sem parar o vídeo e fica do tamanho que você quiser. Agora ele é um item para instalar em **Ajustes › Recursos › Dynamic Island**.
 - **Backup no iCloud Drive:** ligue em **Ajustes › Avançado** e suas configurações são salvas sozinhas no seu iCloud Drive. Depois de reinstalar, ou em outro Mac, use **Restaurar do iCloud** no mesmo lugar. Notas do Rascunho e histórico da área de transferência ficam de fora.

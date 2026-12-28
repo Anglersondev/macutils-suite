@@ -2,7 +2,7 @@
 
 > Free, open-source Mac app (GPL-3.0-or-later) that puts 98 optional tools in the menu bar: system monitor, window manager, mouse and keyboard settings, clipboard history, screenshots with OCR, volume per app, Finder extras and a Dynamic Island for the notch. For Apple silicon Macs with macOS 14 or later, with a beta for Intel.
 
-- Current version: 1.1.2
+- Current version: 1.1.2, released 2026-12-28
 - Price: free, no account, ads or subscription
 - Requires: Apple silicon (M1 or later), macOS 14 or later. Intel: beta, separate download
 - Languages: 18
@@ -17,6 +17,15 @@
 - [All 98 tools](https://anglersondev.github.io/macutils-suite/features/): every tool with a one-line description
 - [Compare](https://anglersondev.github.io/macutils-suite/compare/): which single-purpose apps it can replace, and when not to
 - [Install](https://anglersondev.github.io/macutils-suite/install/): install, permissions, updates and uninstall
+
+## New in 1.1.2
+
+- Fan Control has an Automatic mode that speeds the fans up as the Mac heats up, and is no longer a beta
+- Free Up RAM shows the apps using the most memory, quits or restarts them and measures what came back
+- The mini player is fixed to the top of the screen, takes any size and folds into a tab that keeps playing
+- Settings can back themselves up to the user's own iCloud Drive
+- The app takes about 44 MB on disk, down from about 101 MB
+- First version for Intel Macs, as a separate beta download
 
 ## Reference
 
