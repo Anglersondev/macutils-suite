@@ -4,20 +4,21 @@
 
 # MacUtils Suite
 
-### 96 free Mac tools in one menu bar app
+### 98 free Mac tools in one menu bar app
 
 System monitor, window manager, Dynamic Island, clipboard history, key remapping, screenshots with OCR and volume per app.<br>
-Install only the tools you want. Free, open source and made for Apple silicon.
+Install only the tools you want. Free, open source and made for Apple silicon, with a first version for Intel.
 
-[![Download MacUtils Suite](https://img.shields.io/badge/Download_for_Mac-1.1.1-2f6fde?style=for-the-badge&logo=apple)](https://github.com/Anglersondev/macutils-suite/releases/latest)
+[![Download MacUtils Suite](https://img.shields.io/badge/Download_for_Mac-1.1.2-2f6fde?style=for-the-badge&logo=apple)](https://github.com/Anglersondev/macutils-suite/releases/latest)
 
 ![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
 ![Apple silicon](https://img.shields.io/badge/Apple%20silicon-M1%20or%20newer-111)
+![Intel](https://img.shields.io/badge/Intel-beta-777)
 ![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-F05138?logo=swift&logoColor=white)
 ![License GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-2f6fde)
 ![18 languages](https://img.shields.io/badge/languages-18-4a4a4a)
 
-**[Website](https://anglersondev.github.io/macutils-suite/)** · **[All 96 tools](https://anglersondev.github.io/macutils-suite/features/)** · [Compare](https://anglersondev.github.io/macutils-suite/compare/) · [Install](#install) · [Permissions](#permissions-and-privacy) · [FAQ](#faq) · [Português](#em-português) · [Donate](#support-development)
+**[Website](https://anglersondev.github.io/macutils-suite/)** · **[All 98 tools](https://anglersondev.github.io/macutils-suite/features/)** · [Compare](https://anglersondev.github.io/macutils-suite/compare/) · [Install](#install) · [Permissions](#permissions-and-privacy) · [FAQ](#faq) · [Português](#em-português) · [Donate](#support-development)
 
 <a href="https://anglersondev.github.io/macutils-suite/"><img src="docs/assets/hero.webp" width="960" alt="MacUtils Suite on a Mac: Monitor settings, the menu bar panel with CPU and GPU temperatures, and the Dynamic Island playing music"></a>
 
@@ -39,6 +40,10 @@ Most Macs end up with one small app for each job. MacUtils Suite puts those jobs
 
 CPU, memory, temperatures, network, disk and battery in the menu bar. One click opens graphs, memory pressure and the apps behind the numbers.
 
+**Fans that look after themselves.** Choose **Automatic** in Fan Control once, and the fans speed up as the Mac heats up, before it gets too hot. It needs a helper that some Macs block.
+
+**Free Up RAM.** See which apps hold the most memory, quit or restart them, and read how much came back. No placebo "clean memory" button.
+
 <img src="docs/assets/menu-bar-system-monitor.webp" width="760" alt="Menu bar panel in light and dark mode, with CPU and GPU temperature, usage graphs and memory pressure">
 
 ### Put the notch to work
@@ -56,7 +61,7 @@ With nothing playing, it opens the player you choose:
 
 More options are coming soon. Click the player's name in the island to change it, or use **Settings › Dynamic Island › Content › Now Playing**.
 
-**Mini player.** Watch a video in a small window fixed to the top of the screen, over your other windows. Drag its edges to any size, slide it along the top, or fold it into a small tab that keeps playing. It opens YouTube, YouTube Music, Instagram, TikTok or any link you paste, and can show only the video. Some sites ask you to sign in. It is optional: open it from Controls in the island, or turn it off in **Settings › Dynamic Island › Content › Controls**.
+**Mini player.** Watch a video in a small window fixed to the top of the screen, over your other windows. Drag its edges to any size, slide it along the top, or fold it into a small tab that keeps playing. It opens YouTube, YouTube Music, Instagram, TikTok or any link you paste, and can show only the video. Some sites ask you to sign in. It is an optional extension: install **Mini player** in **Settings › Features › Dynamic Island**, then open it from Controls in the island.
 
 <img src="docs/assets/dynamic-island.webp" width="860" alt="Four sections of the Dynamic Island on a Mac: now playing, controls, system readings and a timer">
 
@@ -97,32 +102,35 @@ Open a wheel of your favorite actions around the pointer, or type in the command
 
 </details>
 
-The song, artist and cover in these pictures are made up. The rest is the app itself, version 1.1.1 in English.
+The song, artist and cover in these pictures are made up. The rest is the app itself, in English. The pictures were taken in version 1.1.1, so a few details look different in 1.1.2.
 
-## What's new in 1.1.1
+## What's new in 1.1.2
 
-- Choose which apps show Dock previews, paste plain text from Clipboard History, copy screenshots from Recent Captures and cancel a capture from its countdown.
-- Lower CPU use in the menu bar metrics, the volume mixer and App Switcher, plus fixes for keys and clicks while the app is busy, Super key, Quit on Close, Dynamic Island on macOS 27 and Keep Awake's power rule.
-- Catalan, Czech and Dutch interface languages. A few tools still show English in them.
-- **Build 7 (2026-12-23)** adds an optional mini player for YouTube, Instagram, TikTok or any link, lets you change the player right in Dynamic Island, and can keep the Keep awake button beside the island on every page. Dynamic Island is no longer marked as experimental.
-- **Build 6 (2026-12-22)** lets you choose any app or website as the player Dynamic Island opens when nothing is playing, such as YouTube Music, Spotify, Deezer or SoundCloud. Choose it in **Settings › Dynamic Island › Content › Now Playing**, under **Open when nothing is playing**.
-- **Build 5 (2026-12-22)** fixes six problems: key remapping comes back by itself after macOS pauses it, screenshot previews follow the save folder when it changes, Presentation Mode and a resolution on trial are undone when you quit, the size for new Finder windows works after Finder restarts, and Translate from Screen no longer shows an old result.
+- **Fans that start by themselves.** The new Automatic mode in Fan Control speeds the fans up as the Mac heats up, with full speed at 92 °C, and starts again after a restart or a wake.
+- **Free Up RAM.** A new optional tool that shows the heaviest apps, quits or restarts them and measures the memory that came back.
+- **Mini player at the top.** It is now fixed under the menu bar, folds into a small tab that keeps playing, and takes any size. It is also its own item to install, in **Settings › Features › Dynamic Island**.
+- **A better Command Bar.** Find apps by their initials, search the web, and find files in your home folder.
+- **Dynamic Island.** A timer with a ring and extra minutes, 15 second skips in long videos, quick menus, and fixes for music errors, battery notices and Pomodoro.
+- **Lighter.** About 44 MB on disk, down from about 101 MB.
+- **Intel Macs (beta).** A separate download, not tested on a physical Intel Mac yet.
+- **Fixes** in screenshots of two displays, Finder options, screen recording, Window Grid, Modes, Breaks, Night Shift and Presentation Mode.
 
-Already on 1.1.1? The version number did not change, so the app does not offer build 7 by itself. [Download it](https://github.com/Anglersondev/macutils-suite/releases/latest) and replace the app in Applications. Your settings stay.
+On 1.1.1, the app offers the update by itself. Your settings stay. The fan helper changed, so macOS may ask you to allow it again in **System Settings › General › Login Items & Extensions**.
 
 ### Versions
 
 | Version | Date | Summary |
 | --- | --- | --- |
-| **[1.1.1](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.1.1)** (latest) | 2026-12-21 | Dock preview choices, plain-text paste, new languages and many fixes |
-| [1.1](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.1) (previous) | 2026-12-17 | Lower idle energy use |
+| **[1.1.2](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.1.2)** (latest) | 2026-12-28 | Automatic fans, Free Up RAM, mini player at the top, a lighter app and an Intel beta |
+| [1.1.1](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.1.1) (previous) | 2026-12-21 | Dock preview choices, plain-text paste, new languages and many fixes |
+| [1.1](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.1) | 2026-12-17 | Lower idle energy use |
 | [1.0](https://github.com/Anglersondev/macutils-suite/releases/tag/v1.0) (first) | 2026-12-10 | First release |
 
 Full details are in the [changelog](CHANGELOG.md).
 
 ## Features
 
-You can install, switch off or remove each tool at any time in **Settings › Features**. New optional tools start uninstalled. The website has a [searchable list of all 96](https://anglersondev.github.io/macutils-suite/features/).
+You can install, switch off or remove each tool at any time in **Settings › Features**. New optional tools start uninstalled. The website has a [searchable list of all 98](https://anglersondev.github.io/macutils-suite/features/).
 
 ### System monitor
 
@@ -181,7 +189,8 @@ You can install, switch off or remove each tool at any time in **Settings › Fe
 - **Screenshots** with annotation, scrolling capture, **text recognition (OCR)** and QR codes. Native macOS captures can be temporary. Copy the image or select text in the preview window, then close to discard, or click Save to keep the file.
 - **Mac screenshots, supercharged.** Keep using ⌘⇧3, ⌘⇧4 and ⌘⇧5. After each capture a small panel lets you drag, copy, copy the text, edit, pin, AirDrop or delete it. Recordings get trim, GIF and export.
 - **Screen recorder** with GIF and video export, and **media tools** to compress videos, images and GIFs.
-- **Command bar**, quick launcher, radial menu, quick toggles and a scratchpad.
+- **Command bar** that finds apps by their initials, files and actions, does the math and can search the web. Also a quick launcher, radial menu, quick toggles and a scratchpad.
+- **Free Up RAM.** Shows memory pressure and the heaviest apps, quits or restarts them and measures the memory that came back.
 - **Cleaner** for caches and junk, and an **app uninstaller** that also removes leftovers.
 - **Homebrew** and app update manager, port manager, process killer, colour picker, camera preview, wallpaper and a cleaning mode that locks the keyboard and screen while you wipe them.
 - **Modes.** Work, Meeting or Game in one click: open and quit apps, hide the rest, restore a saved window layout and run a Shortcuts shortcut, such as a Focus.
@@ -195,7 +204,7 @@ Removing a tool stops it right away. Restart the app to free the memory it was u
 
 ### Dynamic Island for the notch
 
-- A **Dynamic Island for the MacBook notch**: now playing with lyrics and queue, calendar, timers, notifications, downloads, live equalizer, gestures and more. With nothing playing, its buttons open the music app or website you choose, such as Spotify, Apple Music or YouTube Music.
+- A **Dynamic Island for the MacBook notch**: now playing with lyrics and queue, calendar, timers, notifications, downloads, live equalizer, gestures, a mini player for web video and more. With nothing playing, its buttons open the music app or website you choose, such as Spotify, Apple Music or YouTube Music.
 
 ## One app instead of many
 
@@ -226,7 +235,9 @@ Names belong to their owners. MacUtils Suite is not affiliated with any of them.
 
 The app checks this repository for new versions and can install them. To check a download yourself, compare `shasum -a 256` with the values on the [release page](https://github.com/Anglersondev/macutils-suite/releases/latest). The [install guide](https://anglersondev.github.io/macutils-suite/install/) covers permissions, updates and uninstalling.
 
-**Requirements:** a Mac with Apple silicon (M1 or later) and macOS 14 Sonoma or later. Intel Macs are not supported.
+**Requirements:** macOS 14 Sonoma or later, on a Mac with Apple silicon (M1 or later).
+
+**Intel Macs (beta):** download the file that ends in `-intel.DMG`. It passes the automatic tests, but has not been tried on a physical Intel Mac yet. If something does not work, please [open an issue](https://github.com/Anglersondev/macutils-suite/issues).
 
 ## Permissions and privacy
 
@@ -247,10 +258,13 @@ There is no account, telemetry or tracking. The app checks GitHub for updates, w
 Yes. Every tool is free, with no account, ads, subscription or paid tier.
 
 **Which Macs does it run on?**
-Macs with Apple silicon (M1 or later) and macOS 14 Sonoma or later. The volume mixer needs macOS 14.4, and Translate from Screen needs macOS 15. There is no Intel version.
+Macs with Apple silicon (M1 or later) and macOS 14 Sonoma or later. The volume mixer needs macOS 14.4, and Translate from Screen needs macOS 15. There is also a beta for Intel Macs, as a separate download.
 
 **Can it control the fans?**
-It shows fan speeds. Manual speeds and curves need a helper that some Macs block, because the app has no Apple Developer ID. On those Macs, macOS keeps control of the fans.
+Yes, on Macs that accept its helper. In Automatic mode the fans speed up as the Mac heats up and reach full speed at 92 °C. You can also set a speed or a curve. All of them need a helper that some Macs block, because the app has no Apple Developer ID. On those Macs, macOS keeps control of the fans.
+
+**Does it free up RAM?**
+It helps with what works: it shows the apps holding the most memory, quits or restarts them and measures the result. It has no "clean memory" button, because macOS already manages free memory and those buttons do not make a Mac faster.
 
 **Can I get a Dynamic Island on my Mac?**
 Yes. MacUtils Suite adds an optional one around the notch, and it also works on displays without a notch. It shows music, your next event, timers, downloads and system readings.
@@ -259,7 +273,7 @@ Yes. MacUtils Suite adds an optional one around the notch, and it also works on 
 With nothing playing, it can open YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music or another music app on your Mac. You can also choose any other app or paste a custom link to a website. More options are coming soon. Click the player's name in the island to change it.
 
 **Can I watch YouTube in a floating window on my Mac?**
-Yes. The Dynamic Island has an optional mini player that stays over your other windows. It opens YouTube, YouTube Music, Instagram, TikTok or a link you paste, and it can show only the video. Some sites ask you to sign in.
+Yes. The Dynamic Island has an optional mini player, installed in Features and fixed to the top of the screen, over your other windows. Resize it, or fold it into a small tab that keeps playing. It opens YouTube, YouTube Music, Instagram, TikTok or a link you paste, and it can show only the video. Some sites ask you to sign in.
 
 **Will it slow down my Mac?**
 Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory in the background, about 170 MB with the Settings window open, and 1% to 4% of one CPU core most of the time. Your numbers depend on the tools you turn on. Screen recording, live window previews and media conversion use more while they run.
@@ -280,6 +294,7 @@ See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) or open an issue.
 ./build.sh                 # release build in build/stage
 ./build.sh --install       # build and install into /Applications
 ./build.sh --test          # run the test suite
+./build.sh --intel         # build the Intel app
 ./Tools/make-dmg.sh        # package the built app as a DMG
 ```
 
@@ -294,6 +309,15 @@ You need the Xcode Command Line Tools. There are no third-party dependencies.
 - **Privado.** Sem conta, anúncios ou rastreamento. O monitor e o gerenciador de janelas funcionam localmente.
 - **Em português**, e em mais 17 idiomas.
 
+**Novidades da 1.1.2**
+
+- **Ventoinhas automáticas:** escolha **Automático** uma vez e elas aceleram conforme o Mac esquenta, até o máximo em 92 °C.
+- **Liberar RAM:** mostra os apps que mais pesam, encerra ou reinicia cada um e mede quanto voltou.
+- **Mini player fixo em cima:** recolhe numa abinha sem parar o vídeo e fica do tamanho que você quiser. Agora ele é um item para instalar em **Ajustes › Recursos › Dynamic Island**.
+- **Barra de comandos:** acha apps pelas iniciais e pesquisa na web.
+- **Dynamic Island:** timer com anel e mais minutos, pulo de 15 segundos e avisos de bateria corrigidos.
+- **Mais leve:** cerca de 44 MB no disco, contra 101 MB antes. Há também uma versão beta para Macs Intel.
+
 Em **Layout de janelas → Organizar janelas visualmente**, arraste a miniatura para mover a janela ou puxe o canto inferior direito para redimensionar. Em **Prints do Mac turbinados**, ative os prints temporários para copiar e fechar. O botão **Salvar** fica na miniatura e na prévia em tela cheia. Para copiar parte do texto, selecione as palavras na imagem e pressione ⌘C.
 
 Em **Ajustes → Monitor → Temperatura da CPU**, escolha **Média** ou **Mais quente**. O detalhe da CPU mostra as duas leituras.
@@ -302,7 +326,7 @@ Em **Mouse e teclado → Remapear teclas**, use **Detectar** para gravar a tecla
 
 **Site:** [anglersondev.github.io/macutils-suite/](https://anglersondev.github.io/macutils-suite/) (em inglês).
 
-**Como instalar:** baixe o `.dmg` em [Releases](https://github.com/Anglersondev/macutils-suite/releases/latest), arraste para Aplicativos e abra. Na primeira vez, confirme em **Ajustes do Sistema › Privacidade e Segurança › Abrir Mesmo Assim**. Requer Mac com Apple silicon (M1 ou mais novo) e macOS 14 ou mais novo.
+**Como instalar:** baixe o `.dmg` em [Releases](https://github.com/Anglersondev/macutils-suite/releases/latest), arraste para Aplicativos e abra. Na primeira vez, confirme em **Ajustes do Sistema › Privacidade e Segurança › Abrir Mesmo Assim**. Requer macOS 14 ou mais novo e Mac com Apple silicon (M1 ou mais novo). Para Mac Intel, baixe o arquivo que termina em `-intel.DMG` (beta).
 
 ## Support development
 

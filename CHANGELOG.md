@@ -1,5 +1,53 @@
 # Changelog
 
+## [1.1.2] - 2026-12-28
+
+### Summary
+
+The fans can cool the Mac by themselves, the mini player stays fixed at the top of the screen, and the new Free Up RAM shows which apps to quit. The app takes less than half the space on disk, and there is a first version for Intel Macs.
+
+### Added
+
+- Fan Control has an Automatic mode. Choose it once and the fans speed up as the Mac heats up, reaching full speed at 92 °C. It starts again after a restart, a wake or an app update.
+- Free Up RAM, an optional tool: see memory pressure and the apps using the most memory, quit or restart them, and read how much memory came back. There is no "clean memory" button, because those do not help.
+- Mini player: fold it into a small tab that keeps playing, or drag its edges to any size. It remembers its size and place.
+- Command Bar finds apps and commands by their initials, such as "vsc" for Visual Studio Code, and can search the web for what you typed. Nothing is sent until you choose that row.
+- Command Bar offers to look for files in your home folder when a search finds little, and found files have actions such as Copy Path.
+- Dynamic Island timer: a ring for the time left, buttons for 1 or 5 more minutes, and a button to start it again.
+- Dynamic Island music: skip 15 seconds back or forward in long recordings and videos.
+- Dynamic Island controls: secondary click on Timer or Keep Awake offers common durations.
+- A version for Intel Macs, as a separate download. It has not been tested on a physical Intel Mac yet.
+
+### Performance
+
+- The app takes about 44 MB on disk, down from about 101 MB.
+- Fan Control asks for readings half as often while the panel is closed.
+
+### Changed
+
+- The mini player is fixed to the top of the screen, under the menu bar, and slides along the edge. It used to open in the lower corner.
+- Mini player is now its own item to install, in Settings, Features, Dynamic Island. If your island already showed it, it stays installed.
+- When macOS reports serious heat, Fan Control runs the fans at full speed until it eases. It used to give control back to the system and wait for Apply.
+- Settings opens in a larger window on a new install, and its pages no longer cut off or stretch in narrow and wide windows.
+- Command Bar lists up to 6 files, ordered by match and last use.
+
+### Fixed
+
+- Screenshot detection no longer deletes one of the two files when you capture two displays at once.
+- Finder options no longer interrupt a copy in progress when Finder restarts.
+- Screen recordings that end on a still screen keep their full length on Macs that encode slowly.
+- Dynamic Island no longer keeps showing "Could not change playback" on the songs that follow an error.
+- Dynamic Island battery notices no longer say "low battery" while charging, and they warn at 20% and 10%.
+- Dynamic Island Pomodoro page no longer cuts names or shows a scroll bar when a mouse is connected.
+- Window Grid arrow keys move to the row above or below on screen.
+- Shortcut Cheat Sheet no longer opens over the window switcher while you hold ⌘Tab.
+- Modes shows the apps hidden by the previous mode when you switch to another.
+- Breaks waits until Presentation Mode ends before it shows a reminder.
+- Presentation Mode keeps desktop icons hidden after a display is unplugged and comes back.
+- Night Shift in the menu bar follows its schedule and Control Center.
+- Translate from Screen translates to Dutch when the app is in Dutch.
+- Command Bar no longer leaves out a file named exactly what you typed.
+
 ## [1.1.1] - 2026-12-21
 
 ### Summary

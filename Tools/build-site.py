@@ -20,7 +20,8 @@ SITE = "https://anglersondev.github.io/macutils-suite/"
 REPO = "https://github.com/Anglersondev/macutils-suite"
 VERSION = plistlib.loads((ROOT / "Resources/Info.plist").read_bytes())["CFBundleShortVersionString"]
 DMG = f"{REPO}/releases/download/v{VERSION}/MacUtilsSuite-{VERSION}.dmg"
-RELEASED = "2026-12-23"  # last time the release files changed
+INTEL = f"{REPO}/releases/download/v{VERSION}/MacUtilsSuite-{VERSION}-intel.DMG"
+RELEASED = "2026-12-28"  # last time the release files changed
 UPDATED = date.today().isoformat()
 INDEXNOW = "bf22ed962b12fc74eed723d0e31bc0a1"
 
@@ -100,11 +101,12 @@ GROUPS = [
         ("Camera preview", "A floating mirror that uses your camera."),
         ("Radial menu", "A wheel of favorite actions around the pointer."),
         ("Scratchpad", "Floating notes for things you need only for a while."),
-        ("Command Bar", "One search field that finds and runs apps, files and actions."),
+        ("Command Bar", "One search field that finds apps by name or initials, files and actions, and can search the web."),
         ("Screen recording", "Record an area, a window or the screen, then trim it or export a GIF."),
         ("Wallpaper", "Change the wallpaper without opening System Settings."),
         ("Kill Process", "Find a running process and stop or restart it."),
         ("Port Manager", "Shows which process is listening on each port."),
+        ("Free Up RAM", "Shows the apps using the most memory, quits or restarts them and measures what came back."),
         ("Modes", "Open and quit apps, hide the rest and restore a window layout in one click."),
         ("Presentation Mode", "Hides desktop icons, the Dock and other apps before you share the screen."),
         ("Translate from Screen", "Translates the text in any area of the screen, on the Mac (macOS 15 or later)."),
@@ -114,7 +116,7 @@ GROUPS = [
         ("Breaks", "Quiet break reminders and a Pomodoro timer."),
     ]),
     ("dynamic-island", "Dynamic Island for the notch", "An optional island around the camera for music, timers, files and alerts.", "dynamicIsland", [
-        ("Dynamic Island", "Music, controls and everyday tools at the top of the screen. Opens YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music, another app or a custom link. An optional mini player keeps a YouTube, Instagram or TikTok video over your other windows."),
+        ("Dynamic Island", "Music, controls and everyday tools at the top of the screen. Opens YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music, another app or a custom link."),
         ("Calendar", "The month and your next appointments."),
         ("Notifications", "Shows new system notifications in the island."),
         ("Dynamic Island Gestures", "Scroll to open or close it, and swipe to change the song or page."),
@@ -127,6 +129,7 @@ GROUPS = [
         ("AI Agents", "Usage limits and running work for Claude, Codex, OpenCode, GitHub Copilot and Cursor."),
         ("Watch", "Turns part of a window into a live activity and tells you when it changes."),
         ("Companion", "A small character that reacts to what happens on your Mac."),
+        ("Mini player", "Keeps a YouTube, Instagram, TikTok or other web video fixed at the top of the screen. Any size, and it folds into a tab."),
     ]),
     ("monitor", "System monitor", "Readings in the menu bar, with history graphs and alerts one click away.", "monitor", [
         ("CPU", "Processor use, average and hottest temperature, and the processes behind them."),
@@ -136,38 +139,40 @@ GROUPS = [
         ("Disks", "Free space and disk activity."),
         ("Power", "Battery level, health, power draw and charging."),
         ("Connected Devices", "External USB devices, and the battery of your mouse, keyboard and headphones."),
-        ("Fan Control", "Fan speed readings, and curves on Macs that accept the helper (beta)."),
+        ("Fan Control", "Fan speed readings, plus an Automatic mode and curves on Macs that accept the helper (beta)."),
     ]),
 ]
 
 FAQ = [
     ("What is MacUtils Suite?",
-     "MacUtils Suite is a free, open-source Mac app that puts 96 optional tools in the menu bar. It covers system monitoring, window management, mouse and keyboard settings, clipboard history, screenshots with text recognition, volume per app, Finder extras and a Dynamic Island for the notch. You install only the tools you want."),
+     "MacUtils Suite is a free, open-source Mac app that puts 98 optional tools in the menu bar. It covers system monitoring, window management, mouse and keyboard settings, clipboard history, screenshots with text recognition, volume per app, Finder extras and a Dynamic Island for the notch. You install only the tools you want."),
     ("Is MacUtils Suite free?",
      "Yes. Every tool is free, with no account, subscription, ads or paid tier. The source code is on GitHub under the GPL-3.0-or-later license. Donations are optional."),
     ("Which Macs does it support?",
-     "Any Mac with Apple silicon (M1 or later) running macOS 14 Sonoma or later. Intel Macs are not supported. The volume mixer needs macOS 14.4, and Translate from Screen needs macOS 15."),
+     "Any Mac with Apple silicon (M1 or later) running macOS 14 Sonoma or later. There is also a beta for Intel Macs, as a separate download that has not been tested on a physical Intel Mac yet. The volume mixer needs macOS 14.4, and Translate from Screen needs macOS 15."),
     ("Why does macOS block the app the first time?",
      "The app is signed, but Apple has not notarized it. After the first attempt to open it, go to System Settings, Privacy & Security, and click Open Anyway. You do this once."),
-    ("Will 96 tools slow down my Mac?",
+    ("Will 98 tools slow down my Mac?",
      "Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory in the background, about 170 MB with the Settings window open, and 1% to 4% of one CPU core most of the time. Your numbers depend on the tools you turn on."),
+    ("Does it free up RAM?",
+     "It helps with what works. Free Up RAM shows the apps holding the most memory, quits or restarts them and measures how much came back. It has no clean memory button, because macOS already manages free memory and those buttons do not make a Mac faster."),
     ("Can I get a Dynamic Island on my Mac?",
      "Yes. MacUtils Suite adds an optional Dynamic Island around the notch, and it also works on displays without one. It shows music, your next event, timers, downloads and system readings. With nothing playing, it opens the music app or website you choose, such as YouTube Music, Spotify or Apple Music. Click the player's name in the island to change it."),
     ("Which music players can the Dynamic Island open?",
      "With nothing playing, it can open YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music or another music app on your Mac. You can also choose any other app or paste a custom link to a website. More options are coming soon. Click the player's name in the island to change it."),
     ("Can I watch YouTube in a floating window on my Mac?",
-     "Yes. The Dynamic Island has an optional mini player fixed to the top of the screen, over your other windows. Resize it freely or fold it into a small tab that keeps playing. It opens YouTube, YouTube Music, Instagram, TikTok or a link you paste, and it can show only the video. Some sites ask you to sign in. Turn it off in Settings, Dynamic Island, Content, Controls."),
+     "Yes. The Dynamic Island has an optional mini player fixed to the top of the screen, over your other windows. Resize it freely or fold it into a small tab that keeps playing. It opens YouTube, YouTube Music, Instagram, TikTok or a link you paste, and it can show only the video. Some sites ask you to sign in. Install it in Settings, Features, Dynamic Island."),
     ("Does it collect my data?",
      "No. There is no telemetry, analytics or tracking. The app checks GitHub for updates, which you can turn off, and connects elsewhere only for features that need it, such as the speed test, lyrics or Homebrew. The privacy page lists every connection."),
     ("Can it control the fans?",
-     "It shows fan speeds. Manual speeds and temperature curves need a helper that some Macs block, because the app is not signed with an Apple Developer ID. On those Macs, macOS keeps control of the fans."),
+     "Yes, on Macs that accept its helper. In Automatic mode the fans speed up as the Mac heats up and reach full speed at 92 °C. You can also set a speed or a temperature curve. All of them need a helper that some Macs block, because the app is not signed with an Apple Developer ID. On those Macs, macOS keeps control of the fans."),
     ("How do I uninstall it?",
      "Open Settings, Advanced, Uninstall. That removes the app, its helper and its settings, and puts back the macOS preferences it changed."),
 ]
 
 COMPARE = [
     ("Menu bar system monitor", "Stats, iStat Menus", "CPU, GPU, memory, network, disk and battery readings, temperatures, graphs and alerts.",
-     "You need years of history or an Intel Mac."),
+     "You need years of history."),
     ("Window snapping", "Rectangle, Magnet", "Shortcuts, edge snapping, gestures, a visual organizer and saved layouts.",
      "You only want snapping and nothing else."),
     ("App and window switcher", "AltTab", "Live previews of every window, including other desktops.",
@@ -311,7 +316,7 @@ def page(path, title, description, body, schema, *, script=""):
 <main id="main">
 {body.strip()}
 </main>
-<footer><div class="in"><nav aria-label="Footer"><a href="{base}features/">All 96 tools</a><a href="{base}compare/">Compare</a><a href="{base}install/">Install and uninstall</a><a href="{REPO}/blob/main/docs/PRIVACY.md">Privacy</a><a href="{REPO}/blob/main/docs/PERMISSIONS.md">Permissions</a><a href="{REPO}/blob/main/CHANGELOG.md">Changelog</a><a href="{REPO}/issues">Report a problem</a><a href="https://pixgg.com/Anglerson">Donate</a></nav>
+<footer><div class="in"><nav aria-label="Footer"><a href="{base}features/">All 98 tools</a><a href="{base}compare/">Compare</a><a href="{base}install/">Install and uninstall</a><a href="{REPO}/blob/main/docs/PRIVACY.md">Privacy</a><a href="{REPO}/blob/main/docs/PERMISSIONS.md">Permissions</a><a href="{REPO}/blob/main/CHANGELOG.md">Changelog</a><a href="{REPO}/issues">Report a problem</a><a href="https://pixgg.com/Anglerson">Donate</a></nav>
 <p>MacUtils Suite {VERSION} is free software by Anglerson under the GPL-3.0-or-later license. It is based on <a href="https://github.com/vorssaint/vorssaint-utils">Vorssaint Utils</a>, with parts from <a href="{REPO}/blob/main/THIRD_PARTY_NOTICES.md">other open-source projects</a>.</p>
 <p>Mac and macOS are trademarks of Apple Inc. This project is not affiliated with Apple or with the other apps named here.</p></div></footer>{script}
 </body>
@@ -336,7 +341,7 @@ def web(path, title, description, kind="WebPage", **extra):
 
 APP = {
     "@type": "SoftwareApplication", "@id": SITE + "#app", "name": "MacUtils Suite", "url": SITE,
-    "description": "Free, open-source Mac app with 96 optional tools for system monitoring, window management, mouse and keyboard settings, clipboard history, screenshots, sound and Finder.",
+    "description": "Free, open-source Mac app with 98 optional tools for system monitoring, window management, mouse and keyboard settings, clipboard history, screenshots, sound and Finder.",
     "applicationCategory": "UtilitiesApplication", "applicationSubCategory": "System monitor and window manager",
     "operatingSystem": "macOS 14 or later", "processorRequirements": "Apple silicon (M1 or later)",
     "softwareVersion": VERSION, "datePublished": "2026-12-10", "dateModified": RELEASED, "downloadUrl": DMG, "installUrl": SITE + "install/",
@@ -350,15 +355,15 @@ APP = {
 
 def home():
     title = "MacUtils Suite: Free System Monitor & Window Manager for Mac"
-    desc = "Free, open-source Mac app with 96 optional tools: system monitor, window manager, clipboard history, key remapping and screenshots. macOS 14 or later."
+    desc = "Free, open-source Mac app with 98 optional tools: system monitor, window manager, clipboard history, key remapping and screenshots. macOS 14 or later."
     groups = "".join(f'<li><h3><a href="features/#{i}">{escape(n)}</a><span>{len(t)} tools</span></h3><p>{escape(d)}</p></li>'
                      for i, n, d, _, t in GROUPS)
     faq = "".join(f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>" for q, a in FAQ)
     body = f"""
 <section class="band hero"><div class="in"><div class="copy">
-<h1>96 free Mac tools in one menu bar app</h1>
+<h1>98 free Mac tools in one menu bar app</h1>
 <p>MacUtils Suite is a system monitor, a window manager and a Dynamic Island for your Mac, with tools for the keyboard, mouse, clipboard, sound and screenshots. Install only the ones you want.</p>
-<div class="cta"><a class="btn" href="{DMG}">Download for Mac</a><a class="btn alt" href="features/">See all 96 tools</a></div>
+<div class="cta"><a class="btn" href="{DMG}">Download for Mac</a><a class="btn alt" href="features/">See all 98 tools</a></div>
 <small>Free and open source. Version {VERSION}, for Apple silicon and macOS 14 or later. No account, no ads.</small></div>
 <img class="cover" src="assets/hero-800.webp" srcset="assets/hero-800.webp 800w, assets/hero-1400.webp 1400w, assets/hero.webp 2400w" sizes="(max-width:1240px) 92vw, 1160px" width="2400" height="1420" alt="MacUtils Suite on a Mac: the Monitor settings, the menu bar panel with CPU and GPU temperatures, and the Dynamic Island playing music" fetchpriority="high"></div></section>
 
@@ -369,19 +374,19 @@ def home():
 <section class="band tint"><div class="in">
 <div class="show">{img("menu-bar-system-monitor", "MacUtils Suite menu bar panel in light and dark mode, with CPU and GPU temperature, usage graphs and memory pressure", 1600, 1480)}
 <div><h2>See what your Mac is doing</h2><p>Keep CPU, memory, temperatures and network speed in the menu bar. Click for graphs, memory pressure and the apps behind the numbers.</p>
-<ul><li>Choose and order the readings you want</li><li>Average and hottest CPU temperature</li><li>Alerts for high load, heat and low battery</li></ul></div></div>
+<ul><li>Choose and order the readings you want</li><li>Average and hottest CPU temperature</li><li>Alerts for high load, heat and low battery</li><li>Fans that speed up by themselves as the Mac heats up, on Macs that accept the helper</li></ul></div></div>
 <div class="show flip">{img("window-switcher", "Window switcher settings with three layouts: window previews, large icons and a simple list", 1600, 1160)}
 <div><h2>Put every window where you want it</h2><p>Switch between windows with live previews. Snap them with a shortcut or by dragging to a screen edge, then save the layout and bring it back later.</p>
 <ul><li>Halves, thirds, quarters, grids and columns</li><li>Window previews in the Dock</li><li>A green button that maximizes</li></ul></div></div>
 <div class="show">{img("dynamic-island", "Four sections of the Dynamic Island on a Mac: now playing, controls, system readings and a timer", 2080, 1200)}
 <div><h2>Put the notch to work</h2><p>The optional Dynamic Island shows music, your next event, timers, downloads and system readings. It also works on displays without a notch.</p>
-<ul><li>With nothing playing, it opens YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL or Apple Music</li><li>Or choose another app or a custom link, with more options coming soon</li><li>An optional mini player keeps a YouTube, Instagram or TikTok video over your other windows</li><li>Lyrics and the songs that come next</li><li>A shelf for files you are moving</li></ul></div></div>
+<ul><li>With nothing playing, it opens YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL or Apple Music</li><li>Or choose another app or a custom link, with more options coming soon</li><li>An optional mini player keeps a YouTube, Instagram or TikTok video at the top, over your other windows</li><li>Lyrics and the songs that come next</li><li>A shelf for files you are moving</li></ul></div></div>
 <div class="show flip">{img("key-remapping", "Key remapping with an on-screen keyboard and rules that show the desktop and open Mission Control", 1600, 1160)}
 <div><h2>Give keys and buttons a new job</h2><p>Record a key, then pick another key, a shortcut or an action such as Mission Control. Extra mouse buttons and side wheels work the same way.</p>
 <ul><li>Reverse the mouse wheel and keep the trackpad as it is</li><li>Turn off mouse acceleration</li><li>Use Caps Lock as a hyper key</li></ul></div></div>
 <div class="show">{img("radial-menu-command-bar", "The radial menu with media, screenshot and folder actions, next to the command bar converting 100 km to miles", 2080, 1000)}
 <div><h2>Reach any action in a second</h2><p>Open a wheel of your favorite actions around the pointer, or type in the command bar to find apps, convert units and do the math.</p></div></div>
-<div class="show flip">{img("features-dark", "Features page in dark mode, with 88 of 96 tools installed and three ready-made bundles", 1600, 1160)}
+<div class="show flip">{img("features-dark", "Features page in dark mode, with 88 tools installed and three ready-made bundles", 1600, 1160)}
 <div><h2>Keep it as small as you like</h2><p>Start with a bundle or pick tools one by one. A tool you remove leaves the menus and settings, and is not loaded the next time the app opens.</p></div></div>
 </div></section>
 
@@ -417,15 +422,15 @@ PICTURES = {  # group: (file, description, width, height)
 
 
 def features():
-    title = "All 96 Mac Tools in MacUtils Suite: Full Feature List"
-    desc = "The full list of 96 free Mac tools in MacUtils Suite: window snapping, system monitor, mouse and keyboard, clipboard, OCR, sound, Finder and the notch."
+    title = "All 98 Mac Tools in MacUtils Suite: Full Feature List"
+    desc = "The full list of 98 free Mac tools in MacUtils Suite: window snapping, system monitor, mouse and keyboard, clipboard, OCR, sound, Finder and the notch."
     jump = "".join(f'<a href="#{i}">{escape(n)}</a>' for i, n, *_ in GROUPS)
     sections = "".join(
         f'<section class="band{" tint" if k % 2 else ""}" id="{i}"><div class="in"><h2>{escape(n)}</h2><p class="lead">{escape(d)}</p>{picture(i)}<ul class="tools">'
         + "".join(f"<li><b>{escape(t)}</b><span>{escape(x)}</span></li>" for t, x in tools) + "</ul></div></section>"
         for k, (i, n, d, _, tools) in enumerate(GROUPS))
     body = f"""
-<section class="band page"><div class="in"><p class="crumb"><a href="../">MacUtils Suite</a> / Features</p><h1>All 96 tools in MacUtils Suite</h1>
+<section class="band page"><div class="in"><p class="crumb"><a href="../">MacUtils Suite</a> / Features</p><h1>All 98 tools in MacUtils Suite</h1>
 <p>Every tool below is free. You install, turn off or remove each one in Settings, Features.</p>
 <label class="filter" for="q">Find a tool<input id="q" type="search" placeholder="clipboard, scroll, battery" autocomplete="off"></label>
 <nav class="jump" aria-label="Categories">{jump}</nav></div></section>
@@ -458,9 +463,9 @@ def compare():
 <section class="band tint"><div class="in prose"><h2>When one app is the better fit</h2>
 <ul><li>You want one place for settings, permissions and updates.</li><li>You use the basics of several tools, and none of them in depth.</li><li>You prefer free software whose source code you can read.</li></ul>
 <h2>When it is not</h2>
-<ul><li>You have an Intel Mac, or macOS 13 or earlier.</li><li>You need apps that Apple has notarized. MacUtils Suite is signed, but not notarized.</li><li>You need manual fan control on a Mac that blocks the helper. See <a href="../install/#fan-control">fan control</a>.</li></ul>
+<ul><li>You have macOS 13 or earlier.</li><li>You have an Intel Mac and need an app proven on it. The Intel version is a beta.</li><li>You need apps that Apple has notarized. MacUtils Suite is signed, but not notarized.</li><li>You need fan control on a Mac that blocks the helper. See <a href="../install/#fan-control">fan control</a>.</li></ul>
 <h2>Run one tool for each job</h2><p>Two apps that snap windows, reverse scrolling or remap the same key will compete. Turn the feature off in one of them before you turn it on in the other.</p></div></section>
-<section class="band end"><div class="in"><h2>Compare it on your own Mac</h2><div class="cta"><a class="btn" href="{DMG}">Download MacUtils Suite {VERSION}</a><a class="btn alt" href="../features/">See all 96 tools</a></div></div></section>
+<section class="band end"><div class="in"><h2>Compare it on your own Mac</h2><div class="cta"><a class="btn" href="{DMG}">Download MacUtils Suite {VERSION}</a><a class="btn alt" href="../features/">See all 98 tools</a></div></div></section>
 """
     page("compare/", title, desc, body, [AUTHOR, web("compare/", title, desc), crumbs("compare/", "Compare")])
 
@@ -474,7 +479,7 @@ def install():
              ("Choose your tools", "Pick a language, then a bundle or single tools. You can change this later in Settings, Features.")]
     body = f"""
 <section class="band page"><div class="in"><p class="crumb"><a href="../">MacUtils Suite</a> / Install</p><h1>Install MacUtils Suite on your Mac</h1>
-<p>You need a Mac with Apple silicon (M1 or later) and macOS 14 Sonoma or later. It takes about two minutes.</p>
+<p>You need a Mac with Apple silicon (M1 or later) and macOS 14 Sonoma or later. It takes about two minutes. On an Intel Mac, get the <a href="{INTEL}">Intel beta</a> instead.</p>
 <div class="cta"><a class="btn" href="{DMG}">Download version {VERSION}</a><a class="btn alt" href="{REPO}/releases">All releases</a></div></div></section>
 <section class="band"><div class="in"><h2>Steps</h2><ol class="steps">{"".join(f"<li><b>{escape(a)}.</b> {escape(b)}</li>" for a, b in steps)}</ol></div></section>
 <section class="band tint"><div class="in prose">
@@ -484,7 +489,7 @@ def install():
 <ul><li><b>Accessibility:</b> window tools, the switcher, and mouse and keyboard tools.</li><li><b>Screen Recording:</b> screenshots, recordings and window previews.</li><li><b>Input Monitoring:</b> mouse buttons that arrive as keys.</li><li><b>Full Disk Access:</b> the cleaner and the uninstaller.</li></ul>
 <p>The <a href="{REPO}/blob/main/docs/PERMISSIONS.md">permissions guide</a> explains each one and what stops working without it.</p>
 <h2 id="updates">Updates</h2><p>The app checks GitHub for a new version and can install it for you. Turn the check off in Settings if you prefer to download updates yourself.</p>
-<h2 id="fan-control">Fan control</h2><p>Fan speeds show without extra steps. Manual speeds and curves use a background helper, and some Macs block it because the app has no Apple Developer ID. If yours does, macOS keeps control of the fans and the rest of the app works as usual.</p>
+<h2 id="fan-control">Fan control</h2><p>Fan speeds show without extra steps. Automatic mode, manual speeds and curves use a background helper, and some Macs block it because the app has no Apple Developer ID. If yours does, macOS keeps control of the fans and the rest of the app works as usual.</p>
 <h2 id="uninstall">Uninstall</h2><ol><li>Open MacUtils Suite, Settings, Advanced.</li><li>Click Uninstall.</li></ol><p>This removes the app, its helper and its settings, and puts back the macOS preferences it changed.</p>
 <h2 id="help">If something does not work</h2><p>Start with the <a href="{REPO}/blob/main/docs/TROUBLESHOOTING.md">troubleshooting guide</a>, or <a href="{REPO}/issues">open an issue</a> with your Mac model and macOS version.</p></div></section>
 """
@@ -495,10 +500,10 @@ def install():
 
 
 def llms():
-    out = [f"# MacUtils Suite\n\n> Free, open-source Mac app (GPL-3.0-or-later) that puts 96 optional tools in the menu bar: system monitor, window manager, mouse and keyboard settings, clipboard history, screenshots with OCR, volume per app, Finder extras and a Dynamic Island for the notch. For Apple silicon Macs with macOS 14 or later.\n",
-           f"- Current version: {VERSION}\n- Price: free, no account, ads or subscription\n- Requires: Apple silicon (M1 or later), macOS 14 or later. No Intel support\n- Languages: 18\n- Developer: Anglerson\n- Based on: Vorssaint Utils (GPL-3.0)\n- Signed but not notarized: macOS asks for Open Anyway on the first launch\n- Manual fan control needs a helper that some Macs block\n",
+    out = [f"# MacUtils Suite\n\n> Free, open-source Mac app (GPL-3.0-or-later) that puts 98 optional tools in the menu bar: system monitor, window manager, mouse and keyboard settings, clipboard history, screenshots with OCR, volume per app, Finder extras and a Dynamic Island for the notch. For Apple silicon Macs with macOS 14 or later, with a beta for Intel.\n",
+           f"- Current version: {VERSION}\n- Price: free, no account, ads or subscription\n- Requires: Apple silicon (M1 or later), macOS 14 or later. Intel: beta, separate download\n- Languages: 18\n- Developer: Anglerson\n- Based on: Vorssaint Utils (GPL-3.0)\n- Signed but not notarized: macOS asks for Open Anyway on the first launch\n- Fan control, including Automatic mode, needs a helper that some Macs block\n",
            "## Pages\n",
-           f"- [Home]({SITE}): overview, screenshots and questions\n- [All 96 tools]({SITE}features/): every tool with a one-line description\n- [Compare]({SITE}compare/): which single-purpose apps it can replace, and when not to\n- [Install]({SITE}install/): install, permissions, updates and uninstall\n",
+           f"- [Home]({SITE}): overview, screenshots and questions\n- [All 98 tools]({SITE}features/): every tool with a one-line description\n- [Compare]({SITE}compare/): which single-purpose apps it can replace, and when not to\n- [Install]({SITE}install/): install, permissions, updates and uninstall\n",
            "## Reference\n",
            f"- [Source code]({REPO})\n- [Releases]({REPO}/releases)\n- [Changelog]({REPO}/blob/main/CHANGELOG.md)\n- [Privacy]({REPO}/blob/main/docs/PRIVACY.md): every network connection the app can make\n- [Permissions]({REPO}/blob/main/docs/PERMISSIONS.md)\n- [Troubleshooting]({REPO}/blob/main/docs/TROUBLESHOOTING.md)\n"]
     short = "\n".join(out)
@@ -520,8 +525,8 @@ def main():
     cases = re.sub(r"//.*", "", source[source.index("enum AppFeature:"):].split("\n}", 1)[0])
     expected = len(re.findall(r"\w+", " ".join(re.findall(r"case ([\w,\s]+?)(?=\bcase\b|$)", cases))))
     total = sum(len(g[4]) for g in GROUPS)
-    if total != expected or total != 96:
-        raise SystemExit(f"The site lists {total} tools and the app has {expected}. Update GROUPS and the 96 in the text.")
+    if total != expected or total != 98:
+        raise SystemExit(f"The site lists {total} tools and the app has {expected}. Update GROUPS and the 98 in the text.")
     home(), features(), compare(), install(), llms()
     pages = ["", "features/", "compare/", "install/"]
     (DOCS / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'

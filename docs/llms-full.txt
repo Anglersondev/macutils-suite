@@ -1,20 +1,20 @@
 # MacUtils Suite
 
-> Free, open-source Mac app (GPL-3.0-or-later) that puts 96 optional tools in the menu bar: system monitor, window manager, mouse and keyboard settings, clipboard history, screenshots with OCR, volume per app, Finder extras and a Dynamic Island for the notch. For Apple silicon Macs with macOS 14 or later.
+> Free, open-source Mac app (GPL-3.0-or-later) that puts 98 optional tools in the menu bar: system monitor, window manager, mouse and keyboard settings, clipboard history, screenshots with OCR, volume per app, Finder extras and a Dynamic Island for the notch. For Apple silicon Macs with macOS 14 or later, with a beta for Intel.
 
-- Current version: 1.1.1
+- Current version: 1.1.2
 - Price: free, no account, ads or subscription
-- Requires: Apple silicon (M1 or later), macOS 14 or later. No Intel support
+- Requires: Apple silicon (M1 or later), macOS 14 or later. Intel: beta, separate download
 - Languages: 18
 - Developer: Anglerson
 - Based on: Vorssaint Utils (GPL-3.0)
 - Signed but not notarized: macOS asks for Open Anyway on the first launch
-- Manual fan control needs a helper that some Macs block
+- Fan control, including Automatic mode, needs a helper that some Macs block
 
 ## Pages
 
 - [Home](https://anglersondev.github.io/macutils-suite/): overview, screenshots and questions
-- [All 96 tools](https://anglersondev.github.io/macutils-suite/features/): every tool with a one-line description
+- [All 98 tools](https://anglersondev.github.io/macutils-suite/features/): every tool with a one-line description
 - [Compare](https://anglersondev.github.io/macutils-suite/compare/): which single-purpose apps it can replace, and when not to
 - [Install](https://anglersondev.github.io/macutils-suite/install/): install, permissions, updates and uninstall
 
@@ -119,11 +119,12 @@ Capture, clean, launch and look things up.
 - Camera preview: A floating mirror that uses your camera.
 - Radial menu: A wheel of favorite actions around the pointer.
 - Scratchpad: Floating notes for things you need only for a while.
-- Command Bar: One search field that finds and runs apps, files and actions.
+- Command Bar: One search field that finds apps by name or initials, files and actions, and can search the web.
 - Screen recording: Record an area, a window or the screen, then trim it or export a GIF.
 - Wallpaper: Change the wallpaper without opening System Settings.
 - Kill Process: Find a running process and stop or restart it.
 - Port Manager: Shows which process is listening on each port.
+- Free Up RAM: Shows the apps using the most memory, quits or restarts them and measures what came back.
 - Modes: Open and quit apps, hide the rest and restore a window layout in one click.
 - Presentation Mode: Hides desktop icons, the Dock and other apps before you share the screen.
 - Translate from Screen: Translates the text in any area of the screen, on the Mac (macOS 15 or later).
@@ -136,7 +137,7 @@ Capture, clean, launch and look things up.
 
 An optional island around the camera for music, timers, files and alerts.
 
-- Dynamic Island: Music, controls and everyday tools at the top of the screen. Opens YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music, another app or a custom link. An optional mini player keeps a YouTube, Instagram or TikTok video over your other windows.
+- Dynamic Island: Music, controls and everyday tools at the top of the screen. Opens YouTube Music, YouTube, Spotify, Deezer, Amazon Music, SoundCloud, TIDAL, Apple Music, another app or a custom link.
 - Calendar: The month and your next appointments.
 - Notifications: Shows new system notifications in the island.
 - Dynamic Island Gestures: Scroll to open or close it, and swipe to change the song or page.
@@ -149,6 +150,7 @@ An optional island around the camera for music, timers, files and alerts.
 - AI Agents: Usage limits and running work for Claude, Codex, OpenCode, GitHub Copilot and Cursor.
 - Watch: Turns part of a window into a live activity and tells you when it changes.
 - Companion: A small character that reacts to what happens on your Mac.
+- Mini player: Keeps a YouTube, Instagram, TikTok or other web video fixed at the top of the screen. Any size, and it folds into a tab.
 
 ## System monitor
 
@@ -161,11 +163,11 @@ Readings in the menu bar, with history graphs and alerts one click away.
 - Disks: Free space and disk activity.
 - Power: Battery level, health, power draw and charging.
 - Connected Devices: External USB devices, and the battery of your mouse, keyboard and headphones.
-- Fan Control: Fan speed readings, and curves on Macs that accept the helper (beta).
+- Fan Control: Fan speed readings, plus an Automatic mode and curves on Macs that accept the helper (beta).
 
 ## Compared with single-purpose apps
 
-- Menu bar system monitor (often Stats, iStat Menus): CPU, GPU, memory, network, disk and battery readings, temperatures, graphs and alerts. Keep the other app if: you need years of history or an Intel Mac.
+- Menu bar system monitor (often Stats, iStat Menus): CPU, GPU, memory, network, disk and battery readings, temperatures, graphs and alerts. Keep the other app if: you need years of history.
 - Window snapping (often Rectangle, Magnet): Shortcuts, edge snapping, gestures, a visual organizer and saved layouts. Keep the other app if: you only want snapping and nothing else.
 - App and window switcher (often AltTab): Live previews of every window, including other desktops. Keep the other app if: you rely on its detailed appearance options.
 - Mouse settings (often Mos, LinearMouse, SteerMouse): Reverse and smooth scrolling, acceleration off, actions for extra buttons. Keep the other app if: you need a separate profile for each mouse.
@@ -181,7 +183,7 @@ Readings in the menu bar, with history graphs and alerts one click away.
 
 ### What is MacUtils Suite?
 
-MacUtils Suite is a free, open-source Mac app that puts 96 optional tools in the menu bar. It covers system monitoring, window management, mouse and keyboard settings, clipboard history, screenshots with text recognition, volume per app, Finder extras and a Dynamic Island for the notch. You install only the tools you want.
+MacUtils Suite is a free, open-source Mac app that puts 98 optional tools in the menu bar. It covers system monitoring, window management, mouse and keyboard settings, clipboard history, screenshots with text recognition, volume per app, Finder extras and a Dynamic Island for the notch. You install only the tools you want.
 
 ### Is MacUtils Suite free?
 
@@ -189,15 +191,19 @@ Yes. Every tool is free, with no account, subscription, ads or paid tier. The so
 
 ### Which Macs does it support?
 
-Any Mac with Apple silicon (M1 or later) running macOS 14 Sonoma or later. Intel Macs are not supported. The volume mixer needs macOS 14.4, and Translate from Screen needs macOS 15.
+Any Mac with Apple silicon (M1 or later) running macOS 14 Sonoma or later. There is also a beta for Intel Macs, as a separate download that has not been tested on a physical Intel Mac yet. The volume mixer needs macOS 14.4, and Translate from Screen needs macOS 15.
 
 ### Why does macOS block the app the first time?
 
 The app is signed, but Apple has not notarized it. After the first attempt to open it, go to System Settings, Privacy & Security, and click Open Anyway. You do this once.
 
-### Will 96 tools slow down my Mac?
+### Will 98 tools slow down my Mac?
 
 Tools you do not install are not loaded when the app opens. On one M4 Pro Mac in daily use, version 1.1.1 used about 70 MB of memory in the background, about 170 MB with the Settings window open, and 1% to 4% of one CPU core most of the time. Your numbers depend on the tools you turn on.
+
+### Does it free up RAM?
+
+It helps with what works. Free Up RAM shows the apps holding the most memory, quits or restarts them and measures how much came back. It has no clean memory button, because macOS already manages free memory and those buttons do not make a Mac faster.
 
 ### Can I get a Dynamic Island on my Mac?
 
@@ -209,7 +215,7 @@ With nothing playing, it can open YouTube Music, YouTube, Spotify, Deezer, Amazo
 
 ### Can I watch YouTube in a floating window on my Mac?
 
-Yes. The Dynamic Island has an optional mini player fixed to the top of the screen, over your other windows. Resize it freely or fold it into a small tab that keeps playing. It opens YouTube, YouTube Music, Instagram, TikTok or a link you paste, and it can show only the video. Some sites ask you to sign in. Turn it off in Settings, Dynamic Island, Content, Controls.
+Yes. The Dynamic Island has an optional mini player fixed to the top of the screen, over your other windows. Resize it freely or fold it into a small tab that keeps playing. It opens YouTube, YouTube Music, Instagram, TikTok or a link you paste, and it can show only the video. Some sites ask you to sign in. Install it in Settings, Features, Dynamic Island.
 
 ### Does it collect my data?
 
@@ -217,7 +223,7 @@ No. There is no telemetry, analytics or tracking. The app checks GitHub for upda
 
 ### Can it control the fans?
 
-It shows fan speeds. Manual speeds and temperature curves need a helper that some Macs block, because the app is not signed with an Apple Developer ID. On those Macs, macOS keeps control of the fans.
+Yes, on Macs that accept its helper. In Automatic mode the fans speed up as the Mac heats up and reach full speed at 92 °C. You can also set a speed or a temperature curve. All of them need a helper that some Macs block, because the app is not signed with an Apple Developer ID. On those Macs, macOS keeps control of the fans.
 
 ### How do I uninstall it?
 
