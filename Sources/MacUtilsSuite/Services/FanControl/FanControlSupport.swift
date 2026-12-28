@@ -189,6 +189,8 @@ enum FanControlPolicy {
     /// and how many renewals are worth trying before removing it.
     static let silentHelperLimit = 6
     static let silentHelperRepairs = 3
+    static let registrationRetries = 2
+    static let registrationRetryDelay: TimeInterval = 3
     static let verificationFailureLimit = 3
     static let temperatureFailureLimit = 3
     static let maximumFanCount = 8

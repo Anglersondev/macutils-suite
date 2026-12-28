@@ -817,6 +817,7 @@ def main():
                         "    private func repairStoppedRegistrationIfNeeded(",
                         "    private func repairSilentHelperIfNeeded(",
                         "    private func replaceRegistration(",
+                        "    private func registerReplacement(", "    private func retryRegistration(",
                         "    func returnToSystem(", "    func forgetResume(", "    private func dismissStop(",
                         "    func resumePreferenceDidChange(",
                         "    private static var resumableConfiguration:", "    private func resume(",

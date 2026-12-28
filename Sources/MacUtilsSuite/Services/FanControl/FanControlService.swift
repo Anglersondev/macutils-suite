@@ -46,6 +46,7 @@ final class FanControlService: ObservableObject {
     // and how often its registration was renewed for that.
     private var silentTicks = 0
     private var silentRepairs = 0
+    private var registrationRetries = 0
     private var observingWorkspace = false
     private var resumeAttempt: DispatchWorkItem?
     private var resumeFailures = 0
@@ -193,6 +194,7 @@ final class FanControlService: ObservableObject {
                     SMAppService.openSystemSettingsLoginItems()
                 } else {
                     self.error = .helperUnavailable
+                    retryRegistration(Self.helperVersion)
                 }
             }
         }
@@ -998,21 +1000,45 @@ final class FanControlService: ObservableObject {
                     self.refreshLocalProbe()
                     return
                 }
-                do {
-                    try Self.appService.register()
-                    UserDefaults.standard.set(current, forKey: DefaultsKey.fanControlHelperVersion)
-                    self.refreshAccessState()
-                    if self.panelIsVisible || Self.automaticIsSelected {
-                        if self.accessState == .enabled { self.requestStatus() }
-                        else { self.refreshLocalProbe() }
-                        self.startTimerIfNeeded()
-                    }
-                } catch {
-                    Self.log.error("Could not register the updated fan helper: \(error.localizedDescription, privacy: .public)")
-                    self.refreshAccessState()
-                    self.error = .helperUnavailable
-                }
+                self.registerReplacement(current)
             }
+        }
+    }
+
+    private func registerReplacement(_ version: String) {
+        do {
+            try Self.appService.register()
+            registrationRetries = 0
+            UserDefaults.standard.set(version, forKey: DefaultsKey.fanControlHelperVersion)
+            refreshAccessState()
+            if panelIsVisible || Self.automaticIsSelected {
+                if accessState == .enabled { requestStatus() }
+                else { refreshLocalProbe() }
+                startTimerIfNeeded()
+            }
+        } catch {
+            Self.log.error("Could not register the updated fan helper: \(error.localizedDescription, privacy: .public)")
+            refreshAccessState()
+            self.error = .helperUnavailable
+            retryRegistration(version)
+        }
+    }
+
+    /// Right after an update macOS can refuse one registration while it drops
+    /// the record of the previous copy. The next one goes through.
+    private func retryRegistration(_ version: String) {
+        guard accessState == .notRegistered, registrationRetries < FanControlPolicy.registrationRetries else {
+            registrationRetries = 0
+            return
+        }
+        registrationRetries += 1
+        let generation = requestGeneration
+        DispatchQueue.main.asyncAfter(deadline: .now() + FanControlPolicy.registrationRetryDelay) { [weak self] in
+            guard let self, generation == self.requestGeneration, self.requestInFlight == nil,
+                  !self.checkingUnregister, AppFeature.fanControl.isAvailable else { return }
+            self.refreshAccessState()
+            guard self.accessState == .notRegistered else { return }
+            self.registerReplacement(version)
         }
     }
 

@@ -169,6 +169,7 @@ enum FanControlResumeContract {
         var registrationAttemptedVersion: String?
         var silentTicks = 0
         var silentRepairs = 0
+        var registrationRetries = 0
         var requestGeneration = 0
         var requestInFlight: FanControlRequest?
         var panelIsVisible = false
@@ -1708,6 +1709,19 @@ enum FanControlResumeContract {
                         && blocked.accessState == .notRegistered && blocked.events.contains("probe")
                         && defaults.string(forKey: key) == nil && !blocked.isWorking,
                      "a helper this Mac keeps blocking is removed, and the card reads the fans by itself")
+        let refused = start(automatic: true, recovery: false)
+        refused.proxy.holdNextStatus = true
+        registration.registerFails = true
+        refused.panelDidAppear()
+        tick(refused, FanControlPolicy.silentHelperLimit)
+        suite.expect(registration.registerAttempts == 1 && refused.accessState == .notRegistered,
+                     "macOS can refuse the first registration after an update")
+        registration.registerFails = false
+        refused.statusResponse = .success(.empty)
+        RunLoop.main.run(until: Date().addingTimeInterval(FanControlPolicy.registrationRetryDelay + 0.3))
+        suite.expect(registration.registerAttempts == 2 && refused.accessState == .enabled
+                        && defaults.string(forKey: key) == Service.helperVersion && refused.registrationRetries == 0,
+                     "the refused registration is tried again without a click")
         let held = start(automatic: true, recovery: true, replaceable: false)
         held.proxy.holdNextStatus = true
         held.panelDidAppear()
