@@ -455,6 +455,7 @@ struct SettingsView: View {
                     .font(.system(size: 13, weight: active ? .semibold : .medium))
                     .foregroundStyle(Color.primary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                 Spacer(minLength: 4)
                 Text(verbatim: "\(section.items.count)")
                     .font(.system(size: 11, weight: .medium).monospacedDigit())

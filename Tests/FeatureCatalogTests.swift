@@ -1358,6 +1358,20 @@ enum FeatureCatalogTests {
                           53.234375, "one valid M4 Max region remains a valid CPU curve input")
         suite.expectClose(m4MaxPartial.first { $0.source == .hottestSoC }?.celsius ?? -1,
                           59, "M4 Max hottest SoC still includes a genuinely hotter GPU")
+        let intelFanTemperatures = FanControlPolicy.aggregatedTemperatures(
+            cpuReadings: [("TC0P", 58), ("TC0C", 91), ("TC1C", 87), ("TC0D", 96)],
+            gpuReadings: [72], platform: .intel
+        )
+        suite.expectClose(intelFanTemperatures.first { $0.source == .hottestSoC }?.celsius ?? -1,
+                          91, "Intel fan curves follow the hottest core")
+        suite.expectClose(intelFanTemperatures.first { $0.source == .hottestGPU }?.celsius ?? -1,
+                          72, "Intel fan curves can follow the graphics card")
+        let intelPackageTemperatures = FanControlPolicy.aggregatedTemperatures(
+            cpuReadings: [("TC0P", 58), ("TC0D", 96), ("TC0C", .nan)],
+            gpuReadings: [], platform: .intel
+        )
+        suite.expectClose(intelPackageTemperatures.first { $0.source == .hottestSoC }?.celsius ?? -1,
+                          96, "Intel fan curves fall back to the package when no core answers")
         let unmappedFanTemperatures = FanControlPolicy.aggregatedTemperatures(
             cpuReadings: [("Tp00", 48), ("Tp0W", 113)],
             gpuReadings: [],

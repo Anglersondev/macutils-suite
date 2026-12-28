@@ -122,8 +122,7 @@ struct FeatureHubSettings: View {
                     }
                 }
             }
-            .frame(maxWidth: .infinity)
-            .padding(SettingsLayout.pageInset)
+            .settingsPageWidth(layout == .cards ? 1_120 : SettingsLayout.pageMaxWidth)
         }
         // Include the scroll view's document height in this transaction;
         // animating that height would constrain an immediate notice adjustment
@@ -268,26 +267,42 @@ struct FeatureHubSettings: View {
         }
     }
 
-    /// The category menu and the list or cards switch, one row under search.
+    /// The category menu and the list or cards switch, one row under search,
+    /// or two when the narrowest window has no room for both. A row wider than
+    /// its column would center the page and cut it on both sides.
     private var viewControls: some View {
-        HStack(spacing: 10) {
-            Picker(layoutText.show, selection: $category) {
-                Text(layoutText.allCategories).tag(FeatureGroup?.none)
-                Divider()
-                ForEach(visibleGroupsForMenu, id: \.self) { group in
-                    Label(groupTitle(group), systemImage: group.symbolName).tag(FeatureGroup?.some(group))
-                }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                categoryPicker
+                Spacer(minLength: 12)
+                layoutPicker
             }
-            .pickerStyle(.menu)
-            .fixedSize()
-            Spacer(minLength: 12)
-            Picker(layoutText.viewAs, selection: $layoutRaw) {
-                Label(layoutText.list, systemImage: "list.bullet").tag(FeatureHubLayout.list.rawValue)
-                Label(layoutText.cards, systemImage: "square.grid.2x2").tag(FeatureHubLayout.cards.rawValue)
+            VStack(alignment: .leading, spacing: 10) {
+                categoryPicker
+                layoutPicker
             }
-            .pickerStyle(.segmented)
-            .fixedSize()
         }
+    }
+
+    private var categoryPicker: some View {
+        Picker(layoutText.show, selection: $category) {
+            Text(layoutText.allCategories).tag(FeatureGroup?.none)
+            Divider()
+            ForEach(visibleGroupsForMenu, id: \.self) { group in
+                Label(groupTitle(group), systemImage: group.symbolName).tag(FeatureGroup?.some(group))
+            }
+        }
+        .pickerStyle(.menu)
+        .fixedSize()
+    }
+
+    private var layoutPicker: some View {
+        Picker(layoutText.viewAs, selection: $layoutRaw) {
+            Label(layoutText.list, systemImage: "list.bullet").tag(FeatureHubLayout.list.rawValue)
+            Label(layoutText.cards, systemImage: "square.grid.2x2").tag(FeatureHubLayout.cards.rawValue)
+        }
+        .pickerStyle(.segmented)
+        .fixedSize()
     }
 
     private var visibleGroupsForMenu: [FeatureGroup] {

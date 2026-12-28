@@ -128,8 +128,7 @@ struct MouseSettings: View {
                     }
                 }
             }
-            .frame(maxWidth: .infinity)
-            .padding(SettingsLayout.pageInset)
+            .settingsPageWidth()
         }
         .toggleStyle(.switch)
         .onAppear {

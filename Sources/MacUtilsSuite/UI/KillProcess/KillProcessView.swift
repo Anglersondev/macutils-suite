@@ -15,6 +15,9 @@ struct KillProcessView: View {
     @Environment(\.controlActiveState) private var controlActiveState
     @State private var refreshTimer: Timer?
     @State private var pendingAction: PendingAction?
+    /// The narrowest window leaves the name no room beside every column. The
+    /// PID can still be copied from the row's menu.
+    @State private var showsPID = true
 
     private var strings: KillProcessFeatureStrings { FeatureStrings.killProcess(l10n.language) }
 
@@ -33,6 +36,7 @@ struct KillProcessView: View {
             list
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: Bool.self) { $0.size.width >= 520 } action: { showsPID = $0 }
         .onAppear {
             service.refresh(force: true)
             updateTimer(for: controlActiveState)
@@ -58,23 +62,23 @@ struct KillProcessView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Form {
-                Section {
-                    Toggle(strings.groupToggle, isOn: groupBinding)
-                    Text(strings.groupCaption)
-                        .font(.caption).foregroundStyle(.secondary)
+            SettingsCard {
+                SettingsRow(symbol: "square.stack.3d.up", title: strings.groupToggle, caption: strings.groupCaption) {
+                    Toggle(strings.groupToggle, isOn: groupBinding).labelsHidden()
                 }
-                Section {
-                    Toggle(strings.commandBarToggle, isOn: $commandBarEnabled)
-                    Text(strings.commandBarCaption)
-                        .font(.caption).foregroundStyle(.secondary)
+                SettingsRow(symbol: "command", title: strings.commandBarToggle, caption: strings.commandBarCaption) {
+                    Toggle(strings.commandBarToggle, isOn: $commandBarEnabled).labelsHidden()
                 }
             }
-            .formStyle(.grouped)
-            .fixedSize(horizontal: false, vertical: true)
+            .toggleStyle(.switch)
 
-            HStack(spacing: 16) {
-                Spacer()
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField(strings.searchPlaceholder, text: $service.query)
+                    .textFieldStyle(.plain)
+                if service.isRefreshing {
+                    ProgressView().controlSize(.small)
+                }
                 Text(String(format: strings.processCountFormat, service.filteredEntries.count))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -86,15 +90,8 @@ struct KillProcessView: View {
                 .buttonStyle(.plain)
                 .help(strings.refreshTooltip)
             }
-
-            HStack(spacing: 10) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField(strings.searchPlaceholder, text: $service.query)
-                    .textFieldStyle(.plain)
-                if service.isRefreshing {
-                    ProgressView().controlSize(.small)
-                }
-            }
+            .padding(9)
+            .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 9))
         }
         .padding(16)
     }
@@ -107,7 +104,9 @@ struct KillProcessView: View {
 
     /// Mirrors `row(_:)`'s HStack widths exactly, so each label sits over its
     /// column: the leading `22`pt gap matches the row icon, and the trailing
-    /// `98`pt gap matches the Kill + "..." button cluster.
+    /// gap is the Kill + "..." button cluster itself, unseen, since the button
+    /// is wider in some languages. A scroller that is always shown takes its
+    /// width from the rows only.
     private var columnHeader: some View {
         HStack(spacing: 10) {
             Spacer().frame(width: 22)
@@ -117,11 +116,22 @@ struct KillProcessView: View {
                 .frame(width: 52, alignment: .trailing)
             columnHeaderButton(strings.columnMemory, column: .memory)
                 .frame(width: 72, alignment: .trailing)
-            columnHeaderButton(strings.columnPID, column: .pid)
-                .frame(width: 56, alignment: .trailing)
-            Spacer().frame(width: 98)
+            if showsPID {
+                columnHeaderButton(strings.columnPID, column: .pid)
+                    .frame(width: 56, alignment: .trailing)
+            }
+            Button(strings.killButton) {}
+                .fixedSize()
+                .frame(minWidth: 44)
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .frame(height: 12)
+                .hidden()
+            Spacer().frame(width: 44)
         }
         .padding(.horizontal, 16)
+        .padding(.trailing, NSScroller.preferredScrollerStyle == .legacy
+                 ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0)
         .padding(.vertical, 6)
     }
 
@@ -187,9 +197,10 @@ struct KillProcessView: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
                     Text(entry.name).font(.system(size: 12.5)).lineLimit(1).truncationMode(.middle)
+                        .layoutPriority(1)
                     if entry.groupedCount > 1 {
                         Text(String(format: strings.processCountFormat, entry.groupedCount))
-                            .font(.system(size: 10)).foregroundStyle(.tertiary)
+                            .font(.system(size: 10)).foregroundStyle(.tertiary).lineLimit(1)
                     }
                 }
                 Text(entry.path)
@@ -203,12 +214,15 @@ struct KillProcessView: View {
             Text(MetricFormat.bytes(UInt64(max(0, entry.memoryBytes))))
                 .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
                 .frame(width: 72, alignment: .trailing)
-            Text(String(entry.pid))
-                .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
-                .frame(width: 56, alignment: .trailing)
+            if showsPID {
+                Text(String(entry.pid))
+                    .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
+                    .frame(width: 56, alignment: .trailing)
+            }
             Button(strings.killButton) {
                 pendingAction = .kill(entry, force: false)
             }
+            .fixedSize()
             .frame(minWidth: 44)
             .disabled(entry.isProtected)
             Menu {

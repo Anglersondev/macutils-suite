@@ -69,8 +69,7 @@ struct DockSettings: View {
                     }
                 }
             }
-            .frame(maxWidth: .infinity)
-            .padding(SettingsLayout.pageInset)
+            .settingsPageWidth()
         }
         .toggleStyle(.switch)
     }

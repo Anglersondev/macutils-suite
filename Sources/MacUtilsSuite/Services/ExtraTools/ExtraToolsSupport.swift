@@ -69,6 +69,32 @@ enum WindowOverviewLayout {
         let next = current + dy * max(columns, 1)
         return next < 0 || next >= count ? current : next
     }
+
+    /// The same for groups that each start a row of their own. Up and down go
+    /// to the row on screen above or below, in the next group when this one
+    /// ends, and to its last tile when that row is shorter.
+    static func move(from index: Int, groupSizes: [Int], columns: Int, dx: Int, dy: Int) -> Int {
+        let count = groupSizes.reduce(0, +)
+        guard dx == 0, dy != 0, count > 0 else {
+            return move(from: index, count: count, columns: columns, dx: dx, dy: dy)
+        }
+        let columns = max(columns, 1)
+        let current = min(max(index, 0), count - 1)
+        var rows: [Range<Int>] = []
+        var start = 0
+        for size in groupSizes where size > 0 {
+            let end = start + size
+            while start < end {
+                let next = min(start + columns, end)
+                rows.append(start..<next)
+                start = next
+            }
+        }
+        guard let row = rows.firstIndex(where: { $0.contains(current) }),
+              rows.indices.contains(row + dy) else { return current }
+        let target = rows[row + dy]
+        return min(target.lowerBound + current - rows[row].lowerBound, target.upperBound - 1)
+    }
 }
 
 // MARK: - Screen ruler
@@ -278,14 +304,14 @@ enum ScreenTranslateSupport {
     static let targetIdentifiers = ["en", "pt-BR", "es", "fr", "de", "it", "ja", "ko", "zh-Hans",
                                     "zh-Hant", "ru", "uk", "tr", "ar", "hi", "id", "nl", "pl", "th", "vi"]
 
-    /// The translation that matches the app's own language. Slovak has no
-    /// on-device translation, so it falls back to English.
+    /// The translation that matches the app's own language. Slovak, Czech and
+    /// Catalan have no on-device translation, so they fall back to English.
     static func target(forAppLanguage raw: String) -> String {
         switch raw {
         case "pt-BR": return "pt-BR"
         case "zh-Hans": return "zh-Hans"
         case "zh-TW", "zh-HK": return "zh-Hant"
-        case "es", "fr", "de", "it", "ja", "ko", "ru", "uk", "tr": return raw
+        case "es", "fr", "de", "it", "ja", "ko", "nl", "ru", "uk", "tr": return raw
         default: return "en"
         }
     }
@@ -342,6 +368,13 @@ enum ShortcutCheatsheetSupport {
         let menu: String
         let title: String
         let keys: String?
+    }
+
+    /// A key or click since Command went down means a shortcut in use. The
+    /// hold's own monitors miss the ones another tap takes first, such as the
+    /// Tab of the window switcher, so the system's own record decides.
+    static func holdWasUndisturbed(for held: TimeInterval, sinceLastInput: TimeInterval) -> Bool {
+        sinceLastInput > held
     }
 
     static func sanitizedDelay(_ delay: Double) -> Double {

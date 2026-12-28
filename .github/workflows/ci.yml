@@ -74,6 +74,41 @@ jobs:
         if: matrix.task == 'tests'
         run: ./build.sh --test
 
+  # The Intel app is built from the same sources with ./build.sh --intel and
+  # runs here on a real Intel machine.
+  intel:
+    name: Intel / ${{ matrix.task }}
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [app, tests]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Build
+        if: matrix.task == 'app'
+        run: |
+          ./build.sh --intel
+          test "$(lipo -archs build/MacUtilsSuite)" = x86_64
+
+      - name: Selftest
+        if: matrix.task == 'app'
+        run: ./build/MacUtilsSuite --selftest
+
+      - name: Package DMG
+        if: matrix.task == 'app'
+        run: |
+          ./Tools/make-dmg.sh
+          ls -l dist/*-intel.DMG
+
+      - name: Unit tests
+        if: matrix.task == 'tests'
+        run: ./build.sh --test
+
   # Branch protection requires these exact names. Each check requires a
   # successful matrix result, including both the app and the test run.
   compatibility:

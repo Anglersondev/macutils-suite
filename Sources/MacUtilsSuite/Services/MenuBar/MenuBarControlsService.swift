@@ -93,7 +93,6 @@ final class MenuBarControlsService: NSObject, NSPopoverDelegate {
             button.action = #selector(clicked(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
             button.identifier = NSUserInterfaceItemIdentifier(control.rawValue)
-            button.setAccessibilityLabel(control.title(MenuBarControlsStrings.localized(L10n.shared.language)))
         }
         items[control] = item
         observe(control)
@@ -108,14 +107,16 @@ final class MenuBarControlsService: NSObject, NSPopoverDelegate {
     }
 
     private func observe(_ control: MenuBarControl) {
-        let publisher: AnyPublisher<Void, Never>?
+        // The tooltip and the VoiceOver label follow the app's language.
+        let language = L10n.shared.$language.map { _ in () }
+        let state: AnyPublisher<Void, Never>
         switch control {
-        case .keepAwake: publisher = KeepAwakeManager.shared.$isActive.map { _ in () }.eraseToAnyPublisher()
-        case .mic: publisher = MicMuteService.shared.$isMuted.map { _ in () }.eraseToAnyPublisher()
-        case .nightShift: publisher = NightShiftService.shared.$isOn.map { _ in () }.eraseToAnyPublisher()
-        case .volume, .brightness, .quickToggles: publisher = nil
+        case .keepAwake: state = KeepAwakeManager.shared.$isActive.map { _ in () }.eraseToAnyPublisher()
+        case .mic: state = MicMuteService.shared.$isMuted.map { _ in () }.eraseToAnyPublisher()
+        case .nightShift: state = NightShiftService.shared.$isOn.map { _ in () }.eraseToAnyPublisher()
+        case .volume, .brightness, .quickToggles: state = Empty().eraseToAnyPublisher()
         }
-        observers[control] = publisher?
+        observers[control] = state.merge(with: language)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in self?.redraw(control) }
     }
@@ -134,7 +135,9 @@ final class MenuBarControlsService: NSObject, NSPopoverDelegate {
         let image = NSImage(systemSymbolName: control.symbol(on: isOn(control)), accessibilityDescription: nil)
         image?.isTemplate = true
         button.image = image
-        button.toolTip = control.title(MenuBarControlsStrings.localized(L10n.shared.language))
+        let title = control.title(MenuBarControlsStrings.localized(L10n.shared.language))
+        button.toolTip = title
+        button.setAccessibilityLabel(title)
     }
 
     @objc private func clicked(_ sender: NSStatusBarButton) {

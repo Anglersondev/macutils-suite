@@ -107,9 +107,15 @@ final class ShortcutCheatsheetService: ObservableObject {
     private func beginHold() {
         let delay = Support.sanitizedDelay(
             UserDefaults.standard.double(forKey: DefaultsKey.shortcutCheatsheetHoldDelay))
+        let began = ProcessInfo.processInfo.systemUptime
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
             self.pendingShow = nil
+            let held = ProcessInfo.processInfo.systemUptime - began
+            guard Support.holdWasUndisturbed(for: held, sinceLastInput: Self.secondsSinceLastInput()) else {
+                self.cancelHold()
+                return
+            }
             self.present(pinned: false)
         }
         pendingShow = work
@@ -126,6 +132,13 @@ final class ShortcutCheatsheetService: ObservableObject {
             holdMonitors.append(monitor)
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+    }
+
+    /// Keys and clicks as the hardware reported them, before any event tap.
+    private static func secondsSinceLastInput() -> TimeInterval {
+        [CGEventType.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown].map {
+            CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: $0)
+        }.min() ?? .infinity
     }
 
     /// ⌘ and a key, or ⌘ and a click: a shortcut in use, not a request for the sheet.

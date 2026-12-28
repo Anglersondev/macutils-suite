@@ -27,6 +27,20 @@ final class TestSuite {
                "\(label): got \(actual), expected \(expected) within \(tol)", file: file, line: line)
     }
 
+    /// How many times longer an operation may take before it counts as stuck.
+    /// The Intel Mac the tests run on is a small virtual machine, without a
+    /// media engine and with pauses of its own.
+    #if arch(x86_64)
+    static let patience = 4.0
+    #else
+    static let patience = 1.0
+    #endif
+
+    /// How long a check that encodes video may take before it counts as stuck.
+    static func encodingDeadline(_ seconds: Double) -> DispatchTime {
+        .now() + seconds * patience
+    }
+
     func run(_ name: String, _ body: () -> Void) {
         let before = checks
         let previousFailures = failures.count
@@ -36,6 +50,8 @@ final class TestSuite {
         let elapsed = ProcessInfo.processInfo.systemUptime - started
         let status = failures.count == previousFailures ? "OK" : "FAILED"
         print("\(name): \(status) (\(checks - before) checks, \(String(format: "%.2f", elapsed))s)")
+        // A crash in a later group would otherwise hide what failed in this one.
+        failures.dropFirst(previousFailures).forEach { print("  - \($0)") }
         // Preserve the last completed group if the runner is interrupted.
         fflush(stdout)
     }

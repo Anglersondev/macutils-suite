@@ -501,8 +501,10 @@ final class RecorderWriter {
             if end > lastVideoTime, let tail = RecorderSampleTiming.retimed(lastVideoSample, to: end) {
                 // The encoder can still be processing the last burst. Give it
                 // time to accept the closing frame, but keep the recorded media
-                // even if the wait expires or the task is cancelled.
-                let deadline = ContinuousClock.now + .milliseconds(250)
+                // even if the wait expires or the task is cancelled. A Mac that
+                // encodes on its processor needs longer than one with a media
+                // engine, and closing the file waits for the same burst anyway.
+                let deadline = ContinuousClock.now + .seconds(2)
                 while writer.status == .writing, ContinuousClock.now < deadline {
                     // Only backpressure is retryable. An append failure
                     // can precede a change in the writer's status.

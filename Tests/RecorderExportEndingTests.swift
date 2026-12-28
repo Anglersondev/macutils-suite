@@ -23,7 +23,7 @@ enum RecorderExportEndingTests {
             }
             done.signal()
         }
-        suite.expect(done.wait(timeout: .now() + 180) == .success,
+        suite.expect(done.wait(timeout: TestSuite.encodingDeadline(180)) == .success,
                      "export ending checks finish within their deadline")
     }
 

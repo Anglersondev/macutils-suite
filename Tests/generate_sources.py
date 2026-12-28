@@ -2474,6 +2474,7 @@ def main():
         feature_row = feature_row.replace(call, stand_in)
     write("NotchSettingsChoice.swift", "import SwiftUI\n"
           + declaration(settings_card, "enum SettingsLayout")
+          + declaration(settings_card, "extension View {")
           # Rows take their icon color from the page and badges from the brand.
           + declaration(settings_card, "private struct SettingsTintKey")
           + declaration(settings_card, "extension EnvironmentValues")
@@ -3744,6 +3745,38 @@ def main():
                      "saved.append(identifier)", 1)
             .replace("    let original: String\n", "    var saved: [String] = []\n    let original: String\n", 1)
           + "}\n")
+    captures = "Sources/MacUtilsSuite/Services/QuickTools/SystemCaptureService.swift"
+    write("SystemCaptureScan.swift", "import Darwin\nimport Foundation\nimport UniformTypeIdentifiers\n"
+          + "extension SystemCaptureScanTests {\nfinal class Service: State {\n"
+          + declaration(captures, "    private func scan() {")
+            .replace("private func", "func", 1)
+            .replace("DispatchQueue.main.sync(execute: { self.folder })", "self.folder")
+            .replace("DispatchQueue.main.async { [weak self] in self?.present(", "queue.async { [weak self] in self?.present(")
+          + declaration(captures, "    private static func temporaryFile(for url: URL)")
+            .replace("UserDefaults.standard.bool(forKey: DefaultsKey.systemCapturesTemporaryImages)", "temporaryImages")
+          + declaration(captures, "    private static func isScreenCapture(_ url: URL)")
+          + "}\n"
+          + declaration(captures, "final class SystemCaptureTemporaryFile {")
+          + "}\n")
+    write("FinderRestart.swift", "import Foundation\n"
+          + "extension FinderRestartTests {\nfinal class Service: State {\n"
+          + declaration(sizer, "    func restartFinder() {").replace("Self.", "")
+          + declaration(sizer, "    static func relaunchFinder(").replace("static func", "func", 1)
+            .replace('NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder")', "finders()")
+            .replace("DispatchQueue.main.asyncAfter(deadline: .now() + 3) {",
+                     "queue.asyncAfter(deadline: .now() + 3) { [self] in")
+            .replace("NSWorkspace.shared.openApplication(", "openApplication(")
+            .replace("NSWorkspace.OpenConfiguration()", "()")
+          + "}\n}\n")
+    night = "Sources/MacUtilsSuite/Services/Display/NightShiftService.swift"
+    write("NightShiftChange.swift", "import Foundation\nimport ObjectiveC\n"
+          + "extension NightShiftChangeTests {\nfinal class Service: State {\n"
+          + declaration(night, "    private func observeChanges() {").replace("private func", "func", 1)
+          + "}\n}\n")
+    presentation = "Sources/MacUtilsSuite/Services/ExtraTools/PresentationModeService.swift"
+    write("PresentationCovers.swift", "extension PresentationCoverTests {\nfinal class Service: State {\n"
+          + declaration(presentation, "    private func screensChanged() {").replace("private func", "func", 1)
+          + "}\n}\n")
     # build.sh compiles every file in this folder, so one a renamed or retired
     # contract left behind would be compiled again beside its replacement.
     for stale in OUTPUT.glob("*.swift"):

@@ -25,7 +25,7 @@ enum RecorderFastGIFExportTests {
             }
             done.signal()
         }
-        suite.expect(done.wait(timeout: .now() + 240) == .success,
+        suite.expect(done.wait(timeout: TestSuite.encodingDeadline(240)) == .success,
                      "fast GIF export regression finishes within its deadline")
     }
 

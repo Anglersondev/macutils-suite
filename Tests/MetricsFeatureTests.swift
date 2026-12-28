@@ -778,6 +778,21 @@ enum MetricsFeatureTests {
         ) == nil, "A18 Pro remains unavailable when no CPU sensor answers")
         suite.expect(TemperatureSensorSelector.platform(brandString: "Generic CPU") == .generic,
                "other processors keep the generic CPU sensor path")
+        let intel = TemperatureSensorSelector.platform(brandString: "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz")
+        suite.expect(intel == .intel, "an Intel Mac reads Intel sensors")
+        suite.expect(["TC0C", "TC5c", "TC0D", "TC0P", "TCAD"].allSatisfy {
+            TemperatureSensorSelector.isCPUTemperatureKey($0, platform: intel)
+        } && !["Tp0C", "Te0T", "TCGC", "TCSA", "TG0D"].contains {
+            TemperatureSensorSelector.isCPUTemperatureKey($0, platform: intel)
+        }, "Intel CPU sensors leave out the power supply and the graphics")
+        suite.expectClose(TemperatureSensorSelector.displayedCPUTemperature(
+            readings: [("TC0P", 48), ("TC0C", 71), ("TC1C", 74), ("TC0D", 90)], platform: intel
+        ) ?? -1, 74, "an Intel Mac shows its hottest core")
+        suite.expect(TemperatureSensorSelector.isGPUTemperatureKey("TG0D", platform: intel)
+                && !TemperatureSensorSelector.isGPUTemperatureKey("Tg05", platform: intel)
+                && TemperatureSensorSelector.isGPUTemperatureKey("Tg05", platform: .appleM4Family)
+                && !TemperatureSensorSelector.isGPUTemperatureKey("TG0D", platform: .appleM4Family),
+               "each processor family keeps its own graphics sensors")
         suite.expect(TemperatureSensorSelector.isCPUTemperatureKey("Tf4E", platform: .appleM3Family)
                 && !TemperatureSensorSelector.isCPUTemperatureKey("Tf4E", platform: .appleM4Family)
                 && TemperatureSensorSelector.isCPUTemperatureKey("Tp01", platform: .appleM4Family),

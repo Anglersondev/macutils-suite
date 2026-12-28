@@ -510,8 +510,8 @@ enum SettingsWindowSupport {
     /// The layout's design size; the window can only grow from here.
     static let minContentWidth: Double = 700
     static let minContentHeight: Double = 450
-    static let preferredContentWidth: Double = 704
-    static let preferredContentHeight: Double = 458
+    static let preferredContentWidth: Double = 860
+    static let preferredContentHeight: Double = 600
     /// Settings opens on the Space the user is looking at rather than on the
     /// Space it was last shown on. As an auxiliary window it can also join
     /// another app's full-screen Space; without that, opening it from the menu
@@ -535,7 +535,7 @@ enum SettingsWindowSupport {
     }
 
     /// A saved size wins when it is at least the minimum (0 means unset);
-    /// otherwise the compact default, capped to the screen's available height.
+    /// otherwise the default, capped to the screen's available height.
     static func initialContentSize(savedWidth: Double, savedHeight: Double,
                                    availableHeight: Double) -> (width: Double, height: Double) {
         if isValidContentSize(width: savedWidth, height: savedHeight) {

@@ -6,12 +6,12 @@ The permission and uninstall commands below all point at MacUtils Suite's bundle
 
 ## The app will not open
 
-Official MacUtils Suite builds are signed with an Apple Developer ID and notarized, so they open with no security warning.
+MacUtils Suite releases are signed, but Apple has not notarized them yet, so macOS stops the app the first time you open it. You confirm it once.
 
-If you built the app yourself or grabbed an unofficial copy, macOS Gatekeeper may stop it on the first launch. To open it anyway, do one of these.
+1. Open MacUtils Suite from Applications and dismiss the warning.
+2. Open System Settings, Privacy and Security, find the note about MacUtils Suite being blocked, and click Open Anyway.
 
-1. Right click, or Control click, MacUtils Suite in Applications, choose Open, and confirm.
-2. Or open System Settings, Privacy and Security, find the note about MacUtils Suite being blocked, and click Open Anyway.
+On macOS 14 you can also right click, or Control click, MacUtils Suite in Applications, choose Open, and confirm. The same steps work for a copy you built yourself.
 
 MacUtils Suite lives in the menu bar, so once it starts, look for its icon up there rather than in the Dock.
 

@@ -26,7 +26,7 @@ enum RecorderExportPresetTests {
             }
             done.signal()
         }
-        suite.expect(done.wait(timeout: .now() + 120) == .success,
+        suite.expect(done.wait(timeout: TestSuite.encodingDeadline(120)) == .success,
                      "preset export checks finish within their deadline")
     }
 

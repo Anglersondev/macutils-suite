@@ -246,18 +246,27 @@ final class FinderTweaksService: ObservableObject {
         libraryVisible = !Self.libraryIsHidden()
     }
 
-    /// Finder reads most of its settings only at launch. launchd brings it
-    /// straight back after it quits; if it does not, it is opened again.
+    /// Finder reads most of its settings only at launch.
     func restartFinder() {
         needsRestart = false
-        Self.relaunchFinder()
+        Self.relaunchFinder { [weak self] relaunched in
+            if !relaunched { self?.needsRestart = true }
+        }
     }
 
-    static func relaunchFinder() {
-        for app in NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder") {
-            app.forceTerminate()
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+    /// Finder is asked to leave, never killed: that would cut a copy in
+    /// progress in half. While it copies it refuses, and the change waits.
+    /// launchd brings it back after it quits, even when this app is the next
+    /// one to go; if it does not, it is opened again.
+    static func relaunchFinder(completion: @escaping (Bool) -> Void = { _ in }) {
+        let leaving = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder")
+        leaving.forEach { $0.terminate() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            guard leaving.allSatisfy(\.isTerminated) else {
+                completion(false)
+                return
+            }
+            completion(true)
             guard NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").isEmpty
             else { return }
             NSWorkspace.shared.openApplication(

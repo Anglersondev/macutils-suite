@@ -76,8 +76,7 @@ struct EnergySettings: View {
                         .settingsSectionAnchor(.displayResolution)
                 }
             }
-            .frame(maxWidth: .infinity)
-            .padding(SettingsLayout.pageInset)
+            .settingsPageWidth()
         }
         // Shared subviews draw plain toggles; outside a Form those would be
         // checkboxes, so the whole page asks for switches.

@@ -128,6 +128,8 @@ struct KeepAwakeAutomationEditor: View {
                             .foregroundStyle(Brand.accent)
                     }
                 }
+                // The symbols differ in height; the titles still share a line.
+                .frame(height: compact ? 16 : 20)
                 Text(title)
                     .font(.system(size: compact ? 10 : 12, weight: .medium))
                     .foregroundStyle(.primary)

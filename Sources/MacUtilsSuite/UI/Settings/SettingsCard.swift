@@ -6,6 +6,8 @@ import SwiftUI
 
 enum SettingsLayout {
     static let pageInset: CGFloat = 16
+    /// Grouped forms stop growing at about this width too.
+    static let pageMaxWidth: CGFloat = 720
     static let cardInset: CGFloat = 11
     static let cardHorizontalInset = cardInset + 2
     static let sidebarMaxWidth: CGFloat = 280
@@ -30,6 +32,16 @@ extension EnvironmentValues {
     var settingsTint: Color {
         get { self[SettingsTintKey.self] }
         set { self[SettingsTintKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// The content of a page of cards. In a wide window it stays in the middle
+    /// instead of leaving each switch far from its title, as grouped forms do.
+    func settingsPageWidth(_ maximum: CGFloat = SettingsLayout.pageMaxWidth) -> some View {
+        frame(maxWidth: maximum)
+            .frame(maxWidth: .infinity)
+            .padding(SettingsLayout.pageInset)
     }
 }
 

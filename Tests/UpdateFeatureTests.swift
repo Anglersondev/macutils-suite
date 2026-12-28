@@ -991,14 +991,23 @@ enum UpdateFeatureTests {
                     isAvailable: { _ in false }).isEmpty,
                "a main page with no installed utilities is not suggested")
 
+        let images = ["MacUtilsSuite-1.2-intel.DMG", "MacUtilsSuite-1.2.dmg", "MacUtilsSuite-1.2.zip"]
+        suite.expect(UpdateServiceSupport.diskImageIndex(in: images, intel: false) == 1
+                && UpdateServiceSupport.diskImageIndex(in: images, intel: true) == 0,
+               "each Mac updates from the disk image made for its processor, whatever their order")
+        suite.expect(images.first { $0.hasSuffix(".dmg") } == "MacUtilsSuite-1.2.dmg",
+               "version 1.1.1, which takes the first .dmg, still gets the Apple silicon app")
+        suite.expect(UpdateServiceSupport.diskImageIndex(in: ["MacUtilsSuite-1.2.dmg"], intel: true) == nil,
+               "an Intel Mac is not offered an Apple silicon update")
+
         let freshSize = SettingsWindowSupport.initialContentSize(savedWidth: 0, savedHeight: 0,
                                                                  availableHeight: 1200)
-        suite.expect(freshSize.width == 704 && freshSize.height == 458,
-               "settings window opens at the compact default when nothing is saved")
+        suite.expect(freshSize.width == 860 && freshSize.height == 600,
+               "settings window opens with the whole sidebar in view when nothing is saved")
         let clampedSize = SettingsWindowSupport.initialContentSize(savedWidth: 0, savedHeight: 0,
                                                                    availableHeight: 454)
         suite.expect(clampedSize.height == 454,
-               "the compact default shrinks to what the screen fits")
+               "the default shrinks to what the screen fits")
         let tinyScreen = SettingsWindowSupport.initialContentSize(savedWidth: 0, savedHeight: 0,
                                                                   availableHeight: 400)
         suite.expect(tinyScreen.height == 450,
@@ -1009,7 +1018,7 @@ enum UpdateFeatureTests {
                "a user-chosen size is restored as is")
         let bogusSaved = SettingsWindowSupport.initialContentSize(savedWidth: 300, savedHeight: 200,
                                                                   availableHeight: 1200)
-        suite.expect(bogusSaved.width == 704 && bogusSaved.height == 458,
+        suite.expect(bogusSaved.width == 860 && bogusSaved.height == 600,
                "a saved size below the minimum falls back to the default")
         suite.expect(!SettingsWindowSupport.isValidContentSize(width: 300, height: 200),
                "sub-minimum sizes are rejected by isValidContentSize")

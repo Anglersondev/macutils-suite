@@ -76,8 +76,7 @@ struct MonitorSettings: View {
                     readingsCard
                     alertsCard.settingsSectionAnchor(.monitorAlerts)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(SettingsLayout.pageInset)
+                .settingsPageWidth()
             }
         }
         .toggleStyle(.switch)

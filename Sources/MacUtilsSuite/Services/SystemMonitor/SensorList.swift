@@ -84,7 +84,8 @@ final class SensorList: ObservableObject {
         case "Tp": label = text.cpuPerformance
         case "Te": label = text.cpuEfficiency
         case "Tf": label = text.cpuCore
-        case "Tg": label = "GPU"
+        case "Tg", "TG": label = "GPU"
+        case "TC": label = "CPU"
         case "Tm": label = text.memory
         case "TB": label = text.battery
         case "TH": label = "SSD"

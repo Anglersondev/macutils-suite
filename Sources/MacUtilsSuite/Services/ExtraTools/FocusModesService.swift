@@ -102,6 +102,9 @@ final class FocusModesService: ObservableObject {
 
     func activate(_ profile: FocusModeProfile) {
         guard AppFeature.focusModes.isAvailable else { return }
+        // The apps the last mode hid are asked to come back here, but still
+        // read as hidden for a moment; the new mode has to count them in.
+        let returning = Set(hiddenApps.map(\.processIdentifier))
         if activeID != nil { deactivate(announce: false) }
         setActive(profile.id)
 
@@ -129,7 +132,8 @@ final class FocusModesService: ObservableObject {
 
         if profile.hideOthers {
             let regular = running.filter {
-                $0.activationPolicy == .regular && !$0.isHidden && !$0.isTerminated
+                $0.activationPolicy == .regular && !$0.isTerminated
+                    && (!$0.isHidden || returning.contains($0.processIdentifier))
                     && $0.processIdentifier != own
             }
             let hide = Set(FocusModesStore.appsToHide(
