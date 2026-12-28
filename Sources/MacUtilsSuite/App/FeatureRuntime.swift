@@ -321,6 +321,7 @@ final class FeatureRuntime: ObservableObject {
         .systemCaptures: { SystemCaptureService.shared.syncWithPreferences() },
         .menuBarControls: { MenuBarControlsService.shared.syncWithPreferences() },
         .windowOverview: { WindowOverviewService.syncWithPreferences() },
+        .memoryRelief: { MemoryReliefService.syncWithPreferences() },
         .focusModes: { FocusModesService.syncWithPreferences() },
         .presentationMode: { PresentationModeService.syncWithPreferences() },
         .screenTranslate: { ScreenTranslateService.syncWithPreferences() },
