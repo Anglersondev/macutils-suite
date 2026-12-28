@@ -1,6 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [1.1.3] - 2026-12-28
+
+### Summary
+
+Your settings can back themselves up to iCloud Drive and come back after you reinstall the app.
 
 ### Added
 

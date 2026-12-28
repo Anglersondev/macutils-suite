@@ -166,6 +166,8 @@ FAQ = [
      "No. There is no telemetry, analytics or tracking. The app checks GitHub for updates, which you can turn off, and connects elsewhere only for features that need it, such as the speed test, lyrics or Homebrew. The privacy page lists every connection."),
     ("Can it control the fans?",
      "Yes, on Macs that accept its helper. In Automatic mode the fans speed up as the Mac heats up and reach full speed at 92 °C. You can also set a speed or a temperature curve. All of them need a helper that some Macs block, because the app is not signed with an Apple Developer ID. On those Macs, macOS keeps control of the fans."),
+    ("Can I back up my settings?",
+     "Yes. In Settings, Advanced, you can turn on automatic backup to your own iCloud Drive, then choose Restore from iCloud after reinstalling or on another Mac. You can also export the settings to a file. Scratchpad notes and clipboard history are never included."),
     ("How do I uninstall it?",
      "Open Settings, Advanced, Uninstall. That removes the app, its helper and its settings, and puts back the macOS preferences it changed."),
 ]
@@ -490,7 +492,7 @@ def install():
 <p>The <a href="{REPO}/blob/main/docs/PERMISSIONS.md">permissions guide</a> explains each one and what stops working without it.</p>
 <h2 id="updates">Updates</h2><p>The app checks GitHub for a new version and can install it for you. Turn the check off in Settings if you prefer to download updates yourself.</p>
 <h2 id="fan-control">Fan control</h2><p>Fan speeds show without extra steps. Automatic mode, manual speeds and curves use a background helper, and some Macs block it because the app has no Apple Developer ID. If yours does, macOS keeps control of the fans and the rest of the app works as usual.</p>
-<h2 id="uninstall">Uninstall</h2><ol><li>Open MacUtils Suite, Settings, Advanced.</li><li>Click Uninstall.</li></ol><p>This removes the app, its helper and its settings, and puts back the macOS preferences it changed.</p>
+<h2 id="uninstall">Uninstall</h2><ol><li>Open MacUtils Suite, Settings, Advanced.</li><li>Click Uninstall.</li></ol><p>This removes the app, its helper and its settings, and puts back the macOS preferences it changed. Settings copies you keep in iCloud Drive stay there.</p>
 <h2 id="help">If something does not work</h2><p>Start with the <a href="{REPO}/blob/main/docs/TROUBLESHOOTING.md">troubleshooting guide</a>, or <a href="{REPO}/issues">open an issue</a> with your Mac model and macOS version.</p></div></section>
 """
     page("install/", title, desc, body, [
