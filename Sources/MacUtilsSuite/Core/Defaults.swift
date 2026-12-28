@@ -969,6 +969,9 @@ enum DefaultsKey {
     static let notchIncludeOtherPlayers = "notchIncludeOtherPlayers"
     static let notchMusicShowVolume = "notchMusicShowVolume"
     static let notchPreferredPlayer = "notchPreferredPlayer"
+    static let notchMiniPlayerWidth = "notchMiniPlayerWidth"
+    static let notchMiniPlayerHeight = "notchMiniPlayerHeight"
+    static let notchMiniPlayerPosition = "notchMiniPlayerPosition" // its center along the top of the screen, from 0 to 1
     static let notchDefaultProfileInitialized = "notchDefaultProfileInitialized" // local migration marker; never backed up
     static let notchInitialExtensionsInstalled = "notchInitialExtensionsInstalled" // local first-install marker; never backed up
     static let notchAgentsOptInMigrated = "notchAgentsOptInMigrated" // local migration marker; never backed up
@@ -1630,6 +1633,9 @@ enum Defaults {
         DefaultsKey.notchIncludeOtherPlayers: true,
         DefaultsKey.notchMusicShowVolume: false,
         DefaultsKey.notchPreferredPlayer: "",
+        DefaultsKey.notchMiniPlayerWidth: Double(MiniPlayerSupport.small.width),
+        DefaultsKey.notchMiniPlayerHeight: Double(MiniPlayerSupport.small.height),
+        DefaultsKey.notchMiniPlayerPosition: 0.5,
         DefaultsKey.notchIdleContent: NotchIdleContent.music.rawValue,
         DefaultsKey.notchHiddenControls: NotchControlItem.defaultHidden,
         DefaultsKey.notchScratchpadControlHidden: false,

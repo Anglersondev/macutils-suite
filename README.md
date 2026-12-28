@@ -56,7 +56,7 @@ With nothing playing, it opens the player you choose:
 
 More options are coming soon. Click the player's name in the island to change it, or use **Settings › Dynamic Island › Content › Now Playing**.
 
-**Mini player.** Watch a video in a small window that stays over your other windows while you work. It opens YouTube, YouTube Music, Instagram, TikTok or any link you paste, grows and shrinks with one click, and can show only the video. Some sites ask you to sign in. It is optional: open it from Controls in the island, or turn it off in **Settings › Dynamic Island › Content › Controls**.
+**Mini player.** Watch a video in a small window fixed to the top of the screen, over your other windows. Drag its edges to any size, slide it along the top, or fold it into a small tab that keeps playing. It opens YouTube, YouTube Music, Instagram, TikTok or any link you paste, and can show only the video. Some sites ask you to sign in. It is optional: open it from Controls in the island, or turn it off in **Settings › Dynamic Island › Content › Controls**.
 
 <img src="docs/assets/dynamic-island.webp" width="860" alt="Four sections of the Dynamic Island on a Mac: now playing, controls, system readings and a timer">
 

@@ -209,7 +209,7 @@ With nothing playing, it can open YouTube Music, YouTube, Spotify, Deezer, Amazo
 
 ### Can I watch YouTube in a floating window on my Mac?
 
-Yes. The Dynamic Island has an optional mini player that stays over your other windows. It opens YouTube, YouTube Music, Instagram, TikTok or a link you paste, and it can show only the video. Some sites ask you to sign in. Turn it off in Settings, Dynamic Island, Content, Controls.
+Yes. The Dynamic Island has an optional mini player fixed to the top of the screen, over your other windows. Resize it freely or fold it into a small tab that keeps playing. It opens YouTube, YouTube Music, Instagram, TikTok or a link you paste, and it can show only the video. Some sites ask you to sign in. Turn it off in Settings, Dynamic Island, Content, Controls.
 
 ### Does it collect my data?
 
