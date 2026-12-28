@@ -34,6 +34,7 @@ The fans can cool the Mac by themselves, the mini player stays fixed at the top 
 
 ### Fixed
 
+- Fan Control no longer freezes after an app update when macOS keeps the old fan helper. It registers the helper again by itself, and keeps showing fan speeds if macOS blocks it.
 - Screenshot detection no longer deletes one of the two files when you capture two displays at once.
 - Finder options no longer interrupt a copy in progress when Finder restarts.
 - Screen recordings that end on a still screen keep their full length on Macs that encode slowly.

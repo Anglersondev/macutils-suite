@@ -185,6 +185,10 @@ enum FanControlPolicy {
     /// Retained only for the legacy XPC entry point used by older app builds.
     static let coolingDuration: TimeInterval = 15 * 60
     static let heartbeatLimit: TimeInterval = 7
+    /// Seconds without any reply before the helper's registration is renewed,
+    /// and how many renewals are worth trying before removing it.
+    static let silentHelperLimit = 6
+    static let silentHelperRepairs = 3
     static let verificationFailureLimit = 3
     static let temperatureFailureLimit = 3
     static let maximumFanCount = 8

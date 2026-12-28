@@ -167,6 +167,8 @@ enum FanControlResumeContract {
         var recoveryPollInterval = 2
         var checkingUnregister = false
         var registrationAttemptedVersion: String?
+        var silentTicks = 0
+        var silentRepairs = 0
         var requestGeneration = 0
         var requestInFlight: FanControlRequest?
         var panelIsVisible = false
@@ -460,6 +462,7 @@ enum FanControlResumeContract {
                      "selecting System then Manual cannot bring back an unapplied curve")
 
         checkAutomatic(suite, reset: { reset(resume: false, stored: nil) })
+        checkSilentHelper(suite, reset: { reset(resume: false, stored: nil) })
 
         var active = FanControlSnapshot.empty
         active.isCooling = true
@@ -1650,6 +1653,68 @@ enum FanControlResumeContract {
                         && defaults.string(forKey: key) == (shouldRegister ? Service.helperVersion : previous)
                         && client.proxy.writes.isEmpty && !client.isWorking,
                      "the stopped helper swap waits for unregister, records a successful replacement, and never takes control (\(state))")
+    }
+
+    /// launchd holds requests for a helper it cannot start: no reply and no
+    /// error, as after replacing the app over a registration macOS kept.
+    private static func checkSilentHelper(_ suite: TestSuite, reset: () -> Void) {
+        let defaults = UserDefaults.standard
+        let registration = Service.appService
+        let key = DefaultsKey.fanControlHelperVersion
+        func start(automatic: Bool, recovery: Bool, replaceable: Bool = true) -> Service {
+            reset()
+            defaults.values[DefaultsKey.fanControlMode] = (automatic ? FanControlMode.automatic : .system).rawValue
+            defaults.values[DefaultsKey.fanControlRecoveryNeeded] = recovery
+            if recovery { defaults.values[DefaultsKey.fanControlInterruptedStop] = "" }
+            defaults.values[key] = Service.helperVersion
+            Service.canReplaceStoppedHelper = replaceable
+            registration.status = .enabled
+            Service.shared = Service()
+            Service.shared.connection = Invalidating()
+            return Service.shared
+        }
+        func tick(_ client: Service, _ count: Int) {
+            for _ in 0..<count {
+                client.proxy.holdNextStatus = true
+                client.timer?.fire()
+                deliverRegistrationCallbacks()
+            }
+        }
+        for recovery in [false, true] {
+            let client = start(automatic: true, recovery: recovery)
+            client.proxy.holdNextStatus = true
+            client.panelDidAppear()
+            tick(client, FanControlPolicy.silentHelperLimit - 1)
+            suite.expect(registration.unregisterAttempts == 0, "a slow helper gets time to answer (\(recovery))")
+            tick(client, 3)
+            suite.expect(registration.unregisterAttempts == 1 && registration.registerCalls == 1
+                            && defaults.string(forKey: key) == Service.helperVersion
+                            && !client.awaitingSystemControl
+                            && !defaults.bool(forKey: DefaultsKey.fanControlRecoveryNeeded),
+                         "a helper macOS never starts is registered anew, even at the same version (\(recovery))")
+            client.proxy.holdNextStatus = false
+            client.requestInFlight = nil
+            client.statusResponse = .success(.empty)
+            client.refresh()
+            suite.expect(client.silentRepairs == 0 && client.silentTicks == 0 && client.error == nil && !client.isWorking,
+                         "an answer after the repair unlocks the card (\(recovery))")
+        }
+        let blocked = start(automatic: true, recovery: true)
+        blocked.proxy.holdNextStatus = true
+        blocked.panelDidAppear()
+        tick(blocked, 60)
+        suite.expect(registration.registerCalls == FanControlPolicy.silentHelperRepairs
+                        && registration.unregisterAttempts == FanControlPolicy.silentHelperRepairs + 1
+                        && blocked.accessState == .notRegistered && blocked.events.contains("probe")
+                        && defaults.string(forKey: key) == nil && !blocked.isWorking,
+                     "a helper this Mac keeps blocking is removed, and the card reads the fans by itself")
+        let held = start(automatic: true, recovery: true, replaceable: false)
+        held.proxy.holdNextStatus = true
+        held.panelDidAppear()
+        tick(held, 60)
+        suite.expect(registration.unregisterAttempts == 0 && defaults.bool(forKey: DefaultsKey.fanControlRecoveryNeeded),
+                     "a helper that may still hold the fans is never replaced")
+        reset()
     }
 
     private static func checkDisableWithOtherOwner(_ suite: TestSuite, legacy: Bool) {

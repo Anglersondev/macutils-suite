@@ -815,6 +815,7 @@ def main():
                         "    func refresh()", "    func panelDidAppear()", "    func panelDidDisappear()",
                         "    private func replaceRegistrationIfNeeded(",
                         "    private func repairStoppedRegistrationIfNeeded(",
+                        "    private func repairSilentHelperIfNeeded(",
                         "    private func replaceRegistration(",
                         "    func returnToSystem(", "    func forgetResume(", "    private func dismissStop(",
                         "    func resumePreferenceDidChange(",

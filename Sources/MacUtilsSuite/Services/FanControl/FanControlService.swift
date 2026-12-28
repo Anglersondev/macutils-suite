@@ -42,6 +42,10 @@ final class FanControlService: ObservableObject {
     private var requestGeneration = 0
     private var tickCount = 0
     private var registrationAttemptedVersion: String?
+    // Seconds the timer has seen the helper leave requests without a reply,
+    // and how often its registration was renewed for that.
+    private var silentTicks = 0
+    private var silentRepairs = 0
     private var observingWorkspace = false
     private var resumeAttempt: DispatchWorkItem?
     private var resumeFailures = 0
@@ -225,6 +229,7 @@ final class FanControlService: ObservableObject {
             UserDefaults.standard.removeObject(forKey: DefaultsKey.fanControlResumeConfiguration)
         }
         isWorking = true
+        startTimerIfNeeded()
         send({ proxy, reply in
             proxy.applyConfiguration(encodedConfiguration, withReply: reply)
         }) { response in
@@ -841,7 +846,10 @@ final class FanControlService: ObservableObject {
     private func finishRequest(_ generation: Int, response: FanControlResponse?) -> Bool {
         guard generation == requestGeneration else { return false }
         requestInFlight = nil
-        if response == nil {
+        if response != nil {
+            silentTicks = 0
+            silentRepairs = 0
+        } else {
             var last = snapshot
             last.temperatures = nil
             last.gpuPoweredDown = nil
@@ -900,6 +908,34 @@ final class FanControlService: ObservableObject {
         return true
     }
 
+    /// macOS can keep a registration for a copy of the app that was replaced.
+    /// It then never starts the helper, and launchd holds each request without
+    /// an error, so the card would wait forever. With no helper running and no
+    /// control left behind, nobody holds the fans: register the helper anew.
+    /// After a few tries, remove it, so launchd stops trying to start it and
+    /// the card reads the fans by itself.
+    private func repairSilentHelperIfNeeded() -> Bool {
+        guard accessState == .enabled, requestInFlight != nil || error == .helperUnavailable else {
+            silentTicks = 0
+            return false
+        }
+        guard requestInFlight != .replaceRegistration else { return false }
+        silentTicks += 1
+        guard silentTicks >= FanControlPolicy.silentHelperLimit,
+              AppFeature.fanControl.isAvailable, !checkingUnregister, !hadActiveControl,
+              !snapshot.isCooling, Self.canReplaceStoppedHelper else { return false }
+        silentTicks = 0
+        silentRepairs += 1
+        requestGeneration += 1
+        requestInFlight = nil
+        connection?.invalidate()
+        connection = nil
+        awaitingSystemControl = false
+        UserDefaults.standard.removeObject(forKey: DefaultsKey.fanControlRecoveryNeeded)
+        replaceRegistration(registeringAgain: silentRepairs <= FanControlPolicy.silentHelperRepairs)
+        return true
+    }
+
     /// A stale registration can fail before the old helper launches, leaving
     /// nobody to reserve it. A live helper must still grant the XPC reservation.
     private static var canReplaceStoppedHelper: Bool {
@@ -929,7 +965,7 @@ final class FanControlService: ObservableObject {
         return stopped && lstat(FanControlIdentifiers.recoveryMarkerPath, &marker) == -1 && errno == ENOENT
     }
 
-    private func replaceRegistration(reservation: NSXPCConnection? = nil) {
+    private func replaceRegistration(reservation: NSXPCConnection? = nil, registeringAgain: Bool = true) {
         let current = Self.helperVersion
         registrationAttemptedVersion = current
         // The reservation must outlive the panel and all its requests until
@@ -956,6 +992,12 @@ final class FanControlService: ObservableObject {
                     self.error = .helperUnavailable
                     return
                 }
+                guard registeringAgain else {
+                    Self.log.error("The fan helper never answered; its registration was removed")
+                    self.silentRepairs = 0
+                    self.refreshLocalProbe()
+                    return
+                }
                 do {
                     try Self.appService.register()
                     UserDefaults.standard.set(current, forKey: DefaultsKey.fanControlHelperVersion)
@@ -963,6 +1005,7 @@ final class FanControlService: ObservableObject {
                     if self.panelIsVisible || Self.automaticIsSelected {
                         if self.accessState == .enabled { self.requestStatus() }
                         else { self.refreshLocalProbe() }
+                        self.startTimerIfNeeded()
                     }
                 } catch {
                     Self.log.error("Could not register the updated fan helper: \(error.localizedDescription, privacy: .public)")
@@ -1163,7 +1206,7 @@ final class FanControlService: ObservableObject {
     // MARK: - Timers and system state
 
     private func startTimerIfNeeded() {
-        guard panelIsVisible || snapshot.isCooling || checkingUnregister
+        guard panelIsVisible || snapshot.isCooling || checkingUnregister || requestInFlight != nil
                 || UserDefaults.standard.bool(forKey: DefaultsKey.fanControlRecoveryNeeded) else { return }
         startObservingSystemState()
         if awaitingSystemControl || checkingUnregister { isWorking = true }
@@ -1180,6 +1223,7 @@ final class FanControlService: ObservableObject {
 
     private func poll() {
         tickCount += 1
+        if repairSilentHelperIfNeeded() { return }
         if awaitingSystemControl || checkingUnregister {
             guard requestInFlight == nil, tickCount.isMultiple(of: recoveryPollInterval) else { return }
             refreshAccessState()
